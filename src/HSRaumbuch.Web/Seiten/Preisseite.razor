@@ -1,0 +1,18 @@
+@page "/preise"
+@attribute [Authorize(Roles = "Admin")]
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@inject Katalogspeicher Katalog
+<PageTitle>@T("U_ZentralePreise") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_ZentralePreise")</h1></div>
+@if (_daten is null) { <p>@T("U_Laedt")</p> }
+else
+{
+    <p>@T("U_ZentralePreiseText")</p>
+    <Listenkarte Typ="typeof(Preisposition)" Zeilen="@(_preise.Select(p => new Zeile(p, null, null)).ToList())" Daten="_daten" Rechte="@(new Rechte(true, null, Fachbereich.Alle))" Neu="@(() => new Preisposition { Preisstand = DateOnly.FromDateTime(DateTime.Today) })" Geaendert="_ => Laden()" />
+}
+@code {
+    private List<Preisposition> _preise = []; private Projektdaten? _daten;
+    protected override Task OnInitializedAsync() => Laden();
+    private async Task Laden() { _preise = await Dienst.ZentralpreiseAsync(await Sitzung.NutzerAsync()); _daten = new(new() { Preise = _preise }, [], [], await Katalog.WerteAsync(), true); }
+}

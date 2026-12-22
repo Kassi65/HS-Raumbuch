@@ -1063,6 +1063,66 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.ToTable("Medienanschluss");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Preisposition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Bauteilart")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Bemerkung")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Bezeichnung")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Einheit")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Einheitspreis")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("GeaendertUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GeaendertVon")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kostengruppe")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("Preisstand")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ProjektId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Schluessel")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Zaehlweise")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjektId");
+
+                    b.ToTable("Preise");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Projekt", b =>
                 {
                     b.Property<int>("Id")
@@ -1090,6 +1150,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("Mehrwertsteuer")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1107,9 +1170,15 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(12)
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("Preisanpassung")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Strasse")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
+
+                    b.Property<long?>("Unvorhergesehenes")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
@@ -1488,6 +1557,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<string>("GeaendertVon")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<long?>("Kostenkennwert")
+                        .HasColumnType("INTEGER");
 
                     b.Property<long?>("MaxTempSommer")
                         .HasColumnType("INTEGER");
@@ -1956,6 +2028,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("Aussenwand")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Bemerkung")
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
@@ -2387,6 +2462,16 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Wand");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Preisposition", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Projekt", "Projekt")
+                        .WithMany("Preise")
+                        .HasForeignKey("ProjektId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Projekt");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Projektrolle", b =>
                 {
                     b.HasOne("HubeSoft.Raumbuch.Daten.Benutzer", null)
@@ -2616,6 +2701,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Bedarfe");
 
                     b.Navigation("Gebaeude");
+
+                    b.Navigation("Preise");
 
                     b.Navigation("Raumtypen");
                 });

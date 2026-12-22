@@ -69,6 +69,35 @@ public sealed class AblaufTests(Server server)
     }
 
     [Fact]
+    public async Task Kosten_NurMitRechtUndPreisAnlegen()
+    {
+        var pw = await Konto("ohnekosten", "Planung");
+        var s = await server.Anmelden("de", "ohnekosten", pw);
+        await s.GotoAsync(server.Adresse + "/projekt/1/kosten"); await Expect(s.Locator("main")).ToContainTextAsync("Berechtigung");
+        await Expect(s.Locator("a[href='/projekt/1/kosten']")).ToHaveCountAsync(0);
+        await s.GotoAsync(server.Adresse + "/preise"); await Expect(s.Locator("main")).ToContainTextAsync("Berechtigung");
+        foreach (var a in new[] { "kosten.pdf", "kosten.xlsx", "liste.xlsx?liste=Preisposition" })
+        {
+            var r = await s.APIRequest.GetAsync($"{server.Adresse}/ausgabe/1/{a}", new() { MaxRedirects = 0 });
+            Assert.True(r.Status is 302 or 303 or 403, $"{a}: {r.Status}"); Assert.DoesNotContain("attachment", r.Headers.GetValueOrDefault("content-disposition") ?? "");
+        }
+        await s.Context.CloseAsync();
+
+        s = await server.Anmelden();
+        await Oeffnen(s, server.Adresse + "/projekt/1/kosten");
+        await s.Locator(".kostenbaum .ast").First.ClickAsync(); await Expect(s.Locator(".kostenbaum .ast[aria-expanded=true]")).ToHaveCountAsync(1);
+        var vorher = await s.Locator(".kostenbaum tfoot strong").InnerTextAsync();
+        await Oeffnen(s, server.Adresse + "/projekt/1/kosten?reiter=fehlend");
+        var zeilen = await s.Locator("[role=tabpanel] table").First.Locator("tbody tr").CountAsync();
+        await s.Locator("button", new() { HasText = "Preis anlegen" }).First.ClickAsync();
+        var dialog = s.Locator("dialog"); await dialog.GetByLabel("Kostengruppe").SelectOptionAsync("410"); await dialog.GetByLabel("Einheitspreis").FillAsync("100"); await s.Keyboard.PressAsync("Tab");
+        await dialog.Locator(".haupt").ClickAsync(); await Expect(dialog).ToHaveCountAsync(0);
+        await Expect(s.Locator("[role=tabpanel] table").First.Locator("tbody tr")).ToHaveCountAsync(zeilen - 1);
+        await Oeffnen(s, server.Adresse + "/projekt/1/kosten"); await Expect(s.Locator(".kostenbaum tfoot strong")).Not.ToHaveTextAsync(vorher);
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
     public async Task FachplanerHls_AendertNurSeinenBereich()
     {
         var pw = await Konto("hls", "Planung", "Architektur", "ELT/IT", "Labor/Ausstattung");

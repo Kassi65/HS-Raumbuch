@@ -3,6 +3,7 @@
 @inject NavigationManager Weg
 @inject IJSRuntime Js
 @inject Sitzung Sitzung
+@inject Raumbuchdienst Dienst
 @inject Anwesenheit Anwesenheit
 <a class="hs-sprung" href="@(Weg.Uri.Split('#')[0])#inhalt">@T("U_ZumInhalt")</a>
 <header class="hs-kopf">
@@ -24,12 +25,13 @@
     {
         <a href="/projekt/@p" class="@Aktiv("")">@T("U_Raumbuch")</a>
         <a href="/projekt/@p/bedarf" class="@Aktiv("/bedarf")">@T("U_Bedarf")</a>
+        @if (_kosten) { <a href="/projekt/@p/kosten" class="@Aktiv("/kosten")">@T("U_Kosten")</a> }
         <a href="/projekt/@p/wartung" class="@Aktiv("/wartung")">@T("Typen_Wartung")</a>
         <a href="/projekt/@p/listen" class="@Aktiv("/listen")">@T("U_Fachlisten")</a>
         <a href="/projekt/@p/ausgabe" class="@Aktiv("/ausgabe")">@T("U_Berichte")</a>
         <a href="/projekt/@p/import" class="@Aktiv("/import")">@T("U_Import")</a>
     }
-    <AuthorizeView Roles="Admin"><NavLink href="/kataloge">@T("U_Kataloge")</NavLink><NavLink href="/benutzer">@T("U_Benutzer")</NavLink></AuthorizeView>
+    <AuthorizeView Roles="Admin"><NavLink href="/preise">@T("U_ZentralePreise")</NavLink><NavLink href="/kataloge">@T("U_Kataloge")</NavLink><NavLink href="/benutzer">@T("U_Benutzer")</NavLink></AuthorizeView>
     <NavLink href="/hilfe">@T("U_Hilfe")</NavLink>
 </nav>
 <main class="seite" id="inhalt" tabindex="-1">
@@ -45,8 +47,10 @@
     {
         _name = (await Sitzung.NutzerAsync()).Name;
         Anwesenheit.Geaendert += Neu; Anwesenheit.Setzen(Sitzung, _name);
-        Weg.LocationChanged += Ort; Lesen();
+        Weg.LocationChanged += Ort; Lesen(); await RechtLesen();
     }
+    private int? _rechtFuer; private bool _kosten;
+    private async Task RechtLesen() { if (_projekt == _rechtFuer) return; _rechtFuer = _projekt; _kosten = _projekt is { } p && (await Dienst.RechteAsync(await Sitzung.NutzerAsync(), p)).Kosten; }
     protected override async Task OnAfterRenderAsync(bool erst)
     {
         if (!erst) return;
@@ -57,9 +61,9 @@
         var t = new Uri(Weg.Uri).AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
         _projekt = t is ["projekt", var id, ..] && int.TryParse(id, out var i) ? i : null; _teil = t.Length > 2 ? "/" + t[2] : "";
     }
-    private static readonly string[] Teilseiten = ["/bedarf", "/wartung", "/listen", "/ausgabe", "/import"];
+    private static readonly string[] Teilseiten = ["/bedarf", "/kosten", "/wartung", "/listen", "/ausgabe", "/import"];
     private string? Aktiv(string teil) => (teil.Length > 0 ? _teil == teil : !Teilseiten.Contains(_teil)) ? "active" : null;
-    private void Ort(object? s, LocationChangedEventArgs e) => InvokeAsync(() => { Lesen(); _grenze?.Recover(); StateHasChanged(); });
+    private void Ort(object? s, LocationChangedEventArgs e) => InvokeAsync(async () => { Lesen(); _grenze?.Recover(); StateHasChanged(); await RechtLesen(); StateHasChanged(); });
     private void Neu() => InvokeAsync(() => Sitzung.InMeinerSprache(() => { _online = Anwesenheit.Alle(); StateHasChanged(); }));
     private void SpracheSetzen(string? s) => Weg.NavigateTo($"/sprache?w={s}&zurueck={Uri.EscapeDataString("/" + Weg.ToBaseRelativePath(Weg.Uri))}", forceLoad: true);
     private async Task DarstellungSetzen(ChangeEventArgs e) { _darstellung = e.Value as string ?? "system"; await Js.InvokeVoidAsync("hsDesign.setzeDarstellung", _darstellung); }

@@ -34,7 +34,7 @@
                         }
                         else
                         {
-                            <FeldEditor @key="f.Name" Feld="f" Satz="_arbeit" Werte="Werte" Praefix="@_id" Gesperrt="GesperrtGruppe(g.Key) || FesteFelder.Contains(f.Name)" Fehler="@_fehler.GetValueOrDefault(f.Name)" Geaendert="Eingabe" />
+                            <FeldEditor @key="f.Name" Feld="f" Satz="_arbeit" Werte="Werte" Praefix="@_id" Gesperrt="GesperrtGruppe(g.Key) || FesteFelder.Contains(f.Name)" Fehler="@_fehler.GetValueOrDefault(f.Name)" Geaendert="Eingabe" Vorschlaege="Vorschlaege(f)" />
                         }
                     }
                 </div>
@@ -109,6 +109,9 @@
     }
 
     private void Laden(Datensatz s) { _basis = Raumbuchdienst.Klon(s); _arbeit = Raumbuchdienst.Klon(s); _fehler.Clear(); _konflikt = null; }
+
+    /// <summary>Der Schlüssel eines Preises richtet sich nach der gewählten Bauteilart.</summary>
+    private IEnumerable<(string, string)>? Vorschlaege(Feld f) => _arbeit is Preisposition p && f.Name == nameof(Preisposition.Schluessel) && Mengen.Katalog(p.Bauteilart) is { } k ? Werte.Auswahl(k).Select(e => (e.Schluessel, e.Text(Texte.Sprache))) : null;
 
     /// <summary>Der jeweils nicht vorgegebene Luftwert wird nur angezeigt.</summary>
     private string? Berechnet(Raum r, Feld f) => (f.Name, r.Luftvorgabe) switch

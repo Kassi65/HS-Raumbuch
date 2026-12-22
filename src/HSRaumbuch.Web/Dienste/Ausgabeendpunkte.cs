@@ -52,7 +52,7 @@ public static class Ausgabeendpunkte
                     d = d with { Tueren = [.. d.Tueren.Where(t => bereich[0] == 'g' ? t.GebaeudeId == bid : t.Seiten.Any(s => ids.Contains(s.Wand?.RaumId ?? 0)))] };
                 }
                 var l = Liste.Von(liste ?? "Raum");
-                if (l.Kostenliste && !recht.Kosten) return Results.Forbid();
+                if ((l.Kostenliste && art.StartsWith("liste.", StringComparison.OrdinalIgnoreCase) || art.StartsWith("kosten.", StringComparison.OrdinalIgnoreCase)) && !recht.Kosten) return Results.Forbid();
                 async Task<List<Auswertung>> Wartung()
                 {
                     var f = new Fristfilter(a.Filter.GetValueOrDefault("Gebaeude"), a.Filter.GetValueOrDefault("Art"), a.Filter.GetValueOrDefault("Firma"), a.Filter.GetValueOrDefault("Stufe"));
@@ -70,6 +70,8 @@ public static class Ausgabeendpunkte
                     "bedarf.xlsx" => (Excel.Auswertungen(d, Bedarfsrechnung.Auswertungen(d.Projekt)), Xlsx, Texte.T("U_Bedarf")),
                     "wartung.pdf" => (Pdf.Auswertungen(d, Texte.T("Typen_Wartung"), await Wartung(), quer: true), "application/pdf", Texte.T("Typen_Wartung")),
                     "wartung.xlsx" => (Excel.Auswertungen(d, await Wartung()), Xlsx, Texte.T("Typen_Wartung")),
+                    "kosten.pdf" => (Pdf.Auswertungen(d, Texte.T("U_Kosten"), Kostenrechnung.Auswertungen(d, false)), "application/pdf", Texte.T("U_Kosten")),
+                    "kosten.xlsx" => (Excel.Auswertungen(d, Kostenrechnung.Auswertungen(d, true)), Xlsx, Texte.T("U_Kosten")),
                     "sicherheit.pdf" => (Pdf.Sicherheit(d), "application/pdf", Texte.T("A_Sicherheit")),
                     "merkmale.xlsx" => (Excel.Merkmalliste(d), Xlsx, Texte.T("A_Merkmalliste")),
                     "vorlage.xlsx" => (Excel.Vorlage(d, false), Xlsx, Texte.T("U_Vorlage")),

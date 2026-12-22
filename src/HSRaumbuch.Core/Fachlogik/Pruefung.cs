@@ -25,6 +25,12 @@ public static class Pruefung
         }
         if (satz is Ausstattung { InBetriebAb: { } von, Stilllegung: { } bis } && bis < von)
             m.Add(new(nameof(Ausstattung.Stilllegung), "Pruef_Zeitraum"));
+        if (satz is Preisposition pp)
+        {
+            if (Enum.IsDefined(pp.Einheit) && !Mengen.Einheiten(pp.Bauteilart).Contains(pp.Einheit)) m.Add(new(nameof(pp.Einheit), "Pruef_Einheit", string.Join(", ", Mengen.Einheiten(pp.Bauteilart).Select(e => Texte.Wert(e)))));
+            if (pp.Zaehlweise == Zaehlweise.GeteiltesBauteil && pp.Bauteilart != Preisart.Wand) m.Add(new(nameof(pp.Zaehlweise), "Pruef_NurWand"));
+            if (pp.Bauteilart == Preisart.Sockel && pp.Schluessel is not null) m.Add(new(nameof(pp.Schluessel), "Pruef_OhneSchluessel"));
+        }
         if (satz is Wartung wa && new object?[] { (object?)wa.Ausstattung ?? wa.AusstattungId, (object?)wa.Heizkoerper ?? wa.HeizkoerperId, (object?)wa.Tuer ?? wa.TuerId, (object?)wa.Brandmelder ?? wa.BrandmelderId }.Count(x => x is not (null or 0)) != 1)
             m.Add(new("Bauteil", "Pruef_Pflicht"));
         return m;

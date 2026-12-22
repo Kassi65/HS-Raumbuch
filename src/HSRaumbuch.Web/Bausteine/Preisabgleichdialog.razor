@@ -1,0 +1,42 @@
+@* Vorschau vor dem Übernehmen von Preisen zwischen zentraler Liste und Projekt. *@
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+<Dialog Titel="@Titel" Schliessen="Schliessen">
+    <ChildContent>
+        <p>@F("U_PreisabgleichText", Zahl(Abgleichart.Neu), Zahl(Abgleichart.Abweichend), Zahl(Abgleichart.Unveraendert))</p>
+        @if (_wahl.Count > 0 || _vergleich.Any(v => v.Art != Abgleichart.Unveraendert))
+        {
+            <div class="hs-tabelle-rahmen" style="max-height:52vh" tabindex="0" role="region" aria-label="@Titel"><table class="hs-tabelle">
+                <thead><tr><th><span class="hs-nur-vorlesen">@T("U_Auswahl")</span></th><th>@T("U_Zustand")</th><th>@T("F_Bauteilart")</th><th>@T("F_Preisposition_Schluessel")</th><th>@T("F_Bezeichnung")</th><th class="zahl">@T("U_Bisher") [€]</th><th class="zahl">@T("U_Neu") [€]</th></tr></thead>
+                <tbody>@foreach (var v in _vergleich.Where(v => v.Art != Abgleichart.Unveraendert))
+                {
+                    <tr><td><input type="checkbox" aria-label="@v.Quelle.Bezeichnung" checked="@_wahl.Contains(v)" @onchange="e => { if (e.Value is true) _wahl.Add(v); else _wahl.Remove(v); }" /></td>
+                        <td><span class="hs-status @(v.Art == Abgleichart.Neu ? "ok" : "warnung")">@Texte.Wert(v.Art)</span></td><td>@Texte.Wert(v.Quelle.Bauteilart)</td><td>@v.Quelle.Schluessel</td><td>@v.Quelle.Bezeichnung</td>
+                        <td class="zahl">@v.Ziel?.Einheitspreis.ToString("N2")</td><td class="zahl">@v.Quelle.Einheitspreis.ToString("N2")</td></tr>
+                }</tbody>
+            </table></div>
+        }
+        <Status Text="@_fehler" Art="fehler" />
+    </ChildContent>
+    <Fuss><button class="hs-knopf" @onclick="Schliessen">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@(_laeuft || _wahl.Count == 0)" @onclick="Uebernehmen">@F("U_PreiseUebernehmen", _wahl.Count)</button></Fuss>
+</Dialog>
+@code {
+    [Parameter, EditorRequired] public string Titel { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<Preisposition> Quelle { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<Preisposition> Ziel { get; set; } = [];
+    /// <summary>null = zentrale Liste.</summary>
+    [Parameter] public int? ZielProjekt { get; set; }
+    [Parameter] public EventCallback Schliessen { get; set; }
+    [Parameter] public EventCallback<int> Fertig { get; set; }
+    private List<Preisvergleich> _vergleich = []; private readonly HashSet<Preisvergleich> _wahl = []; private string? _fehler; private bool _laeuft;
+    private int Zahl(Abgleichart a) => _vergleich.Count(v => v.Art == a);
+    /// <summary>Neue Positionen sind vorgewählt; abweichende überschreiben eigene Preise und müssen bewusst gewählt werden.</summary>
+    protected override void OnInitialized() { _vergleich = Preisabgleich.Vergleichen(Quelle, Ziel); _wahl.UnionWith(_vergleich.Where(v => v.Art == Abgleichart.Neu)); }
+    private async Task Uebernehmen()
+    {
+        _laeuft = true;
+        try { await Dienst.AlleSpeichernAsync(await Sitzung.NutzerAsync(), Preisabgleich.Uebernehmen(_wahl, ZielProjekt)); await Fertig.InvokeAsync(_wahl.Count); }
+        catch (Exception ex) { _fehler = Sitzung.Meldung(ex) + " " + T("U_NichtsGespeichert"); }
+        finally { _laeuft = false; }
+    }
+}

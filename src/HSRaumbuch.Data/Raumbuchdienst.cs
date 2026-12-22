@@ -55,16 +55,28 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
     {
         await using var db = await fabrik.CreateDbContextAsync();
         var admin = await IstAdmin(db, n);
-        return await db.Projekte.AsNoTracking().Where(p => admin ||
+        var l = await db.Projekte.AsNoTracking().Where(p => admin ||
                 db.Projektrollen.Any(r => r.ProjektId == p.Id && r.BenutzerId == n.Id) && db.Users.Any(u => u.Id == n.Id && u.Aktiv))
             .OrderBy(p => p.Name).ToListAsync();
+        if (!admin) foreach (var p in l) Verdecken(await Rechte(db, n, p.Id), [p]);
+        return l;
+    }
+
+    private static List<Preisposition> Ordnen(List<Preisposition> l) => [.. l.OrderBy(p => p.Bauteilart).ThenBy(p => p.Schluessel, Nummern.Natuerlich).ThenBy(p => p.Bezeichnung, Nummern.Natuerlich)];
+
+    /// <summary>Zentrale Preisliste: für Administratoren und für alle, die in einem Projekt Preise ändern dürfen.</summary>
+    public async Task<List<Preisposition>> ZentralpreiseAsync(Nutzer n, int? projektId = null)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        if (!(projektId is { } p ? (await Rechte(db, n, p)).KostenAendern : await IstAdmin(db, n))) throw new KeinZugriffException();
+        return Ordnen(await db.Preise.AsNoTracking().Where(x => x.ProjektId == null).ToListAsync());
     }
 
     /// <summary>Projekt mit Gebäuden, Geschossen, Bereichen, Raumtypen und Raumköpfen (ohne Raumteile) für Baum und Grunddaten.</summary>
     public async Task<Projekt> ProjektAsync(Nutzer n, int projektId)
     {
         await using var db = await fabrik.CreateDbContextAsync();
-        await LesenPruefen(db, n, projektId);
+        var recht = await LesenPruefen(db, n, projektId);
         var p = await db.Projekte.AsNoTracking().AsSplitQuery().Include(x => x.Raumtypen).Include(x => x.Bedarfe)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Geschosse)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Bereiche)
@@ -72,6 +84,8 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             .FirstOrDefaultAsync(x => x.Id == projektId) ?? throw new NichtGefundenException();
         p.Gebaeude = [.. p.Gebaeude.OrderBy(g => g.Kurz, Nummern.Natuerlich)];
         p.Raumtypen = [.. p.Raumtypen.OrderBy(t => t.Name, Nummern.Natuerlich)];
+        if (recht.Kosten) p.Preise = Ordnen(await db.Preise.AsNoTracking().Where(x => x.ProjektId == projektId).ToListAsync());
+        Verdecken(recht, [p, .. p.Raumtypen]);
         foreach (var b in p.Bedarfe) { b.Raumtyp = p.Raumtypen.First(t => t.Id == b.RaumtypId); b.Gebaeude = p.Gebaeude.FirstOrDefault(g => g.Id == b.GebaeudeId); }
         p.Bedarfe = [.. p.Bedarfe.OrderBy(b => b.Raumtyp!.Name, Nummern.Natuerlich).ThenBy(b => b.Gebaeude?.Kurz, Nummern.Natuerlich)];
         foreach (var g in p.Gebaeude)
@@ -114,7 +128,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         var projekt = await db.Raeume.Where(r => r.Id == raumId).Select(r => (int?)r.Gebaeude!.ProjektId).FirstOrDefaultAsync() ?? throw new NichtGefundenException();
         var recht = await LesenPruefen(db, n, projekt);
         var raum = await Vollstaendig(db.Raeume.Where(r => r.Id == raumId)).FirstOrDefaultAsync() ?? throw new NichtGefundenException();
-        Ordnen(raum); Verdecken(recht, [raum]);
+        Ordnen(raum); Verdecken(recht, [raum]); if (raum.Raumtyp is { } typ) Verdecken(recht, new[] { typ }); Verdecken(recht, new[] { raum.Gebaeude!.Projekt! });
         return raum;
     }
 
@@ -127,7 +141,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         if (nur is not null) q = q.Where(r => nur.Contains(r.Id));
         var liste = await Vollstaendig(q).ToListAsync();
         foreach (var r in liste) Ordnen(r);
-        Verdecken(recht, liste);
+        Verdecken(recht, liste); Verdecken(recht, liste.Select(r => r.Raumtyp).OfType<Raumtyp>().Cast<Datensatz>().Concat(liste.Select(r => r.Gebaeude!.Projekt!)));
         return [.. liste.OrderBy(r => r.Gebaeude!.Kurz, Nummern.Natuerlich).ThenBy(r => r.Nummer, Nummern.Natuerlich)];
     }
 
@@ -181,6 +195,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         await using var db = await fabrik.CreateDbContextAsync();
         var recht = await LesenPruefen(db, n, projektId);
         var q = db.Protokoll.AsNoTracking().Where(p => p.ProjektId == projektId && (raumId == null || p.RaumId == raumId));
+        if (!recht.Kosten) q = q.Where(p => p.Art != nameof(Preisposition));
         if (!recht.Kosten) foreach (var (art, feld) in Kostenfelder) q = q.Where(p => p.Art != art || p.Feld != feld);
         return await q.OrderByDescending(p => p.Id).Take(anzahl).ToListAsync();
     }
@@ -253,6 +268,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             await db.Entry(ziel).ReloadAsync();
             if (db.Entry(ziel).State == EntityState.Detached) throw new NichtGefundenException();
             recht = await Rechte(db, n, (await Ort(db, ziel)).Projekt);
+            if (!recht.Lesen || ziel is Preisposition && !recht.Kosten) throw new KeinZugriffException(); // auch der Konflikthinweis zeigt Daten
             if (ziel.Version != satz.Version) throw Konflikt(recht, ziel);
         }
         // Ohne Kostenrecht kommen Kostenfelder leer an: gespeicherte Werte bleiben, gesetzte werden abgelehnt
@@ -286,7 +302,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         var ort = await Ort(db, ziel); await FuerTitel(db, ziel);
         void Eintrag(Aktion a, string? feld, object? alt, object? wert) => db.Protokoll.Add(new()
         {
-            ZeitUtc = ziel.GeaendertUtc, Benutzer = n.Name, ProjektId = ort.Projekt, RaumId = ort.Raum, Art = typ.Name, DatensatzId = ziel.Id,
+            ZeitUtc = ziel.GeaendertUtc, Benutzer = n.Name, ProjektId = ort.Projekt is 0 ? null : ort.Projekt, RaumId = ort.Raum, Art = typ.Name, DatensatzId = ziel.Id,
             Titel = Titel(ziel), Aktion = a, Feld = feld, Alt = AlsText(alt), Neu = AlsText(wert)
         });
         if (neu) Eintrag(Aktion.Angelegt, null, null, null);
@@ -315,7 +331,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             Raum r => db.Raeume.Where(x => x.Id == r.Id),
             _ => null
         };
-        if (satz is Projekt pr) await Zaehlen(db.Gebaeude.Where(g => g.ProjektId == pr.Id));
+        if (satz is Projekt pr) { await Zaehlen(db.Gebaeude.Where(g => g.ProjektId == pr.Id)); await Zaehlen(db.Preise.Where(x => x.ProjektId == pr.Id)); }
         if (satz is Projekt or Gebaeude or Raumtyp) await Zaehlen(db.Bedarfe.Where(b => satz is Projekt ? b.ProjektId == id : satz is Gebaeude ? b.GebaeudeId == id : b.RaumtypId == id));
         if (satz is Projekt or Gebaeude)
             await Zaehlen(satz is Projekt ? db.Tueren.Where(t => t.Gebaeude!.ProjektId == satz.Id) : db.Tueren.Where(t => t.GebaeudeId == satz.Id));
@@ -370,7 +386,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         var ort = await Ort(db, satz); await FuerTitel(db, satz);
         db.Protokoll.Add(new()
         {
-            ZeitUtc = DateTime.UtcNow, Benutzer = n.Name, ProjektId = ort.Projekt, RaumId = ort.Raum, Art = typ.Name, DatensatzId = id, Titel = Titel(satz), Aktion = Aktion.Geloescht
+            ZeitUtc = DateTime.UtcNow, Benutzer = n.Name, ProjektId = ort.Projekt is 0 ? null : ort.Projekt, RaumId = ort.Raum, Art = typ.Name, DatensatzId = id, Titel = Titel(satz), Aktion = Aktion.Geloescht
         });
         if (satz is Projekt or Gebaeude)
         {
@@ -561,6 +577,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             Gebaeude g => (g.ProjektId, null),
             Raumtyp t => (t.ProjektId, null),
             Bedarf b => (b.ProjektId, null),
+            Preisposition p => (p.ProjektId ?? 0, null), // 0 = zentrale Liste, dort hat nur der Administrator Rechte
             Geschoss g => (await Geb(g.GebaeudeId), null),
             Bereich b => (await Geb(b.GebaeudeId), null),
             Tuer t => (await Geb(t.GebaeudeId), null),
@@ -602,6 +619,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
                 if (bd.GebaeudeId is { } bg && !await db.Gebaeude.AnyAsync(x => x.Id == bg && x.ProjektId == bd.ProjektId)) Ungueltig("GebaeudeId");
                 if (await db.Bedarfe.AnyAsync(x => x.ProjektId == bd.ProjektId && x.RaumtypId == bd.RaumtypId && x.GebaeudeId == bd.GebaeudeId && x.Id != bd.Id)) Doppelt("RaumtypId");
                 break;
+            case Preisposition p when await db.Preise.AnyAsync(x => x.ProjektId == p.ProjektId && x.Bauteilart == p.Bauteilart && x.Schluessel == p.Schluessel && x.Bezeichnung == p.Bezeichnung && x.Id != p.Id): Doppelt("Bezeichnung"); break;
             case Tuer t when await db.Tueren.AnyAsync(x => x.GebaeudeId == t.GebaeudeId && x.Nummer == t.Nummer && x.Id != t.Id): Doppelt("Nummer"); break;
             case Wand w when await db.Waende.AnyAsync(x => x.RaumId == w.RaumId && x.Nummer == w.Nummer && x.Id != w.Id): Doppelt("Nummer"); break;
             case Fenster x:
@@ -633,6 +651,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         Raumtyp t => t.Name,
         Bedarf b => $"{b.Anzahl} × {b.Raumtyp?.Name}".TrimEnd(' ', '×'),
         Ausstattung a => a.Bezeichnung,
+        Preisposition p => p.Bezeichnung,
         Anhang a => a.Dateiname,
         Wartung w => w.Beschreibung,
         _ => (s.GetType().GetProperty("Nummer") ?? s.GetType().GetProperty("Kurz") ?? s.GetType().GetProperty("Art") ?? s.GetType().GetProperty("Modell"))?.GetValue(s) as string ?? ""

@@ -38,7 +38,8 @@ else
         }
         else
         {
-            <input type="text" id="@id" value="@_text" maxlength="@(Feld.IstZahl ? 25 : a.Laenge)" inputmode="@(Feld.IstZahl ? "decimal" : null)" readonly="@Gesperrt" @onchange="Text" autocomplete="off" aria-invalid="@ungueltig" aria-describedby="@fehlerId" aria-required="@(a.Pflicht ? "true" : null)" />
+            <input type="text" id="@id" value="@_text" list="@(Vorschlaege is null ? null : id + "-l")" maxlength="@(Feld.IstZahl ? 25 : a.Laenge)" inputmode="@(Feld.IstZahl ? "decimal" : null)" readonly="@Gesperrt" @onchange="Text" autocomplete="off" aria-invalid="@ungueltig" aria-describedby="@fehlerId" aria-required="@(a.Pflicht ? "true" : null)" />
+            @if (Vorschlaege is not null) { <datalist id="@(id + "-l")">@foreach (var (w, t) in Vorschlaege) { <option value="@w">@t</option> }</datalist> }
         }
         @if (Fehler is not null) { <span class="fehler" id="@fehlerId">@Fehler</span> }
     </div>
@@ -50,6 +51,8 @@ else
     [Parameter] public string Praefix { get; set; } = "";
     [Parameter] public bool Gesperrt { get; set; }
     [Parameter] public string? Fehler { get; set; }
+    /// <summary>Vorschläge zu einem Textfeld; andere Eingaben bleiben erlaubt.</summary>
+    [Parameter] public IEnumerable<(string Wert, string Text)>? Vorschlaege { get; set; }
     /// <summary>Feldname und Fehlertext (null = gültig). Der Wert steht dann bereits im Satz.</summary>
     [Parameter] public EventCallback<(string Feld, string? Fehler)> Geaendert { get; set; }
 

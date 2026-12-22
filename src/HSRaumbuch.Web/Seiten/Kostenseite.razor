@@ -1,0 +1,103 @@
+@page "/projekt/{ProjektId:int}/kosten"
+@inherits Projektbasis
+<PageTitle>@T("U_Kosten") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Kosten")</h1><span class="hs-hinweis">@T("U_KostenHinweis")</span>@if (Bereit && Fehler is null) { <div class="werkzeuge"><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "kosten.pdf")" download>PDF</a><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "kosten.xlsx")" download>Excel</a></div> }</div>
+@if (Fehler is not null) { <Karte Titel="@Fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
+else if (!Bereit) { <p>@T("U_Laedt")</p> }
+else
+{
+    <div class="hs-reiter" role="tablist" aria-label="@T("U_Kosten")">
+        @foreach (var (k, t, n) in Reiterliste) { <button role="tab" id="reiter-@k" aria-selected="@(k == Hier ? "true" : "false")" aria-controls="reiterinhalt" tabindex="@(k == Hier ? 0 : -1)" @onclick="@(() => Weg.NavigateTo($"/projekt/{ProjektId}/kosten?reiter={k}"))">@T(t)@(n > 0 ? $" ({n})" : "")</button> }
+    </div>
+    <div role="tabpanel" id="reiterinhalt" aria-labelledby="reiter-@Hier">
+        @switch (Hier)
+        {
+            case "berechnung":
+                @if (_daten!.Projekt.Preise.Count == 0) { <div class="hinweisband info">@T("U_KeinePreise")</div> }
+                else if (_b!.OhnePreis.Count + _b.OhneMenge.Count > 0) { <div class="hinweisband"><a href="/projekt/@ProjektId/kosten?reiter=fehlend">@F("U_KostenUnvollstaendig", _b.OhnePreis.Sum(x => x.Bauteile), _b.OhneMenge.Count)</a></div> }
+                <Karte Titel="@T("A_Kostenberechnung")" Hinweis="@T("U_KostenberechnungText")">@Summen(_b!.Summe)</Karte>
+                <Karte Titel="@($"{T("A_KostenJe")} {Texte.Wert(_gliederung)}")">
+                    <Werkzeuge><label><span class="hs-nur-vorlesen">@T("U_Gliederung")</span><select title="@T("U_Gliederung")" @onchange="e => { _gliederung = Enum.Parse<Gliederung>((string)e.Value!); _offen.Clear(); Aufbauen(); }">@foreach (var g in Enum.GetValues<Gliederung>()) { <option value="@g" selected="@(g == _gliederung)">@Texte.Wert(g)</option> }</select></label></Werkzeuge>
+                    <ChildContent>
+                        @if (_baum.Count == 0) { <p class="leer">@T("A_KeineEintraege")</p> }
+                        else
+                        {
+                            <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("A_Kostenberechnung")"><table class="hs-tabelle kostenbaum">
+                                <thead><tr><th>@Texte.Wert(_gliederung)</th><th class="zahl">@T("A_Menge")</th><th>@T("F_Einheit")</th><th class="zahl">@T("F_Einheitspreis") [€]</th><th class="zahl">@T("A_Betrag") [€]</th></tr></thead>
+                                <tbody>@Aeste(_baum, 0)</tbody>
+                                <tfoot><tr><th scope="row" colspan="4">@T("A_Einzelkosten")</th><td class="zahl"><strong>@_b!.Summe.Einzelkosten.ToString("N2")</strong></td></tr></tfoot>
+                            </table></div>
+                        }
+                    </ChildContent>
+                </Karte>
+                break;
+            case "rahmen":
+                <div class="hinweisband info">@T("U_KostenrahmenText")</div>
+                <Karte Titel="@T("A_Kostenrahmen")">
+                    <Auswertungstabelle Daten="Kostenrechnung.RahmenJeTyp(_r!)" Werte="_daten!.Werte" />
+                    @if (_r!.Zeilen.Any(z => z.Betrag is null)) { <p class="hs-status warnung">@F("U_KennwertFehlt", _r.Zeilen.Count(z => z.Betrag is null))</p> }
+                </Karte>
+                @if (_r!.Zeilen.Count > 0) { <Karte Titel="@T("A_KostenrahmenSumme")">@Summen(_r.Summe)</Karte> }
+                break;
+            case "preise":
+                <Listenkarte Typ="typeof(Preisposition)" Zeilen="@(_daten!.Projekt.Preise.Select(p => new Zeile(p, null, null)).ToList())" Daten="_daten" Rechte="Recht" Leertext="@T("U_KeinePreise")" Neu="@(() => new Preisposition { ProjektId = ProjektId, Preisstand = DateOnly.FromDateTime(DateTime.Today) })" Geaendert="_ => NeuAsync()">
+                    <Werkzeuge>@if (Recht.KostenAendern) { <button class="hs-knopf klein" @onclick="() => _abgleich = 1">@T("U_ZentraleUebernehmen")</button> @if (Recht.Admin && _daten.Projekt.Preise.Count > 0) { <button class="hs-knopf klein" @onclick="() => _abgleich = 2">@T("U_InZentraleUebernehmen")</button> } }</Werkzeuge>
+                </Listenkarte>
+                <Status Text="@_meldung" Art="ok" />
+                <p class="hs-hinweis">@T("U_PreisText")</p>
+                break;
+            case "fehlend":
+                <Karte Titel="@T("A_OhnePreis")" Hinweis="@T("U_OhnePreisText")">
+                    @if (_b!.OhnePreis.Count == 0) { <p class="hs-status ok">@T("U_AllesBepreist")</p> }
+                    else
+                    {
+                        <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("A_OhnePreis")"><table class="hs-tabelle">
+                            <thead><tr><th>@T("F_Bauteilart")</th><th>@T("F_Preisposition_Schluessel")</th><th class="zahl">@T("A_AnzahlBauteile")</th><th class="zahl">m²</th><th class="zahl">m</th><th class="zahl">@T("E_Einheit_Stueck")</th><th></th></tr></thead>
+                            <tbody>@foreach (var f in _b.OhnePreis)
+                            {
+                                var name = $"{Texte.Wert(f.Art)} {f.Schluessel}";
+                                <tr><td>@Texte.Wert(f.Art)</td><td>@Kostenrechnung.Bezeichnung(f.Art, f.Schluessel, _daten!.Werte)</td><td class="zahl">@f.Bauteile.ToString("N0")</td><td class="zahl">@f.M2?.ToString("N2")</td><td class="zahl">@f.M?.ToString("N2")</td><td class="zahl">@f.Stueck?.ToString("N0")</td>
+                                    <td class="tat">@if (Recht.KostenAendern) { <button class="hs-knopf" aria-label="@($"{T("U_PreisAnlegen")}: {name}")" @onclick="() => _neu = new() { ProjektId = ProjektId, Bauteilart = f.Art, Schluessel = f.Schluessel, Bezeichnung = name.Trim(), Einheit = Mengen.Einheiten(f.Art)[0], Preisstand = DateOnly.FromDateTime(DateTime.Today) }">@T("U_PreisAnlegen")</button> }</td></tr>
+                            }</tbody>
+                        </table></div>
+                    }
+                </Karte>
+                @if (_b!.OhneMenge.Count > 0) { <Karte Titel="@T("A_OhneMenge")" Hinweis="@T("U_OhneMengeText")"><Auswertungstabelle Daten="Kostenrechnung.OhneMenge(_b)" Werte="_daten!.Werte" /></Karte> }
+                break;
+        }
+    </div>
+    @if (_neu is not null) { <Dialog Titel="@T("Typ_Preisposition")" Schliessen="() => _neu = null"><Satzformular Satz="_neu" Rechte="Recht" Werte="_daten!.Werte" ImDialog Abbrechen="() => _neu = null" Gespeichert="async _ => { _neu = null; await NeuAsync(); }" /></Dialog> }
+    @if (_abgleich == 1) { <Preisabgleichdialog Titel="@T("U_ZentraleUebernehmen")" Quelle="_zentral" Ziel="_daten!.Projekt.Preise" ZielProjekt="ProjektId" Schliessen="() => _abgleich = 0" Fertig="Abgeglichen" /> }
+    @if (_abgleich == 2) { <Preisabgleichdialog Titel="@T("U_InZentraleUebernehmen")" Quelle="_daten!.Projekt.Preise" Ziel="_zentral" Schliessen="() => _abgleich = 0" Fertig="Abgeglichen" /> }
+}
+@code {
+    [SupplyParameterFromQuery] private string? Reiter { get; set; }
+    private Projektdaten? _daten; private Kostenberechnung? _b; private Kostenrahmen? _r; private List<Kostenknoten> _baum = []; private List<Preisposition> _zentral = []; private Gliederung _gliederung; private readonly HashSet<string> _offen = []; private Preisposition? _neu; private int _abgleich; private string? _meldung;
+    protected override bool Erlaubt => Recht.Kosten;
+    private string Hier => Reiter is "rahmen" or "preise" or "fehlend" ? Reiter : "berechnung";
+    private (string, string, int)[] Reiterliste => [("berechnung", "A_Kostenberechnung", 0), ("fehlend", "U_FehlendeAngaben", _b!.OhnePreis.Count + _b.OhneMenge.Count), ("preise", "Typen_Preisposition", 0), ("rahmen", "A_Kostenrahmen", 0)];
+
+    protected override async Task LadenAsync()
+    {
+        _daten = new(await Dienst.ProjektAsync(Ich, ProjektId), await Dienst.RaeumeAsync(Ich, ProjektId), await Dienst.TuerenAsync(Ich, ProjektId), await Katalog.WerteAsync(), true);
+        _zentral = Recht.KostenAendern ? await Dienst.ZentralpreiseAsync(Ich, ProjektId) : [];
+        (_b, _r) = (Kostenrechnung.Berechnen(_daten), Kostenrechnung.Rahmen(_daten.Projekt)); Aufbauen();
+    }
+    private void Aufbauen() => _baum = Kostenrechnung.Baum(_b!.Zeilen, _gliederung, _daten!.Werte);
+    private async Task Abgeglichen(int n) { _abgleich = 0; _meldung = F("U_PreiseUebernommen", n); await NeuAsync(); }
+
+    private RenderFragment Summen(Kostensumme s) => @<Auswertungstabelle Daten="@Kostenrechnung.Zusammenfassung(T("U_Kosten"), s, _daten!.Projekt)" Werte="_daten!.Werte" />;
+
+    /// <summary>Aufklappbare Zeilen; Einzelmengen entstehen erst beim Öffnen.</summary>
+    private RenderFragment Aeste(IReadOnlyList<Kostenknoten> knoten, int stufe) => @<text>@foreach (var k in knoten)
+    {
+        var offen = _offen.Contains(k.Schluessel);
+        <tr @key="k.Schluessel"><td colspan="4" style="padding-left:@(12 + stufe * 22)px"><button type="button" class="ast" aria-expanded="@(offen ? "true" : "false")" @onclick="() => { if (!_offen.Remove(k.Schluessel)) _offen.Add(k.Schluessel); }"><span aria-hidden="true">@(offen ? "▾" : "▸")</span> @k.Titel</button></td><td class="zahl"><strong>@k.Betrag.ToString("N2")</strong></td></tr>
+        @if (offen)
+        {
+            @Aeste(k.Kinder, stufe + 1)
+            @foreach (var z in k.Zeilen.Take(2000)) { <tr><td class="umbruch" style="padding-left:@(34 + stufe * 22)px">@z.Posten.Raum?.Nummer · @z.Posten.Bauteil · @z.Position.Bezeichnung</td><td class="zahl">@z.Menge.ToString("N2")</td><td>@Texte.Wert(z.Position.Einheit)</td><td class="zahl">@z.Position.Einheitspreis.ToString("N2")</td><td class="zahl">@z.Betrag.ToString("N2")</td></tr> }
+            @if (k.Zeilen.Count > 2000) { <tr><td colspan="5" class="hs-hinweis">@F("U_WeitereZeilen", k.Zeilen.Count - 2000)</td></tr> }
+        }
+    }</text>;
+}

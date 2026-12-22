@@ -11,6 +11,8 @@ public class Wand : Datensatz, IRaumteil
     [Feld("Stamm", Einheit = "mm", Min = 0, Max = 100000)] public int? HoeheMm { get; set; }
     [Feld("Stamm", Einheit = "mm", Min = 0, Max = 10000)] public int? DickeMm { get; set; }
     [Feld("Stamm", Katalog = "Wandaufbau")] public string? Aufbau { get; set; }
+    /// <summary>Bestimmt Kostengruppe 330 oder 340 und ob der Wandkern mit dem Nachbarraum geteilt wird.</summary>
+    [Feld("Stamm")] public bool Aussenwand { get; set; }
     [Feld("Stamm")] public string? Farbe { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
     public List<Fenster> Fenster { get; set; } = [];

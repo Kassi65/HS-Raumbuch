@@ -103,6 +103,7 @@ public static class Import
             {
                 if (!neu && satz is not Raum) return; // Bestehende Bauteile bleiben an ihrem Ort
                 Gebaeude? g;
+                if (satz is Preisposition pp) { pp.ProjektId = d.Projekt.Id; return; }
                 if (satz is Bedarf be)
                 {
                     be.ProjektId = d.Projekt.Id;

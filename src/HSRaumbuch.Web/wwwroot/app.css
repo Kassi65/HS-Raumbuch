@@ -34,4 +34,6 @@
 @media (max-width: 900px) { .arbeitsbereich { grid-template-columns: minmax(0, 1fr); } .baum { position: static; max-height: 38vh; } .seite { padding: 10px 10px 0; } }
 @media (max-height: 500px) { .hs-aktionen { position: static; } }
 .kennzahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-bottom: 12px; } .kennzahlen > div { display: flex; flex-direction: column; padding: 10px 14px; background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; } .kennzahlen strong { font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; } .kennzahlen span { color: var(--subtle); }
+.kostenbaum .ast { all: unset; box-sizing: border-box; display: inline-flex; gap: 8px; align-items: baseline; min-height: 28px; padding: 2px 6px; cursor: pointer; border-radius: 4px; } .kostenbaum .ast:hover { background: var(--control-hover); } .kostenbaum .ast:focus-visible { outline: 3px solid var(--focus); }
+.kostenbaum tfoot th { text-align: left; } .kostenbaum tfoot tr > * { border-top: 2px solid var(--card-border); }
 strong.fehler { color: var(--error); } strong.warnung { color: var(--warn); } strong.ok { color: var(--ok); } strong.laeuft { color: var(--busy); }

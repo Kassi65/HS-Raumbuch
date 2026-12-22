@@ -7,7 +7,7 @@ public static class Demodaten
 {
     public static async Task<int> AnlegenAsync(Raumbuchdienst dienst, Nutzer admin)
     {
-        var projekt = new Projekt { Nummer = "P-0001", Name = "Musterhaus Beispielstadt", Bauherr = "Beispiel GmbH", Strasse = "Musterstraße 1", Plz = "12345", Ort = "Beispielstadt" };
+        var projekt = new Projekt { Nummer = "P-0001", Name = "Musterhaus Beispielstadt", Bauherr = "Beispiel GmbH", Unvorhergesehenes = 5, Strasse = "Musterstraße 1", Plz = "12345", Ort = "Beispielstadt" };
         await dienst.SpeichernAsync(admin, projekt);
         var geb = new Gebaeude { ProjektId = projekt.Id, Kurz = "A", Name = "Hauptgebäude", Strasse = "Musterstraße 1", Plz = "12345", Ort = "Beispielstadt" };
         await dienst.SpeichernAsync(admin, geb);
@@ -15,9 +15,10 @@ public static class Demodaten
         var (ug, eg, og) = (G("UG", "Untergeschoss", -3200), G("EG", "Erdgeschoss", 0), G("OG1", "1. Obergeschoss", 3500));
         var (nord, sued) = (new Bereich { GebaeudeId = geb.Id, Kurz = "1", Name = "Nordflügel" }, new Bereich { GebaeudeId = geb.Id, Kurz = "2", Name = "Südflügel" });
         var buero = new Raumtyp { ProjektId = projekt.Id, Name = "Büro Standard", Nutzungsart = "Büro", Flaechenart = Flaechenart.NUF2, MinFlaeche = 12, MinHoeheMm = 2500, MinTempWinter = 20, MaxTempSommer = 26,
-            MinLuftwechsel = 2, MinSchalldaemmung = 42, MinBeleuchtung = 500, MinSteckdosen = 6, MinDatenanschluesse = 2, MussBarrierefrei = true };
-        var labor = new Raumtyp { ProjektId = projekt.Id, Name = "Labor", Nutzungsart = "Labor", Flaechenart = Flaechenart.NUF3, MinFlaeche = 25, MinHoeheMm = 3000, MinTempWinter = 21, MaxTempSommer = 25, MinLuftwechsel = 8, MinBeleuchtung = 500, MinSteckdosen = 16, MinDatenanschluesse = 4 };
+            MinLuftwechsel = 2, MinSchalldaemmung = 42, MinBeleuchtung = 500, MinSteckdosen = 6, MinDatenanschluesse = 2, MussBarrierefrei = true, Kostenkennwert = 3200 };
+        var labor = new Raumtyp { ProjektId = projekt.Id, Name = "Labor", Nutzungsart = "Labor", Flaechenart = Flaechenart.NUF3, MinFlaeche = 25, MinHoeheMm = 3000, MinTempWinter = 21, MaxTempSommer = 25, MinLuftwechsel = 8, MinBeleuchtung = 500, MinSteckdosen = 16, MinDatenanschluesse = 4, Kostenkennwert = 5400 };
         await dienst.AlleSpeichernAsync(admin, [ug, eg, og, nord, sued, buero, labor]);
+        await PreiseAsync(dienst, admin, projekt.Id);
         await dienst.AlleSpeichernAsync(admin, [new Bedarf { ProjektId = projekt.Id, RaumtypId = buero.Id, Anzahl = 12, SollFlaeche = 15 }, new Bedarf { ProjektId = projekt.Id, RaumtypId = labor.Id, GebaeudeId = geb.Id, Anzahl = 1, SollFlaeche = 40 }]);
 
         var alle = new List<Datensatz>();
@@ -29,7 +30,7 @@ public static class Demodaten
                 Flaeche = Math.Round(l / 1000m * b / 1000m, 2), Bodenaufbau = boden, Deckenaufbau = "DA B 51", Bodenfarbe = "RAL 7035", Deckenfarbe = "RAL 9010", Brandschutz = "F 30", Mindestschutzart = "IP20",
                 TempWinter = 20, TempSommer = 26, Luftwechsel = 2, Barrierefrei = true, Rollstuhlgerecht = true, BewegungsflaecheMm = 1500, Reinigungsart = "Konventionell" };
             mehr?.Invoke(r); alle.Add(r);
-            Wand Wa(string n, int laenge, string aufbau) { var w = new Wand { Raum = r, Nummer = n, LaengeMm = laenge, HoeheMm = h, DickeMm = aufbau.Contains('T') ? 125 : 240, Aufbau = aufbau, Farbe = "RAL 9010" }; alle.Add(w); return w; }
+            Wand Wa(string n, int laenge, string aufbau) { var w = new Wand { Raum = r, Nummer = n, LaengeMm = laenge, HoeheMm = h, DickeMm = aufbau.Contains('T') ? 125 : 240, Aufbau = aufbau, Farbe = "RAL 9010", Aussenwand = n == "S" && nutzung is "Büro" or "Besprechung" || n == "N" && nutzung == "Labor" }; alle.Add(w); return w; }
             return (r, Wa("N", l, "WA M 53"), Wa("O", b, "WA T 33"), Wa("S", l, "WA M 53"), Wa("W", b, "WA T 33"));
         }
         void Fen(Raum r, Wand w, int nr, int b, int h) => alle.Add(new Fenster { Wand = w, Nummer = $"{r.Nummer}.{nr}", BreiteMm = b, HoeheMm = h, BruestungMm = 900, Fensterart = "Dreh-Kipp", Glastyp = "3-fach", GlasdickeMm = 44, UWert = 0.9m, GWert = 0.5m,
@@ -87,5 +88,33 @@ public static class Demodaten
         }
         await dienst.AlleSpeichernAsync(admin, alle);
         return projekt.Id;
+    }
+
+    /// <summary>Frei erfundene Preise, damit die Kostenseite etwas zeigt. Einige Bauteile bleiben absichtlich ohne Preis.</summary>
+    private static Task PreiseAsync(Raumbuchdienst dienst, Nutzer admin, int projekt)
+    {
+        const string hinweis = "Beispielpreis, frei erfunden";
+        var l = new List<Datensatz>();
+        void P(Preisart art, string? schluessel, string bezeichnung, string kg, decimal preis, Einheit einheit = Einheit.Stueck, Zaehlweise zaehl = Zaehlweise.JeRaumseite)
+        {
+            foreach (var p in new int?[] { null, projekt }) l.Add(new Preisposition { ProjektId = p, Bauteilart = art, Schluessel = schluessel, Bezeichnung = bezeichnung, Kostengruppe = kg, Einheitspreis = preis, Einheit = einheit, Zaehlweise = zaehl, Preisstand = new DateOnly(2026, 1, 1), Bemerkung = hinweis });
+        }
+        P(Preisart.Wand, "WA M 53", "Mauerwerk 24 cm", "341", 96, Einheit.M2, Zaehlweise.GeteiltesBauteil);
+        P(Preisart.Wand, "WA M 53", "Putz und Anstrich", "345", 31.5m, Einheit.M2);
+        P(Preisart.Wand, "WA T 33", "Ständerwand beplankt", "342", 74, Einheit.M2, Zaehlweise.GeteiltesBauteil);
+        P(Preisart.Wand, "WA T 33", "Spachteln und Anstrich", "345", 14.8m, Einheit.M2);
+        P(Preisart.Boden, "BA B 024", "Estrich und Teppich", "353", 78, Einheit.M2);
+        P(Preisart.Boden, "BA B 021", "Estrich und Belag", "353", 92, Einheit.M2);
+        P(Preisart.Boden, null, "Bodenaufbau allgemein", "353", 65, Einheit.M2);
+        P(Preisart.Decke, null, "Deckenbekleidung", "354", 48, Einheit.M2);
+        P(Preisart.Sockel, null, "Sockelleiste", "353", 11.2m, Einheit.M);
+        P(Preisart.Fenster, null, "Fenster Holz-Aluminium", "334", 780, Einheit.M2);
+        P(Preisart.Tuer, "Normal", "Türblatt mit Beschlag", "344", 420); P(Preisart.Tuer, "Normal", "Stahlzarge", "344", 260);
+        P(Preisart.Tuer, "Brandschutz", "Brandschutztür T 30 komplett", "344", 1450);
+        P(Preisart.Heizkoerper, null, "Heizkörper mit Ventil", "423", 520);
+        P(Preisart.Leuchte, "LED-Panel", "LED-Panel", "445", 185); P(Preisart.Leuchte, "Downlight", "Downlight", "445", 95);
+        P(Preisart.Elektroanschluss, null, "Anschlussdose mit Leitung", "444", 68); P(Preisart.Datenanschluss, null, "Datenanschluss", "457", 145); P(Preisart.Brandmelder, null, "Brandmelder", "456", 210);
+        P(Preisart.Sanitaerobjekt, null, "Sanitärobjekt mit Armatur", "412", 890); P(Preisart.Ausstattung, "Laborabzug", "Laborabzug", "474", 12500);
+        return dienst.AlleSpeichernAsync(admin, l);
     }
 }

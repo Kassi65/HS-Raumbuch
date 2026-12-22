@@ -166,7 +166,8 @@ public sealed class Liste
         new(typeof(Wartung), d => d.Raeume.SelectMany(r => r.Ausstattungen.Concat<IWartbar>(r.Waende.SelectMany(w => w.Heizkoerper)).Concat(r.Brandmelder).SelectMany(b => b.Wartungen).Select(w => new Zeile(w, r, null)))
             .Concat(d.Tueren.SelectMany(t => t.Wartungen).Select(w => new Zeile(w, null, null))), ["Bauteilart", "Bauteil", "Datum", "Beschreibung", "Firma", "Kosten"]),
         new(typeof(Bedarf), p => p.Bedarfe, [new("Raumtyp", () => Texte.T("Typ_Raumtyp"), (z, _) => ((Bedarf)z.Satz).Raumtyp?.Name), new("Gebaeude", () => Texte.T("Typ_Gebaeude"), (z, _) => ((Bedarf)z.Satz).Gebaeude?.Kurz)],
-            ["Raumtyp", "Gebaeude", "Anzahl", "SollFlaeche", "Bemerkung"])
+            ["Raumtyp", "Gebaeude", "Anzahl", "SollFlaeche", "Bemerkung"]),
+        new(typeof(Preisposition), p => p.Preise, [], ["Bauteilart", "Schluessel", "Bezeichnung", "Kostengruppe", "Einheitspreis", "Einheit", "Zaehlweise", "Preisstand"]) { Kostenliste = true }
     ];
 
     public static IEnumerable<Liste> Fuer(bool kosten) => Alle.Where(l => kosten || !l.Kostenliste);

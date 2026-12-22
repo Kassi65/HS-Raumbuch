@@ -675,4 +675,90 @@
   <data name="U_ErledigtMelden" xml:space="preserve"><value>Signaler comme effectué</value></data>
   <data name="U_ErledigtText" xml:space="preserve"><value>Une maintenance est enregistrée pour {0} éléments ; pour les points de puisage, la date de rinçage.</value></data>
   <data name="U_ErledigtFertig" xml:space="preserve"><value>{0} éléments signalés comme effectués.</value></data>
+  <data name="Typ_Preisposition" xml:space="preserve"><value>Prix</value></data>
+  <data name="Typen_Preisposition" xml:space="preserve"><value>Prix</value></data>
+  <data name="F_Bauteilart" xml:space="preserve"><value>Type d’élément</value></data>
+  <data name="F_Preisposition_Schluessel" xml:space="preserve"><value>S’applique à</value></data>
+  <data name="F_Kostengruppe" xml:space="preserve"><value>Groupe de coûts</value></data>
+  <data name="F_Einheit" xml:space="preserve"><value>Unité</value></data>
+  <data name="F_Einheitspreis" xml:space="preserve"><value>Prix unitaire HT</value></data>
+  <data name="F_Zaehlweise" xml:space="preserve"><value>Mode de comptage</value></data>
+  <data name="F_Preisstand" xml:space="preserve"><value>Date du prix</value></data>
+  <data name="F_Mehrwertsteuer" xml:space="preserve"><value>TVA</value></data>
+  <data name="F_Preisanpassung" xml:space="preserve"><value>Ajustement des prix</value></data>
+  <data name="F_Unvorhergesehenes" xml:space="preserve"><value>Imprévus</value></data>
+  <data name="F_Kostenkennwert" xml:space="preserve"><value>Ratio de coût HT</value></data>
+  <data name="F_Aussenwand" xml:space="preserve"><value>Mur extérieur</value></data>
+  <data name="G_Kosten" xml:space="preserve"><value>Coûts</value></data>
+  <data name="K_Kostengruppe" xml:space="preserve"><value>Groupes de coûts (DIN 276)</value></data>
+  <data name="E_Preisart_Wand" xml:space="preserve"><value>Mur</value></data>
+  <data name="E_Preisart_Boden" xml:space="preserve"><value>Sol</value></data>
+  <data name="E_Preisart_Decke" xml:space="preserve"><value>Plafond</value></data>
+  <data name="E_Preisart_Sockel" xml:space="preserve"><value>Plinthe</value></data>
+  <data name="E_Preisart_Fenster" xml:space="preserve"><value>Fenêtre</value></data>
+  <data name="E_Preisart_Tuer" xml:space="preserve"><value>Porte</value></data>
+  <data name="E_Preisart_Heizkoerper" xml:space="preserve"><value>Radiateur</value></data>
+  <data name="E_Preisart_Sanitaerobjekt" xml:space="preserve"><value>Appareil sanitaire</value></data>
+  <data name="E_Preisart_Medienanschluss" xml:space="preserve"><value>Raccord de fluide</value></data>
+  <data name="E_Preisart_Leuchte" xml:space="preserve"><value>Luminaire</value></data>
+  <data name="E_Preisart_Elektroanschluss" xml:space="preserve"><value>Raccordement électrique</value></data>
+  <data name="E_Preisart_Datenanschluss" xml:space="preserve"><value>Prise de données</value></data>
+  <data name="E_Preisart_Brandmelder" xml:space="preserve"><value>Détecteur d’incendie</value></data>
+  <data name="E_Preisart_Entwaesserung" xml:space="preserve"><value>Évacuation</value></data>
+  <data name="E_Preisart_Entnahmestelle" xml:space="preserve"><value>Point de puisage</value></data>
+  <data name="E_Preisart_Ausstattung" xml:space="preserve"><value>Équipement</value></data>
+  <data name="E_Preisart_ZuluftAuslass" xml:space="preserve"><value>Diffuseur de soufflage</value></data>
+  <data name="E_Preisart_AbluftAuslass" xml:space="preserve"><value>Bouche d’extraction</value></data>
+  <data name="E_Preisart_Raumflaeche" xml:space="preserve"><value>Surface du local (forfait)</value></data>
+  <data name="E_Einheit_M2" xml:space="preserve"><value>m²</value></data>
+  <data name="E_Einheit_M" xml:space="preserve"><value>m</value></data>
+  <data name="E_Einheit_Stueck" xml:space="preserve"><value>pièces</value></data>
+  <data name="E_Zaehlweise_JeRaumseite" xml:space="preserve"><value>par face (p. ex. enduit, peinture)</value></data>
+  <data name="E_Zaehlweise_GeteiltesBauteil" xml:space="preserve"><value>élément partagé (p. ex. âme du mur)</value></data>
+  <data name="E_Gliederung_Kostengruppe" xml:space="preserve"><value>Groupe de coûts</value></data>
+  <data name="E_Gliederung_Gebaeude" xml:space="preserve"><value>Bâtiment</value></data>
+  <data name="E_Gliederung_Geschoss" xml:space="preserve"><value>Étage</value></data>
+  <data name="E_Gliederung_Raum" xml:space="preserve"><value>Local</value></data>
+  <data name="E_Abgleichart_Neu" xml:space="preserve"><value>nouveau</value></data>
+  <data name="E_Abgleichart_Abweichend" xml:space="preserve"><value>différent</value></data>
+  <data name="E_Abgleichart_Unveraendert" xml:space="preserve"><value>inchangé</value></data>
+  <data name="Pruef_Einheit" xml:space="preserve"><value>Cette unité ne convient pas au type d’élément. Possibles : {0}</value></data>
+  <data name="Pruef_NurWand" xml:space="preserve"><value>Seuls les murs sont comptés comme élément partagé.</value></data>
+  <data name="Pruef_OhneSchluessel" xml:space="preserve"><value>Laissez ce champ vide pour ce type d’élément.</value></data>
+  <data name="A_Betrag" xml:space="preserve"><value>Montant</value></data>
+  <data name="A_Menge" xml:space="preserve"><value>Quantité</value></data>
+  <data name="A_Einzelkosten" xml:space="preserve"><value>Total des postes</value></data>
+  <data name="A_Netto" xml:space="preserve"><value>Total HT</value></data>
+  <data name="A_Brutto" xml:space="preserve"><value>Total TTC</value></data>
+  <data name="A_Kostenberechnung" xml:space="preserve"><value>Calcul des coûts</value></data>
+  <data name="A_Kostenrahmen" xml:space="preserve"><value>Cadre des coûts</value></data>
+  <data name="A_KostenrahmenSumme" xml:space="preserve"><value>Cadre des coûts – total</value></data>
+  <data name="A_KostenJe" xml:space="preserve"><value>Coûts par</value></data>
+  <data name="A_Einzelmengen" xml:space="preserve"><value>Quantités détaillées</value></data>
+  <data name="A_OhnePreis" xml:space="preserve"><value>Éléments sans prix</value></data>
+  <data name="A_OhneMenge" xml:space="preserve"><value>Prix sans quantité</value></data>
+  <data name="A_OhneRaum" xml:space="preserve"><value>sans local</value></data>
+  <data name="A_AnzahlBauteile" xml:space="preserve"><value>Occurrences</value></data>
+  <data name="U_KostenHinweis" xml:space="preserve"><value>structuré selon DIN 276, prix unitaires HT</value></data>
+  <data name="U_KostenberechnungText" xml:space="preserve"><value>Quantités du livre des locaux × prix unitaires du projet</value></data>
+  <data name="U_KostenrahmenText" xml:space="preserve"><value>Le cadre des coûts est une première estimation à partir des besoins et des ratios des types de local. C’est une approche distincte, qui ne s’ajoute pas au calcul des coûts.</value></data>
+  <data name="U_KennwertFehlt" xml:space="preserve"><value>{0} lignes n’ont pas de ratio de coût ou de surface visée. Elles ne sont pas comprises dans le total.</value></data>
+  <data name="U_KeinePreise" xml:space="preserve"><value>Ce projet n’a pas encore de prix. Reprenez la liste centrale des prix ou créez vos propres prix.</value></data>
+  <data name="U_KostenUnvollstaendig" xml:space="preserve"><value>Le total est incomplet : {0} éléments sans prix, {1} sans quantité.</value></data>
+  <data name="U_FehlendeAngaben" xml:space="preserve"><value>Données manquantes</value></data>
+  <data name="U_Gliederung" xml:space="preserve"><value>Structure</value></data>
+  <data name="U_OhnePreisText" xml:space="preserve"><value>non compris dans le total</value></data>
+  <data name="U_OhneMengeText" xml:space="preserve"><value>compléter les dimensions du local</value></data>
+  <data name="U_AllesBepreist" xml:space="preserve"><value>Tous les éléments ont un prix.</value></data>
+  <data name="U_PreisAnlegen" xml:space="preserve"><value>Créer un prix</value></data>
+  <data name="U_PreisText" xml:space="preserve"><value>Laisser « S’applique à » vide signifie : tous les éléments de ce type sans poste propre. Plusieurs postes par élément sont possibles, p. ex. vantail et huisserie. Pour les murs, indiquez le groupe 340 ; pour les murs extérieurs, le programme les affecte au groupe 330. Ne chiffrez l’âme du plancher que sous sol ou sous plafond, sinon elle compte deux fois.</value></data>
+  <data name="U_ZentralePreise" xml:space="preserve"><value>Prix centraux</value></data>
+  <data name="U_ZentralePreiseText" xml:space="preserve"><value>Modèle pour tous les projets. Chaque projet travaille avec sa propre copie ; les modifications faites ici n’y prennent effet qu’après une nouvelle reprise.</value></data>
+  <data name="U_ZentraleUebernehmen" xml:space="preserve"><value>Reprendre les prix centraux</value></data>
+  <data name="U_InZentraleUebernehmen" xml:space="preserve"><value>Reprendre dans la liste centrale</value></data>
+  <data name="U_PreisabgleichText" xml:space="preserve"><value>{0} nouveaux, {1} différents, {2} inchangés. Les prix différents ne sont remplacés que si vous les sélectionnez.</value></data>
+  <data name="U_Auswahl" xml:space="preserve"><value>Sélection</value></data>
+  <data name="U_PreiseUebernehmen" xml:space="preserve"><value>Reprendre {0} prix</value></data>
+  <data name="U_PreiseUebernommen" xml:space="preserve"><value>{0} prix repris.</value></data>
+  <data name="U_WeitereZeilen" xml:space="preserve"><value>… {0} lignes supplémentaires, complètes dans l’export Excel</value></data>
 </root>

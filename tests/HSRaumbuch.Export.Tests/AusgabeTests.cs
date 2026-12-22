@@ -32,7 +32,7 @@ public sealed class Bestand : IAsyncLifetime
         Dienst = new(f, new()); Projekt = await Demodaten.AnlegenAsync(Dienst, Admin);
     }
     public Task DisposeAsync() { SqliteConnection.ClearAllPools(); Directory.Delete(_ordner, true); return Task.CompletedTask; }
-    public async Task<Projektdaten> Daten() => new(await Dienst.ProjektAsync(Admin, Projekt), await Dienst.RaeumeAsync(Admin, Projekt), await Dienst.TuerenAsync(Admin, Projekt), new(await Dienst.KatalogAsync()));
+    public async Task<Projektdaten> Daten(bool kosten = true) => new(await Dienst.ProjektAsync(Admin, Projekt), await Dienst.RaeumeAsync(Admin, Projekt), await Dienst.TuerenAsync(Admin, Projekt), new(await Dienst.KatalogAsync()), kosten);
 }
 
 public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
@@ -92,6 +92,44 @@ public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
     }
 
     [Fact]
+    public async Task Kosten_ExcelStimmtMitBerechnungUeberein_OhneRechtFehltAlles()
+    {
+        Sprache("de"); var d = await b.Daten(); var k = Kostenrechnung.Berechnen(d);
+        Assert.True(k.Summe.Einzelkosten > 10000); Assert.NotEmpty(k.OhnePreis);
+        var x = Excel.Auswertungen(d, Kostenrechnung.Auswertungen(d, true)); Ablegen("kosten-de.xlsx", x);
+        using (var wb = new XLWorkbook(new MemoryStream(x)))
+        {
+            decimal Wert(string blatt, string zeile) => wb.Worksheets.Single(w => w.Name == blatt).RowsUsed().First(r => r.Cell(1).GetString() == zeile).Cell(2).GetValue<decimal>();
+            Assert.Equal(k.Summe.Brutto, Math.Round(Wert(Texte.T("A_Kostenberechnung"), Texte.T("A_Brutto")), 2));
+            var m = wb.Worksheets.Single(w => w.Name == Texte.T("A_Einzelmengen"));
+            Assert.Equal(k.Summe.Einzelkosten, m.Column(10).CellsUsed().Where(c => c.DataType == XLDataType.Number).Sum(c => Math.Round(c.GetValue<decimal>(), 2)));
+        }
+        Assert.Contains("Einheitspreis", Textausgabe.Json(d) is var j ? Encoding.UTF8.GetString(j) : "");
+        var ohne = await b.Daten(false);
+        var json = Encoding.UTF8.GetString(Textausgabe.Json(ohne));
+        foreach (var wort in new[] { "Einheitspreis", "Kostenkennwert", "Unvorhergesehenes", "Beispielpreis" }) Assert.DoesNotContain(wort, json);
+        using var v = new XLWorkbook(new MemoryStream(Excel.Vorlage(ohne, false)));
+        Assert.DoesNotContain(v.Worksheets, w => w.Cell(1, 1).GetString() == "#Preisposition");
+    }
+
+    [Fact]
+    public async Task Preise_LassenSichMitExcelPflegen()
+    {
+        Sprache("de"); var d = await b.Daten();
+        using var wb = new XLWorkbook(new MemoryStream(Excel.Vorlage(d, leer: false)));
+        var p = wb.Worksheets.Single(w => w.Cell(1, 1).GetString() == "#Preisposition");
+        int Sp(string n) => p.Row(1).CellsUsed().Single(c => c.GetString() == n).Address.ColumnNumber;
+        var z = p.Column(Sp("Bezeichnung")).CellsUsed().First(c => c.GetString() == "Sockelleiste").Address.RowNumber; p.Cell(z, Sp("Einheitspreis")).SetValue(13.75);
+        var neu = p.LastRowUsed()!.RowNumber() + 1;
+        foreach (var (s, w) in new (string, XLCellValue)[] { ("Bauteilart", "Leuchte"), ("Bezeichnung", "Montage"), ("Kostengruppe", "445"), ("Einheit", "Stück"), ("Einheitspreis", 20) }) p.Cell(neu, Sp(s)).SetValue(w);
+        foreach (var (s, w) in new (string, XLCellValue)[] { ("Bauteilart", "Leuchte"), ("Bezeichnung", "Falsch"), ("Kostengruppe", "445"), ("Einheit", "m²"), ("Einheitspreis", 20) }) p.Cell(neu + 1, Sp(s)).SetValue(w);
+        using var ms = new MemoryStream(); wb.SaveAs(ms); ms.Position = 0;
+        var e = Import.Lesen(ms, d, Raumbuchdienst.Klon).Where(x => x.Art != Importart.Unveraendert).ToList();
+        Assert.Equal([Importart.Geaendert, Importart.Neu, Importart.Fehler], e.Select(x => x.Art));
+        Assert.Equal(13.75m, ((Preisposition)e[0].Satz!).Einheitspreis); Assert.Equal(b.Projekt, ((Preisposition)e[1].Satz!).ProjektId);
+    }
+
+    [Fact]
     public async Task KeineExcelDatei_WirdAbgelehnt()
     {
         var d = await b.Daten();
@@ -112,6 +150,7 @@ public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
         Ablegen($"raumblatt-{sprache}.pdf", Pdf.Raumblatt(d)); Ablegen($"massen-{sprache}.pdf", Pdf.Auswertungen(d, "Massen", Massenauszug.Von(d))); Ablegen($"sicherheit-{sprache}.pdf", Pdf.Sicherheit(d));
         Ablegen($"raumliste-{sprache}.pdf", Pdf.Liste(d, Liste.Von("Raum"), new()));
         Ablegen($"merkmale-{sprache}.xlsx", Excel.Merkmalliste(d)); Ablegen($"massen-{sprache}.xlsx", Excel.Auswertungen(d, Massenauszug.Von(d)));
+        Ablegen($"kosten-{sprache}.pdf", Pdf.Auswertungen(d, Texte.T("U_Kosten"), Kostenrechnung.Auswertungen(d, false)));
         Ablegen($"bedarf-{sprache}.pdf", Pdf.Auswertungen(d, Texte.T("U_Bedarf"), Bedarfsrechnung.Auswertungen(d.Projekt)));
     }
 

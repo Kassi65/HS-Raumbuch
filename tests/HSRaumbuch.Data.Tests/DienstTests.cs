@@ -125,6 +125,33 @@ public sealed class DienstTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Preise_NurMitKostenrecht_ZentraleListeNurVerwaltungDesProgramms()
+    {
+        Preisposition P(int? projekt) => new() { ProjektId = projekt, Bauteilart = Preisart.Leuchte, Schluessel = "Downlight", Bezeichnung = "Test", Kostengruppe = "445", Einheit = Einheit.Stueck, Einheitspreis = 12.5m };
+        await _dienst.RolleSetzenAsync(_admin, "h", _projekt, Rolle.Planung, Fachbereich.Alle);
+        var p = await _dienst.ProjektAsync(_hls, _projekt);
+        Assert.Empty(p.Preise); Assert.Null(p.Unvorhergesehenes); Assert.Null(p.Mehrwertsteuer); Assert.All(p.Raumtypen, t => Assert.Null(t.Kostenkennwert));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_hls, P(_projekt)));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.ZentralpreiseAsync(_hls, _projekt));
+        var vorhanden = (await _dienst.ProjektAsync(_admin, _projekt)).Preise[0];
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.LoeschenAsync(_hls, typeof(Preisposition), vorhanden.Id, vorhanden.Version));
+        Assert.DoesNotContain(await _dienst.ProtokollAsync(_hls, _projekt, null), x => x.Art == nameof(Preisposition));
+
+        await _dienst.RolleSetzenAsync(_admin, "h", _projekt, Rolle.Planung, Fachbereich.HLS, kosten: true);
+        await _dienst.SpeichernAsync(_hls, P(_projekt));
+        Assert.Contains((await _dienst.ProjektAsync(_hls, _projekt)).Preise, x => x.Bezeichnung == "Test");
+        Assert.NotEmpty(await _dienst.ZentralpreiseAsync(_hls, _projekt));                               // lesen zum Übernehmen
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_hls, P(null)));     // ändern nicht
+        var zentral = (await _dienst.ZentralpreiseAsync(_admin))[0];
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.LoeschenAsync(_hls, typeof(Preisposition), zentral.Id, zentral.Version));
+        await _dienst.SpeichernAsync(_admin, P(null));
+
+        await _dienst.RolleSetzenAsync(_admin, "l", _projekt, Rolle.Lesen, Fachbereich.Alle, kosten: true);
+        Assert.NotEmpty((await _dienst.ProjektAsync(_leser, _projekt)).Preise);
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_leser, P(_projekt)));
+    }
+
+    [Fact]
     public async Task Bedarf_IstEindeutigUndErzeugtRaeumeGanzOderGarNicht()
     {
         var p = await _dienst.ProjektAsync(_admin, _projekt); var t = p.Raumtypen.Single(x => x.Name == "Büro Standard"); var g = p.Gebaeude[0]; var eg = g.Geschosse.Single(x => x.Kurz == "EG");

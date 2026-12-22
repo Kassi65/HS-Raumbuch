@@ -26,6 +26,7 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
     public DbSet<Bereich> Bereiche => Set<Bereich>();
     public DbSet<Raumtyp> Raumtypen => Set<Raumtyp>();
     public DbSet<Bedarf> Bedarfe => Set<Bedarf>();
+    public DbSet<Preisposition> Preise => Set<Preisposition>();
     public DbSet<Raum> Raeume => Set<Raum>();
     public DbSet<Wand> Waende => Set<Wand>();
     public DbSet<Fenster> Fenster => Set<Fenster>();
@@ -68,6 +69,7 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
             e.HasOne(x => x.Bereich).WithMany().HasForeignKey(x => x.BereichId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Raumtyp).WithMany().HasForeignKey(x => x.RaumtypId).OnDelete(DeleteBehavior.SetNull);
         });
+        m.Entity<Preisposition>().HasOne(x => x.Projekt).WithMany(x => x.Preise).HasForeignKey(x => x.ProjektId).OnDelete(DeleteBehavior.Cascade);
         m.Entity<Bedarf>(e =>
         {
             e.HasOne(x => x.Raumtyp).WithMany().HasForeignKey(x => x.RaumtypId).OnDelete(DeleteBehavior.Cascade);

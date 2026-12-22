@@ -63,6 +63,7 @@ public sealed class UpdateTests : IDisposable
         Assert.Equal([("zweite", (string?)"Muster", (decimal?)null, 0), ("erste", null, 99.5m, 3)], a.Wartungen.Select(w => (w.Beschreibung, w.Firma, w.Kosten, w.Version)));
         await dienst.LoeschenAsync(anna, typeof(Ausstattung), 7, a.Version);
         await using (var db = Neu()) Assert.Equal(0, await db.Set<Wartung>().CountAsync());
+        Assert.Equal(19, (await dienst.ProjektAsync(anna, 1)).Mehrwertsteuer);
     }
 
     private sealed class Fabrik(Func<RaumbuchKontext> neu) : IDbContextFactory<RaumbuchKontext> { public RaumbuchKontext CreateDbContext() => neu(); }

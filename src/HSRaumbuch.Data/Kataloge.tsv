@@ -263,6 +263,63 @@ Entnahmestelle	Auslaufventil	Auslaufventil	Draw-off tap	Grifo de servicio	Robine
 Entnahmestelle	Trinkwasserspender	Trinkwasserspender	Drinking fountain	Fuente de agua potable	Fontaine à eau
 Entnahmestelle	Notdusche	Notdusche	Safety shower	Ducha de emergencia	Douche de sécurité
 Entnahmestelle	Laborarmatur	Laborarmatur	Laboratory tap	Grifo de laboratorio	Robinet de laboratoire
+Kostengruppe	300	300 Bauwerk – Baukonstruktionen	300 Structure – construction works	300 Obra – elementos constructivos	300 Ouvrage – constructions
+Kostengruppe	310	310 Baugrube, Erdbau	310 Excavation, earthworks	310 Excavación y movimiento de tierras	310 Fouilles, terrassement
+Kostengruppe	320	320 Gründung, Unterbau	320 Foundations, substructure	320 Cimentación, subestructura	320 Fondations, infrastructure
+Kostengruppe	322	322 Bodenplatten, Flachgründungen	322 Ground slabs, shallow foundations	322 Soleras, cimentaciones superficiales	322 Dallages, fondations superficielles
+Kostengruppe	324	324 Bodenbeläge auf Bodenplatten	324 Floor finishes on ground slabs	324 Pavimentos sobre solera	324 Revêtements sur dallage
+Kostengruppe	330	330 Außenwände	330 External walls	330 Muros exteriores	330 Murs extérieurs
+Kostengruppe	331	331 Tragende Außenwände	331 Load-bearing external walls	331 Muros exteriores portantes	331 Murs extérieurs porteurs
+Kostengruppe	332	332 Nichttragende Außenwände	332 Non-load-bearing external walls	332 Muros exteriores no portantes	332 Murs extérieurs non porteurs
+Kostengruppe	334	334 Außenfenster und -türen	334 External windows and doors	334 Ventanas y puertas exteriores	334 Fenêtres et portes extérieures
+Kostengruppe	335	335 Außenwandbekleidungen außen	335 External wall finishes, outside	335 Revestimientos exteriores de fachada	335 Revêtements extérieurs de façade
+Kostengruppe	336	336 Außenwandbekleidungen innen	336 External wall finishes, inside	336 Revestimientos interiores de fachada	336 Revêtements intérieurs de façade
+Kostengruppe	338	338 Sonnenschutz	338 Solar shading	338 Protección solar	338 Protection solaire
+Kostengruppe	339	339 Außenwände, Sonstiges	339 External walls, other	339 Muros exteriores, otros	339 Murs extérieurs, divers
+Kostengruppe	340	340 Innenwände	340 Internal walls	340 Muros interiores	340 Murs intérieurs
+Kostengruppe	341	341 Tragende Innenwände	341 Load-bearing internal walls	341 Muros interiores portantes	341 Murs intérieurs porteurs
+Kostengruppe	342	342 Nichttragende Innenwände	342 Non-load-bearing internal walls	342 Tabiques interiores	342 Cloisons intérieures
+Kostengruppe	344	344 Innenfenster und -türen	344 Internal windows and doors	344 Ventanas y puertas interiores	344 Fenêtres et portes intérieures
+Kostengruppe	345	345 Innenwandbekleidungen	345 Internal wall finishes	345 Revestimientos de muros interiores	345 Revêtements de murs intérieurs
+Kostengruppe	349	349 Innenwände, Sonstiges	349 Internal walls, other	349 Muros interiores, otros	349 Murs intérieurs, divers
+Kostengruppe	350	350 Decken	350 Floors and ceilings	350 Forjados	350 Planchers
+Kostengruppe	351	351 Deckenkonstruktionen	351 Floor structures	351 Estructuras de forjado	351 Structures de plancher
+Kostengruppe	353	353 Deckenbeläge	353 Floor finishes	353 Pavimentos sobre forjado	353 Revêtements de sol
+Kostengruppe	354	354 Deckenbekleidungen	354 Ceiling finishes	354 Revestimientos de techo	354 Revêtements de plafond
+Kostengruppe	360	360 Dächer	360 Roofs	360 Cubiertas	360 Toitures
+Kostengruppe	370	370 Infrastrukturanlagen	370 Infrastructure works	370 Infraestructuras	370 Infrastructures
+Kostengruppe	380	380 Baukonstruktive Einbauten	380 Built-in construction elements	380 Elementos constructivos empotrados	380 Éléments de construction intégrés
+Kostengruppe	390	390 Sonstige Maßnahmen für Baukonstruktionen	390 Other construction measures	390 Otras medidas constructivas	390 Autres mesures de construction
+Kostengruppe	400	400 Bauwerk – Technische Anlagen	400 Structure – building services	400 Obra – instalaciones técnicas	400 Ouvrage – installations techniques
+Kostengruppe	410	410 Abwasser, Wasser, Gas	410 Drainage, water, gas	410 Saneamiento, agua, gas	410 Eaux usées, eau, gaz
+Kostengruppe	411	411 Abwasseranlagen	411 Drainage systems	411 Instalaciones de saneamiento	411 Installations d’eaux usées
+Kostengruppe	412	412 Wasseranlagen	412 Water systems	412 Instalaciones de agua	412 Installations d’eau
+Kostengruppe	420	420 Wärmeversorgung	420 Heating	420 Calefacción	420 Chauffage
+Kostengruppe	421	421 Wärmeerzeugung	421 Heat generation	421 Generación de calor	421 Production de chaleur
+Kostengruppe	422	422 Wärmeverteilnetze	422 Heat distribution	422 Redes de distribución de calor	422 Réseaux de distribution de chaleur
+Kostengruppe	423	423 Raumheizflächen	423 Room heating surfaces	423 Superficies de calefacción	423 Émetteurs de chaleur
+Kostengruppe	430	430 Raumlufttechnik	430 Ventilation and air conditioning	430 Ventilación y climatización	430 Ventilation et climatisation
+Kostengruppe	431	431 Lüftungsanlagen	431 Ventilation systems	431 Instalaciones de ventilación	431 Installations de ventilation
+Kostengruppe	434	434 Kälteanlagen	434 Refrigeration systems	434 Instalaciones de refrigeración	434 Installations frigorifiques
+Kostengruppe	440	440 Elektrische Anlagen	440 Electrical systems	440 Instalaciones eléctricas	440 Installations électriques
+Kostengruppe	443	443 Niederspannungsschaltanlagen	443 Low-voltage switchgear	443 Cuadros de baja tensión	443 Tableaux basse tension
+Kostengruppe	444	444 Niederspannungsinstallation	444 Low-voltage installation	444 Instalación de baja tensión	444 Installation basse tension
+Kostengruppe	445	445 Beleuchtungsanlagen	445 Lighting systems	445 Iluminación	445 Éclairage
+Kostengruppe	450	450 Kommunikation, Sicherheit, IT	450 Communication, security, IT	450 Comunicación, seguridad, informática	450 Communication, sécurité, informatique
+Kostengruppe	456	456 Gefahrenmelde- und Alarmanlagen	456 Hazard detection and alarm systems	456 Detección de peligros y alarmas	456 Détection des dangers et alarme
+Kostengruppe	457	457 Datennetze	457 Data networks	457 Redes de datos	457 Réseaux de données
+Kostengruppe	460	460 Förderanlagen	460 Conveying systems	460 Aparatos elevadores	460 Appareils de levage
+Kostengruppe	470	470 Nutzungsspezifische Anlagen	470 Use-specific systems	470 Instalaciones específicas de uso	470 Installations spécifiques à l’usage
+Kostengruppe	473	473 Medienversorgung	473 Media supply	473 Suministro de fluidos	473 Alimentation en fluides
+Kostengruppe	474	474 Medizin- und Labortechnik	474 Medical and laboratory equipment	474 Equipamiento médico y de laboratorio	474 Équipements médicaux et de laboratoire
+Kostengruppe	480	480 Gebäudeautomation	480 Building automation	480 Automatización de edificios	480 Gestion technique du bâtiment
+Kostengruppe	490	490 Sonstige Maßnahmen für technische Anlagen	490 Other building services measures	490 Otras medidas de instalaciones	490 Autres mesures d’installations
+Kostengruppe	600	600 Ausstattung und Kunstwerke	600 Furnishings and artworks	600 Equipamiento y obras de arte	600 Équipements et œuvres d’art
+Kostengruppe	610	610 Allgemeine Ausstattung	610 General furnishings	610 Equipamiento general	610 Équipement général
+Kostengruppe	620	620 Besondere Ausstattung	620 Special furnishings	620 Equipamiento especial	620 Équipement particulier
+Kostengruppe	630	630 Informationstechnische Ausstattung	630 IT equipment	630 Equipamiento informático	630 Équipement informatique
+Kostengruppe	640	640 Künstlerische Ausstattung	640 Artistic features	640 Equipamiento artístico	640 Équipement artistique
+Kostengruppe	690	690 Sonstige Ausstattung	690 Other furnishings	690 Otro equipamiento	690 Autres équipements
 _WandKern	B	Beton	Concrete	Hormigón	Béton
 _WandKern	M	Mauerwerk	Masonry	Mampostería	Maçonnerie
 _WandKern	T	Metallständerwerk	Metal studs	Entramado metálico	Ossature métallique

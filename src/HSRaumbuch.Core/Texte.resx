@@ -675,4 +675,90 @@
   <data name="U_ErledigtMelden" xml:space="preserve"><value>Report as done</value></data>
   <data name="U_ErledigtText" xml:space="preserve"><value>A maintenance record is added for {0} components; for water outlets, the flushing date is set.</value></data>
   <data name="U_ErledigtFertig" xml:space="preserve"><value>{0} components reported as done.</value></data>
+  <data name="Typ_Preisposition" xml:space="preserve"><value>Price</value></data>
+  <data name="Typen_Preisposition" xml:space="preserve"><value>Prices</value></data>
+  <data name="F_Bauteilart" xml:space="preserve"><value>Component type</value></data>
+  <data name="F_Preisposition_Schluessel" xml:space="preserve"><value>Applies to</value></data>
+  <data name="F_Kostengruppe" xml:space="preserve"><value>Cost group</value></data>
+  <data name="F_Einheit" xml:space="preserve"><value>Unit</value></data>
+  <data name="F_Einheitspreis" xml:space="preserve"><value>Unit price, net</value></data>
+  <data name="F_Zaehlweise" xml:space="preserve"><value>Counting method</value></data>
+  <data name="F_Preisstand" xml:space="preserve"><value>Price date</value></data>
+  <data name="F_Mehrwertsteuer" xml:space="preserve"><value>VAT</value></data>
+  <data name="F_Preisanpassung" xml:space="preserve"><value>Price adjustment</value></data>
+  <data name="F_Unvorhergesehenes" xml:space="preserve"><value>Contingency</value></data>
+  <data name="F_Kostenkennwert" xml:space="preserve"><value>Cost benchmark, net</value></data>
+  <data name="F_Aussenwand" xml:space="preserve"><value>External wall</value></data>
+  <data name="G_Kosten" xml:space="preserve"><value>Costs</value></data>
+  <data name="K_Kostengruppe" xml:space="preserve"><value>Cost groups (DIN 276)</value></data>
+  <data name="E_Preisart_Wand" xml:space="preserve"><value>Wall</value></data>
+  <data name="E_Preisart_Boden" xml:space="preserve"><value>Floor</value></data>
+  <data name="E_Preisart_Decke" xml:space="preserve"><value>Ceiling</value></data>
+  <data name="E_Preisart_Sockel" xml:space="preserve"><value>Skirting</value></data>
+  <data name="E_Preisart_Fenster" xml:space="preserve"><value>Window</value></data>
+  <data name="E_Preisart_Tuer" xml:space="preserve"><value>Door</value></data>
+  <data name="E_Preisart_Heizkoerper" xml:space="preserve"><value>Radiator</value></data>
+  <data name="E_Preisart_Sanitaerobjekt" xml:space="preserve"><value>Sanitary fixture</value></data>
+  <data name="E_Preisart_Medienanschluss" xml:space="preserve"><value>Media connection</value></data>
+  <data name="E_Preisart_Leuchte" xml:space="preserve"><value>Luminaire</value></data>
+  <data name="E_Preisart_Elektroanschluss" xml:space="preserve"><value>Electrical connection</value></data>
+  <data name="E_Preisart_Datenanschluss" xml:space="preserve"><value>Data connection</value></data>
+  <data name="E_Preisart_Brandmelder" xml:space="preserve"><value>Fire detector</value></data>
+  <data name="E_Preisart_Entwaesserung" xml:space="preserve"><value>Drainage</value></data>
+  <data name="E_Preisart_Entnahmestelle" xml:space="preserve"><value>Water outlet</value></data>
+  <data name="E_Preisart_Ausstattung" xml:space="preserve"><value>Equipment</value></data>
+  <data name="E_Preisart_ZuluftAuslass" xml:space="preserve"><value>Supply air outlet</value></data>
+  <data name="E_Preisart_AbluftAuslass" xml:space="preserve"><value>Exhaust air outlet</value></data>
+  <data name="E_Preisart_Raumflaeche" xml:space="preserve"><value>Room area (flat rate)</value></data>
+  <data name="E_Einheit_M2" xml:space="preserve"><value>m²</value></data>
+  <data name="E_Einheit_M" xml:space="preserve"><value>m</value></data>
+  <data name="E_Einheit_Stueck" xml:space="preserve"><value>pcs</value></data>
+  <data name="E_Zaehlweise_JeRaumseite" xml:space="preserve"><value>per room side (e.g. plaster, paint)</value></data>
+  <data name="E_Zaehlweise_GeteiltesBauteil" xml:space="preserve"><value>shared component (e.g. wall core)</value></data>
+  <data name="E_Gliederung_Kostengruppe" xml:space="preserve"><value>Cost group</value></data>
+  <data name="E_Gliederung_Gebaeude" xml:space="preserve"><value>Building</value></data>
+  <data name="E_Gliederung_Geschoss" xml:space="preserve"><value>Floor</value></data>
+  <data name="E_Gliederung_Raum" xml:space="preserve"><value>Room</value></data>
+  <data name="E_Abgleichart_Neu" xml:space="preserve"><value>new</value></data>
+  <data name="E_Abgleichart_Abweichend" xml:space="preserve"><value>different</value></data>
+  <data name="E_Abgleichart_Unveraendert" xml:space="preserve"><value>unchanged</value></data>
+  <data name="Pruef_Einheit" xml:space="preserve"><value>This unit does not fit the component type. Possible: {0}</value></data>
+  <data name="Pruef_NurWand" xml:space="preserve"><value>Only walls count as shared components.</value></data>
+  <data name="Pruef_OhneSchluessel" xml:space="preserve"><value>Leave this field empty for this component type.</value></data>
+  <data name="A_Betrag" xml:space="preserve"><value>Amount</value></data>
+  <data name="A_Menge" xml:space="preserve"><value>Quantity</value></data>
+  <data name="A_Einzelkosten" xml:space="preserve"><value>Total of items</value></data>
+  <data name="A_Netto" xml:space="preserve"><value>Total net</value></data>
+  <data name="A_Brutto" xml:space="preserve"><value>Total gross</value></data>
+  <data name="A_Kostenberechnung" xml:space="preserve"><value>Cost calculation</value></data>
+  <data name="A_Kostenrahmen" xml:space="preserve"><value>Cost framework</value></data>
+  <data name="A_KostenrahmenSumme" xml:space="preserve"><value>Cost framework – total</value></data>
+  <data name="A_KostenJe" xml:space="preserve"><value>Costs per</value></data>
+  <data name="A_Einzelmengen" xml:space="preserve"><value>Individual quantities</value></data>
+  <data name="A_OhnePreis" xml:space="preserve"><value>Components without price</value></data>
+  <data name="A_OhneMenge" xml:space="preserve"><value>Prices without quantity</value></data>
+  <data name="A_OhneRaum" xml:space="preserve"><value>without room</value></data>
+  <data name="A_AnzahlBauteile" xml:space="preserve"><value>Occurrences</value></data>
+  <data name="U_KostenHinweis" xml:space="preserve"><value>structured according to DIN 276, all unit prices net</value></data>
+  <data name="U_KostenberechnungText" xml:space="preserve"><value>Quantities from the room book × unit prices of the project</value></data>
+  <data name="U_KostenrahmenText" xml:space="preserve"><value>The cost framework is an early estimate from requirements and room type benchmarks. It is a separate view and is not added to the cost calculation.</value></data>
+  <data name="U_KennwertFehlt" xml:space="preserve"><value>{0} rows lack the cost benchmark or the target area. They are not included in the total.</value></data>
+  <data name="U_KeinePreise" xml:space="preserve"><value>This project has no prices yet. Copy the central price list or create your own prices.</value></data>
+  <data name="U_KostenUnvollstaendig" xml:space="preserve"><value>The total is incomplete: {0} components without price, {1} without quantity.</value></data>
+  <data name="U_FehlendeAngaben" xml:space="preserve"><value>Missing information</value></data>
+  <data name="U_Gliederung" xml:space="preserve"><value>Structure</value></data>
+  <data name="U_OhnePreisText" xml:space="preserve"><value>not included in the total</value></data>
+  <data name="U_OhneMengeText" xml:space="preserve"><value>add dimensions in the room</value></data>
+  <data name="U_AllesBepreist" xml:space="preserve"><value>All components have a price.</value></data>
+  <data name="U_PreisAnlegen" xml:space="preserve"><value>Create price</value></data>
+  <data name="U_PreisText" xml:space="preserve"><value>Leaving “Applies to” empty means: all components of this type without their own item. Several items per component are possible, such as door leaf and frame. For walls, enter group 340; for external walls the program assigns them to group 330. Price the slab core under either floor or ceiling, otherwise it is counted twice.</value></data>
+  <data name="U_ZentralePreise" xml:space="preserve"><value>Central prices</value></data>
+  <data name="U_ZentralePreiseText" xml:space="preserve"><value>Template for all projects. Projects work with their own copy; changes here only take effect there after copying again.</value></data>
+  <data name="U_ZentraleUebernehmen" xml:space="preserve"><value>Copy central prices</value></data>
+  <data name="U_InZentraleUebernehmen" xml:space="preserve"><value>Copy to central list</value></data>
+  <data name="U_PreisabgleichText" xml:space="preserve"><value>{0} new, {1} different, {2} unchanged. Different prices are only overwritten if you select them.</value></data>
+  <data name="U_Auswahl" xml:space="preserve"><value>Selection</value></data>
+  <data name="U_PreiseUebernehmen" xml:space="preserve"><value>Copy {0} prices</value></data>
+  <data name="U_PreiseUebernommen" xml:space="preserve"><value>{0} prices copied.</value></data>
+  <data name="U_WeitereZeilen" xml:space="preserve"><value>… {0} more rows, complete in the Excel export</value></data>
 </root>
