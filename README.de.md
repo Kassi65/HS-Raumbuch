@@ -1,0 +1,52 @@
+[English](README.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md)
+
+# HS-Raumbuch
+
+Raumdaten für Planung und Betrieb: ein zentrales Raumbuch für das ganze Team, bedient im Browser.
+
+<p>
+  <img src="docs/screenshot-de-hell.png" alt="Raum mit Fachreitern in heller Darstellung" width="49%">
+  <img src="docs/screenshot-de-dunkel.png" alt="Raumliste in dunkler Darstellung" width="49%">
+</p>
+
+## Funktionen
+
+- Projekt → Gebäude → Geschoss → Bereich → Raum, mit Wänden, Fenstern, Türen, HLS, ELT/IT, Schutz und Hygiene sowie Ausstattung
+- Mehrere arbeiten gleichzeitig. Ändern zwei denselben Datensatz, zeigt ein Dialog beide Fassungen; nichts wird still überschrieben
+- Konten mit Rollen je Projekt: Lesen, Planung (je Fachbereich), Verwaltung. Der Verlauf hält jede Änderung fest
+- Volumen, Wandflächen, Sockelleisten und Luftwechsel werden immer berechnet, nie doppelt gespeichert
+- Raumtypen mit Anforderungen und Soll-Ist-Vergleich
+- Fachlisten mit Filter, Sortierung, gespeicherten Ansichten und Sammeländerung
+- Ausgabe nach Excel, PDF, CSV, JSON und IFC 4 (Räume mit Merkmalen und Mengen, ohne 3D-Geometrie)
+- Import aus einer Excel-Vorlage mit Vorschau sowie von Heizkörperdaten nach VDI 3805 Blatt 6
+- Oberfläche und Installationsprogramm in Deutsch, Englisch, Spanisch und Französisch; helle, dunkle und Kontrastdarstellung; vollständig per Tastatur bedienbar
+- Die Daten bleiben auf dem eigenen Server in einer SQLite-Datenbank, mit täglicher Sicherung
+
+Die Gliederung der Ausgabe ist an VDI 6070 *orientiert*. Eine Übereinstimmung mit der Richtlinie ist nicht geprüft und wird nicht zugesagt.
+
+## Installation
+
+Voraussetzung: Windows 10/11 oder Windows Server ab 2019 (64 Bit) auf **einem** Rechner im Netz. Die übrigen Arbeitsplätze brauchen nur einen aktuellen Browser.
+
+| Datei | Beschreibung |
+|---|---|
+| `HS-Raumbuch_Setup.exe` | Installationsprogramm (empfohlen). Richtet einen Windows-Dienst und auf Wunsch die Firewallregel ein. Braucht Administratorrechte. |
+| `HS-Raumbuch.zip` | Portable Version zum Ausprobieren: entpacken und `HS-Raumbuch.exe /data:C:\Ordner /demo` starten. Dabei entsteht ein Beispielprojekt; das Passwort steht im Fenster. |
+
+Nach der Installation auf dem Server <https://localhost:5443> öffnen und das Administratorkonto anlegen. Alle anderen nutzen danach `https://<Servername>:5443`.
+
+> **Zertifikatswarnung:** Das Programm erzeugt ein eigenes Zertifikat, das Browser nicht kennen. Die [ReadMe](ReadMe.de.txt) erklärt, wie man es auf den Arbeitsplätzen einträgt oder ein eigenes verwendet.
+>
+> **Hinweis zu SmartScreen:** Programm und Setup sind nicht digital signiert. Windows meldet eventuell „Der Computer wurde durch Windows geschützt“. Starten über *Weitere Informationen › Trotzdem ausführen*.
+
+## Selbst bauen
+
+Benötigt: [.NET SDK 10](https://dotnet.microsoft.com/download) und für das Setup [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup --scope user`). Die Tests verwenden Microsoft Edge.
+
+```powershell
+.\build.ps1        # Tests, Programm, ZIP und Setup → dist\
+```
+
+## Lizenz
+
+HS-Raumbuch steht unter der [MIT-Lizenz](LICENSE.txt) – © 2026 [HubeSoft](https://hubesoft.de). Lizenzen der enthaltenen Bausteine: [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

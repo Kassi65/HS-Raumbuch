@@ -1,0 +1,165 @@
+@implements IDisposable
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@inject Anwesenheit Anwesenheit
+@inject Aenderungsmelder Melder
+@inject NavigationManager Weg
+@if (_fehler is not null) { <Karte Titel="@_fehler" /> }
+else if (_raum is null || _daten is null) { <p>@T("U_Laedt")</p> }
+else
+{
+    var stand = _form?.Arbeit as Raum ?? _raum;
+    <div class="kopfzeile"><h1 tabindex="-1">@_raum.Nummer @_raum.Bezeichnung</h1><span class="hs-hinweis">@_raum.Geschoss?.Name@(_raum.Bereich is null ? "" : " · " + _raum.Bereich.Name)@(_raum.Raumtyp is null ? "" : " · " + _raum.Raumtyp.Name)</span>
+        <div class="werkzeuge">
+            <a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(Projekt.Id, "raumblatt.pdf", raeume: [RaumId])" download>@T("A_Raumblatt") (PDF)</a>
+            @if (Rechte.Aendern(Fachbereich.Architektur)) { <button class="hs-knopf klein" @onclick="DuplikatOeffnen">@T("U_Duplizieren")</button><button class="hs-knopf klein" @onclick="() => _loeschen = true">@T("U_Loeschen")</button> }
+        </div>
+    </div>
+    @if (_andere.Count > 0) { <div class="hinweisband info" role="status">@F("U_AuchGeoeffnet", string.Join(", ", _andere))</div> }
+    @if (_hinweis is not null) { <div class="hinweisband" role="status">@_hinweis <button class="hs-knopf klein" @onclick="() => _hinweis = null">@T("U_Schliessen")</button></div> }
+    <div class="hs-reiter" role="tablist" aria-label="@T("Typ_Raum")">
+        @foreach (var (k, t) in _reiter) { <button role="tab" id="reiter-@k" aria-selected="@(k == Reiter ? "true" : "false")" aria-controls="reiterinhalt" tabindex="@(k == Reiter ? 0 : -1)" @onclick="() => Wechseln(k)">@T(t)</button> }
+    </div>
+    <div role="tabpanel" id="reiterinhalt" aria-labelledby="reiter-@Reiter">
+        @if (Reiter == "uebersicht")
+        {
+            <Karte Titel="@T("A_Berechnet")"><dl class="werte">
+                @foreach (var s in Liste.Von("Raum").Spalten.Where(s => s.Berechnet && s.Schluessel != "B_Abweichungen")) { <div><dt>@s.Titel</dt><dd>@(s.Text(new(stand, stand, null), _daten) is { Length: > 0 } t ? $"{t} {s.Einheit}" : "–")</dd></div> }
+            </dl></Karte>
+            @if (_raum.Raumtyp is { } typ)
+            {
+                var abw = SollIst.Vergleichen(stand, typ);
+                <Karte Titel="@T("U_SollIst")" Hinweis="@typ.Name">
+                    @if (abw.Count == 0) { <span class="hs-status ok">@T("U_SollErfuellt")</span> }
+                    else
+                    {
+                        <p><span class="hs-status warnung">@F("U_Abweichungen", abw.Count)</span></p>
+                        <div class="hs-tabelle-rahmen"><table class="hs-tabelle"><thead><tr><th>@T("A_Merkmal")</th><th class="zahl">@T("A_Soll")</th><th class="zahl">@T("A_Ist")</th></tr></thead><tbody>
+                            @foreach (var a in abw) { <tr><td>@Texte.Feld(typeof(Raumtyp), a.Feld)</td><td class="zahl">@Werte.Text(a.Soll) @a.Einheit</td><td class="zahl">@(a.Ist is null ? T("U_OhneAngabe") : $"{Werte.Text(a.Ist)} {a.Einheit}")</td></tr> }
+                        </tbody></table></div>
+                    }
+                </Karte>
+            }
+            @if (Berechnung.Luftbilanz(stand) is { } lb && Math.Abs(lb) > 0.05m * Math.Max(1, Berechnung.Zuluft(stand) ?? 1)) { <div class="hinweisband">@F("U_LuftbilanzHinweis", lb.ToString("+#,##0.#;-#,##0.#"))</div> }
+            <Anhaenge Raum="_raum" Rechte="Rechte" Geaendert="Laden" />
+        }
+        <section class="@(GruppenHier.Count == 0 ? null : "hs-karte")">
+        <Satzformular @ref="_form" Satz="_raum" Gruppen="GruppenHier" Rechte="Rechte" Werte="Werte" Verweise="Seiten.Projektseite.Raumverweise(Projekt, stand)" Kopierquellen="Raumquellen" Gespeichert="_ => Gespeichert()" />
+        </section>
+        @switch (Reiter)
+        {
+            case "waende": <Listenkarte Typ="typeof(Wand)" Zeilen="@R(_raum.Waende)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Wand { RaumId = RaumId, HoeheMm = stand.HoeheMm })" Geaendert="_ => Gespeichert()" /> break;
+            case "fenster": <Listenkarte Typ="typeof(Fenster)" Zeilen="@W(w => w.Fenster)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Neu="@OhneWand(() => new Fenster { WandId = ErsteWand, Nummer = Nummern.Naechste(_raum.Nummer, _raum.Waende.SelectMany(w => w.Fenster).Select(f => f.Nummer)) })" Verweise="_ => Waende" Kopierquellen="Fensterquellen" Geaendert="_ => Gespeichert()" /> break;
+            case "tueren":
+                <Listenkarte @ref="_seiten" Typ="typeof(Tuerseite)" Titel="@T("U_TuerenImRaum")" Zeilen="@W(w => w.Tuerseiten)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Duplizieren="false" Neu="@OhneWand(() => new Tuerseite { WandId = ErsteWand })" Verweise="@(s => [new Verweis("TuerId", true, Tuerauswahl((Tuerseite)s)), .. Waende])" Geaendert="_ => Gespeichert()" />
+                <Listenkarte Typ="typeof(Tuer)" Zeilen="@Tueren" Daten="_daten" Rechte="Rechte" Neu="@OhneWand(() => Seiten.Projektseite.Tuervorschlag(Projekt.Gebaeude.First(g => g.Id == _raum.GebaeudeId), _daten.Tueren))" Kopierquellen="Tuerquellen" Geaendert="NeueTuer" /> break;
+            case "hls":
+                <Listenkarte Typ="typeof(Heizkoerper)" Zeilen="@W(w => w.Heizkoerper)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Neu="@OhneWand(() => new Heizkoerper { WandId = ErsteWand })" Verweise="_ => Waende" Kopierquellen="Heizquellen" Geaendert="_ => Gespeichert()">
+                    <Formularwerkzeuge Context="f"><button type="button" class="hs-knopf klein" @onclick="() => _vdi = f">@T("U_AusVdi")</button></Formularwerkzeuge>
+                </Listenkarte>
+                <Listenkarte Typ="typeof(Sanitaerobjekt)" Zeilen="@W(w => w.Sanitaerobjekte)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Neu="@OhneWand(() => new Sanitaerobjekt { WandId = ErsteWand })" Verweise="_ => Waende" Geaendert="_ => Gespeichert()" />
+                <Listenkarte Typ="typeof(Medienanschluss)" Zeilen="@W(w => w.Medienanschluesse)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Neu="@OhneWand(() => new Medienanschluss { WandId = ErsteWand })" Verweise="_ => Waende" Geaendert="_ => Gespeichert()" />
+                <Listenkarte Typ="typeof(Entwaesserung)" Zeilen="@R(_raum.Entwaesserungen)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Entwaesserung { RaumId = RaumId })" Geaendert="_ => Gespeichert()" /> break;
+            case "elt":
+                <Listenkarte Typ="typeof(Leuchte)" Zeilen="@R(_raum.Leuchten)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Leuchte { RaumId = RaumId, Schutzart = stand.Mindestschutzart })" Geaendert="_ => Gespeichert()" />
+                <Listenkarte Typ="typeof(Elektroanschluss)" Zeilen="@R(_raum.Elektroanschluesse)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Elektroanschluss { RaumId = RaumId, Schutzart = stand.Mindestschutzart, Spannung = 230 })" Geaendert="_ => Gespeichert()" />
+                <Listenkarte Typ="typeof(Datenanschluss)" Zeilen="@R(_raum.Datenanschluesse)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Datenanschluss { RaumId = RaumId })" Geaendert="_ => Gespeichert()" />
+                <Listenkarte Typ="typeof(Brandmelder)" Zeilen="@R(_raum.Brandmelder)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Brandmelder { RaumId = RaumId })" Geaendert="_ => Gespeichert()" /> break;
+            case "schutz":
+                @if (_raum.Entnahmestellen.Count(e => Berechnung.SpuelungFaellig(e, DateOnly.FromDateTime(DateTime.Today))) is > 0 and var n) { <div class="hinweisband">@F("U_SpuelungFaellig", n)</div> }
+                <Listenkarte Typ="typeof(Entnahmestelle)" Zeilen="@R(_raum.Entnahmestellen)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Entnahmestelle { RaumId = RaumId })" Geaendert="_ => Gespeichert()" /> break;
+            case "ausstattung":
+                <Listenkarte Typ="typeof(Ausstattung)" Zeilen="@R(_raum.Ausstattungen)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Ausstattung { RaumId = RaumId })" Geaendert="_ => Gespeichert()" />
+                @if (_raum.Ausstattungen.Count > 0) { <Listenkarte Typ="typeof(Wartung)" Zeilen="@R(_raum.Ausstattungen.SelectMany(a => a.Wartungen))" Daten="_daten" Rechte="Rechte" Neu="@(() => new Wartung { AusstattungId = _raum.Ausstattungen[0].Id })" Verweise="@(_ => [new Verweis("AusstattungId", true, [.. _raum.Ausstattungen.Select(a => (a.Id, a.Bezeichnung))])])" Geaendert="_ => Gespeichert()" /> }
+                break;
+            case "verlauf": <Verlauf ProjektId="Projekt.Id" RaumId="RaumId" Stand="_stand" Werte="Werte" /> break;
+        }
+    </div>
+    @if (_loeschen) { <Loeschdialog Satz="_raum" Titel="@($"{_raum.Nummer} {_raum.Bezeichnung}")" Schliessen="() => _loeschen = false" Geloescht="Geloescht" /> }
+    @if (_vdi is not null) { <VdiAuswahl Schliessen="() => _vdi = null" Gewaehlt="VdiUebernehmen" /> }
+    @if (_duplikat is not null)
+    {
+        <Dialog Titel="@T("U_RaumDuplizieren")" Schliessen="() => _duplikat = null">
+            <ChildContent>
+                <p>@T("U_DuplizierenText")</p>
+                <div class="hs-felder">
+                    <div class="hs-feld"><label for="dn">@T("F_Raum_Nummer") *</label><input id="dn" @bind="_duplikat.Nummer" maxlength="30" /></div>
+                    <div class="hs-feld"><label for="db">@T("F_Bezeichnung") *</label><input id="db" @bind="_duplikat.Bezeichnung" maxlength="100" /></div>
+                </div>
+                <Status Text="@_duplikatFehler" Art="fehler" />
+            </ChildContent>
+            <Fuss><button class="hs-knopf" @onclick="() => _duplikat = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" @onclick="Duplizieren">@T("U_Duplizieren")</button></Fuss>
+        </Dialog>
+    }
+}
+@code {
+    private static readonly (string, string)[] _reiter = [("uebersicht", "U_Uebersicht"), ("architektur", "E_Fachbereich_Architektur"), ("waende", "Typen_Wand"), ("fenster", "Typen_Fenster"), ("tueren", "Typen_Tuer"), ("hls", "U_ReiterHls"), ("elt", "E_Fachbereich_ELT"), ("schutz", "U_ReiterSchutz"), ("ausstattung", "Typen_Ausstattung"), ("verlauf", "U_Verlauf")];
+    [Parameter] public int RaumId { get; set; }
+    [Parameter, EditorRequired] public Projekt Projekt { get; set; } = default!;
+    [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    [Parameter] public string Reiter { get; set; } = "uebersicht";
+    [Parameter] public EventCallback Neu { get; set; }
+    private Raum? _raum, _duplikat; private Projektdaten? _daten; private Satzformular? _form, _vdi; private Listenkarte? _seiten; private string? _fehler, _hinweis, _duplikatFehler; private bool _loeschen; private List<string> _andere = []; private Nutzer? _ich; private int _stand;
+
+    private IReadOnlyList<string> GruppenHier => Reiter switch { "architektur" => ["Stamm", "Ausbau"], "hls" => ["Klima", "Lueftung"], "elt" => ["Elektro"], "schutz" => ["Schutz", "Barriere", "Hygiene"], _ => [] };
+    private List<Zeile> R(IEnumerable<Datensatz> s) => [.. s.Select(x => new Zeile(x, _raum, x as Wand))];
+    private List<Zeile> W(Func<Wand, IEnumerable<Datensatz>> t) => [.. _raum!.Waende.SelectMany(w => t(w).Select(x => new Zeile(x, _raum, w)))];
+    private List<Zeile> Tueren => [.. _raum!.Waende.SelectMany(w => w.Tuerseiten).Select(s => s.TuerId).Distinct().Select(id => _daten!.Tueren.FirstOrDefault(t => t.Id == id)).OfType<Tuer>().Select(t => new Zeile(t, null, null))];
+    private int ErsteWand => _raum!.Waende.Count == 1 ? _raum.Waende[0].Id : 0;
+    private string? Wandhinweis => _raum!.Waende.Count == 0 ? T("U_ErstWand") : null;
+    private Func<Datensatz>? OhneWand(Func<Datensatz> f) => _raum!.Waende.Count == 0 ? null : f;
+    private IReadOnlyList<Verweis> Waende => [new("WandId", true, [.. _raum!.Waende.Select(w => (w.Id, w.Nummer))])];
+    /// <summary>Nur Türen mit freier Seite: Eine Tür verbindet höchstens zwei Wände.</summary>
+    private List<(int, string)> Tuerauswahl(Tuerseite s) => [.. _daten!.Tueren.Where(t => t.GebaeudeId == _raum!.GebaeudeId && (t.Seiten.Count < 2 || t.Id == s.TuerId)).Select(t => (t.Id, t.Nummer + (t.Seiten.FirstOrDefault(x => x.Id != s.Id)?.Wand?.Raum is { } r ? $" ({r.Nummer} {r.Bezeichnung})" : "")))];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _ich = await Sitzung.NutzerAsync();
+        await Laden();
+        if (_raum is null) return;
+        Melder.Geaendert += Gemeldet; Anwesenheit.Geaendert += AnwesendNeu;
+        Anwesenheit.Setzen(Sitzung, _ich.Name, RaumId, _raum.Nummer);
+    }
+
+    private async Task Laden()
+    {
+        try
+        {
+            _raum = await Dienst.RaumAsync(_ich!, RaumId);
+            _daten = new(Projekt, [], await Dienst.TuerenAsync(_ich!, Projekt.Id), Werte); _stand++;
+        }
+        catch (Exception ex) { _fehler = Sitzung.Meldung(ex); _raum = null; }
+    }
+    private async Task Gespeichert() { await Laden(); StateHasChanged(); }
+    private void AnwesendNeu() => InvokeAsync(() => Sitzung.InMeinerSprache(() => { _andere = [.. Anwesenheit.ImRaum(RaumId, Sitzung).Where(n => n != _ich!.Name)]; StateHasChanged(); }));
+    private void Gemeldet(int projekt, int? raum, string wer) { if (raum == RaumId) _ = InvokeAsync(() => Sitzung.InMeinerSprache(async () => { if (wer != _ich!.Name) _hinweis = _form?.Geaendert == true ? F("U_GeaendertOffen", wer) : F("U_GeaendertVon", wer); await Laden(); StateHasChanged(); })); }
+
+    private void Wechseln(string k) => Weg.NavigateTo($"/projekt/{Projekt.Id}/raum/{RaumId}?reiter={k}");
+
+    private async Task<List<(string, Datensatz)>> Raumquellen() => [.. (await Dienst.ProjektAsync(_ich!, Projekt.Id)).Gebaeude.SelectMany(g => g.Raeume.Where(r => r.Id != RaumId).Select(r => ($"{g.Kurz} · {r.Nummer} {r.Bezeichnung}", (Datensatz)r)))];
+    private async Task<List<(string, Datensatz)>> Bauteilquellen(string liste) { var d = new Projektdaten(Projekt, await Dienst.RaeumeAsync(_ich!, Projekt.Id), [], Werte); return [.. Liste.Von(liste).Zeilen(d).Select(z => ($"{z.Raum?.Nummer} · {Bezeichner.Von(z.Satz, Werte)}", z.Satz))]; }
+    private Task<List<(string, Datensatz)>> Fensterquellen() => Bauteilquellen("Fenster");
+    private Task<List<(string, Datensatz)>> Heizquellen() => Bauteilquellen("Heizkoerper");
+    private Task<List<(string, Datensatz)>> Tuerquellen() => Task.FromResult(_daten!.Tueren.Select(t => ($"{t.Gebaeude?.Kurz} · {t.Nummer}", (Datensatz)t)).ToList());
+
+    private async Task NeueTuer(Datensatz? s)
+    {
+        var neu = s is Tuer t && Tueren.All(z => z.Satz.Id != t.Id);
+        await Gespeichert();
+        if (neu) _seiten?.Oeffnen(new Tuerseite { TuerId = s!.Id, WandId = ErsteWand }); // Neue Tür gleich einer Wand zuordnen
+    }
+    private void VdiUebernehmen(VdiHeizkoerper v)
+    {
+        _vdi!.Aendern(s => { var h = (Heizkoerper)s; h.Hersteller = v.Firma; h.Modell = $"{v.Serie} {v.Typ}".Trim(); h.LaengeMm = v.BaulaengeMm; h.HoeheMm = v.BauhoeheMm; h.TiefeMm = v.BautiefeMm; h.Leistung = v.Normwaerme is { } w ? (int)Math.Round(w, MidpointRounding.AwayFromZero) : null; });
+        _vdi = null;
+    }
+    private void DuplikatOeffnen() { var p = _raum!.Nummer.LastIndexOf('.'); _duplikatFehler = null; _duplikat = new() { Bezeichnung = _raum.Bezeichnung, Nummer = p > 0 ? Nummern.Naechste(_raum.Nummer[..p], Projekt.Gebaeude.First(g => g.Id == _raum.GebaeudeId).Raeume.Select(r => r.Nummer)) : "" }; }
+    private async Task Duplizieren()
+    {
+        try { var id = await Dienst.RaumDuplizierenAsync(_ich!, RaumId, _duplikat!.Nummer ?? "", _duplikat.Bezeichnung ?? ""); _duplikat = null; await Neu.InvokeAsync(); Weg.NavigateTo($"/projekt/{Projekt.Id}/raum/{id}?reiter=architektur"); }
+        catch (Exception ex) { _duplikatFehler = Sitzung.Meldung(ex); }
+    }
+    private async Task Geloescht() { _loeschen = false; var g = _raum!.GeschossId; Weg.NavigateTo($"/projekt/{Projekt.Id}/geschoss/{g}"); await Neu.InvokeAsync(); }
+    public void Dispose() { Melder.Geaendert -= Gemeldet; Anwesenheit.Geaendert -= AnwesendNeu; if (_ich is not null) Anwesenheit.Setzen(Sitzung, _ich.Name); }
+}

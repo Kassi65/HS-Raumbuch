@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HSRaumbuch.Core/HSRaumbuch.Core.csproj" />
+    <Project Path="src/HSRaumbuch.Data/HSRaumbuch.Data.csproj" />
+    <Project Path="src/HSRaumbuch.Export/HSRaumbuch.Export.csproj" />
+    <Project Path="src/HSRaumbuch.Web/HSRaumbuch.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HSRaumbuch.Export.Tests/HSRaumbuch.Export.Tests.csproj" />
+    <Project Path="tests/HSRaumbuch.Web.Tests/HSRaumbuch.Web.Tests.csproj" />
+    <Project Path="tests/HSRaumbuch.Core.Tests/HSRaumbuch.Core.Tests.csproj" />
+    <Project Path="tests/HSRaumbuch.Data.Tests/HSRaumbuch.Data.Tests.csproj" />
+  </Folder>
+</Solution>

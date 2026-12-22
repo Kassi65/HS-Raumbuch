@@ -1,0 +1,100 @@
+using HubeSoft.Raumbuch.Modell;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+
+namespace HubeSoft.Raumbuch.Daten;
+
+public class Benutzer : IdentityUser
+{
+    public string Anzeigename { get; set; } = "";
+    public bool IstAdmin { get; set; }
+    public bool Aktiv { get; set; } = true;
+}
+
+/// <summary>SQLite kennt keinen Dezimaltyp. Gespeichert werden ganze Tausendstel, damit Sortieren und Rechnen exakt bleiben.</summary>
+internal sealed class TausendstelWandler() : ValueConverter<decimal, long>(
+    d => (long)Math.Round(d * 1000m, MidpointRounding.AwayFromZero), l => l / 1000m);
+
+public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : IdentityDbContext<Benutzer>(optionen)
+{
+    public DbSet<Projekt> Projekte => Set<Projekt>();
+    public DbSet<Gebaeude> Gebaeude => Set<Gebaeude>();
+    public DbSet<Geschoss> Geschosse => Set<Geschoss>();
+    public DbSet<Bereich> Bereiche => Set<Bereich>();
+    public DbSet<Raumtyp> Raumtypen => Set<Raumtyp>();
+    public DbSet<Raum> Raeume => Set<Raum>();
+    public DbSet<Wand> Waende => Set<Wand>();
+    public DbSet<Fenster> Fenster => Set<Fenster>();
+    public DbSet<Tuer> Tueren => Set<Tuer>();
+    public DbSet<Tuerseite> Tuerseiten => Set<Tuerseite>();
+    public DbSet<Anhang> Anhaenge => Set<Anhang>();
+    public DbSet<Ausstattung> Ausstattungen => Set<Ausstattung>();
+    public DbSet<Katalogeintrag> Katalog => Set<Katalogeintrag>();
+    public DbSet<VdiHeizkoerper> VdiHeizkoerper => Set<VdiHeizkoerper>();
+    public DbSet<Projektrolle> Projektrollen => Set<Projektrolle>();
+    public DbSet<Protokolleintrag> Protokoll => Set<Protokolleintrag>();
+    public DbSet<Berichtsvorlage> Berichtsvorlagen => Set<Berichtsvorlage>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder k) =>
+        k.Properties<decimal>().HaveConversion<TausendstelWandler>();
+
+    protected override void OnModelCreating(ModelBuilder m)
+    {
+        base.OnModelCreating(m);
+        foreach (var t in new[] { typeof(Leuchte), typeof(Elektroanschluss), typeof(Datenanschluss), typeof(Brandmelder), typeof(Entwaesserung),
+                                  typeof(Entnahmestelle), typeof(Heizkoerper), typeof(Sanitaerobjekt), typeof(Medienanschluss), typeof(Wartung) })
+            m.Entity(t);
+
+        foreach (var t in m.Model.GetEntityTypes().Where(t => typeof(Datensatz).IsAssignableFrom(t.ClrType)).ToList())
+        {
+            var e = m.Entity(t.ClrType);
+            e.Property(nameof(Datensatz.Version)).IsConcurrencyToken();
+            foreach (var f in Feld.Von(t.ClrType).Where(f => f.Typ == typeof(string)))
+                e.Property(f.Name).HasMaxLength(f.Angaben.Laenge);
+        }
+
+        m.Entity<Gebaeude>().HasIndex(x => new { x.ProjektId, x.Kurz }).IsUnique();
+        m.Entity<Geschoss>().HasIndex(x => new { x.GebaeudeId, x.Kurz }).IsUnique();
+        m.Entity<Bereich>().HasIndex(x => new { x.GebaeudeId, x.Kurz }).IsUnique();
+        m.Entity<Raumtyp>().HasIndex(x => new { x.ProjektId, x.Name }).IsUnique();
+        m.Entity<Raum>(e =>
+        {
+            e.HasIndex(x => new { x.GebaeudeId, x.Nummer }).IsUnique();
+            e.HasOne(x => x.Geschoss).WithMany().HasForeignKey(x => x.GeschossId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Bereich).WithMany().HasForeignKey(x => x.BereichId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Raumtyp).WithMany().HasForeignKey(x => x.RaumtypId).OnDelete(DeleteBehavior.SetNull);
+        });
+        m.Entity<Wand>().HasIndex(x => new { x.RaumId, x.Nummer }).IsUnique();
+        m.Entity<Fenster>().HasIndex(x => new { x.WandId, x.Nummer }).IsUnique();
+        m.Entity<Tuer>().HasIndex(x => new { x.GebaeudeId, x.Nummer }).IsUnique();
+        m.Entity<Tuerseite>().HasIndex(x => new { x.TuerId, x.WandId }).IsUnique();
+        m.Entity<AnhangInhalt>(e =>
+        {
+            e.HasKey(x => x.AnhangId);
+            e.HasOne<Anhang>().WithOne(a => a.Inhalt).HasForeignKey<AnhangInhalt>(x => x.AnhangId).OnDelete(DeleteBehavior.Cascade);
+        });
+        m.Entity<Katalogeintrag>().HasIndex(x => new { x.Art, x.Schluessel }).IsUnique();
+        m.Entity<VdiHeizkoerper>().HasIndex(x => x.Firma);
+        m.Entity<Projektrolle>(e =>
+        {
+            e.HasIndex(x => new { x.BenutzerId, x.ProjektId }).IsUnique();
+            e.HasOne<Benutzer>().WithMany().HasForeignKey(x => x.BenutzerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Projekt>().WithMany().HasForeignKey(x => x.ProjektId).OnDelete(DeleteBehavior.Cascade);
+        });
+        m.Entity<Berichtsvorlage>().HasOne<Projekt>().WithMany().HasForeignKey(x => x.ProjektId).OnDelete(DeleteBehavior.Cascade);
+        // Protokoll bewusst ohne Fremdschlüssel: Es bleibt erhalten, wenn der Datensatz gelöscht wird
+        m.Entity<Protokolleintrag>(e => { e.HasIndex(x => x.RaumId); e.HasIndex(x => new { x.ProjektId, x.ZeitUtc }); });
+    }
+
+    public static string Verbindung(string datei) => $"Data Source={datei};Default Timeout=15";
+}
+
+/// <summary>Nur für „dotnet ef“.</summary>
+internal sealed class KontextFuerEntwurf : IDesignTimeDbContextFactory<RaumbuchKontext>
+{
+    public RaumbuchKontext CreateDbContext(string[] args) =>
+        new(new DbContextOptionsBuilder<RaumbuchKontext>().UseSqlite("Data Source=entwurf.db").Options);
+}

@@ -1,0 +1,16 @@
+bin/
+obj/
+dist/
+.vs/
+.vscode/
+*.user
+TestResults/
+_lokal/
+# Laufzeitdaten
+*.db
+*.db-shm
+*.db-wal
+*.pfx
+*.cer
+# Herstellerdaten und Normentwürfe (Rechte Dritter)
+vb6/Raumbuch/VDI3805/

@@ -1,0 +1,35 @@
+/* Ergänzungen zum HubeSoft-Design, nur für HS-Raumbuch */
+.seite { padding: 14px 20px 0; } h1:focus, main:focus { outline: none; }
+.arbeitsbereich { display: grid; grid-template-columns: minmax(240px, 310px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.baum { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+.baum ul { list-style: none; margin: 0; padding: 0 0 0 14px; } .baum > ul { padding: 0; }
+.baum .ast { display: flex; align-items: center; gap: 2px; } .baum .ast a { flex: 0 1 auto; }
+.baum .ast button { all: unset; box-sizing: border-box; width: 26px; height: 26px; text-align: center; cursor: pointer; border-radius: 4px; } .baum .ast button:hover { background: var(--control-hover); } .baum .ast button:focus-visible { outline: 3px solid var(--focus); }
+.baum a { display: block; padding: 4px 8px; color: var(--text); text-decoration: none; border-radius: 4px; overflow-wrap: anywhere; }
+.baum a:hover { background: var(--control-hover); }
+.baum a[aria-current] { background: var(--selection); box-shadow: inset 4px 0 0 var(--accent); font-weight: 600; }
+.baum .zahl { color: var(--subtle); font-size: .9rem; }
+.kopfzeile { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 2px 0 10px; } .kopfzeile h1 { font-size: 1.45rem; }
+.kopfzeile .werkzeuge { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.gruppe { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; } .gruppe legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+.hinweisband { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 12px; background: var(--card); border: 1px solid var(--card-border); border-left: 4px solid var(--warn); border-radius: 4px; }
+.hinweisband.info { border-left-color: var(--accent); }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.kacheln .hs-karte { margin: 0; display: flex; flex-direction: column; } .kacheln .hs-karte .knoepfe { margin-top: auto; padding-top: 10px; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.werte { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px 16px; margin: 0; } .werte dt { color: var(--subtle); font-size: .95rem; } .werte dd { margin: 0; font-weight: 600; }
+.hs-tabelle .tat { white-space: nowrap; text-align: right; } .hs-tabelle .tat .hs-knopf, .klein { min-height: 28px; padding: 1px 9px; }
+.hs-tabelle td.umbruch { overflow-wrap: anywhere; min-width: 120px; }
+.hs-tabelle .filter th { top: 35px; padding: 4px 6px; } .hs-tabelle .filter input { min-height: 28px; min-width: 80px; font-weight: 400; }
+.hs-tabelle .verweis { all: unset; cursor: pointer; color: var(--link); text-decoration: underline; } .hs-tabelle .verweis:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.leiste { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 12px; } .leiste .hs-feld { flex: 0 1 230px; }
+.haken-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 4px 14px; } .haken-liste label { display: flex; gap: 8px; align-items: center; min-height: 30px; }
+.konto { max-width: 460px; margin: 6vh auto 0; } .konto .hs-feld { margin-bottom: 12px; } .konto .hs-knopf.haupt { width: 100%; }
+.online { position: relative; } .online summary { cursor: pointer; padding: 5px 10px; } .online ul { position: absolute; right: 0; z-index: 20; margin: 4px 0 0; padding: 10px 14px; list-style: none; min-width: 230px; color: var(--text); background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; box-shadow: var(--shadow); }
+.bild { max-width: 100%; max-height: 420px; border: 1px solid var(--card-border); border-radius: 4px; background: #fff; }
+.hilfe { max-width: 78ch; } .hilfe h2 { margin: 18px 0 6px; } .hilfe p { white-space: pre-line; margin: 0 0 8px; }
+.fehlertext { color: var(--error); } .leer { color: var(--subtle); padding: 6px 0; margin: 0; }
+#components-reconnect-modal, #blazor-error-ui { display: none; position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 1000; box-shadow: var(--shadow); max-width: 92vw; }
+#components-reconnect-modal.components-reconnect-show, #components-reconnect-modal.components-reconnect-failed, #components-reconnect-modal.components-reconnect-rejected { display: block; }
+@media (max-width: 900px) { .arbeitsbereich { grid-template-columns: minmax(0, 1fr); } .baum { position: static; max-height: 38vh; } .seite { padding: 10px 10px 0; } }
+@media (max-height: 500px) { .hs-aktionen { position: static; } }

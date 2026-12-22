@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HSRaumbuch.Web\HSRaumbuch.Web.csproj" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.*" />
+  </ItemGroup>
+</Project>

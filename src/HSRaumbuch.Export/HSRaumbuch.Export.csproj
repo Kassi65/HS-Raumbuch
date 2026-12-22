@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>HubeSoft.Raumbuch.Ausgabe</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HSRaumbuch.Core\HSRaumbuch.Core.csproj" />
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <!-- Ab 6.5.0 steht MigraDoc unter AGPL-3.0; 6.2.4 ist die letzte Fassung unter MIT. Nicht anheben. -->
+    <PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
+    <!-- Unterpaket von PDFsharp; dessen Fassung 8.0.1 hat bekannte Sicherheitslücken --><PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageReference Include="Xbim.Essentials" Version="6.1.605" />
+    <InternalsVisibleTo Include="HSRaumbuch.Export.Tests" />
+  </ItemGroup>
+</Project>

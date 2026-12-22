@@ -1,0 +1,32 @@
+@page "/passwort"
+@attribute [Authorize]
+@inject UserManager<Benutzer> Verwalter
+@inject SignInManager<Benutzer> Anmeldung
+<PageTitle>@T("U_PasswortAendern") – HS-Raumbuch</PageTitle>
+<div class="konto"><Karte>
+    <h1>@T("U_PasswortAendern")</h1>
+    <form method="post" @formname="passwort" @onsubmit="Aendern">
+        <AntiforgeryToken />
+        @if (_fehler is not null) { <p class="fehlertext" role="alert">@_fehler</p> }
+        @if (_ok) { <p role="status"><span class="hs-status ok">@T("U_Gespeichert")</span></p> }
+        <div class="hs-feld"><label for="alt">@T("U_PasswortAlt")</label><input id="alt" name="E.Alt" type="password" autocomplete="current-password" required maxlength="256" /></div>
+        <div class="hs-feld"><label for="pw">@T("U_PasswortNeu")</label><input id="pw" name="E.Neu" type="password" autocomplete="new-password" required maxlength="256" aria-describedby="regel" /><span class="hs-hinweis" id="regel">@F("U_PasswortKurz", 10)</span></div>
+        <div class="hs-feld"><label for="pw2">@T("U_PasswortWdh")</label><input id="pw2" name="E.Wiederholung" type="password" autocomplete="new-password" required maxlength="256" /></div>
+        <button class="hs-knopf haupt">@T("U_Speichern")</button>
+    </form>
+    <p><a href="/">@T("U_Zurueck")</a></p>
+</Karte></div>
+@code {
+    public sealed class Eingabe { public string? Alt { get; set; } public string? Neu { get; set; } public string? Wiederholung { get; set; } }
+    [CascadingParameter] private HttpContext Http { get; set; } = default!;
+    [SupplyParameterFromForm] private Eingabe? E { get; set; }
+    private string? _fehler; private bool _ok;
+    private async Task Aendern()
+    {
+        if (E is null || await Verwalter.GetUserAsync(Http.User) is not { } b) return;
+        if (E.Neu != E.Wiederholung) { _fehler = T("U_PasswortUngleich"); return; }
+        var r = await Verwalter.ChangePasswordAsync(b, E.Alt ?? "", E.Neu ?? "");
+        if (!r.Succeeded) { _fehler = Konten.Fehler(r); return; }
+        await Anmeldung.RefreshSignInAsync(b); _ok = true;
+    }
+}

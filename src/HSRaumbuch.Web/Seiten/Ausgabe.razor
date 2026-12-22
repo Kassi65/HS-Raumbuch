@@ -1,0 +1,36 @@
+@page "/projekt/{ProjektId:int}/ausgabe"
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+<PageTitle>@T("U_Berichte") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Berichte")</h1></div>
+@if (_fehler is not null) { <Karte Titel="@_fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
+else if (_projekt is not null)
+{
+    <Karte Titel="@T("U_Umfang")"><div class="hs-feld" style="max-width:420px"><label for="u">@T("U_UmfangText")</label>
+        <select id="u" @onchange="e => _umfang = e.Value as string ?? string.Empty"><option value="">@T("U_GanzesProjekt")</option>
+            @foreach (var g in _projekt.Gebaeude) { <option value="g@(g.Id)">@g.Kurz @g.Name</option> @foreach (var e in g.Geschosse) { <option value="e@(e.Id)">– @g.Kurz · @e.Kurz @e.Name</option> } }</select></div></Karte>
+    <div class="kacheln">
+        @foreach (var (titel, text, ziele) in Kacheln)
+        {
+            <Karte Titel="@T(titel)"><div>@T(text)</div><div class="knoepfe">@foreach (var (name, art) in ziele) { <a class="hs-knopf" href="@Adresse(art)" aria-label="@($"{T(titel)}: {T(name)}")" download>@T(name)</a> }</div></Karte>
+        }
+        <Karte Titel="@T("U_Fachlisten")"><div>@T("U_FachlistenText")</div><div class="knoepfe"><a class="hs-knopf" href="/projekt/@ProjektId/listen">@T("U_Oeffnen")</a></div></Karte>
+    </div>
+    <p class="hs-hinweis">@T("U_VdiHinweis")</p>
+}
+@code {
+    private static readonly (string, string, (string, string)[])[] Kacheln =
+    [
+        ("A_Raumblatt", "U_RaumblattText", [("U_Pdf", "raumblatt.pdf")]),
+        ("A_Massen", "U_MassenText", [("U_Pdf", "massen.pdf"), ("U_Excel", "massen.xlsx")]),
+        ("A_Sicherheit", "U_SicherheitText", [("U_Pdf", "sicherheit.pdf")]),
+        ("A_Merkmalliste", "U_MerkmalText", [("U_Excel", "merkmale.xlsx")]),
+        ("U_Vorlage", "U_VorlageText", [("U_MitDaten", "vorlage.xlsx"), ("U_Leer", "vorlage-leer.xlsx")]),
+        ("U_Bim", "U_BimText", [("U_Ifc", "projekt.ifc")]),
+        ("U_Austausch", "U_AustauschText", [("U_Json", "projekt.json")])
+    ];
+    [Parameter] public int ProjektId { get; set; }
+    private Projekt? _projekt; private string? _fehler; private string _umfang = "";
+    protected override async Task OnParametersSetAsync() { try { _projekt = await Dienst.ProjektAsync(await Sitzung.NutzerAsync(), ProjektId); } catch (Exception ex) { _fehler = Sitzung.Meldung(ex); } }
+    private string Adresse(string art) => Ausgabeendpunkte.Adresse(ProjektId, art, bereich: _umfang.Length > 0 ? _umfang : null);
+}

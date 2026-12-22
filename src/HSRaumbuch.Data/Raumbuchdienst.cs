@@ -1,0 +1,558 @@
+using System.Globalization;
+using HubeSoft.Raumbuch.Fachlogik;
+using HubeSoft.Raumbuch.Modell;
+using Microsoft.EntityFrameworkCore;
+
+namespace HubeSoft.Raumbuch.Daten;
+
+/// <summary>
+/// Einziger Zugang zu den Fachdaten. Jede Methode prüft die Rechte selbst; die Oberfläche blendet nur aus.
+/// </summary>
+public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Aenderungsmelder melder)
+{
+    // ---------- Rechte ----------
+
+    public async Task<Rechte> RechteAsync(Nutzer n, int projektId)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        return await Rechte(db, n, projektId);
+    }
+
+    public async Task<bool> IstAdminAsync(Nutzer n)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        return await IstAdmin(db, n);
+    }
+
+    private static Task<bool> IstAdmin(RaumbuchKontext db, Nutzer n) => db.Users.AnyAsync(u => u.Id == n.Id && u.Aktiv && u.IstAdmin);
+
+    private static async Task<Rechte> Rechte(RaumbuchKontext db, Nutzer n, int projektId)
+    {
+        var u = await db.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == n.Id && x.Aktiv);
+        if (u is null) return new(false, null, Fachbereich.Keiner);
+        var r = await db.Projektrollen.AsNoTracking().FirstOrDefaultAsync(x => x.BenutzerId == n.Id && x.ProjektId == projektId);
+        return new(u.IstAdmin, r?.Rolle, r?.Fachbereiche ?? Fachbereich.Keiner);
+    }
+
+    private static async Task<Rechte> LesenPruefen(RaumbuchKontext db, Nutzer n, int projektId)
+    {
+        var r = await Rechte(db, n, projektId);
+        return r.Lesen ? r : throw new KeinZugriffException();
+    }
+
+    // ---------- Lesen ----------
+
+    public async Task<List<Projekt>> ProjekteAsync(Nutzer n)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        var admin = await IstAdmin(db, n);
+        return await db.Projekte.AsNoTracking().Where(p => admin ||
+                db.Projektrollen.Any(r => r.ProjektId == p.Id && r.BenutzerId == n.Id) && db.Users.Any(u => u.Id == n.Id && u.Aktiv))
+            .OrderBy(p => p.Name).ToListAsync();
+    }
+
+    /// <summary>Projekt mit Gebäuden, Geschossen, Bereichen, Raumtypen und Raumköpfen (ohne Raumteile) für Baum und Grunddaten.</summary>
+    public async Task<Projekt> ProjektAsync(Nutzer n, int projektId)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        await LesenPruefen(db, n, projektId);
+        var p = await db.Projekte.AsNoTracking().AsSplitQuery().Include(x => x.Raumtypen)
+            .Include(x => x.Gebaeude).ThenInclude(g => g.Geschosse)
+            .Include(x => x.Gebaeude).ThenInclude(g => g.Bereiche)
+            .Include(x => x.Gebaeude).ThenInclude(g => g.Raeume)
+            .FirstOrDefaultAsync(x => x.Id == projektId) ?? throw new NichtGefundenException();
+        p.Gebaeude = [.. p.Gebaeude.OrderBy(g => g.Kurz, Nummern.Natuerlich)];
+        p.Raumtypen = [.. p.Raumtypen.OrderBy(t => t.Name, Nummern.Natuerlich)];
+        foreach (var g in p.Gebaeude)
+        {
+            g.Geschosse = [.. g.Geschosse.OrderBy(x => x.HoehenlageMm).ThenBy(x => x.Kurz, Nummern.Natuerlich)];
+            g.Bereiche = [.. g.Bereiche.OrderBy(x => x.Kurz, Nummern.Natuerlich)];
+            g.Raeume = [.. g.Raeume.OrderBy(x => x.Nummer, Nummern.Natuerlich)];
+        }
+        return p;
+    }
+
+    private static IQueryable<Raum> Vollstaendig(IQueryable<Raum> q) => q.AsNoTrackingWithIdentityResolution().AsSplitQuery()
+        .Include(r => r.Gebaeude!).ThenInclude(g => g.Projekt)
+        .Include(r => r.Geschoss).Include(r => r.Bereich).Include(r => r.Raumtyp)
+        .Include(r => r.Waende).ThenInclude(w => w.Fenster)
+        .Include(r => r.Waende).ThenInclude(w => w.Tuerseiten).ThenInclude(s => s.Tuer)
+        .Include(r => r.Waende).ThenInclude(w => w.Heizkoerper)
+        .Include(r => r.Waende).ThenInclude(w => w.Sanitaerobjekte)
+        .Include(r => r.Waende).ThenInclude(w => w.Medienanschluesse)
+        .Include(r => r.Leuchten).Include(r => r.Elektroanschluesse).Include(r => r.Datenanschluesse).Include(r => r.Brandmelder)
+        .Include(r => r.Entwaesserungen).Include(r => r.Entnahmestellen)
+        .Include(r => r.Ausstattungen).ThenInclude(a => a.Wartungen).Include(r => r.Anhaenge);
+
+    private static void Ordnen(Raum r)
+    {
+        r.Waende = [.. r.Waende.OrderBy(w => w.Nummer, Nummern.Natuerlich)];
+        foreach (var w in r.Waende)
+        {
+            w.Fenster = [.. w.Fenster.OrderBy(f => f.Nummer, Nummern.Natuerlich)];
+            w.Tuerseiten = [.. w.Tuerseiten.OrderBy(s => s.Tuer?.Nummer, Nummern.Natuerlich)];
+        }
+        foreach (var a in r.Ausstattungen) a.Wartungen = [.. a.Wartungen.OrderByDescending(w => w.Datum)];
+    }
+
+    public async Task<Raum> RaumAsync(Nutzer n, int raumId)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        var projekt = await db.Raeume.Where(r => r.Id == raumId).Select(r => (int?)r.Gebaeude!.ProjektId).FirstOrDefaultAsync() ?? throw new NichtGefundenException();
+        await LesenPruefen(db, n, projekt);
+        var raum = await Vollstaendig(db.Raeume.Where(r => r.Id == raumId)).FirstOrDefaultAsync() ?? throw new NichtGefundenException();
+        Ordnen(raum);
+        return raum;
+    }
+
+    /// <summary>Alle Räume eines Projekts mit sämtlichen Teilen, für Listen und Ausgaben.</summary>
+    public async Task<List<Raum>> RaeumeAsync(Nutzer n, int projektId, IReadOnlyCollection<int>? nur = null)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        await LesenPruefen(db, n, projektId);
+        var q = db.Raeume.Where(r => r.Gebaeude!.ProjektId == projektId);
+        if (nur is not null) q = q.Where(r => nur.Contains(r.Id));
+        var liste = await Vollstaendig(q).ToListAsync();
+        foreach (var r in liste) Ordnen(r);
+        return [.. liste.OrderBy(r => r.Gebaeude!.Kurz, Nummern.Natuerlich).ThenBy(r => r.Nummer, Nummern.Natuerlich)];
+    }
+
+    public async Task<List<Tuer>> TuerenAsync(Nutzer n, int projektId)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        await LesenPruefen(db, n, projektId);
+        var l = await db.Tueren.AsNoTrackingWithIdentityResolution().AsSplitQuery().Include(t => t.Gebaeude)
+            .Include(t => t.Seiten).ThenInclude(s => s.Wand!).ThenInclude(w => w.Raum).Where(t => t.Gebaeude!.ProjektId == projektId).ToListAsync();
+        return [.. l.OrderBy(t => t.Gebaeude!.Kurz, Nummern.Natuerlich).ThenBy(t => t.Nummer, Nummern.Natuerlich)];
+    }
+
+    public async Task<List<Protokolleintrag>> ProtokollAsync(Nutzer n, int projektId, int? raumId, int anzahl = 300)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        await LesenPruefen(db, n, projektId);
+        return await db.Protokoll.AsNoTracking().Where(p => p.ProjektId == projektId && (raumId == null || p.RaumId == raumId))
+            .OrderByDescending(p => p.Id).Take(anzahl).ToListAsync();
+    }
+
+    public async Task<Anhang> AnhangAsync(Nutzer n, int id)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        var a = await db.Anhaenge.AsNoTracking().Include(x => x.Inhalt).Include(x => x.Raum!).ThenInclude(r => r.Gebaeude).FirstOrDefaultAsync(x => x.Id == id)
+            ?? throw new NichtGefundenException();
+        await LesenPruefen(db, n, a.Raum!.Gebaeude!.ProjektId);
+        return a;
+    }
+
+    public async Task<List<Katalogeintrag>> KatalogAsync()
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        return await db.Katalog.AsNoTracking().OrderBy(k => k.Art).ThenBy(k => k.Sortierung).ThenBy(k => k.TextDe).ToListAsync();
+    }
+
+    // ---------- Schreiben ----------
+
+    public Task SpeichernAsync(Nutzer n, Datensatz satz) => AlleSpeichernAsync(n, [satz]);
+
+    /// <summary>
+    /// Speichert mehrere Sätze ganz oder gar nicht. Neue Sätze erhalten ihre Id; ein Satz darf auf einen
+    /// vorher in derselben Liste angelegten verweisen (Navigation Raum, Wand, Tuer, Ausstattung).
+    /// </summary>
+    public async Task AlleSpeichernAsync(Nutzer n, IReadOnlyList<Datensatz> saetze)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        // Schreibtransaktionen laufen bei SQLite nacheinander; Prüfungen gelten daher bis zum Commit
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var meldungen = new HashSet<(int, int?)>();
+        var stand = saetze.Select(s => (s, s.Id, s.Version)).ToList();
+        try
+        {
+            foreach (var s in saetze) meldungen.Add(await Speichern(db, n, s));
+            await tx.CommitAsync();
+        }
+        catch
+        {
+            foreach (var (s, id, v) in stand) { s.Id = id; s.Version = v; }
+            throw;
+        }
+        foreach (var (p, r) in meldungen) melder.Melden(p, r, n.Name);
+    }
+
+    private static async Task<(int Projekt, int? Raum)> Speichern(RaumbuchKontext db, Nutzer n, Datensatz satz)
+    {
+        VerweiseUebernehmen(satz);
+        foreach (var f in Feld.Von(satz.GetType()).Where(f => f.Typ == typeof(string)))
+            if (f.Lesen(satz) is string t) f.Schreiben(satz, t.Trim() is { Length: > 0 } x ? x : f.Angaben.Pflicht ? "" : null);
+        var fehler = Pruefung.Pruefen(satz);
+        if (fehler.Count > 0) throw new PruefException(fehler) { Satz = satz };
+
+        var typ = satz.GetType();
+        Datensatz ziel; var neu = satz.Id == 0;
+        var aenderungen = new List<(string Feld, object? Alt, object? Neu)>();
+        if (neu)
+        {
+            ziel = (Datensatz)Activator.CreateInstance(typ)!;
+            await RechtPruefen(db, n, satz, null);
+        }
+        else
+        {
+            ziel = (Datensatz?)await db.FindAsync(typ, satz.Id) ?? throw new NichtGefundenException();
+            await db.Entry(ziel).ReloadAsync();
+            if (db.Entry(ziel).State == EntityState.Detached) throw new NichtGefundenException();
+            if (ziel.Version != satz.Version) throw new KonfliktException(Klon(ziel));
+        }
+
+        foreach (var p in Spalten(typ))
+        {
+            var (alt, wert) = (p.GetValue(ziel), p.GetValue(satz));
+            if (!neu && !Equals(alt, wert)) aenderungen.Add((p.Name, alt, wert));
+        }
+        if (!neu)
+        {
+            if (aenderungen.Count == 0) return await Ort(db, ziel);
+            await RechtPruefen(db, n, ziel, aenderungen.Select(a => a.Feld).ToList());
+            await RechtPruefen(db, n, satz, aenderungen.Select(a => a.Feld).ToList());
+        }
+        await BezuegePruefen(db, satz);
+        foreach (var p in Spalten(typ)) p.SetValue(ziel, p.GetValue(satz));
+        if (neu && satz is Anhang { Inhalt: { } inhalt }) ((Anhang)ziel).Inhalt = new() { Daten = inhalt.Daten };
+
+        ziel.Version++; ziel.GeaendertUtc = DateTime.UtcNow; ziel.GeaendertVon = n.Name;
+        if (neu) db.Add(ziel);
+        await db.SaveChangesAsync();
+
+        var ort = await Ort(db, ziel);
+        void Eintrag(Aktion a, string? feld, object? alt, object? wert) => db.Protokoll.Add(new()
+        {
+            ZeitUtc = ziel.GeaendertUtc, Benutzer = n.Name, ProjektId = ort.Projekt, RaumId = ort.Raum, Art = typ.Name, DatensatzId = ziel.Id,
+            Titel = Titel(ziel), Aktion = a, Feld = feld, Alt = AlsText(alt), Neu = AlsText(wert)
+        });
+        if (neu) Eintrag(Aktion.Angelegt, null, null, null);
+        else foreach (var a in aenderungen) Eintrag(Aktion.Geaendert, a.Feld, a.Alt, a.Neu);
+        await db.SaveChangesAsync();
+        satz.Id = ziel.Id; satz.Version = ziel.Version; satz.GeaendertUtc = ziel.GeaendertUtc; satz.GeaendertVon = ziel.GeaendertVon;
+        db.ChangeTracker.Clear();
+        return ort;
+    }
+
+    /// <summary>Was beim Löschen mit entfernt wird (Art → Anzahl).</summary>
+    public async Task<Dictionary<string, int>> LoeschvorschauAsync(Nutzer n, Type typ, int id)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        var satz = (Datensatz?)await db.FindAsync(typ, id) ?? throw new NichtGefundenException();
+        var (projekt, _) = await Ort(db, satz);
+        await LesenPruefen(db, n, projekt);
+        var v = new Dictionary<string, int>();
+        async Task Zaehlen<T>(IQueryable<T> q) where T : class { var c = await q.CountAsync(); if (c > 0) v[typeof(T).Name] = c; }
+        IQueryable<Raum>? raeume = satz switch
+        {
+            Projekt p => db.Raeume.Where(r => r.Gebaeude!.ProjektId == p.Id),
+            Gebaeude g => db.Raeume.Where(r => r.GebaeudeId == g.Id),
+            Geschoss g => db.Raeume.Where(r => r.GeschossId == g.Id),
+            Bereich b => db.Raeume.Where(r => r.BereichId == b.Id),
+            Raum r => db.Raeume.Where(x => x.Id == r.Id),
+            _ => null
+        };
+        if (satz is Projekt pr) await Zaehlen(db.Gebaeude.Where(g => g.ProjektId == pr.Id));
+        if (satz is Projekt or Gebaeude)
+            await Zaehlen(satz is Projekt ? db.Tueren.Where(t => t.Gebaeude!.ProjektId == satz.Id) : db.Tueren.Where(t => t.GebaeudeId == satz.Id));
+        if (raeume is not null)
+        {
+            if (satz is not Raum) await Zaehlen(raeume);
+            var ids = raeume.Select(r => r.Id);
+            await Zaehlen(db.Waende.Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Set<Leuchte>().Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Set<Elektroanschluss>().Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Set<Datenanschluss>().Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Set<Brandmelder>().Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Set<Entwaesserung>().Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Set<Entnahmestelle>().Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Ausstattungen.Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Anhaenge.Where(w => ids.Contains(w.RaumId)));
+        }
+        if (raeume is not null || satz is Wand)
+        {
+            var waende = satz is Wand ? db.Waende.Where(w => w.Id == satz.Id).Select(w => w.Id)
+                : db.Waende.Where(w => raeume!.Select(r => r.Id).Contains(w.RaumId)).Select(w => w.Id);
+            await Zaehlen(db.Fenster.Where(x => waende.Contains(x.WandId)));
+            await Zaehlen(db.Tuerseiten.Where(x => waende.Contains(x.WandId)));
+            await Zaehlen(db.Set<Heizkoerper>().Where(x => waende.Contains(x.WandId)));
+            await Zaehlen(db.Set<Sanitaerobjekt>().Where(x => waende.Contains(x.WandId)));
+            await Zaehlen(db.Set<Medienanschluss>().Where(x => waende.Contains(x.WandId)));
+        }
+        if (satz is Tuer) await Zaehlen(db.Tuerseiten.Where(s => s.TuerId == satz.Id));
+        if (satz is Ausstattung) await Zaehlen(db.Set<Wartung>().Where(w => w.AusstattungId == satz.Id));
+        return v;
+    }
+
+    public async Task LoeschenAsync(Nutzer n, Type typ, int id, int version)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var satz = (Datensatz?)await db.FindAsync(typ, id) ?? throw new NichtGefundenException();
+        await RechtPruefen(db, n, satz, null);
+        if (satz.Version != version) throw new KonfliktException(Klon(satz));
+        // Geschosse und Bereiche mit Räumen bleiben: Räume dürfen nicht nebenbei verschwinden
+        if (satz is Geschoss && await db.Raeume.AnyAsync(r => r.GeschossId == id) || satz is Bereich && await db.Raeume.AnyAsync(r => r.BereichId == id))
+            throw new PruefException([new("", "Pruef_NochRaeume")]);
+        var ort = await Ort(db, satz);
+        db.Protokoll.Add(new()
+        {
+            ZeitUtc = DateTime.UtcNow, Benutzer = n.Name, ProjektId = ort.Projekt, RaumId = ort.Raum, Art = typ.Name, DatensatzId = id, Titel = Titel(satz), Aktion = Aktion.Geloescht
+        });
+        if (satz is Projekt or Gebaeude)
+        {
+            // Räume zuerst, weil sie ihr Geschoss festhalten (Restrict)
+            if (satz is Projekt) await db.Raeume.Where(r => r.Gebaeude!.ProjektId == id).ExecuteDeleteAsync();
+            else await db.Raeume.Where(r => r.GebaeudeId == id).ExecuteDeleteAsync();
+        }
+        db.Remove(satz);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        melder.Melden(ort.Projekt, ort.Raum, n.Name);
+    }
+
+    /// <summary>Ändert ein Feld in mehreren Sätzen (Sammeländerung), ganz oder gar nicht.</summary>
+    public async Task<int> SammelaendernAsync(Nutzer n, Type typ, IReadOnlyCollection<int> ids, string feld, object? wert)
+    {
+        var f = Feld.Von(typ, feld);
+        if (!f.Angaben.Kopierbar) throw new PruefException([new(feld, "Pruef_Ungueltig")]);
+        var saetze = new List<Datensatz>();
+        await using (var db = await fabrik.CreateDbContextAsync())
+            foreach (var id in ids)
+            {
+                var s = (Datensatz?)await db.FindAsync(typ, id) ?? throw new NichtGefundenException();
+                var k = Klon(s); f.Schreiben(k, wert);
+                if (!Equals(f.Lesen(s), f.Lesen(k))) saetze.Add(k);
+            }
+        if (saetze.Count > 0) await AlleSpeichernAsync(n, saetze);
+        return saetze.Count;
+    }
+
+    /// <summary>Kopiert einen Raum samt Wänden, Fenstern und Raumteilen. Türen verbinden zwei Räume und werden nicht kopiert.</summary>
+    public async Task<int> RaumDuplizierenAsync(Nutzer n, int raumId, string nummer, string bezeichnung)
+    {
+        var q = await RaumAsync(n, raumId);
+        var ziel = (Raum)Klon(q); ziel.Id = 0; ziel.Version = 0; ziel.Nummer = nummer; ziel.Bezeichnung = bezeichnung;
+        var alle = new List<Datensatz> { ziel };
+        T Neu<T>(T x) where T : Datensatz
+        {
+            var k = (T)Klon(x); k.Id = 0; k.Version = 0;
+            foreach (var f in Feld.Von(typeof(T)).Where(f => !f.Angaben.Kopierbar && !f.Angaben.Pflicht)) f.Schreiben(k, null);
+            alle.Add(k); return k;
+        }
+        foreach (var w in q.Waende)
+        {
+            var wand = Neu(w); wand.Raum = ziel;
+            foreach (var f in w.Fenster)
+            {
+                var k = Neu(f); k.Wand = wand;
+                k.Nummer = f.Nummer.StartsWith(q.Nummer + ".", StringComparison.Ordinal) ? nummer + f.Nummer[q.Nummer.Length..] : f.Nummer;
+            }
+            foreach (var h in w.Heizkoerper) Neu(h).Wand = wand;
+            foreach (var h in w.Sanitaerobjekte) Neu(h).Wand = wand;
+            foreach (var h in w.Medienanschluesse) Neu(h).Wand = wand;
+        }
+        foreach (var x in q.Leuchten) Neu(x).Raum = ziel;
+        foreach (var x in q.Elektroanschluesse) Neu(x).Raum = ziel;
+        foreach (var x in q.Datenanschluesse) Neu(x).Raum = ziel;
+        foreach (var x in q.Brandmelder) Neu(x).Raum = ziel;
+        foreach (var x in q.Entwaesserungen) Neu(x).Raum = ziel;
+        foreach (var x in q.Entnahmestellen) Neu(x).Raum = ziel;
+        foreach (var x in q.Ausstattungen) Neu(x).Raum = ziel;
+        await AlleSpeichernAsync(n, alle);
+        return ziel.Id;
+    }
+
+    // ---------- Verwaltung ----------
+
+    public async Task<List<(Benutzer Benutzer, List<Projektrolle> Rollen)>> BenutzerAsync(Nutzer n)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        if (!await IstAdmin(db, n)) throw new KeinZugriffException();
+        var rollen = (await db.Projektrollen.AsNoTracking().ToListAsync()).ToLookup(r => r.BenutzerId);
+        return [.. (await db.Users.AsNoTracking().OrderBy(u => u.UserName).ToListAsync()).Select(u => (u, rollen[u.Id].ToList()))];
+    }
+
+    public async Task RolleSetzenAsync(Nutzer n, string benutzerId, int projektId, Rolle? rolle, Fachbereich fach)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        if (!await IstAdmin(db, n)) throw new KeinZugriffException();
+        var r = await db.Projektrollen.FirstOrDefaultAsync(x => x.BenutzerId == benutzerId && x.ProjektId == projektId);
+        if (rolle is null) { if (r is not null) db.Remove(r); }
+        else
+        {
+            if (r is null) db.Add(r = new() { BenutzerId = benutzerId, ProjektId = projektId });
+            r.Rolle = rolle.Value; r.Fachbereiche = fach;
+        }
+        await db.SaveChangesAsync();
+    }
+
+    public async Task KatalogSpeichernAsync(Nutzer n, Katalogeintrag k)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        if (!await IstAdmin(db, n)) throw new KeinZugriffException();
+        var fehler = Pruefung.Pruefen(k);
+        if (await db.Katalog.AnyAsync(x => x.Art == k.Art && x.Schluessel == k.Schluessel && x.Id != k.Id)) fehler.Add(new(nameof(k.Schluessel), "Pruef_Doppelt"));
+        if (fehler.Count > 0) throw new PruefException(fehler);
+        var ziel = k.Id == 0 ? new Katalogeintrag { Art = k.Art, Schluessel = k.Schluessel } : await db.Katalog.FindAsync(k.Id) ?? throw new NichtGefundenException();
+        if (k.Id != 0 && ziel.Version != k.Version) throw new KonfliktException(Klon(ziel));
+        // Der Schlüssel steht in den Fachdaten und bleibt deshalb unveränderlich
+        (ziel.TextDe, ziel.TextEn, ziel.TextEs, ziel.TextFr, ziel.Sortierung, ziel.Aktiv) = (k.TextDe, k.TextEn, k.TextEs, k.TextFr, k.Sortierung, k.Aktiv);
+        ziel.Version++; ziel.GeaendertUtc = DateTime.UtcNow; ziel.GeaendertVon = n.Name;
+        if (k.Id == 0) db.Add(ziel);
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Sucht Heizkörper; jedes Wort muss in Firma, Art, Serie, Typ oder einem Maß vorkommen.</summary>
+    public async Task<List<VdiHeizkoerper>> VdiAsync(string? suche, int anzahl = 200)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        var q = db.VdiHeizkoerper.AsNoTracking();
+        foreach (var wort in (suche ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(8))
+        {
+            var muster = "%" + wort.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+            var mass = int.TryParse(wort, out var m) ? m : -1;
+            q = q.Where(v => EF.Functions.Like(v.Firma, muster, "\\") || EF.Functions.Like(v.Art!, muster, "\\") || EF.Functions.Like(v.Serie!, muster, "\\") || EF.Functions.Like(v.Typ!, muster, "\\")
+                || v.BauhoeheMm == mass || v.BaulaengeMm == mass);
+        }
+        return await q.OrderBy(v => v.Firma).ThenBy(v => v.Serie).ThenBy(v => v.Typ).ThenBy(v => v.BauhoeheMm).ThenBy(v => v.BaulaengeMm).Take(anzahl).ToListAsync();
+    }
+
+    /// <summary>Ersetzt den Bestand der Firma in einer Transaktion: Schlägt der Import fehl, bleibt der alte Stand.</summary>
+    public async Task VdiErsetzenAsync(Nutzer n, IReadOnlyList<VdiHeizkoerper> neu)
+    {
+        if (neu.Count == 0) return;
+        await using var db = await fabrik.CreateDbContextAsync();
+        if (!await IstAdmin(db, n)) throw new KeinZugriffException();
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var firmen = neu.Select(v => v.Firma).Distinct().ToList();
+        await db.VdiHeizkoerper.Where(v => firmen.Contains(v.Firma)).ExecuteDeleteAsync();
+        db.AddRange(neu);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+    }
+
+    public async Task<List<Berichtsvorlage>> VorlagenAsync(Nutzer n, int projektId)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        await LesenPruefen(db, n, projektId);
+        return await db.Berichtsvorlagen.AsNoTracking().Where(v => v.ProjektId == projektId).OrderBy(v => v.Name).ToListAsync();
+    }
+
+    public async Task VorlageSpeichernAsync(Nutzer n, Berichtsvorlage v, bool loeschen = false)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        if (!(await Rechte(db, n, v.ProjektId)).Aendern(Fachbereich.Alle)) throw new KeinZugriffException();
+        var alt = await db.Berichtsvorlagen.FirstOrDefaultAsync(x => x.ProjektId == v.ProjektId && x.Name == v.Name);
+        if (alt is not null) db.Remove(alt);
+        if (!loeschen) db.Add(new Berichtsvorlage { ProjektId = v.ProjektId, Name = v.Name, Liste = v.Liste, Spalten = v.Spalten, Filter = v.Filter });
+        await db.SaveChangesAsync();
+    }
+
+    // ---------- Hilfen ----------
+
+    /// <summary>Speicherbare Spalten: Fachfelder und Verweise, nicht Id, Version und Navigationen.</summary>
+    public static IEnumerable<System.Reflection.PropertyInfo> Spalten(Type typ) => typ.GetProperties().Where(p => p.CanWrite && p.DeclaringType != typeof(Datensatz)
+        && (p.PropertyType.IsValueType || p.PropertyType == typeof(string)));
+
+    /// <summary>Namen der Spalten, in denen sich zwei Fassungen unterscheiden.</summary>
+    public static List<string> Unterschiede(Datensatz a, Datensatz b) => [.. Spalten(a.GetType()).Where(p => !Equals(p.GetValue(a), p.GetValue(b))).Select(p => p.Name)];
+
+    public static Datensatz Klon(Datensatz s)
+    {
+        var k = (Datensatz)Activator.CreateInstance(s.GetType())!;
+        foreach (var p in Spalten(s.GetType())) p.SetValue(k, p.GetValue(s));
+        (k.Id, k.Version, k.GeaendertUtc, k.GeaendertVon) = (s.Id, s.Version, s.GeaendertUtc, s.GeaendertVon);
+        return k;
+    }
+
+    private static void VerweiseUebernehmen(Datensatz s)
+    {
+        if (s is IRaumteil rt && s.GetType().GetProperty("Raum")?.GetValue(s) is Raum { Id: > 0 } r) rt.RaumId = r.Id;
+        if (s is IWandteil wt && s.GetType().GetProperty("Wand")?.GetValue(s) is Wand { Id: > 0 } w) wt.WandId = w.Id;
+        if (s is Tuerseite { Tuer: { Id: > 0 } t } ts) ts.TuerId = t.Id;
+        if (s is Wartung { Ausstattung: { Id: > 0 } a } wa) wa.AusstattungId = a.Id;
+    }
+
+    private static async Task<(int Projekt, int? Raum)> Ort(RaumbuchKontext db, Datensatz s)
+    {
+        async Task<int> Geb(int id) => await db.Gebaeude.Where(g => g.Id == id).Select(g => (int?)g.ProjektId).FirstOrDefaultAsync() ?? throw new NichtGefundenException();
+        async Task<(int, int?)> Rau(int id) => (await db.Raeume.Where(r => r.Id == id).Select(r => (int?)r.Gebaeude!.ProjektId).FirstOrDefaultAsync() ?? throw new NichtGefundenException(), id);
+        async Task<(int, int?)> Wan(int id) => await Rau(await db.Waende.Where(w => w.Id == id).Select(w => (int?)w.RaumId).FirstOrDefaultAsync() ?? throw new NichtGefundenException());
+        return s switch
+        {
+            Projekt p => (p.Id, null),
+            Gebaeude g => (g.ProjektId, null),
+            Raumtyp t => (t.ProjektId, null),
+            Geschoss g => (await Geb(g.GebaeudeId), null),
+            Bereich b => (await Geb(b.GebaeudeId), null),
+            Tuer t => (await Geb(t.GebaeudeId), null),
+            Raum r => (await Geb(r.GebaeudeId), r.Id == 0 ? null : r.Id),
+            IRaumteil t => await Rau(t.RaumId),
+            IWandteil w => await Wan(w.WandId),
+            Wartung w => await Rau(await db.Ausstattungen.Where(a => a.Id == w.AusstattungId).Select(a => (int?)a.RaumId).FirstOrDefaultAsync() ?? throw new NichtGefundenException()),
+            _ => throw new InvalidOperationException(s.GetType().Name)
+        };
+    }
+
+    private static async Task RechtPruefen(RaumbuchKontext db, Nutzer n, Datensatz s, List<string>? felder)
+    {
+        if (s is Projekt { Id: 0 }) { if (!await IstAdmin(db, n)) throw new KeinZugriffException(); return; }
+        var r = await Rechte(db, n, (await Ort(db, s)).Projekt);
+        var ok = s is Raum && felder is not null
+            ? felder.All(f => r.Aendern(Feld.Von<Raum>().FirstOrDefault(x => x.Name == f) is { } x ? Raum.FachDerGruppe(x.Gruppe) : Fachbereich.Architektur))
+            : r.Aendern(s.GetType());
+        if (!ok) throw new KeinZugriffException();
+    }
+
+    /// <summary>Verweise müssen im selben Gebäude bzw. Projekt liegen, Nummern eindeutig sein.</summary>
+    private static async Task BezuegePruefen(RaumbuchKontext db, Datensatz s)
+    {
+        var f = new List<Pruefmeldung>();
+        void Doppelt(string feld) => f.Add(new(feld, "Pruef_Doppelt"));
+        void Ungueltig(string feld) => f.Add(new(feld, "Pruef_Ungueltig"));
+        switch (s)
+        {
+            case Gebaeude g when await db.Gebaeude.AnyAsync(x => x.ProjektId == g.ProjektId && x.Kurz == g.Kurz && x.Id != g.Id): Doppelt("Kurz"); break;
+            case Geschoss g when await db.Geschosse.AnyAsync(x => x.GebaeudeId == g.GebaeudeId && x.Kurz == g.Kurz && x.Id != g.Id): Doppelt("Kurz"); break;
+            case Bereich g when await db.Bereiche.AnyAsync(x => x.GebaeudeId == g.GebaeudeId && x.Kurz == g.Kurz && x.Id != g.Id): Doppelt("Kurz"); break;
+            case Raumtyp t when await db.Raumtypen.AnyAsync(x => x.ProjektId == t.ProjektId && x.Name == t.Name && x.Id != t.Id): Doppelt("Name"); break;
+            case Tuer t when await db.Tueren.AnyAsync(x => x.GebaeudeId == t.GebaeudeId && x.Nummer == t.Nummer && x.Id != t.Id): Doppelt("Nummer"); break;
+            case Wand w when await db.Waende.AnyAsync(x => x.RaumId == w.RaumId && x.Nummer == w.Nummer && x.Id != w.Id): Doppelt("Nummer"); break;
+            case Fenster x:
+                var geb = await db.Waende.Where(w => w.Id == x.WandId).Select(w => w.Raum!.GebaeudeId).FirstAsync();
+                if (await db.Fenster.AnyAsync(y => y.Wand!.Raum!.GebaeudeId == geb && y.Nummer == x.Nummer && y.Id != x.Id)) Doppelt("Nummer");
+                break;
+            case Raum r:
+                if (await db.Raeume.AnyAsync(x => x.GebaeudeId == r.GebaeudeId && x.Nummer == r.Nummer && x.Id != r.Id)) Doppelt("Nummer");
+                if (!await db.Geschosse.AnyAsync(g => g.Id == r.GeschossId && g.GebaeudeId == r.GebaeudeId)) Ungueltig("GeschossId");
+                if (r.BereichId is { } b && !await db.Bereiche.AnyAsync(x => x.Id == b && x.GebaeudeId == r.GebaeudeId)) Ungueltig("BereichId");
+                if (r.RaumtypId is { } rt && !await db.Raumtypen.AnyAsync(x => x.Id == rt && x.Projekt!.Gebaeude.Any(g => g.Id == r.GebaeudeId))) Ungueltig("RaumtypId");
+                break;
+            case Tuerseite t:
+                if (!await db.Tueren.AnyAsync(x => x.Id == t.TuerId && x.GebaeudeId == db.Waende.Where(w => w.Id == t.WandId).Select(w => w.Raum!.GebaeudeId).First())) Ungueltig("TuerId");
+                if (await db.Tuerseiten.AnyAsync(x => x.TuerId == t.TuerId && x.WandId == t.WandId && x.Id != t.Id)) Doppelt("WandId");
+                if (await db.Tuerseiten.CountAsync(x => x.TuerId == t.TuerId && x.Id != t.Id) >= 2) f.Add(new("TuerId", "Pruef_ZweiSeiten"));
+                break;
+        }
+        if (f.Count > 0) throw new PruefException(f) { Satz = s };
+    }
+
+    public static string Titel(Datensatz s) => s switch
+    {
+        Raum r => $"{r.Nummer} {r.Bezeichnung}",
+        Projekt p => p.Name,
+        Raumtyp t => t.Name,
+        Ausstattung a => a.Bezeichnung,
+        Anhang a => a.Dateiname,
+        Wartung w => w.Beschreibung,
+        _ => (s.GetType().GetProperty("Nummer") ?? s.GetType().GetProperty("Kurz") ?? s.GetType().GetProperty("Art") ?? s.GetType().GetProperty("Modell"))?.GetValue(s) as string ?? ""
+    };
+
+    private static string? AlsText(object? w) => w switch
+    {
+        null => null,
+        IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
+        _ => w.ToString()
+    };
+}

@@ -1,0 +1,38 @@
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+<Karte Titel="@Texte.Mehrzahl(typeof(Anhang))" Hinweis="@T("U_AnhangHinweis")">
+    @foreach (var a in Raum.Anhaenge)
+    {
+        <div class="knoepfe" style="align-items:center;margin-bottom:8px" @key="a.Id">
+            <a href="/anhang/@a.Id" download>@a.Dateiname</a> <span class="hs-hinweis">@((a.Groesse / 1024m).ToString("N0")) KB · @a.GeaendertVon · @a.GeaendertUtc.ToLocalTime().ToString("d")</span>
+            @if (Rechte.Aendern(typeof(Anhang))) { <button class="hs-knopf klein" aria-label="@($"{T("U_Loeschen")}: {a.Dateiname}")" @onclick="() => _loeschen = a">✕</button> }
+        </div>
+        @if (Ausgabeendpunkte.Bilder.Contains(a.Inhaltstyp)) { <img class="bild" src="/anhang/@a.Id?bild=true" alt="@(a.Beschreibung ?? a.Dateiname)" loading="lazy" /> }
+    }
+    @if (Raum.Anhaenge.Count == 0) { <p class="leer">@T("A_KeineEintraege")</p> }
+    @if (Rechte.Aendern(typeof(Anhang))) { <div class="hs-feld" style="margin-top:10px;max-width:420px"><label for="datei">@T("U_DateiHinzufuegen")</label><InputFile id="datei" OnChange="Hochladen" disabled="@_laeuft" /></div> }
+    <Status Text="@_meldung" Art="@(_laeuft ? "laeuft" : "fehler")" />
+</Karte>
+@if (_loeschen is not null) { <Loeschdialog Satz="_loeschen" Titel="@_loeschen.Dateiname" Schliessen="() => _loeschen = null" Geloescht="async () => { _loeschen = null; await Geaendert.InvokeAsync(); }" /> }
+@code {
+    private const long Hoechstens = 25 * 1024 * 1024;
+    [Parameter, EditorRequired] public Raum Raum { get; set; } = default!;
+    [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
+    [Parameter] public EventCallback Geaendert { get; set; }
+    private Anhang? _loeschen; private string? _meldung; private bool _laeuft;
+    private async Task Hochladen(InputFileChangeEventArgs e)
+    {
+        if (e.File.Size > Hoechstens) { _meldung = F("U_DateiZuGross", 25); return; }
+        (_laeuft, _meldung) = (true, T("U_Speichert")); StateHasChanged();
+        try
+        {
+            using var s = new MemoryStream();
+            await using (var q = e.File.OpenReadStream(Hoechstens)) await q.CopyToAsync(s);
+            var name = Path.GetFileName(e.File.Name);
+            await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), new Anhang { RaumId = Raum.Id, Dateiname = name.Length > 200 ? name[^200..] : name, Inhaltstyp = Ausgabeendpunkte.Bilder.Contains(e.File.ContentType) ? e.File.ContentType : "application/octet-stream", Groesse = s.Length, Inhalt = new() { Daten = s.ToArray() } });
+            _meldung = null; await Geaendert.InvokeAsync();
+        }
+        catch (Exception ex) { _meldung = Sitzung.Meldung(ex); }
+        finally { _laeuft = false; }
+    }
+}

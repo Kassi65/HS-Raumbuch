@@ -1,0 +1,9 @@
+@namespace HubeSoft.Design.Web
+@* Statusmeldung: Text und farbiger Punkt, wird Screenreadern angesagt. Art: ok, fehler, laeuft, warnung *@
+<div class="meldung" role="status" aria-live="polite">
+    @if (!string.IsNullOrEmpty(Text)) { <span class="hs-status @Art">@Text</span> }
+</div>
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string Art { get; set; } = "ok";
+}

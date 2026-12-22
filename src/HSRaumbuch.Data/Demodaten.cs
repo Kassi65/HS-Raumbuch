@@ -1,0 +1,89 @@
+using HubeSoft.Raumbuch.Modell;
+
+namespace HubeSoft.Raumbuch.Daten;
+
+/// <summary>Frei erfundenes Beispielprojekt „Musterhaus“. Enthält keine Daten realer Projekte oder Personen.</summary>
+public static class Demodaten
+{
+    public static async Task<int> AnlegenAsync(Raumbuchdienst dienst, Nutzer admin)
+    {
+        var projekt = new Projekt { Nummer = "P-0001", Name = "Musterhaus Beispielstadt", Bauherr = "Beispiel GmbH", Strasse = "Musterstraße 1", Plz = "12345", Ort = "Beispielstadt" };
+        await dienst.SpeichernAsync(admin, projekt);
+        var geb = new Gebaeude { ProjektId = projekt.Id, Kurz = "A", Name = "Hauptgebäude", Strasse = "Musterstraße 1", Plz = "12345", Ort = "Beispielstadt" };
+        await dienst.SpeichernAsync(admin, geb);
+        Geschoss G(string k, string n, int h) => new() { GebaeudeId = geb.Id, Kurz = k, Name = n, HoehenlageMm = h };
+        var (ug, eg, og) = (G("UG", "Untergeschoss", -3200), G("EG", "Erdgeschoss", 0), G("OG1", "1. Obergeschoss", 3500));
+        var (nord, sued) = (new Bereich { GebaeudeId = geb.Id, Kurz = "1", Name = "Nordflügel" }, new Bereich { GebaeudeId = geb.Id, Kurz = "2", Name = "Südflügel" });
+        var buero = new Raumtyp { ProjektId = projekt.Id, Name = "Büro Standard", Nutzungsart = "Büro", MinFlaeche = 12, MinHoeheMm = 2500, MinTempWinter = 20, MaxTempSommer = 26,
+            MinLuftwechsel = 2, MinSchalldaemmung = 42, MinBeleuchtung = 500, MinSteckdosen = 6, MinDatenanschluesse = 2, MussBarrierefrei = true };
+        var labor = new Raumtyp { ProjektId = projekt.Id, Name = "Labor", Nutzungsart = "Labor", MinFlaeche = 25, MinHoeheMm = 3000, MinTempWinter = 21, MaxTempSommer = 25, MinLuftwechsel = 8, MinBeleuchtung = 500, MinSteckdosen = 16, MinDatenanschluesse = 4 };
+        await dienst.AlleSpeichernAsync(admin, [ug, eg, og, nord, sued, buero, labor]);
+
+        var alle = new List<Datensatz>();
+        var tueren = new List<(string Nr, Wand A, Wand B, int Breite, string? Schutz)>();
+
+        (Raum Raum, Wand N, Wand O, Wand S, Wand W) R(string nr, string name, string nutzung, Flaechenart art, Geschoss ge, Bereich be, int l, int b, int h, string boden, Action<Raum>? mehr = null)
+        {
+            var r = new Raum { GebaeudeId = geb.Id, GeschossId = ge.Id, BereichId = be.Id, Nummer = nr, Bezeichnung = name, Nutzungsart = nutzung, Flaechenart = art, HoeheMm = h,
+                Flaeche = Math.Round(l / 1000m * b / 1000m, 2), Bodenaufbau = boden, Deckenaufbau = "DA B 51", Bodenfarbe = "RAL 7035", Deckenfarbe = "RAL 9010", Brandschutz = "F 30", Mindestschutzart = "IP20",
+                TempWinter = 20, TempSommer = 26, Luftwechsel = 2, Barrierefrei = true, Rollstuhlgerecht = true, BewegungsflaecheMm = 1500, Reinigungsart = "Konventionell" };
+            mehr?.Invoke(r); alle.Add(r);
+            Wand Wa(string n, int laenge, string aufbau) { var w = new Wand { Raum = r, Nummer = n, LaengeMm = laenge, HoeheMm = h, DickeMm = aufbau.Contains('T') ? 125 : 240, Aufbau = aufbau, Farbe = "RAL 9010" }; alle.Add(w); return w; }
+            return (r, Wa("N", l, "WA M 53"), Wa("O", b, "WA T 33"), Wa("S", l, "WA M 53"), Wa("W", b, "WA T 33"));
+        }
+        void Fen(Raum r, Wand w, int nr, int b, int h) => alle.Add(new Fenster { Wand = w, Nummer = $"{r.Nummer}.{nr}", BreiteMm = b, HoeheMm = h, BruestungMm = 900, Fensterart = "Dreh-Kipp", Glastyp = "3-fach", GlasdickeMm = 44, UWert = 0.9m, GWert = 0.5m,
+            Rahmenmaterial = "Holz-Aluminium", Waermegedaemmt = true, BankInnenMaterial = "Naturstein", BankInnenLaengeMm = b + 100, BankInnenTiefeMm = 250, BankInnenDickeMm = 30, Einbruchschutz = "RC 2", Magnetkontakte = 1 });
+        void Leu(Raum r, string art, int n, int lx, string montage = "Decken-Anbauleuchte") => alle.Add(new Leuchte { Raum = r, Art = art, Anzahl = n, Beleuchtungsstaerke = lx, Montage = montage, Leuchtmittel = "LED", LeuchtmittelAnzahl = 1, LeistungJeLeuchtmittel = 36, Schutzart = "IP20" });
+        void Elt(Raum r, string art, int n) => alle.Add(new Elektroanschluss { Raum = r, Art = art, Anzahl = n, Montage = "Unterputz Trockenbauwand", Schutzart = "IP20", Spannung = 230, Stromversorgung = "Normalnetz (NN)" });
+        void Dat(Raum r, string art, int n) => alle.Add(new Datenanschluss { Raum = r, Art = art, Anzahl = n, Montage = "Unterputz Trockenbauwand", Netz = "LAN" });
+        void Mel(Raum r) => alle.Add(new Brandmelder { Raum = r, Art = "optischer Melder", Anzahl = 1 });
+
+        var flurEg = R("0.1.1", "Flur", "Flur", Flaechenart.VF, eg, nord, 18000, 2200, 2800, "BA B 021", r => { r.Rutschfestigkeit = "R 9"; r.Brandschutz = "F 90"; });
+        Leu(flurEg.Raum, "LED-Panel", 6, 150); Elt(flurEg.Raum, "Einfach-Steckdose", 4); Mel(flurEg.Raum);
+        alle.Add(new Brandmelder { Raum = flurEg.Raum, Art = "Handmelder", Anzahl = 2 });
+        for (var i = 0; i < 10; i++)
+        {
+            var b = R($"0.1.{i + 2}", i == 9 ? "Besprechung" : $"Büro {i + 1}", i == 9 ? "Besprechung" : "Büro", i == 9 ? Flaechenart.NUF2 : Flaechenart.NUF2, eg, nord, i == 9 ? 6000 : 3600, 5000, 2800, "BA B 024",
+                r => { r.Raumtyp = null; r.RaumtypId = i == 9 ? null : buero.Id; r.Arbeitsplaetze = i == 9 ? 0 : 2; r.Schalldaemmung = i == 4 ? 37 : 42; r.Waermebedarf = 900; r.Kuehllast = 700; r.Abluft = 100; });
+            Fen(b.Raum, b.S, 1, 1400, 1500); if (i % 3 == 0) Fen(b.Raum, b.S, 2, 1800, 1500);
+            Leu(b.Raum, "LED-Panel", 4, 500); Elt(b.Raum, "Doppel-Steckdose", i == 6 ? 2 : 4); Elt(b.Raum, "Taster", 1); Dat(b.Raum, "1 Anschlussdose mit 2 x RJ 45", 2); Mel(b.Raum);
+            alle.Add(new Heizkoerper { Wand = b.S, Hersteller = "Muster-Heiztechnik", Modell = "Typ 22", LaengeMm = 1200, HoeheMm = 600, TiefeMm = 102, Leistung = 1150, Farbe = "RAL 9016", VoreinstellungThermostat = 4 });
+            tueren.Add(($"T 0.{i + 1}", flurEg.S, b.N, 1010, i == 9 ? "T 30" : null));
+        }
+        var wc = R("0.2.1", "WC barrierefrei", "Sanitär", Flaechenart.NUF7, eg, sued, 2400, 2200, 2600, "BA B 022", r => { r.Rutschfestigkeit = "R 10"; r.Mindestschutzart = "IP44"; r.Luftwechsel = 6; r.Abluft = 90; r.Reinigungsart = "Desinfektion"; });
+        Leu(wc.Raum, "Downlight", 3, 200, "Einbauleuchte");
+        alle.Add(new Sanitaerobjekt { Wand = wc.N, Art = "WC barrierefrei", Hersteller = "Muster-Sanitär", Material = "Keramik", Farbe = "weiß" });
+        alle.Add(new Sanitaerobjekt { Wand = wc.O, Art = "Waschtisch", Hersteller = "Muster-Sanitär", Material = "Keramik", Farbe = "weiß" });
+        alle.Add(new Entnahmestelle { Raum = wc.Raum, Art = "Waschtischarmatur", Warmwasser = true, SpuelintervallTage = 3, LetzteSpuelung = new DateOnly(2026, 1, 5) });
+        tueren.Add(("T 0.20", flurEg.N, wc.S, 1010, null));
+
+        var flurOg = R("1.1.1", "Flur", "Flur", Flaechenart.VF, og, nord, 12000, 2200, 3000, "BA B 021", r => r.Brandschutz = "F 90");
+        Leu(flurOg.Raum, "LED-Panel", 4, 150); Mel(flurOg.Raum);
+        var lab = R("1.1.2", "Labor", "Labor", Flaechenart.NUF3, og, nord, 7200, 6000, 3200, "BA B 021", r =>
+        {
+            r.RaumtypId = labor.Id; r.Luftwechsel = 8; r.Abluft = 1150; r.Raumdruck = -15; r.Mindestschutzart = "IP44"; r.Laborsicherheitsstufe = "S 1"; r.TempWinter = 21; r.TempSommer = 24; r.Kuehlung = true;
+            r.Zulufttemperatur = 18; r.ZuluftAuslass = "Drallauslass"; r.ZuluftAuslassAnzahl = 4; r.ZuluftAuslassDurchmesserMm = 400; r.Absaugung = "Laborabzug"; r.AbsaugungVolumen = 600;
+        });
+        Fen(lab.Raum, lab.N, 1, 2400, 1800); Leu(lab.Raum, "Reinraum-Leuchte", 8, 750, "Einbauleuchte"); Elt(lab.Raum, "Doppel-Steckdose", 10); Elt(lab.Raum, "CEE-Kraftsteckdose 16A", 2); Elt(lab.Raum, "Not-Aus-Taster", 1);
+        Dat(lab.Raum, "2 x RJ 45", 4); Mel(lab.Raum);
+        foreach (var m in new[] { "Druckluft", "VE-Wasser", "Kaltwasser", "Warmwasser", "Notdusche" }) alle.Add(new Medienanschluss { Wand = lab.O, Art = m, Nennweite = "DN 15" });
+        alle.Add(new Entwaesserung { Raum = lab.Raum, Art = "Bodeneinlauf", Nennweite = "DN 70", DurchmesserMm = 150, Material = "Edelstahl" });
+        alle.Add(new Entnahmestelle { Raum = lab.Raum, Art = "Notdusche", SpuelintervallTage = 30 });
+        var abzug = new Ausstattung { Raum = lab.Raum, Bezeichnung = "Laborabzug", Hersteller = "Muster-Labortechnik", Typ = "LA 1500", Inventarnummer = "INV-1001", InBetriebAb = new DateOnly(2025, 3, 1), WartungsintervallTage = 365 };
+        alle.Add(abzug); alle.Add(new Wartung { Ausstattung = abzug, Datum = new DateOnly(2026, 2, 20), Beschreibung = "Funktionsprüfung", Firma = "Muster-Service", Kosten = 180 });
+        tueren.Add(("T 1.1", flurOg.S, lab.N, 1010, "T 30 RS"));
+        var technik = R("U.1.1", "Technikraum", "Technik", Flaechenart.TF, ug, nord, 8000, 6000, 2900, "BA B 011", r => { r.Barrierefrei = r.Rollstuhlgerecht = false; r.Brandschutz = "F 90 A"; r.Mindestschutzart = "IP44"; r.Luftvorgabe = Luftvorgabe.Volumenstrom; r.Luftwechsel = null; r.Zuluft = 420; r.Abluft = 420; r.TempWinter = 10; r.TempSommer = 35; });
+        Leu(technik.Raum, "LED-Lichtband", 4, 300); Elt(technik.Raum, "NSHV", 1); Mel(technik.Raum);
+
+        foreach (var (nr, a, b, breite, schutz) in tueren)
+        {
+            var t = new Tuer { GebaeudeId = geb.Id, Nummer = nr, BreiteMm = breite, HoeheMm = 2135, Oeffnungsart = "1-flg.", Schlagrichtung = "DIN-rechts", Tuertyp = schutz is null ? "Normal" : "Brandschutz", Material = "Holz", DickeMm = 40, Farbe = "RAL 9010",
+                Zargentyp = "Umfassungszarge", Zargenmaterial = "Stahl", Bandqualitaet = "Objekt", Bandanzahl = 2, Beschlagsart = "Drückergarnitur", Beschlagsmaterial = "Edelstahl", Brandschutz = schutz, Einbruchschutz = "keiner" };
+            alle.Add(t);
+            alle.Add(new Tuerseite { Tuer = t, Wand = a, Nutzungsrelevant = true });
+            alle.Add(new Tuerseite { Tuer = t, Wand = b, Bandseite = true, Zugangskontrolle = nr == "T 1.1" ? "Kartenleser" : "keine" });
+        }
+        await dienst.AlleSpeichernAsync(admin, alle);
+        return projekt.Id;
+    }
+}

@@ -1,0 +1,69 @@
+@* Projektbaum. Räume werden erst beim Aufklappen erzeugt. *@
+<nav class="hs-karte baum" aria-label="@T("U_Projektbaum")">
+    <div class="hs-feld" style="margin-bottom:8px"><label for="baumsuche">@T("U_RaumSuchen")</label><input id="baumsuche" type="search" value="@_suche" @oninput="e => _suche = e.Value as string" autocomplete="off" /></div>
+    @if (!string.IsNullOrWhiteSpace(_suche))
+    {
+        var t = Projekt.Gebaeude.SelectMany(g => g.Raeume.Select(r => (g, r))).Where(x => $"{x.r.Nummer} {x.r.Bezeichnung}".Contains(_suche.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
+        <p class="hs-hinweis" role="status">@F("U_Treffer", t.Count)</p>
+        <ul>@foreach (var (g, r) in t.Take(200)) { <li>@Raumlink(r, Projekt.Gebaeude.Count > 1 ? g.Kurz + " · " : "")</li> }</ul>
+    }
+    else
+    {
+        <ul>
+            <li><a href="/projekt/@Projekt.Id" aria-current="@Hier("projekt", Projekt.Id)">@Projekt.Name</a>
+                <ul>
+                    @foreach (var g in Projekt.Gebaeude)
+                    {
+                        <li @key="g.Id">
+                            <div class="ast"><button type="button" aria-expanded="@(Offen("g", g.Id) ? "true" : "false")" aria-label="@($"{g.Kurz} {g.Name}")" @onclick="() => Schalten('g', g.Id)">@(Offen("g", g.Id) ? "▾" : "▸")</button><a href="/projekt/@Projekt.Id/gebaeude/@g.Id" aria-current="@Hier("gebaeude", g.Id)">@g.Kurz @g.Name</a> <span class="zahl">@g.Raeume.Count</span></div>
+                            @if (Offen("g", g.Id)) {
+                            <ul>
+                                @foreach (var e in g.Geschosse)
+                                {
+                                    var raeume = g.Raeume.Where(r => r.GeschossId == e.Id).ToList();
+                                    <li @key="e.Id">
+                                        <div class="ast"><button type="button" aria-expanded="@(Offen("e", e.Id) ? "true" : "false")" aria-label="@($"{e.Kurz} {e.Name}")" @onclick="() => Schalten('e', e.Id)">@(Offen("e", e.Id) ? "▾" : "▸")</button><a href="/projekt/@Projekt.Id/geschoss/@e.Id" aria-current="@Hier("geschoss", e.Id)">@e.Kurz @e.Name</a> <span class="zahl">@raeume.Count</span></div>
+                                        @if (Offen("e", e.Id))
+                                        {
+                                            <ul>
+                                                @foreach (var b in g.Bereiche.Where(b => raeume.Any(r => r.BereichId == b.Id)))
+                                                {
+                                                    <li @key="@($"b{b.Id}")"><a href="/projekt/@Projekt.Id/bereich/@b.Id" aria-current="@Hier("bereich", b.Id)" class="hs-hinweis">@b.Name</a><ul>@foreach (var r in raeume.Where(r => r.BereichId == b.Id)) { <li @key="r.Id">@Raumlink(r)</li> }</ul></li>
+                                                }
+                                                @foreach (var r in raeume.Where(r => r.BereichId is null)) { <li @key="r.Id">@Raumlink(r)</li> }
+                                            </ul>
+                                        }
+                                    </li>
+                                }
+                            </ul> }
+                        </li>
+                    }
+                </ul>
+            </li>
+        </ul>
+    }
+</nav>
+@code {
+    [Parameter, EditorRequired] public Projekt Projekt { get; set; } = default!;
+    [Parameter] public string Art { get; set; } = "projekt";
+    [Parameter] public int Id { get; set; }
+    /// <summary>Reiter, der beim Wechsel zu einem anderen Raum offen bleibt.</summary>
+    [Parameter] public string? Reiter { get; set; }
+    private string? _suche; private readonly HashSet<string> _offen = []; private (string, int) _zuletzt;
+
+    protected override void OnParametersSet()
+    {
+        if (_zuletzt == (Art, Id)) return;
+        _zuletzt = (Art, Id);
+        if (Projekt.Gebaeude.Count == 1) _offen.Add("g" + Projekt.Gebaeude[0].Id);
+        foreach (var g in Projekt.Gebaeude)
+        {
+            if (Art == "gebaeude" && g.Id == Id || Art == "geschoss" && g.Geschosse.Any(e => e.Id == Id)) _offen.Add("g" + g.Id);
+            if (Art == "raum" && g.Raeume.FirstOrDefault(r => r.Id == Id) is { } r) { _offen.Add("g" + g.Id); _offen.Add("e" + r.GeschossId); }
+        }
+    }
+    private bool Offen(string art, int id) => _offen.Contains(art + id);
+    private void Schalten(char art, int id) { if (!_offen.Remove($"{art}{id}")) _offen.Add($"{art}{id}"); }
+    private string? Hier(string art, int id) => art == Art && id == Id ? "page" : null;
+    private RenderFragment Raumlink(Raum r, string davor = "") => @<a href="@($"/projekt/{Projekt.Id}/raum/{r.Id}{(Reiter is null ? "" : "?reiter=" + Reiter)}")" aria-current="@Hier("raum", r.Id)">@davor<strong>@r.Nummer</strong> @r.Bezeichnung</a>;
+}

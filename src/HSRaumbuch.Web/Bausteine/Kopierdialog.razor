@@ -1,0 +1,38 @@
+<Dialog Titel="@T("U_WerteUebernehmen")" Schliessen="Schliessen">
+    <ChildContent>
+        <div class="leiste">
+            <div class="hs-feld" style="flex:1 1 300px"><label for="kq">@T("U_Quelle")</label>
+                <select id="kq" @onchange="e => _quelle = int.TryParse(e.Value as string, out var i) ? Quellen[i].Satz : null"><option value=""></option>@for (var i = 0; i < Quellen.Count; i++) { <option value="@i">@Quellen[i].Titel</option> }</select></div>
+        </div>
+        <fieldset class="gruppe"><legend>@T("U_Feldgruppen")</legend><div class="haken-liste">
+            @foreach (var g in Gruppen) { <label><input type="checkbox" checked="@_gruppen.Contains(g)" @onchange="e => { if (e.Value is true) _gruppen.Add(g); else _gruppen.Remove(g); }" /> @Texte.Gruppe(g)</label> }
+        </div></fieldset>
+        @if (_quelle is not null)
+        {
+            var v = Vorschau();
+            @if (v.Count == 0) { <p class="leer">@T("U_KeineUnterschiede")</p> }
+            else
+            {
+                <div class="hs-tabelle-rahmen" style="max-height:40vh"><table class="hs-tabelle"><thead><tr><th>@T("A_Merkmal")</th><th>@T("U_Bisher")</th><th>@T("U_Neu")</th></tr></thead><tbody>
+                    @foreach (var (f, alt, neu) in v) { <tr><td>@Texte.Feld(Ziel.GetType(), f.Name)</td><td class="umbruch">@Werte.Text(f, alt)</td><td class="umbruch">@Werte.Text(f, neu)</td></tr> }
+                </tbody></table></div>
+            }
+        }
+    </ChildContent>
+    <Fuss>
+        <button type="button" class="hs-knopf" @onclick="Schliessen">@T("U_Abbrechen")</button>
+        <button type="button" class="hs-knopf haupt" disabled="@(_quelle is null || Vorschau().Count == 0)" @onclick="Uebernehmen">@T("U_Uebernehmen")</button>
+    </Fuss>
+</Dialog>
+@code {
+    [Parameter, EditorRequired] public Datensatz Ziel { get; set; } = default!;
+    [Parameter, EditorRequired] public List<(string Titel, Datensatz Satz)> Quellen { get; set; } = [];
+    [Parameter, EditorRequired] public List<string> Gruppen { get; set; } = [];
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    [Parameter] public EventCallback<Datensatz> Uebernommen { get; set; }
+    [Parameter] public EventCallback Schliessen { get; set; }
+    private Datensatz? _quelle; private readonly HashSet<string> _gruppen = [];
+    protected override void OnInitialized() => _gruppen.UnionWith(Gruppen);
+    private List<(Feld Feld, object? Alt, object? Neu)> Vorschau() => [.. Kopieren.Vorschau(_quelle!, Ziel, _gruppen)];
+    private Task Uebernehmen() { var k = Raumbuchdienst.Klon(Ziel); Kopieren.Uebernehmen(_quelle!, k, _gruppen); return Uebernommen.InvokeAsync(k); }
+}

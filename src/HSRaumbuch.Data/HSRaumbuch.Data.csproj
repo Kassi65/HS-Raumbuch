@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>HubeSoft.Raumbuch.Daten</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HSRaumbuch.Core\HSRaumbuch.Core.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <EmbeddedResource Include="Kataloge.tsv" LogicalName="Kataloge.tsv" />
+  </ItemGroup>
+</Project>

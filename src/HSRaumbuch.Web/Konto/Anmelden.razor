@@ -1,0 +1,27 @@
+@page "/anmelden"
+@attribute [AllowAnonymous]
+@inject SignInManager<Benutzer> Anmeldung
+@inject NavigationManager Weg
+<PageTitle>@T("U_Anmelden") – HS-Raumbuch</PageTitle>
+<div class="konto"><Karte>
+    <h1>@T("U_Anmelden")</h1>
+    <form method="post" @formname="anmelden" @onsubmit="Pruefen">
+        <AntiforgeryToken />
+        @if (_fehler is not null) { <p class="fehlertext" role="alert">@_fehler</p> }
+        <div class="hs-feld"><label for="name">@T("U_Benutzername")</label><input id="name" name="E.Name" value="@E?.Name" autocomplete="username" required autofocus maxlength="256" /></div>
+        <div class="hs-feld"><label for="pw">@T("U_Passwort")</label><input id="pw" name="E.Passwort" type="password" autocomplete="current-password" required maxlength="256" /></div>
+        <button class="hs-knopf haupt">@T("U_Anmelden")</button>
+    </form>
+</Karte></div>
+@code {
+    public sealed class Eingabe { public string? Name { get; set; } public string? Passwort { get; set; } }
+    [SupplyParameterFromForm] private Eingabe? E { get; set; }
+    [SupplyParameterFromQuery] private string? Zurueck { get; set; }
+    private string? _fehler;
+    private async Task Pruefen()
+    {
+        var r = await Anmeldung.PasswordSignInAsync(E?.Name?.Trim() ?? "", E?.Passwort ?? "", isPersistent: false, lockoutOnFailure: true);
+        if (r.Succeeded) { Weg.NavigateTo(Ausgabeendpunkte.Lokal(Zurueck)); return; }
+        _fehler = T(r.IsLockedOut ? "U_Gesperrt" : "U_AnmeldungFalsch");
+    }
+}

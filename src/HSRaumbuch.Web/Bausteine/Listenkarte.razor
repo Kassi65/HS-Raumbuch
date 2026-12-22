@@ -1,0 +1,82 @@
+@* Tabelle untergeordneter Datensätze mit Anlegen, Bearbeiten, Duplizieren und Löschen im Dialog. *@
+@{ var darf = Rechte.Aendern(Typ); var spalten = _spalten; }
+<Karte Titel="@(Titel ?? Texte.Mehrzahl(Typ))" Hinweis="@(Zeilen.Count > 0 ? Zeilen.Count.ToString() : null)">
+    <Werkzeuge>
+        @Werkzeuge
+        @if (darf && Neu is not null) { <button type="button" class="hs-knopf klein" @onclick="() => _satz = Neu()">+ @Texte.Art(Typ)</button> }
+    </Werkzeuge>
+    <ChildContent>
+        @if (Zeilen.Count == 0) { <p class="leer">@(Leertext ?? T("A_KeineEintraege"))</p> }
+        else
+        {
+            <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@(Titel ?? Texte.Mehrzahl(Typ))">
+                <table class="hs-tabelle">
+                    <thead><tr>@foreach (var s in spalten) { <th scope="col" class="@(s.IstZahl ? "zahl" : null)">@s.TitelMitEinheit</th> }<th><span class="hs-nur-vorlesen">@T("U_Aktionen")</span></th></tr></thead>
+                    <tbody>
+                        @foreach (var z in Zeilen)
+                        {
+                            var name = Name(z.Satz);
+                            <tr @key="z.Satz.Id">
+                                @foreach (var s in spalten) { <td class="@(s.IstZahl ? "zahl" : "umbruch")">@s.Text(z, Daten)</td> }
+                                <td class="tat">
+                                    <button type="button" class="hs-knopf" aria-label="@($"{T(darf ? "U_Bearbeiten" : "U_Ansehen")}: {name}")" @onclick="() => _satz = z.Satz">@T(darf ? "U_Bearbeiten" : "U_Ansehen")</button>
+                                    @if (darf)
+                                    {
+                                        @if (Duplizieren && Neu is not null) { <button type="button" class="hs-knopf" title="@T("U_Duplizieren")" aria-label="@($"{T("U_Duplizieren")}: {name}")" @onclick="() => _satz = Kopie(z.Satz)">⧉</button> }
+                                        <button type="button" class="hs-knopf" title="@T("U_Loeschen")" aria-label="@($"{T("U_Loeschen")}: {name}")" @onclick="() => _loeschen = z.Satz">✕</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </ChildContent>
+</Karte>
+@if (_satz is not null)
+{
+    <Dialog Titel="@($"{Texte.Art(Typ)}{(_satz.Id == 0 ? $" – {T("U_NeuAnlegen")}" : " " + Name(_satz))}")" Schliessen="() => _satz = null">
+        <Satzformular @ref="_form" Satz="_satz" Rechte="Rechte" Werte="Daten.Werte" Verweise="Verweise?.Invoke(_satz) ?? []" Kopierquellen="Kopierquellen" ImDialog Gespeichert="Fertig" Abbrechen="() => _satz = null">
+            <Werkzeuge>@if (Formularwerkzeuge is not null && _form is not null) { @Formularwerkzeuge(_form) }</Werkzeuge>
+        </Satzformular>
+    </Dialog>
+}
+@if (_loeschen is not null) { <Loeschdialog Satz="_loeschen" Titel="@Name(_loeschen)" Schliessen="() => _loeschen = null" Geloescht="async () => { _loeschen = null; await Geaendert.InvokeAsync(null); }" /> }
+@code {
+    [Parameter, EditorRequired] public Type Typ { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<Zeile> Zeilen { get; set; } = [];
+    [Parameter, EditorRequired] public Projektdaten Daten { get; set; } = default!;
+    [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
+    [Parameter] public string? Titel { get; set; }
+    [Parameter] public string? Leertext { get; set; }
+    [Parameter] public Func<Datensatz>? Neu { get; set; }
+    [Parameter] public bool Duplizieren { get; set; } = true;
+    [Parameter] public Func<Datensatz, IReadOnlyList<Verweis>>? Verweise { get; set; }
+    [Parameter] public Func<Task<List<(string, Datensatz)>>>? Kopierquellen { get; set; }
+    [Parameter] public RenderFragment? Werkzeuge { get; set; }
+    [Parameter] public RenderFragment<Satzformular>? Formularwerkzeuge { get; set; }
+    /// <summary>Nach Speichern (mit Satz) oder Löschen (null).</summary>
+    [Parameter] public EventCallback<Datensatz?> Geaendert { get; set; }
+    private Datensatz? _satz, _loeschen; private Satzformular? _form; private IReadOnlyList<Spalte> _spalten = [];
+
+    protected override void OnInitialized() => _spalten = Spalten(Typ);
+    public void Oeffnen(Datensatz s) { _satz = s; StateHasChanged(); }
+
+    /// <summary>Spalten der Fachliste ohne die Ortsangaben, die hier schon feststehen.</summary>
+    private static IReadOnlyList<Spalte> Spalten(Type typ) => Liste.Alle.FirstOrDefault(l => l.Typ == typ) is { } l
+        ? [.. l.Standard.Where(s => s.Schluessel is not ("Gebaeude" or "Geschoss" or "Bereich" or "RaumNummer" or "RaumBezeichnung"))]
+        : [.. Feld.Von(typ).Where(f => !f.Angaben.Mehrzeilig).Take(6).Select(f => new Spalte(f.Name, () => Texte.Feld(typ, f.Name), (z, _) => f.Lesen(z.Satz), f))];
+
+    private string Name(Datensatz s) => Bezeichner.Von(s, Daten.Werte);
+
+    private Datensatz Kopie(Datensatz s)
+    {
+        var k = Raumbuchdienst.Klon(s); k.Id = 0; k.Version = 0;
+        var vorlage = Neu!();
+        foreach (var f in Feld.Von(Typ).Where(f => !f.Angaben.Kopierbar)) f.Schreiben(k, f.Lesen(vorlage));
+        return k;
+    }
+
+    private async Task Fertig(Datensatz s) { _satz = null; await Geaendert.InvokeAsync(s); }
+}

@@ -1,0 +1,192 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using ClosedXML.Excel;
+using HubeSoft.Raumbuch.Ausgabe;
+using HubeSoft.Raumbuch.Daten;
+using HubeSoft.Raumbuch.Fachlogik;
+using HubeSoft.Raumbuch.Modell;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Xbim.Ifc4;
+using Xbim.Ifc4.Interfaces;
+using Xbim.IO.Memory;
+
+namespace HubeSoft.Raumbuch.Tests;
+
+public sealed class Bestand : IAsyncLifetime
+{
+    private readonly string _ordner = Directory.CreateTempSubdirectory("hsrb-exp-").FullName;
+    private sealed class Fabrik(string datei) : IDbContextFactory<RaumbuchKontext>
+    {
+        public RaumbuchKontext CreateDbContext() => new(new DbContextOptionsBuilder<RaumbuchKontext>().UseSqlite(RaumbuchKontext.Verbindung(datei)).Options);
+    }
+    public Raumbuchdienst Dienst { get; private set; } = null!;
+    public Nutzer Admin { get; } = new("a", "Admin");
+    public int Projekt { get; private set; }
+
+    public async Task InitializeAsync()
+    {
+        var datei = Path.Combine(_ordner, "t.db"); var f = new Fabrik(datei);
+        await using (var db = f.CreateDbContext()) { await Datenbankpflege.VorbereitenAsync(db, datei, _ordner); db.Users.Add(new() { Id = "a", UserName = "a", Anzeigename = "Admin", IstAdmin = true }); await db.SaveChangesAsync(); }
+        Dienst = new(f, new()); Projekt = await Demodaten.AnlegenAsync(Dienst, Admin);
+    }
+    public Task DisposeAsync() { SqliteConnection.ClearAllPools(); Directory.Delete(_ordner, true); return Task.CompletedTask; }
+    public async Task<Projektdaten> Daten() => new(await Dienst.ProjektAsync(Admin, Projekt), await Dienst.RaeumeAsync(Admin, Projekt), await Dienst.TuerenAsync(Admin, Projekt), new(await Dienst.KatalogAsync()));
+}
+
+public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
+{
+    private static void Sprache(string s) { CultureInfo.CurrentUICulture = new(s); CultureInfo.CurrentCulture = CultureInfo.CreateSpecificCulture(s); }
+    private static string? Ablage => Environment.GetEnvironmentVariable("HSRB_AUSGABE");
+    private static void Ablegen(string name, byte[] inhalt) { if (Ablage is { } o) File.WriteAllBytes(Path.Combine(o, name), inhalt); }
+
+    [Theory, InlineData("de"), InlineData("en"), InlineData("es"), InlineData("fr")]
+    public async Task UnveraenderteVorlage_ErgibtKeineAenderungen(string sprache)
+    {
+        Sprache(sprache); var d = await b.Daten();
+        var x = Excel.Vorlage(d, leer: false); Ablegen($"vorlage-{sprache}.xlsx", x);
+        var z = Import.Lesen(new MemoryStream(x), d, Raumbuchdienst.Klon);
+        Assert.True(z.Count > 150);
+        Assert.Equal([], z.Where(i => i.Art != Importart.Unveraendert).Select(i => $"{i.Blatt} {i.Zeile} {i.Titel}: {string.Join("; ", i.Einzelheiten)}"));
+    }
+
+    [Fact]
+    public async Task Vorlage_AusgefuelltUndUebernommen()
+    {
+        Sprache("de"); var d = await b.Daten(); var vorher = d.Raeume.Count;
+        using var wb = new XLWorkbook(new MemoryStream(Excel.Vorlage(d, leer: false)));
+        IXLWorksheet Blatt(string n) => wb.Worksheets.Single(w => w.Cell(1, 1).GetString() == "#" + n);
+        int Sp(IXLWorksheet w, string n) => w.Row(1).CellsUsed().Single(c => c.GetString() == n).Address.ColumnNumber;
+        var ra = Blatt("Raum"); var wa = Blatt("Wand"); var wt = Blatt("Wartung");
+        var nr = d.Raeume[0].Nummer;
+        var zeile = ra.Column(Sp(ra, "Nummer")).CellsUsed().Single(c => c.GetString() == nr).Address.RowNumber;
+        ra.Cell(zeile, Sp(ra, "Bodenfarbe")).SetValue("=1+1"); ra.Cell(zeile, Sp(ra, "HoeheMm")).SetValue(2777); ra.Cell(zeile, Sp(ra, "TempSommer")).SetValue("25,5");
+        var neu = ra.LastRowUsed()!.RowNumber() + 1;
+        void R(int z, string s, XLCellValue w) => ra.Cell(z, Sp(ra, s)).SetValue(w);
+        R(neu, "Gebaeude", "A"); R(neu, "Geschoss", "EG"); R(neu, "Nummer", "0.99"); R(neu, "Bezeichnung", "Neuer Raum"); R(neu, "Barrierefrei", "yes"); R(neu, "Nutzungsart", "Büro"); R(neu, "Flaechenart", "NUF2");
+        var nw = wa.LastRowUsed()!.RowNumber() + 1;
+        wa.Cell(nw, Sp(wa, "RaumNummer")).SetValue("0.99"); wa.Cell(nw, Sp(wa, "Nummer")).SetValue("N"); wa.Cell(nw, Sp(wa, "LaengeMm")).SetValue(4000);
+        // Fehlerzeilen: Zahl falsch, Raum unbekannt, Raum doppelt
+        wa.Cell(nw + 1, Sp(wa, "RaumNummer")).SetValue("7.77"); wa.Cell(nw + 1, Sp(wa, "Nummer")).SetValue("X");
+        R(neu + 1, "Gebaeude", "A"); R(neu + 1, "Geschoss", "EG"); R(neu + 1, "Nummer", nr); R(neu + 1, "Bezeichnung", "Doppelt");
+        R(neu + 2, "Gebaeude", "A"); R(neu + 2, "Geschoss", "EG"); R(neu + 2, "Nummer", "0.98"); R(neu + 2, "Bezeichnung", "Falsch"); R(neu + 2, "Flaeche", "viel");
+        using var ms = new MemoryStream(); wb.SaveAs(ms); ms.Position = 0;
+
+        var e = Import.Lesen(ms, d, Raumbuchdienst.Klon);
+        Assert.Equal(1, e.Count(x => x.Art == Importart.Geaendert)); Assert.Equal(2, e.Count(x => x.Art == Importart.Neu)); Assert.Equal(3, e.Count(x => x.Art == Importart.Fehler));
+        await b.Dienst.AlleSpeichernAsync(b.Admin, [.. e.Where(x => x.Satz is not null).Select(x => x.Satz!)]);
+        var danach = await b.Daten();
+        Assert.Equal(vorher + 1, danach.Raeume.Count);
+        var r0 = danach.Raeume.Single(r => r.Nummer == nr);
+        Assert.Equal(("=1+1", 2777, 25.5m), (r0.Bodenfarbe, r0.HoeheMm, r0.TempSommer));
+        var n0 = danach.Raeume.Single(r => r.Nummer == "0.99");
+        Assert.True(n0.Barrierefrei); Assert.Equal(4000, n0.Waende.Single().LaengeMm); Assert.Equal(Flaechenart.NUF2, n0.Flaechenart);
+        // Dieselbe Datei erneut: veralteter Stand wird erkannt, nicht überschrieben
+        ms.Position = 0;
+        Assert.Contains(Import.Lesen(ms, danach, Raumbuchdienst.Klon), x => x.Art == Importart.Fehler && x.Einzelheiten.Contains(Texte.T("I_Geaendert")));
+        // Formelschutz in CSV
+        var csv = Encoding.UTF8.GetString(Textausgabe.Csv(danach, Liste.Von("Raum"), new() { Spalten = ["Nummer", "Bodenfarbe", "Flaeche"] }));
+        Assert.Contains("'=1+1", csv);
+        await b.Dienst.LoeschenAsync(b.Admin, typeof(Raum), n0.Id, n0.Version);
+    }
+
+    [Fact]
+    public async Task KeineExcelDatei_WirdAbgelehnt()
+    {
+        var d = await b.Daten();
+        Assert.Throws<InvalidDataException>(() => Import.Lesen(new MemoryStream([1, 2, 3]), d, Raumbuchdienst.Klon));
+        using var wb = new XLWorkbook(); wb.AddWorksheet("x"); using var ms = new MemoryStream(); wb.SaveAs(ms); ms.Position = 0;
+        Assert.Throws<InvalidDataException>(() => Import.Lesen(ms, d, Raumbuchdienst.Klon));
+    }
+
+    [Theory, InlineData("de"), InlineData("en"), InlineData("es"), InlineData("fr")]
+    public async Task AlleAusgabenEntstehen(string sprache)
+    {
+        Sprache(sprache); var d = await b.Daten();
+        foreach (var l in Liste.Alle)
+        {
+            var a = new Listenauswahl();
+            Assert.NotEmpty(Excel.Liste(d, l, a)); Assert.StartsWith("%PDF", Encoding.ASCII.GetString(Pdf.Liste(d, l, a), 0, 4)); Assert.NotEmpty(Textausgabe.Csv(d, l, a));
+        }
+        Ablegen($"raumblatt-{sprache}.pdf", Pdf.Raumblatt(d)); Ablegen($"massen-{sprache}.pdf", Pdf.Massen(d)); Ablegen($"sicherheit-{sprache}.pdf", Pdf.Sicherheit(d));
+        Ablegen($"raumliste-{sprache}.pdf", Pdf.Liste(d, Liste.Von("Raum"), new()));
+        Ablegen($"merkmale-{sprache}.xlsx", Excel.Merkmalliste(d)); Ablegen($"massen-{sprache}.xlsx", Excel.Massen(d));
+    }
+
+    [Fact]
+    public async Task Json_IstGueltigUndVollstaendig()
+    {
+        var d = await b.Daten();
+        using var j = JsonDocument.Parse(Textausgabe.Json(d));
+        Assert.Equal(d.Raeume.Count, j.RootElement.GetProperty("Gebaeude").EnumerateArray().Sum(g => g.GetProperty("Raeume").GetArrayLength()));
+    }
+
+    [Fact]
+    public async Task Ifc_RundlaufMitGleichenMengenUndStabilenKennungen()
+    {
+        Sprache("de"); var d = await b.Daten();
+        var inhalt = Ifc.Schreiben(d); Ablegen("musterhaus.ifc", inhalt);
+        using var m = new MemoryModel(new EntityFactoryIfc4());
+        Assert.Equal(0, m.LoadStep21(new MemoryStream(inhalt), inhalt.Length));
+        var raeume = m.Instances.OfType<IIfcSpace>().ToList();
+        Assert.Equal(d.Raeume.Count, raeume.Count);
+        Assert.Equal(d.Projekt.Gebaeude.Sum(g => g.Geschosse.Count), m.Instances.OfType<IIfcBuildingStorey>().Count());
+        Assert.Equal(d.Raeume.SelectMany(r => r.Waende).Sum(w => w.Fenster.Count), m.Instances.OfType<IIfcWindow>().Count());
+        Assert.Equal(d.Tueren.Count(t => t.Seiten.Count > 0), m.Instances.OfType<IIfcDoor>().Count());
+        foreach (var r in d.Raeume)
+        {
+            var s = raeume.Single(x => x.Name == r.Nummer);
+            var q = s.IsDefinedBy.Select(x => x.RelatingPropertyDefinition).OfType<IIfcElementQuantity>().Single().Quantities;
+            Assert.Equal((double)r.Flaeche!, (double)q.OfType<IIfcQuantityArea>().Single(x => x.Name == "NetFloorArea").AreaValue, 3);
+            Assert.Equal((double)Berechnung.Volumen(r)!, (double)q.OfType<IIfcQuantityVolume>().Single().VolumeValue, 3);
+            Assert.Single(s.Decomposes);
+        }
+        var ids = m.Instances.OfType<IIfcRoot>().Select(x => x.GlobalId.ToString()).ToList();
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+        Assert.All(ids, i => Assert.Equal(22, i!.Length));
+        using var m2 = new MemoryModel(new EntityFactoryIfc4()); var zweit = Ifc.Schreiben(d); m2.LoadStep21(new MemoryStream(zweit), zweit.Length);
+        Assert.Equal(ids.Order(), m2.Instances.OfType<IIfcRoot>().Select(x => x.GlobalId.ToString()).Order());
+    }
+
+    [Fact]
+    public async Task FilterUndSortierung_GeltenAuchNumerisch()
+    {
+        Sprache("de"); var d = await b.Daten(); var l = Liste.Von("Raum");
+        var z = l.Zeilen(d, new() { Sortierung = "Flaeche", Absteigend = true });
+        Assert.Equal(d.Raeume.Max(r => r.Flaeche), z[0].Raum!.Flaeche);
+        Assert.All(l.Zeilen(d, new() { Filter = new() { ["Geschoss"] = "og" } }), x => Assert.Equal("OG1", x.Raum!.Geschoss!.Kurz));
+    }
+}
+
+public class Vdi3805Tests
+{
+    /// <summary>Frei erfundener Datensatz „Musterwärme“.</summary>
+    private const string Probe = """
+        010;6;200204;Musterwärme GmbH;20260101;;;
+        100;1;1;Flachheizkörper;;;;
+        110;1;1;Modell Eins;;;;
+        700;1;1;600;100;Typ 22;;M;
+        710.01;1;400;
+        710.01;2;1000;
+        710.02;1;1500.5;1.3;;;;
+        700;2;1;600;140;Glieder 4;;S;50;
+        710.01;1;500;
+        710.02;1;80;1.28;;;;
+        700;3;1;1200;60;Bad;;A;
+        710.01;1;600;
+        710.02;1;890.24;1.28;;;;
+        """;
+
+    [Fact]
+    public void LeistungWirdJeBaulaengeUmgerechnet()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        var l = Vdi3805.Lesen(new MemoryStream(Encoding.GetEncoding(1252).GetBytes(Probe)));
+        Assert.Equal([600.2m, 1500.5m, 800m, 890.2m], l.Select(x => x.Normwaerme!.Value));
+        Assert.All(l, x => Assert.Equal("Musterwärme GmbH", x.Firma));
+        Assert.Equal((600, 100, 400, "Typ 22"), (l[0].BauhoeheMm, l[0].BautiefeMm, l[0].BaulaengeMm, l[0].Typ));
+    }
+
+    [Fact] public void FremdeDatei_WirdAbgelehnt() => Assert.Throws<InvalidDataException>(() => Vdi3805.Lesen(new MemoryStream(Encoding.UTF8.GetBytes("Hallo\nWelt"))));
+}

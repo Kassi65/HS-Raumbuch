@@ -1,0 +1,91 @@
+namespace HubeSoft.Raumbuch.Modell;
+
+/// <summary>Grundlage aller Fachdaten. Version ist der Merker gegen gleichzeitiges Überschreiben.</summary>
+public abstract class Datensatz
+{
+    public int Id { get; set; }
+    public int Version { get; set; }
+    public DateTime GeaendertUtc { get; set; }
+    public string GeaendertVon { get; set; } = "";
+}
+
+public interface IRaumteil { int RaumId { get; set; } }
+public interface IWandteil { int WandId { get; set; } }
+
+[Datensatzart(Fachbereich.Keiner)]
+public class Projekt : Datensatz
+{
+    [Feld("Stamm", Laenge = 40)] public string? Nummer { get; set; }
+    [Feld("Stamm", Pflicht = true)] public string Name { get; set; } = "";
+    [Feld("Stamm")] public string? Bauherr { get; set; }
+    [Feld("Anschrift")] public string? Strasse { get; set; }
+    [Feld("Anschrift", Laenge = 12)] public string? Plz { get; set; }
+    [Feld("Anschrift")] public string? Ort { get; set; }
+    /// <summary>Öffnungen über dieser Fläche werden von der Wandfläche abgezogen.</summary>
+    [Feld("Abzug", Einheit = "m²", Min = 0, Max = 100)] public decimal AbzugFlaeche { get; set; } = 2.5m;
+    /// <summary>Unterbrechungen über dieser Länge werden vom Umfang abgezogen.</summary>
+    [Feld("Abzug", Einheit = "m", Min = 0, Max = 100)] public decimal AbzugLaenge { get; set; } = 1m;
+    [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    public List<Gebaeude> Gebaeude { get; set; } = [];
+    public List<Raumtyp> Raumtypen { get; set; } = [];
+}
+
+[Datensatzart(Fachbereich.Keiner)]
+public class Gebaeude : Datensatz
+{
+    public int ProjektId { get; set; }
+    public Projekt? Projekt { get; set; }
+    [Feld("Stamm", Pflicht = true, Laenge = 20)] public string Kurz { get; set; } = "";
+    [Feld("Stamm", Pflicht = true)] public string Name { get; set; } = "";
+    [Feld("Anschrift")] public string? Strasse { get; set; }
+    [Feld("Anschrift", Laenge = 12)] public string? Plz { get; set; }
+    [Feld("Anschrift")] public string? Ort { get; set; }
+    [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    public List<Geschoss> Geschosse { get; set; } = [];
+    public List<Bereich> Bereiche { get; set; } = [];
+    public List<Raum> Raeume { get; set; } = [];
+    public List<Tuer> Tueren { get; set; } = [];
+}
+
+[Datensatzart(Fachbereich.Architektur)]
+public class Geschoss : Datensatz
+{
+    public int GebaeudeId { get; set; }
+    public Gebaeude? Gebaeude { get; set; }
+    [Feld("Stamm", Pflicht = true, Laenge = 20)] public string Kurz { get; set; } = "";
+    [Feld("Stamm", Pflicht = true)] public string Name { get; set; } = "";
+    /// <summary>Höhenlage der Oberkante Fertigfußboden, zugleich Sortierung von unten nach oben.</summary>
+    [Feld("Stamm", Einheit = "mm", Min = -100000, Max = 1000000)] public int HoehenlageMm { get; set; }
+    [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+}
+
+[Datensatzart(Fachbereich.Architektur)]
+public class Bereich : Datensatz
+{
+    public int GebaeudeId { get; set; }
+    public Gebaeude? Gebaeude { get; set; }
+    [Feld("Stamm", Pflicht = true, Laenge = 20)] public string Kurz { get; set; } = "";
+    [Feld("Stamm", Pflicht = true)] public string Name { get; set; } = "";
+    [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+}
+
+/// <summary>Vorlage mit Soll-Anforderungen, gegen die Räume geprüft werden.</summary>
+[Datensatzart(Fachbereich.Architektur)]
+public class Raumtyp : Datensatz
+{
+    public int ProjektId { get; set; }
+    public Projekt? Projekt { get; set; }
+    [Feld("Stamm", Pflicht = true)] public string Name { get; set; } = "";
+    [Feld("Stamm", Katalog = "Nutzungsart")] public string? Nutzungsart { get; set; }
+    [Feld("Soll", Einheit = "m²", Min = 0, Max = 100000)] public decimal? MinFlaeche { get; set; }
+    [Feld("Soll", Einheit = "mm", Min = 0, Max = 100000)] public int? MinHoeheMm { get; set; }
+    [Feld("Soll", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? MinTempWinter { get; set; }
+    [Feld("Soll", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? MaxTempSommer { get; set; }
+    [Feld("Soll", Einheit = "1/h", Min = 0, Max = 1000)] public decimal? MinLuftwechsel { get; set; }
+    [Feld("Soll", Einheit = "dB", Min = 0, Max = 120)] public int? MinSchalldaemmung { get; set; }
+    [Feld("Soll", Einheit = "lx", Min = 0, Max = 100000)] public int? MinBeleuchtung { get; set; }
+    [Feld("Soll", Min = 0, Max = 1000)] public int? MinSteckdosen { get; set; }
+    [Feld("Soll", Min = 0, Max = 1000)] public int? MinDatenanschluesse { get; set; }
+    [Feld("Soll")] public bool MussBarrierefrei { get; set; }
+    [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+}

@@ -1,0 +1,9 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Weg
+<header class="hs-kopf">
+    <img src="symbol.svg" alt="" />
+    <div><div class="titel">HS-Raumbuch</div><div class="untertitel">@T("U_Untertitel")</div></div>
+    <nav class="rechts" aria-label="@T("U_Sprache")">@foreach (var (k, n) in Sprachen) { <a class="hs-knopf" lang="@k" aria-current="@(k == Texte.Sprache ? "true" : null)" href="/sprache?w=@k&zurueck=@Uri.EscapeDataString("/" + Weg.ToBaseRelativePath(Weg.Uri))">@n</a> }</nav>
+</header>
+<main class="seite" id="inhalt">@Body</main>
+@code { public static readonly (string, string)[] Sprachen = [("de", "Deutsch"), ("en", "English"), ("es", "Español"), ("fr", "Français")]; }

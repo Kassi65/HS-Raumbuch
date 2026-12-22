@@ -1,0 +1,222 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace HubeSoft.Raumbuch.Tests;
+
+[Collection("Server")]
+public sealed class AblaufTests(Server server)
+{
+    private const string Raum = "/projekt/1/raum/";
+
+    private static async Task Oeffnen(IPage s, string adresse) { await s.GotoAsync(adresse); await s.WaitForSelectorAsync("[role=tabpanel]"); }
+    private static ILocator Knopf(IPage s, string name) => s.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+
+    /// <summary>Legt über die Oberfläche ein Konto mit Projektrecht an.</summary>
+    private async Task<string> Konto(string name, string rolle, params string[] ohneFach)
+    {
+        var s = await server.Anmelden();
+        await s.GotoAsync(server.Adresse + "/benutzer");
+        await Knopf(s, "Konto anlegen").ClickAsync();
+        await s.FillAsync("#bn", name); await s.FillAsync("#ba", "Test " + name);
+        var pw = await s.InputValueAsync("#bp");
+        await s.Locator("dialog .haupt").ClickAsync();
+        await s.Locator("dialog select").First.SelectOptionAsync(new SelectOptionValue { Label = rolle });
+        foreach (var f in ohneFach) await s.Locator("dialog .haken-liste label", new() { HasText = f }).Locator("input").UncheckAsync();
+        await s.Locator("dialog .haupt").ClickAsync();
+        await Expect(s.Locator("dialog")).ToHaveCountAsync(0);
+        await s.Context.CloseAsync();
+        return pw;
+    }
+
+    [Fact]
+    public async Task Konflikt_ZeigtBeideStaendeUndVerliertNichts()
+    {
+        var pw = await Konto("anna", "Verwaltung");
+        var a = await server.Anmelden(); var b = await server.Anmelden("en", "anna", pw);
+        foreach (var s in new[] { a, b }) await Oeffnen(s, server.Adresse + Raum + "5?reiter=architektur");
+        await Expect(a.Locator(".hinweisband")).ToContainTextAsync("Test anna");
+        // b beginnt zu tippen, a speichert zuerst
+        await b.GetByLabel("Floor colour").FillAsync("RAL 1111"); await b.GetByLabel("Ceiling colour").FillAsync("RAL 2222"); await b.Keyboard.PressAsync("Tab");
+        await a.GetByLabel("Bodenfarbe").FillAsync("RAL 3333"); await a.GetByLabel("Arbeitsplätze").FillAsync("7"); await a.Keyboard.PressAsync("Tab");
+        await Knopf(a, "Speichern").ClickAsync();
+        await Expect(a.Locator(".hs-aktionen .meldung")).ToContainTextAsync("Gespeichert");
+        await Expect(b.Locator(".hinweisband", new() { HasText = "changed this room" })).ToBeVisibleAsync();
+        await Expect(b.GetByLabel("Floor colour")).ToHaveValueAsync("RAL 1111"); // Eingabe bleibt
+        await Knopf(b, "Save").ClickAsync();
+        var dialog = b.Locator("dialog");
+        await Expect(dialog).ToContainTextAsync("RAL 1111"); await Expect(dialog).ToContainTextAsync("RAL 3333"); await Expect(dialog).ToContainTextAsync("RAL 2222");
+        await Expect(dialog.Locator(".haupt")).ToBeDisabledAsync(); // beidseitig geänderte Bodenfarbe braucht eine Entscheidung
+        await dialog.Locator("tr", new() { HasText = "Floor colour" }).Locator("input").Nth(0).CheckAsync();
+        await dialog.Locator(".haupt").ClickAsync();
+        await Expect(b.Locator("dialog")).ToHaveCountAsync(0);
+        await Oeffnen(a, server.Adresse + Raum + "5?reiter=architektur");
+        await Expect(a.GetByLabel("Bodenfarbe")).ToHaveValueAsync("RAL 1111"); await Expect(a.GetByLabel("Deckenfarbe")).ToHaveValueAsync("RAL 2222"); await Expect(a.GetByLabel("Arbeitsplätze")).ToHaveValueAsync("7");
+        await a.Context.CloseAsync(); await b.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Leser_SiehtAllesUndKannNichtsAendern()
+    {
+        var pw = await Konto("leser", "Lesen");
+        var s = await server.Anmelden("de", "leser", pw);
+        await Oeffnen(s, server.Adresse + Raum + "3?reiter=architektur");
+        await Expect(s.GetByLabel("Bezeichnung")).Not.ToBeEditableAsync();
+        await Expect(Knopf(s, "Speichern")).ToHaveCountAsync(0); await Expect(Knopf(s, "Löschen")).ToHaveCountAsync(0);
+        foreach (var gesperrt in new[] { "/benutzer", "/kataloge" }) { await s.GotoAsync(server.Adresse + gesperrt); await Expect(s.Locator("main")).ToContainTextAsync("Berechtigung"); }
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task FachplanerHls_AendertNurSeinenBereich()
+    {
+        var pw = await Konto("hls", "Planung", "Architektur", "ELT/IT", "Labor/Ausstattung");
+        var s = await server.Anmelden("de", "hls", pw);
+        await Oeffnen(s, server.Adresse + Raum + "4?reiter=architektur");
+        await Expect(s.GetByLabel("Bodenfarbe")).Not.ToBeEditableAsync();
+        await s.GetByRole(AriaRole.Tab, new() { Name = "HLS" }).ClickAsync();
+        // Lüftung: Umschalten übernimmt den berechneten Wert, danach folgt der Luftwechsel der Zuluft
+        await s.GetByLabel("Vorgabe durch").SelectOptionAsync(new SelectOptionValue { Label = "Volumenstrom" });
+        await Expect(s.GetByLabel("Zuluft [m³/h]")).ToHaveValueAsync("100,8");
+        await s.GetByLabel("Zuluft [m³/h]").FillAsync("151,2"); await s.Keyboard.PressAsync("Tab");
+        await Expect(s.Locator("output")).ToHaveTextAsync("3,00");
+        await s.GetByLabel("Temperatur Winter").FillAsync("warm"); await s.Keyboard.PressAsync("Tab");
+        await Expect(s.Locator(".fehler")).ToContainTextAsync("Zahl");
+        await s.GetByLabel("Temperatur Winter").FillAsync("21.5"); await s.Keyboard.PressAsync("Tab");
+        await Knopf(s, "Speichern").ClickAsync();
+        await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("Gespeichert");
+        await s.ReloadAsync();
+        await Expect(s.GetByLabel("Temperatur Winter")).ToHaveValueAsync("21,5");
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task NurTastatur_ReiterUndRaumteil()
+    {
+        var s = await server.Anmelden();
+        await Oeffnen(s, server.Adresse + Raum + "6?reiter=uebersicht");
+        await s.GetByRole(AriaRole.Tab, new() { Name = "Übersicht" }).FocusAsync();
+        await s.Keyboard.PressAsync("ArrowRight"); await s.Keyboard.PressAsync("ArrowRight");
+        await Expect(s.GetByRole(AriaRole.Tab, new() { Name = "Wände" })).ToBeFocusedAsync();
+        await s.GetByRole(AriaRole.Button, new() { Name = "+ Wand" }).FocusAsync(); await s.Keyboard.PressAsync("Enter");
+        await Expect(s.Locator("dialog input").First).ToBeFocusedAsync();
+        await s.Keyboard.TypeAsync("Z"); await s.Keyboard.PressAsync("Enter"); // Enter speichert
+        await Expect(s.Locator("dialog")).ToHaveCountAsync(0);
+        await Expect(s.Locator("td", new() { HasTextRegex = new Regex("^Z$") })).ToBeVisibleAsync();
+        await s.GetByRole(AriaRole.Button, new() { Name = "Löschen: Z" }).FocusAsync(); await s.Keyboard.PressAsync("Enter");
+        await Expect(s.Locator("dialog")).ToContainTextAsync("rückgängig");
+        await s.Keyboard.PressAsync("Escape");
+        await Expect(s.Locator("dialog")).ToHaveCountAsync(0);
+        await s.GetByRole(AriaRole.Button, new() { Name = "Löschen: Z" }).ClickAsync(); await Knopf(s, "Endgültig löschen").ClickAsync();
+        await Expect(s.Locator("td", new() { HasTextRegex = new Regex("^Z$") })).ToHaveCountAsync(0);
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Ungespeichertes_WarntBeimVerlassen_NichtBeimReiterwechsel()
+    {
+        var s = await server.Anmelden();
+        await Oeffnen(s, server.Adresse + Raum + "7?reiter=architektur");
+        await s.GetByLabel("Bodenfarbe").FillAsync("RAL 9999"); await s.Keyboard.PressAsync("Tab");
+        await s.GetByRole(AriaRole.Tab, new() { Name = "HLS" }).ClickAsync(); await s.GetByRole(AriaRole.Tab, new() { Name = "Architektur" }).ClickAsync();
+        await Expect(s.GetByLabel("Bodenfarbe")).ToHaveValueAsync("RAL 9999");
+        await s.GetByRole(AriaRole.Link, new() { Name = "0.1.1 Flur" }).ClickAsync();
+        await Expect(s.Locator("dialog")).ToContainTextAsync("Ungespeicherte");
+        await s.Locator("dialog").GetByText("Verwerfen").ClickAsync();
+        await Expect(s.Locator("h1")).ToContainTextAsync("Flur");
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Fachliste_FilternSammeländernUndAusgeben()
+    {
+        var s = await server.Anmelden();
+        await s.GotoAsync(server.Adresse + "/projekt/1/listen/Fenster");
+        await s.GetByLabel("Filter für Raumnummer").FillAsync("0.1.8"); await s.Keyboard.PressAsync("Tab");
+        await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("2 Einträge");
+        await s.GetByLabel("Alle auswählen").CheckAsync(); await Knopf(s, "Sammeländerung").ClickAsync();
+        await s.Locator("#sf").SelectOptionAsync("Glastyp"); await s.Locator("dialog input[type=text]").FillAsync("Prüfglas"); await s.Keyboard.PressAsync("Tab");
+        await Expect(s.Locator("dialog")).ToContainTextAsync("ändern sich 2");
+        await Knopf(s, "Ändern").ClickAsync();
+        await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("2 Datensätze geändert");
+        var laden = s.WaitForDownloadAsync(); await s.GetByRole(AriaRole.Link, new() { Name = "CSV" }).ClickAsync();
+        var csv = await File.ReadAllTextAsync((await (await laden).PathAsync())!);
+        Assert.Equal(3, csv.Trim().Split("\r\n").Length); Assert.Contains("0.1.8", csv);
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Import_VorlageHerunterladenAendernEinlesen()
+    {
+        var s = await server.Anmelden();
+        await s.GotoAsync(server.Adresse + "/projekt/1/import");
+        var laden = s.WaitForDownloadAsync(); await s.GetByRole(AriaRole.Link, new() { Name = "Vorlage mit Daten" }).ClickAsync();
+        var datei = Path.Combine(Path.GetTempPath(), $"hsrb-{Guid.NewGuid():N}.xlsx"); await (await laden).SaveAsAsync(datei);
+        using (var wb = new ClosedXML.Excel.XLWorkbook(datei))
+        {
+            var w = wb.Worksheets.Single(x => x.Cell(1, 1).GetString() == "#Raum");
+            w.Cell(w.Column(w.Row(1).CellsUsed().Single(c => c.GetString() == "Nummer").Address.ColumnNumber).CellsUsed().Single(c => c.GetString() == "0.1.9").Address.RowNumber, w.Row(1).CellsUsed().Single(c => c.GetString() == "Bezeichnung").Address.ColumnNumber).SetValue("Umbenannt");
+            wb.Save();
+        }
+        await s.SetInputFilesAsync("#xl", datei);
+        await Expect(s.Locator("main")).ToContainTextAsync("0 neu · 1 geändert", new() { Timeout = 20000 });
+        await Knopf(s, "Übernehmen").ClickAsync();
+        await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("1 Datensätze übernommen");
+        File.Delete(datei);
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Anhang_BildHochladenUndAnzeigen()
+    {
+        var s = await server.Anmelden();
+        await Oeffnen(s, server.Adresse + Raum + "8");
+        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+        await s.SetInputFilesAsync("#datei", new FilePayload { Name = "Grundriss.png", MimeType = "image/png", Buffer = png });
+        await Expect(s.Locator("img.bild")).ToBeVisibleAsync();
+        Assert.Equal(1, await s.EvaluateAsync<int>("async () => { const i = document.querySelector('img.bild'); await i.decode(); return i.naturalWidth; }"));
+        await s.SetInputFilesAsync("#datei", new FilePayload { Name = "böse.html", MimeType = "text/html", Buffer = "<script>alert(1)</script>"u8.ToArray() });
+        var link = s.GetByRole(AriaRole.Link, new() { Name = "böse.html" }); await Expect(link).ToBeVisibleAsync();
+        var antwort = await s.APIRequest.GetAsync(server.Adresse + await link.GetAttributeAsync("href"));
+        Assert.Equal("application/octet-stream", antwort.Headers["content-type"]); Assert.StartsWith("attachment", antwort.Headers["content-disposition"]);
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Http_ZugriffSpracheUndKopfzeilen()
+    {
+        using var h = server.Http();
+        foreach (var u in new[] { "/", "/projekt/1", "/benutzer", "/ausgabe/1/projekt.json", "/ausgabe/1/vorlage.xlsx", "/anhang/1" })
+        {
+            var r = await h.GetAsync(u); Assert.Equal(HttpStatusCode.Redirect, r.StatusCode); Assert.Contains("/anmelden", r.Headers.Location!.ToString());
+        }
+        h.DefaultRequestHeaders.AcceptLanguage.ParseAdd("fr-FR");
+        var e = await h.GetAsync("/anmelden"); var t = await e.Content.ReadAsStringAsync();
+        Assert.Contains("frame-ancestors 'none'", e.Headers.GetValues("Content-Security-Policy").Single());
+        await h.GetAsync("/sprache?w=es&zurueck=/anmelden"); t = WebUtility.HtmlDecode(await h.GetStringAsync("/anmelden")); Assert.Contains("Iniciar sesión", t); Assert.Contains("<html lang=\"es\"", t);
+        foreach (var ziel in new[] { "https://example.org", "//example.org", "/\\example.org" })
+        {
+            var r = await h.GetAsync("/sprache?w=de&zurueck=" + Uri.EscapeDataString(ziel)); Assert.Equal("/", r.Headers.Location!.ToString());
+        }
+        Assert.Contains("bereits abgeschlossen", await h.GetStringAsync("/einrichtung"));
+    }
+
+    [Fact]
+    public async Task Anmeldung_SperrtNachFuenfFehlversuchen()
+    {
+        var pw = await Konto("sperre", "Lesen");
+        using var h = server.Http(); await h.GetAsync("/sprache?w=de");
+        async Task<(HttpStatusCode, string)> Versuch(string p)
+        {
+            var seite = await h.GetStringAsync("/anmelden");
+            var token = Regex.Match(seite, "name=\"__RequestVerificationToken\" value=\"([^\"]+)\"").Groups[1].Value;
+            var r = await h.PostAsync("/anmelden", new FormUrlEncodedContent(new Dictionary<string, string> { ["_handler"] = "anmelden", ["__RequestVerificationToken"] = token, ["E.Name"] = "sperre", ["E.Passwort"] = p }));
+            return (r.StatusCode, await r.Content.ReadAsStringAsync());
+        }
+        for (var i = 0; i < 4; i++) Assert.Contains("ist falsch", (await Versuch("falsch")).Item2);
+        Assert.Contains("gesperrt", (await Versuch("falsch")).Item2);
+        Assert.Contains("gesperrt", (await Versuch(pw)).Item2);
+        Assert.Equal(HttpStatusCode.BadRequest, (await h.PostAsync("/anmelden", new FormUrlEncodedContent([new("_handler", "anmelden")]))).StatusCode); // ohne Formularschutz
+    }
+}

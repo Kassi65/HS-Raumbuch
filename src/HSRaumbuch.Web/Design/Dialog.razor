@@ -1,0 +1,20 @@
+@namespace HubeSoft.Design.Web
+@inject Microsoft.JSInterop.IJSRuntime Js
+@* Natives <dialog>. Wird angezeigt, solange die Komponente gerendert ist; Esc ruft Schliessen auf. *@
+<dialog class="hs-dialog" @ref="_dialog" aria-label="@Titel" @oncancel="Schliessen" @oncancel:preventDefault>
+    <h2>@Titel</h2>
+    @ChildContent
+    @if (Fuss is not null) { <div class="fuss">@Fuss</div> }
+</dialog>
+@code {
+    private ElementReference _dialog;
+    [Parameter, EditorRequired] public string Titel { get; set; } = "";
+    [Parameter] public EventCallback Schliessen { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Fuss { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await Js.InvokeVoidAsync("hsDesign.dialogOeffnen", _dialog);
+    }
+}

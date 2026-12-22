@@ -1,0 +1,140 @@
+@page "/projekt/{ProjektId:int}"
+@page "/projekt/{ProjektId:int}/{Art:regex(^(gebaeude|geschoss|bereich|raum)$)}/{Id:int}"
+@implements IDisposable
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@inject Katalogspeicher Katalog
+@inject Aenderungsmelder Melder
+@inject NavigationManager Weg
+<PageTitle>@_titel – HS-Raumbuch</PageTitle>
+@if (_fehler is not null) { <Karte Titel="@_fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
+else if (_projekt is null || _daten is null) { <p>@T("U_Laedt")</p> }
+else
+{
+    <div class="arbeitsbereich">
+        <Baum Projekt="_projekt" Art="@(Art ?? "projekt")" Id="@(Id ?? ProjektId)" Reiter="@Reiter" />
+        <div>
+            @if (Art == "raum") { <Raumseite @key="Id" RaumId="Id!.Value" Projekt="_projekt" Rechte="_rechte" Werte="_daten.Werte" Reiter="@(Reiter ?? "uebersicht")" Neu="Neu" /> }
+            else if (Satz is { } satz)
+            {
+                <div class="kopfzeile"><h1 tabindex="-1">@Bezeichner.Von(satz, _daten.Werte)</h1><span class="hs-hinweis">@Texte.Art(satz.GetType())</span>
+                    <div class="werkzeuge">
+                        @if (RaeumeHier.Count > 0) { <a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "raumblatt.pdf", raeume: satz is Projekt ? null : RaeumeHier.Select(r => r.Id))" download>@T("A_Raumblatt") (PDF)</a> }
+                        @if (_rechte.Aendern(satz.GetType()) && (satz is not Projekt || _rechte.Admin)) { <button class="hs-knopf klein" @onclick="() => _loeschen = satz">@T("U_Loeschen")</button> }
+                    </div>
+                </div>
+                <Karte><Satzformular @key="@($"{satz.GetType().Name}{satz.Id}")" Satz="satz" Rechte="_rechte" Werte="_daten.Werte" Gespeichert="_ => Neu()">
+                </Satzformular></Karte>
+                @if (satz is Projekt)
+                {
+                    <Listenkarte Typ="typeof(Gebaeude)" Zeilen="@Z(_projekt.Gebaeude)" Daten="_daten" Rechte="_rechte" Neu="@(() => new Gebaeude { ProjektId = ProjektId, Kurz = "", Strasse = _projekt.Strasse, Plz = _projekt.Plz, Ort = _projekt.Ort })" Duplizieren="false" Geaendert="_ => Neu()" />
+                    <Listenkarte Typ="typeof(Raumtyp)" Zeilen="@Z(_projekt.Raumtypen)" Daten="_daten" Rechte="_rechte" Neu="@(() => new Raumtyp { ProjektId = ProjektId })" Geaendert="_ => Neu()" />
+                }
+                @if (satz is Gebaeude g)
+                {
+                    <Listenkarte Typ="typeof(Geschoss)" Zeilen="@Z(g.Geschosse)" Daten="_daten" Rechte="_rechte" Neu="@(() => new Geschoss { GebaeudeId = g.Id })" Duplizieren="false" Geaendert="_ => Neu()" />
+                    <Listenkarte Typ="typeof(Bereich)" Zeilen="@Z(g.Bereiche)" Daten="_daten" Rechte="_rechte" Neu="@(() => new Bereich { GebaeudeId = g.Id })" Duplizieren="false" Geaendert="_ => Neu()" />
+                    <Listenkarte Typ="typeof(Tuer)" Zeilen="@(_daten.Tueren.Where(t => t.GebaeudeId == g.Id).Select(t => new Zeile(t, null, null)).ToList())" Daten="_daten" Rechte="_rechte" Neu="@(() => Tuervorschlag(g, _daten.Tueren))" Kopierquellen="Tuerquellen" Geaendert="_ => Neu()" />
+                }
+                @if (satz is Geschoss or Bereich or Gebaeude { Geschosse.Count: > 0 })
+                {
+                    <Listenkarte @key="@($"r{satz.GetType().Name}{satz.Id}")" Typ="typeof(Raum)" Zeilen="@(RaeumeHier.Select(r => new Zeile(r, r, null)).ToList())" Daten="_daten" Rechte="_rechte" Duplizieren="false" Neu="NeuerRaum" Verweise="s => Raumverweise(_projekt, (Raum)s)"
+                                 Geaendert="s => s is null ? Neu() : ZumRaum(s)" />
+                }
+            }
+        </div>
+    </div>
+    @if (_loeschen is not null) { <Loeschdialog Satz="_loeschen" Titel="@Bezeichner.Von(_loeschen, _daten.Werte)" Schliessen="() => _loeschen = null" Geloescht="Geloescht" /> }
+}
+@code {
+    [Parameter] public int ProjektId { get; set; }
+    [Parameter] public string? Art { get; set; }
+    [Parameter] public int? Id { get; set; }
+    [SupplyParameterFromQuery] private string? Reiter { get; set; }
+    private Projekt? _projekt; private Projektdaten? _daten; private Rechte _rechte = new(false, null, Fachbereich.Keiner); private Datensatz? _loeschen; private string? _fehler; private string _titel = "";
+    private int _geladen; private CancellationTokenSource? _wartet;
+
+    private Datensatz? Satz => Art switch
+    {
+        null => _projekt,
+        "gebaeude" => _projekt!.Gebaeude.FirstOrDefault(g => g.Id == Id),
+        "geschoss" => _projekt!.Gebaeude.SelectMany(g => g.Geschosse).FirstOrDefault(g => g.Id == Id),
+        "bereich" => _projekt!.Gebaeude.SelectMany(g => g.Bereiche).FirstOrDefault(g => g.Id == Id),
+        _ => null
+    };
+    private List<Raum> RaeumeHier => Art switch
+    {
+        null => [.. _projekt!.Gebaeude.SelectMany(g => g.Raeume)],
+        "gebaeude" => _projekt!.Gebaeude.FirstOrDefault(g => g.Id == Id)?.Raeume ?? [],
+        "geschoss" => [.. _projekt!.Gebaeude.SelectMany(g => g.Raeume).Where(r => r.GeschossId == Id)],
+        "bereich" => [.. _projekt!.Gebaeude.SelectMany(g => g.Raeume).Where(r => r.BereichId == Id)],
+        _ => []
+    };
+    private static List<Zeile> Z(IEnumerable<Datensatz> s) => [.. s.Select(x => new Zeile(x, null, null))];
+
+    protected override void OnInitialized() => Melder.Geaendert += Gemeldet;
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_geladen != ProjektId) await Laden();
+        if (_projekt is null) return;
+        if (Art is not (null or "raum") && Satz is null) await Laden();
+        if (Art is not (null or "raum") && Satz is null) { _fehler = T("U_NichtGefunden"); return; }
+        _titel = Art == "raum" ? _projekt.Gebaeude.SelectMany(g => g.Raeume).FirstOrDefault(r => r.Id == Id) is { } r ? $"{r.Nummer} {r.Bezeichnung}" : _projekt.Name : Bezeichner.Von(Satz!, _daten!.Werte);
+    }
+
+    private async Task Laden()
+    {
+        try
+        {
+            var n = await Sitzung.NutzerAsync();
+            _rechte = await Dienst.RechteAsync(n, ProjektId);
+            _projekt = await Dienst.ProjektAsync(n, ProjektId);
+            foreach (var g in _projekt.Gebaeude) foreach (var r in g.Raeume) { r.Gebaeude = g; r.Geschoss ??= g.Geschosse.FirstOrDefault(e => e.Id == r.GeschossId); r.Bereich ??= g.Bereiche.FirstOrDefault(b => b.Id == r.BereichId); }
+            _daten = new(_projekt, [], await Dienst.TuerenAsync(n, ProjektId), await Katalog.WerteAsync());
+            _geladen = ProjektId; _fehler = null;
+        }
+        catch (Exception ex) { _fehler = Sitzung.Meldung(ex); }
+    }
+    private async Task Neu() { await Laden(); StateHasChanged(); }
+
+    /// <summary>Änderungen anderer: gesammelt neu laden, damit viele Meldungen nicht viele Abfragen auslösen.</summary>
+    private void Gemeldet(int projekt, int? raum, string wer)
+    {
+        if (projekt != ProjektId) return;
+        _ = InvokeAsync(() => Sitzung.InMeinerSprache(async () =>
+        {
+            _wartet?.Cancel(); var c = _wartet = new();
+            try { await Task.Delay(600, c.Token); await Neu(); } catch (OperationCanceledException) { }
+        }));
+    }
+
+    private Datensatz NeuerRaum()
+    {
+        var g = Satz switch { Gebaeude x => x, Geschoss x => _projekt!.Gebaeude.First(y => y.Id == x.GebaeudeId), Bereich x => _projekt!.Gebaeude.First(y => y.Id == x.GebaeudeId), _ => _projekt!.Gebaeude[0] };
+        var r = new Raum { GebaeudeId = g.Id, GeschossId = (Satz as Geschoss)?.Id ?? 0, BereichId = (Satz as Bereich)?.Id };
+        // Vorschlag: Präfix der letzten Raumnummer hier, höchste Zahl + 1
+        if (RaeumeHier.LastOrDefault()?.Nummer is { } letzte && letzte.LastIndexOf('.') is > 0 and var p) r.Nummer = Nummern.Naechste(letzte[..p], g.Raeume.Select(x => x.Nummer));
+        return r;
+    }
+    public static IReadOnlyList<Verweis> Raumverweise(Projekt p, Raum r)
+    {
+        var g = p.Gebaeude.First(x => x.Id == r.GebaeudeId);
+        return [new("GeschossId", true, [.. g.Geschosse.Select(e => (e.Id, $"{e.Kurz} {e.Name}"))]), new("BereichId", false, [.. g.Bereiche.Select(b => (b.Id, $"{b.Kurz} {b.Name}"))]), new("RaumtypId", false, [.. p.Raumtypen.Select(t => (t.Id, t.Name))])];
+    }
+    public static Tuer Tuervorschlag(Gebaeude g, IEnumerable<Tuer> tueren)
+    {
+        var hier = tueren.Where(t => t.GebaeudeId == g.Id).Select(t => t.Nummer).ToList();
+        var t = new Tuer { GebaeudeId = g.Id };
+        if (hier.LastOrDefault() is { } l && l.LastIndexOf('.') is > 0 and var p) t.Nummer = Nummern.Naechste(l[..p], hier);
+        return t;
+    }
+    private Task<List<(string, Datensatz)>> Tuerquellen() => Task.FromResult(_daten!.Tueren.Select(t => ($"{t.Gebaeude?.Kurz} · {t.Nummer}", (Datensatz)t)).ToList());
+    private async Task ZumRaum(Datensatz s) { await Laden(); if (_projekt!.Gebaeude.SelectMany(g => g.Raeume).Any(r => r.Id == s.Id)) Weg.NavigateTo($"/projekt/{ProjektId}/raum/{s.Id}"); }
+    private async Task Geloescht()
+    {
+        var war = _loeschen; _loeschen = null;
+        var ziel = war switch { Projekt => "/", Geschoss g => $"/projekt/{ProjektId}/gebaeude/{g.GebaeudeId}", Bereich b => $"/projekt/{ProjektId}/gebaeude/{b.GebaeudeId}", _ => $"/projekt/{ProjektId}" };
+        Weg.NavigateTo(ziel); if (war is not Projekt) { await Task.Yield(); await Neu(); }
+    }
+    public void Dispose() { Melder.Geaendert -= Gemeldet; _wartet?.Cancel(); }
+}

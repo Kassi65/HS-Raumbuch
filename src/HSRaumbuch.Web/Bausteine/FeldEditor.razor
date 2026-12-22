@@ -1,0 +1,92 @@
+@* Ein Eingabefeld, vollständig aus den Feldangaben erzeugt. *@
+@{ var id = $"f-{Praefix}-{Feld.Name}"; var a = Feld.Angaben; var titel = Texte.Feld(Satz.GetType(), Feld.Name); var ungueltig = Fehler is null ? null : "true"; var fehlerId = Fehler is null ? null : id + "-f"; }
+@if (Feld.Typ == typeof(bool))
+{
+    <div class="hs-feld haken">
+        <input type="checkbox" id="@id" checked="@(Feld.Lesen(Satz) is true)" disabled="@Gesperrt" @onchange="e => Melden(e.Value is true, null)" />
+        <label for="@id">@titel</label>
+    </div>
+}
+else
+{
+    <div class="hs-feld @(a.Mehrzeilig ? "breit" : null)">
+        <label for="@id">@titel@(a.Pflicht ? " *" : "")@if (a.Einheit is not null) { <span class="einheit"> [@a.Einheit]</span> }</label>
+        @if (a.Mehrzeilig)
+        {
+            <textarea id="@id" rows="3" maxlength="@a.Laenge" readonly="@Gesperrt" value="@_text" @onchange="Text" aria-invalid="@ungueltig" aria-describedby="@fehlerId"></textarea>
+        }
+        else if (a.Katalog is { } k)
+        {
+            var wert = Feld.Lesen(Satz) as string;
+            <select id="@id" disabled="@Gesperrt" value="@wert" @onchange="Gewaehlt" aria-invalid="@ungueltig" aria-describedby="@fehlerId" aria-required="@(a.Pflicht ? "true" : null)">
+                <option value=""></option>
+                @foreach (var e in Werte.Auswahl(k, wert)) { <option value="@e.Schluessel" selected="@(e.Schluessel == wert)">@e.Text(Texte.Sprache)</option> }
+                @if (wert is { Length: > 0 } && Werte.Auswahl(k, wert).All(e => e.Schluessel != wert)) { <option value="@wert" selected>@wert</option> }
+            </select>
+        }
+        else if (Feld.Typ.IsEnum)
+        {
+            var wert = Feld.Lesen(Satz)?.ToString();
+            <select id="@id" disabled="@Gesperrt" value="@wert" @onchange="Gewaehlt">
+                @if (Nullable.GetUnderlyingType(Feld.Eigenschaft.PropertyType) is not null) { <option value=""></option> }
+                @foreach (Enum e in Enum.GetValues(Feld.Typ)) { <option value="@e" selected="@(e.ToString() == wert)">@Texte.Wert(e)</option> }
+            </select>
+        }
+        else if (Feld.Typ == typeof(DateOnly))
+        {
+            <input type="date" id="@id" value="@((Feld.Lesen(Satz) as DateOnly?)?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" readonly="@Gesperrt" @onchange="Text" aria-invalid="@ungueltig" aria-describedby="@fehlerId" />
+        }
+        else
+        {
+            <input type="text" id="@id" value="@_text" maxlength="@(Feld.IstZahl ? 25 : a.Laenge)" inputmode="@(Feld.IstZahl ? "decimal" : null)" readonly="@Gesperrt" @onchange="Text" autocomplete="off" aria-invalid="@ungueltig" aria-describedby="@fehlerId" aria-required="@(a.Pflicht ? "true" : null)" />
+        }
+        @if (Fehler is not null) { <span class="fehler" id="@fehlerId">@Fehler</span> }
+    </div>
+}
+@code {
+    [Parameter, EditorRequired] public Feld Feld { get; set; } = default!;
+    [Parameter, EditorRequired] public Datensatz Satz { get; set; } = default!;
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    [Parameter] public string Praefix { get; set; } = "";
+    [Parameter] public bool Gesperrt { get; set; }
+    [Parameter] public string? Fehler { get; set; }
+    /// <summary>Feldname und Fehlertext (null = gültig). Der Wert steht dann bereits im Satz.</summary>
+    [Parameter] public EventCallback<(string Feld, string? Fehler)> Geaendert { get; set; }
+
+    private string _text = ""; private object? _wert; private Datensatz? _satz; private bool _roh;
+
+    protected override void OnParametersSet()
+    {
+        var w = Feld.Lesen(Satz);
+        // Eine ungültige Eingabe bleibt stehen, bis sie berichtigt oder der Satz ersetzt wird
+        if (_roh && ReferenceEquals(_satz, Satz) && Equals(w, _wert)) return;
+        (_wert, _satz, _roh) = (w, Satz, false);
+        _text = Feld.IstZahl && w is decimal d ? d.ToString("0.###", CultureInfo.CurrentCulture) : w is int i ? i.ToString(CultureInfo.CurrentCulture) : w as string ?? "";
+    }
+
+    private Task Gewaehlt(ChangeEventArgs e)
+    {
+        var s = e.Value as string;
+        if (string.IsNullOrEmpty(s)) return Melden(Feld.Angaben.Pflicht ? "" : null, null);
+        return Melden(Feld.Typ.IsEnum ? Enum.Parse(Feld.Typ, s) : s, null);
+    }
+
+    private Task Text(ChangeEventArgs e)
+    {
+        var t = e.Value as string;
+        if (Werte.Lesen(Feld.Typ, t, out var w))
+        {
+            if (w is null && Feld.Typ == typeof(string) && Feld.Angaben.Pflicht) w = "";
+            if (w is null && Feld.Eigenschaft.PropertyType.IsValueType && Nullable.GetUnderlyingType(Feld.Eigenschaft.PropertyType) is null) { _roh = true; _text = t ?? ""; return Geaendert.InvokeAsync((Feld.Name, T("Pruef_Pflicht"))); }
+            return Melden(w, null);
+        }
+        _roh = true; _text = t ?? "";
+        return Geaendert.InvokeAsync((Feld.Name, T(Feld.IstZahl ? "Pruef_Zahl" : "Pruef_Datum")));
+    }
+
+    private Task Melden(object? wert, string? fehler)
+    {
+        Feld.Schreiben(Satz, wert); _roh = false;
+        return Geaendert.InvokeAsync((Feld.Name, fehler));
+    }
+}

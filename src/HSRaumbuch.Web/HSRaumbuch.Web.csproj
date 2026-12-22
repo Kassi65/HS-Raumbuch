@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>HubeSoft.Raumbuch.Web</RootNamespace>
+    <AssemblyName>HS-Raumbuch</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <SatelliteResourceLanguages>de;en;es;fr</SatelliteResourceLanguages>
+    <ApplicationIcon Condition="Exists('Symbol.ico')">Symbol.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HSRaumbuch.Core\HSRaumbuch.Core.csproj" />
+    <ProjectReference Include="..\HSRaumbuch.Data\HSRaumbuch.Data.csproj" />
+    <ProjectReference Include="..\HSRaumbuch.Export\HSRaumbuch.Export.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+@namespace HubeSoft.Design.Web
+<section class="hs-karte" aria-label="@Titel">
+    @if (Titel is not null || Werkzeuge is not null)
+    {
+        <header>
+            <h2>@Titel</h2>
+            @if (Hinweis is not null) { <span class="hs-hinweis">@Hinweis</span> }
+            @if (Werkzeuge is not null) { <div class="werkzeuge">@Werkzeuge</div> }
+        </header>
+    }
+    @ChildContent
+</section>
+@code {
+    [Parameter] public string? Titel { get; set; }
+    [Parameter] public string? Hinweis { get; set; }
+    [Parameter] public RenderFragment? Werkzeuge { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

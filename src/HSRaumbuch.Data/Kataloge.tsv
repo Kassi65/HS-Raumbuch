@@ -1,0 +1,309 @@
+# Auswahlwerte: Art	Schlüssel	de	en	es	fr. Leere Texte: Schlüssel gilt für alle Sprachen. Arten mit _ sind Schichten für Aufbauten.
+Nutzungsart	Büro	Büro	Office	Oficina	Bureau
+Nutzungsart	Besprechung	Besprechung	Meeting room	Sala de reuniones	Salle de réunion
+Nutzungsart	Empfang	Empfang	Reception	Recepción	Accueil
+Nutzungsart	Labor	Labor	Laboratory	Laboratorio	Laboratoire
+Nutzungsart	Werkstatt	Werkstatt	Workshop	Taller	Atelier
+Nutzungsart	Produktion	Produktion	Production	Producción	Production
+Nutzungsart	Lager	Lager	Storage	Almacén	Stockage
+Nutzungsart	Archiv	Archiv	Archive	Archivo	Archives
+Nutzungsart	Unterricht	Unterricht	Classroom	Aula	Salle de cours
+Nutzungsart	Behandlung	Behandlung	Treatment	Tratamiento	Soins
+Nutzungsart	Tierhaltung	Tierhaltung	Animal housing	Estabulario	Animalerie
+Nutzungsart	Wohnen	Wohnen	Living	Vivienda	Séjour
+Nutzungsart	Küche	Küche	Kitchen	Cocina	Cuisine
+Nutzungsart	Sanitär	Sanitärraum	Sanitary room	Aseo	Sanitaires
+Nutzungsart	Umkleide	Umkleide	Changing room	Vestuario	Vestiaire
+Nutzungsart	Serverraum	Serverraum	Server room	Sala de servidores	Salle serveurs
+Nutzungsart	Technik	Technik	Plant room	Sala técnica	Local technique
+Nutzungsart	Flur	Flur	Corridor	Pasillo	Couloir
+Nutzungsart	Treppe	Treppe	Staircase	Escalera	Escalier
+Nutzungsart	Aufzug	Aufzug	Lift	Ascensor	Ascenseur
+Rutschfestigkeit	keine	nicht klassifiziert	not classified	sin clasificar	non classé
+Rutschfestigkeit	A
+Rutschfestigkeit	B
+Rutschfestigkeit	C
+Rutschfestigkeit	R 9
+Rutschfestigkeit	R 10
+Rutschfestigkeit	R 11
+Rutschfestigkeit	R 12
+Rutschfestigkeit	R 13
+Schutzart	keine	keine	none	ninguno	aucun
+Schutzart	IP20
+Schutzart	IP44
+Schutzart	IP54
+Schutzart	IP65
+Schutzart	IP67
+Brandschutzklasse	keine	keine	none	ninguna	aucune
+Brandschutzklasse	F 30
+Brandschutzklasse	F 30 A
+Brandschutzklasse	F 30 AB
+Brandschutzklasse	F 30 B
+Brandschutzklasse	F 60
+Brandschutzklasse	F 60 A
+Brandschutzklasse	F 60 AB
+Brandschutzklasse	F 60 B
+Brandschutzklasse	F 90
+Brandschutzklasse	F 90 A
+Brandschutzklasse	F 90 AB
+Brandschutzklasse	F 90 B
+Brandschutzklasse	EI 30
+Brandschutzklasse	EI 60
+Brandschutzklasse	EI 90
+Brandschutzklasse	REI 90
+FensterBrandschutz	G 30
+FensterBrandschutz	G 60
+FensterBrandschutz	G 90
+FensterBrandschutz	F 30
+FensterBrandschutz	F 90
+TuerBrandschutz	T 30
+TuerBrandschutz	T 30 RS
+TuerBrandschutz	T 60
+TuerBrandschutz	T 90
+TuerBrandschutz	RS	Rauchschutz	smoke control	protección contra humo	pare-fumée
+Einbruchschutz	keiner	keiner	none	ninguno	aucun
+Einbruchschutz	RC 1 N
+Einbruchschutz	RC 2 N
+Einbruchschutz	RC 2
+Einbruchschutz	RC 3
+Einbruchschutz	RC 4
+Einbruchschutz	ET 1	ET 1 (alt)	ET 1 (old)	ET 1 (antiguo)	ET 1 (ancien)
+Einbruchschutz	ET 2	ET 2 (alt)	ET 2 (old)	ET 2 (antiguo)	ET 2 (ancien)
+Einbruchschutz	ET 3	ET 3 (alt)	ET 3 (old)	ET 3 (antiguo)	ET 3 (ancien)
+Reinigungsart	Konventionell	Konventionell	Conventional	Convencional	Conventionnel
+Reinigungsart	Hochdruck	Hochdruck	High pressure	Alta presión	Haute pression
+Reinigungsart	Hochdruck/Reinigungsmittel	Hochdruck mit Reinigungsmittel	High pressure with detergent	Alta presión con detergente	Haute pression avec détergent
+Reinigungsart	Reinigungsmittel	Reinigungsmittel	Detergent	Detergente	Détergent
+Reinigungsart	Desinfektion	Desinfektion	Disinfection	Desinfección	Désinfection
+Laborsicherheitsstufe	keine	keine	none	ninguno	aucun
+Laborsicherheitsstufe	S 1
+Laborsicherheitsstufe	S 2
+Laborsicherheitsstufe	S 3
+Laborsicherheitsstufe	L 2
+Tierhaltung	keine	keine	none	ninguna	aucune
+Tierhaltung	Käfighaltung	Käfighaltung	Cage housing	En jaulas	En cages
+Tierhaltung	Raumhaltung	Raumhaltung	Room housing	En sala	En salle
+Tierhaltung	Käfighaltung/Raumhaltung	Käfig- und Raumhaltung	Cage and room housing	En jaulas y sala	En cages et en salle
+Tueroeffnungsart	1-flg.	einflügelig	single leaf	una hoja	un vantail
+Tueroeffnungsart	2-flg.	zweiflügelig	double leaf	dos hojas	deux vantaux
+Tueroeffnungsart	Pendeltür	Pendeltür	Swing door	Puerta batiente	Porte va-et-vient
+Tueroeffnungsart	Schiebetür	Schiebetür	Sliding door	Puerta corredera	Porte coulissante
+Schlagrichtung	DIN-links	DIN links	DIN left	DIN izquierda	DIN gauche
+Schlagrichtung	DIN-rechts	DIN rechts	DIN right	DIN derecha	DIN droite
+Schlagrichtung	li-schließend	links schließend	closing left	cierre a la izquierda	fermeture à gauche
+Schlagrichtung	re-schließend	rechts schließend	closing right	cierre a la derecha	fermeture à droite
+Tuertyp	Normal	Normal	Standard	Normal	Standard
+Tuertyp	Feuchtraum	Feuchtraumtür	Damp room door	Puerta para zonas húmedas	Porte pour local humide
+Tuertyp	Nassraum	Nassraumtür	Wet room door	Puerta para zonas mojadas	Porte pour local mouillé
+Tuertyp	Brandschutz	Brandschutztür	Fire door	Puerta cortafuegos	Porte coupe-feu
+Tuertyp	Schallschutz	Schallschutztür	Acoustic door	Puerta acústica	Porte acoustique
+Bandqualitaet	Standard	Standard	Standard	Estándar	Standard
+Bandqualitaet	Objekt	Objekt	Heavy duty	Uso intensivo	Usage intensif
+Bandqualitaet	Ganzglas	Ganzglas	All glass	Todo vidrio	Tout verre
+Bandtyp	Pendeltürband	Pendeltürband	Swing door hinge	Bisagra de vaivén	Paumelle va-et-vient
+Bandtyp	V
+Bandtyp	VN
+Bandtyp	VNG
+Bandtyp	VS
+Bandtyp	VSX
+Bandtyp	VX
+Bandtyp	VXG
+Bandlagerung	Normal	Normal	Standard	Normal	Standard
+Bandlagerung	Gleitlager	Gleitlager	Plain bearing	Cojinete liso	Palier lisse
+Bandlagerung	Kugellager	Kugellager	Ball bearing	Rodamiento de bolas	Roulement à billes
+Bandverstellung	2 D
+Bandverstellung	3 D
+Beschlagsart	Drückergarnitur	Drückergarnitur	Lever handle set	Juego de manillas	Garniture à béquilles
+Beschlagsart	Wechselgarnitur	Wechselgarnitur	Lever and knob set	Juego manilla y pomo	Garniture béquille-bouton
+Beschlagsart	Knopfgarnitur	Knopfgarnitur	Knob set	Juego de pomos	Garniture à boutons
+Beschlagsart	WC-Garnitur	WC-Garnitur	WC set	Juego para WC	Garniture WC
+Zugangskontrolle	keine	keine	none	ninguno	aucun
+Zugangskontrolle	Kartenleser	Kartenleser	Card reader	Lector de tarjetas	Lecteur de cartes
+Zugangskontrolle	Terminal	Terminal	Terminal	Terminal	Terminal
+Zugangskontrolle	Türöffnertaster	Türöffnertaster	Door release button	Pulsador de apertura	Bouton d’ouverture
+Sanitaerobjekt	WC	WC	WC	Inodoro	WC
+Sanitaerobjekt	WC barrierefrei	WC barrierefrei	Accessible WC	Inodoro accesible	WC accessible
+Sanitaerobjekt	Urinal	Urinal	Urinal	Urinario	Urinoir
+Sanitaerobjekt	Waschtisch	Waschtisch	Washbasin	Lavabo	Lavabo
+Sanitaerobjekt	Handwaschbecken	Handwaschbecken	Hand basin	Lavamanos	Lave-mains
+Sanitaerobjekt	Ausgussbecken	Ausgussbecken	Utility sink	Vertedero	Vidoir
+Sanitaerobjekt	Spülbecken	Spülbecken	Sink	Fregadero	Évier
+Sanitaerobjekt	Dusche	Dusche	Shower	Ducha	Douche
+Sanitaerobjekt	Badewanne	Badewanne	Bathtub	Bañera	Baignoire
+Medium	Kaltwasser	Kaltwasser	Cold water	Agua fría	Eau froide
+Medium	Warmwasser	Warmwasser	Hot water	Agua caliente	Eau chaude
+Medium	Mischwasser	Mischwasser	Mixed water	Agua mezclada	Eau mitigée
+Medium	Enthärtetes Wasser	Enthärtetes Wasser	Softened water	Agua descalcificada	Eau adoucie
+Medium	VE-Wasser	VE-Wasser	Deionised water	Agua desionizada	Eau déminéralisée
+Medium	Tränkewasser	Tränkewasser	Animal drinking water	Agua de abrevadero	Eau d’abreuvement
+Medium	Tränkenippel	Tränkenippel	Drinking nipple	Bebedero de tetina	Pipette d’abreuvement
+Medium	Hochdruckwasser	Hochdruckwasser	High-pressure water	Agua a alta presión	Eau haute pression
+Medium	Desinfektions-Wasser	Desinfektionswasser	Disinfectant water	Agua desinfectante	Eau désinfectante
+Medium	Dampf	Dampf	Steam	Vapor	Vapeur
+Medium	Druckluft	Druckluft	Compressed air	Aire comprimido	Air comprimé
+Medium	Vakuum	Vakuum	Vacuum	Vacío	Vide
+Medium	Brenngas	Brenngas	Fuel gas	Gas combustible	Gaz combustible
+Medium	CO2	CO₂	CO₂	CO₂	CO₂
+Medium	N2	N₂	N₂	N₂	N₂
+Medium	O2	O₂	O₂	O₂	O₂
+Medium	Schlauchanschluss	Schlauchanschluss	Hose connection	Conexión de manguera	Raccord de tuyau
+Medium	Waschtrockner-Anschluss	Waschtrockner-Anschluss	Washer-dryer connection	Conexión para lavadora-secadora	Raccord lave-linge séchant
+Medium	Augendusche	Augendusche	Eye wash	Lavaojos	Rince-œil
+Medium	Notdusche	Notdusche	Safety shower	Ducha de emergencia	Douche de sécurité
+Medium	Selbsthilfehydrant	Selbsthilfehydrant	Fire hose reel	Boca de incendio equipada	Robinet d’incendie armé
+Medium	Sprinkleranlage	Sprinkleranlage	Sprinkler system	Rociadores	Sprinkleurs
+Leuchtentyp	Rasterleuchte weiß	Rasterleuchte weiß	Louvre luminaire, white	Luminaria de rejilla blanca	Luminaire à grille blanc
+Leuchtentyp	Rasterleuchte Spiegel	Rasterleuchte Spiegel	Louvre luminaire, mirror	Luminaria de rejilla con espejo	Luminaire à grille miroir
+Leuchtentyp	Rasterleuchte Parabolspiegel	Rasterleuchte Parabolspiegel	Louvre luminaire, parabolic	Luminaria de rejilla parabólica	Luminaire à grille parabolique
+Leuchtentyp	LED-Panel	LED-Panel	LED panel	Panel LED	Panneau LED
+Leuchtentyp	LED-Lichtband	LED-Lichtband	LED light line	Línea continua LED	Ligne lumineuse LED
+Leuchtentyp	Prismenwanne weiß	Prismenwanne weiß	Prismatic diffuser, white	Difusor prismático blanco	Vasque prismatique blanche
+Leuchtentyp	Prismenwanne opal	Prismenwanne opal	Prismatic diffuser, opal	Difusor prismático opal	Vasque prismatique opale
+Leuchtentyp	Spiegelleuchte weiß	Spiegelleuchte weiß	Mirror light, white	Luminaria de espejo blanca	Applique de miroir blanche
+Leuchtentyp	Spiegelleuchte opal	Spiegelleuchte opal	Mirror light, opal	Luminaria de espejo opal	Applique de miroir opale
+Leuchtentyp	freistrahlend o. Schutzrohr	freistrahlend ohne Schutzrohr	Bare batten	Regleta descubierta	Réglette nue
+Leuchtentyp	freistrahlend m. Schutzrohr	freistrahlend mit Schutzrohr	Batten with tube guard	Regleta con tubo protector	Réglette avec tube de protection
+Leuchtentyp	freistrahlend m. Schutzrohr-Reflektor	freistrahlend mit Schutzrohr und Reflektor	Batten with tube guard and reflector	Regleta con tubo protector y reflector	Réglette avec tube de protection et réflecteur
+Leuchtentyp	Reinraum-Leuchte	Reinraumleuchte	Cleanroom luminaire	Luminaria para sala limpia	Luminaire de salle blanche
+Leuchtentyp	OP-Deckenleuchte ohne Satellit	OP-Leuchte ohne Satellit	Surgical light without satellite	Lámpara quirúrgica sin satélite	Scialytique sans satellite
+Leuchtentyp	OP-Deckenleuchte mit Satellit	OP-Leuchte mit Satellit	Surgical light with satellite	Lámpara quirúrgica con satélite	Scialytique avec satellite
+Leuchtentyp	Lichtkasten	Lichtkasten	Light box	Caja de luz	Caisson lumineux
+Leuchtentyp	Leuchte rund	Leuchte rund	Round luminaire	Luminaria redonda	Luminaire rond
+Leuchtentyp	Downlight	Downlight	Downlight	Downlight	Downlight
+Leuchtentyp	Strahler	Strahler	Spotlight	Foco	Projecteur
+Leuchtentyp	Infrarotleuchte	Infrarotleuchte	Infrared lamp	Lámpara infrarroja	Lampe infrarouge
+Leuchtentyp	Entkeimungsstrahler	Entkeimungsstrahler	Germicidal lamp	Lámpara germicida	Lampe germicide
+Leuchtentyp	Stehleuchte	Stehleuchte	Floor lamp	Lámpara de pie	Lampadaire
+Leuchtentyp	Tischleuchte	Tischleuchte	Desk lamp	Lámpara de mesa	Lampe de bureau
+Leuchtentyp	Signalleuchte	Signalleuchte	Signal light	Luz de señalización	Voyant
+Leuchtentyp	Sicherheitsleuchte	Sicherheitsleuchte	Emergency light	Luz de emergencia	Éclairage de sécurité
+Leuchtentyp	Piktogramm	Piktogrammleuchte	Exit sign	Pictograma luminoso	Pictogramme lumineux
+Leuchtentyp	Wandleuchte	Wandleuchte	Wall light	Aplique	Applique murale
+Leuchtentyp	Mastleuchte	Mastleuchte	Pole light	Farola	Candélabre
+Leuchtentyp	Pollerleuchte	Pollerleuchte	Bollard light	Baliza	Borne lumineuse
+Montage	Decken-Anbauleuchte	Decken-Anbau	Ceiling, surface	Techo, superficie	Plafond, en saillie
+Montage	Einbauleuchte	Einbau	Recessed	Empotrado	Encastré
+Montage	Pendelleuchte	Pendel	Pendant	Suspendido	Suspendu
+Montage	Pendelleuchte, Einzelabhängung	Pendel, Einzelabhängung	Pendant, single suspension	Suspensión individual	Suspension individuelle
+Montage	Pendelleuchte, Tragschienenabhängung	Pendel, Tragschiene	Pendant, track	Suspendido en carril	Suspendu sur rail
+Montage	Wand-Anbauleuchte	Wand-Anbau	Wall, surface	Pared, superficie	Mural, en saillie
+Montage	ortsveränderl. Leuchte	ortsveränderlich	Portable	Portátil	Mobile
+Montage	Außenleuchte	Außen	Outdoor	Exterior	Extérieur
+Leuchtmittel	LED	LED	LED	LED	LED
+Leuchtmittel	Leuchtstofflampe	Leuchtstofflampe	Fluorescent lamp	Tubo fluorescente	Tube fluorescent
+Leuchtmittel	Kompakt Leuchtstofflampe	Kompakt-Leuchtstofflampe	Compact fluorescent lamp	Fluorescente compacta	Lampe fluocompacte
+Leuchtmittel	HV-Halogen-Glühlampe	Hochvolt-Halogenlampe	Mains halogen lamp	Halógena de alta tensión	Halogène haute tension
+Leuchtmittel	NV-Halogen-Glühlampe	Niedervolt-Halogenlampe	Low-voltage halogen lamp	Halógena de baja tensión	Halogène basse tension
+Leuchtmittel	Hochdruck-Lampe	Hochdrucklampe	High-pressure lamp	Lámpara de alta presión	Lampe haute pression
+Leuchtmittel	Glühlampe	Glühlampe	Incandescent lamp	Bombilla incandescente	Lampe à incandescence
+Elektroanschluss	Einfach-Steckdose	Steckdose einfach	Single socket	Enchufe simple	Prise simple
+Elektroanschluss	Doppel-Steckdose	Steckdose doppelt	Double socket	Enchufe doble	Prise double
+Elektroanschluss	Doppel-Steckdose (EDV)	Steckdose doppelt (EDV)	Double socket (IT)	Enchufe doble (informática)	Prise double (informatique)
+Elektroanschluss	CEE-Kraftsteckdose 16A	CEE-Steckdose 16 A	CEE socket 16 A	Toma CEE 16 A	Prise CEE 16 A
+Elektroanschluss	CEE-Kraftsteckdose 32A	CEE-Steckdose 32 A	CEE socket 32 A	Toma CEE 32 A	Prise CEE 32 A
+Elektroanschluss	CEE-Kraftsteckdose 63A	CEE-Steckdose 63 A	CEE socket 63 A	Toma CEE 63 A	Prise CEE 63 A
+Elektroanschluss	Festanschluss	Festanschluss	Fixed connection	Conexión fija	Raccordement fixe
+Elektroanschluss	Abzweigdose	Abzweigdose	Junction box, small	Caja de derivación pequeña	Boîte de dérivation
+Elektroanschluss	Abzweigkasten	Abzweigkasten	Junction box, large	Caja de derivación grande	Coffret de dérivation
+Elektroanschluss	Ausschalter	Ausschalter	On/off switch	Interruptor	Interrupteur
+Elektroanschluss	Ausschalter mit Orileuchte	Ausschalter mit Orientierungslicht	Switch with locator light	Interruptor con piloto	Interrupteur à voyant
+Elektroanschluss	Serienschalter	Serienschalter	Two-gang switch	Interruptor doble	Interrupteur double
+Elektroanschluss	Wechselschalter	Wechselschalter	Two-way switch	Conmutador	Va-et-vient
+Elektroanschluss	Umschalter 3-stufig	Umschalter dreistufig	Three-step switch	Conmutador de 3 posiciones	Commutateur à 3 positions
+Elektroanschluss	Reparaturschalter	Reparaturschalter	Maintenance switch	Interruptor de mantenimiento	Interrupteur de maintenance
+Elektroanschluss	Taster	Taster	Push button	Pulsador	Bouton-poussoir
+Elektroanschluss	Taster mit Orileuchte	Taster mit Orientierungslicht	Push button with locator light	Pulsador con piloto	Bouton-poussoir à voyant
+Elektroanschluss	Not-Aus-Taster	Not-Aus-Taster	Emergency stop	Parada de emergencia	Arrêt d’urgence
+Elektroanschluss	Klingeltaster	Klingeltaster	Bell push	Pulsador de timbre	Bouton de sonnette
+Elektroanschluss	Doppeltaster Lüftung	Doppeltaster Lüftung	Double button, ventilation	Pulsador doble de ventilación	Bouton double ventilation
+Elektroanschluss	Bewegungsmelder	Bewegungsmelder	Motion detector	Detector de movimiento	Détecteur de mouvement
+Elektroanschluss	Dämmerungsschalter	Dämmerungsschalter	Twilight switch	Interruptor crepuscular	Interrupteur crépusculaire
+Elektroanschluss	Dimmer	Dimmer	Dimmer	Regulador	Variateur
+Elektroanschluss	Steuertableau	Steuertableau	Control panel	Panel de control	Tableau de commande
+Elektroanschluss	GLT-Hand-Schaltung	GLT-Handschaltung	BMS manual control	Control manual SGE	Commande manuelle GTB
+Elektroanschluss	NSHV	Niederspannungshauptverteilung	Main LV switchboard	Cuadro general de baja tensión	TGBT
+Elektroanschluss	Etagen-Unterverteilung	Etagenverteilung	Floor distribution board	Cuadro de planta	Tableau d’étage
+Elektroanschluss	Raum-Bereichs-/Labor-UV	Raum- oder Laborverteilung	Room or lab distribution board	Cuadro de sala o laboratorio	Tableau de local ou de laboratoire
+Elektroanschluss	Sich.-Beleuchtungs-HV	Hauptverteilung Sicherheitsbeleuchtung	Emergency lighting board	Cuadro de alumbrado de emergencia	Tableau d’éclairage de sécurité
+Elektroanschluss	Potenzialausgleichsschiene	Potenzialausgleichsschiene	Equipotential bonding bar	Barra equipotencial	Barrette équipotentielle
+Elektroanschluss	Potenzial-Einzelanschluss	Potenzialausgleich, Einzelanschluss	Bonding, single connection	Conexión equipotencial individual	Liaison équipotentielle individuelle
+Elektroanschluss	Erdungsanlage	Erdungsanlage	Earthing system	Instalación de puesta a tierra	Installation de mise à la terre
+Elektroanschluss	Erdungsanschluss	Erdungsanschluss	Earth connection	Toma de tierra	Prise de terre
+Elektromontage	Aufputz	Aufputz	Surface	Superficie	En saillie
+Elektromontage	Aufputz Feuchtraum	Aufputz Feuchtraum	Surface, damp room	Superficie, zona húmeda	En saillie, local humide
+Elektromontage	Aufputz Strahlwasser	Aufputz Strahlwasser	Surface, water jets	Superficie, chorros de agua	En saillie, jets d’eau
+Elektromontage	Unterputz Massivwand	Unterputz Massivwand	Flush, solid wall	Empotrado, muro macizo	Encastré, mur massif
+Elektromontage	Unterputz Trockenbauwand	Unterputz Trockenbau	Flush, drywall	Empotrado, tabique seco	Encastré, cloison sèche
+Elektromontage	Unterputz Kanal	Kanal	Trunking	Canaleta	Goulotte
+Elektromontage	Bodentank	Bodentank	Floor box	Caja de suelo	Boîte de sol
+Stromversorgung	Normalnetz (NN)	Normalnetz (NN)	Normal supply	Red normal	Réseau normal
+Stromversorgung	Ersatznetz (AEN)	Ersatznetz (AEN)	Standby supply	Red de reserva	Réseau de remplacement
+Stromversorgung	Sicherheitsnetz	Sicherheitsnetz	Safety supply	Red de seguridad	Réseau de sécurité
+Stromversorgung	USV	USV	UPS	SAI	Onduleur
+Datenanschluss	1 x RJ 45
+Datenanschluss	2 x RJ 45
+Datenanschluss	1 Anschlussdose mit 2 x RJ 45	Anschlussdose mit 2 x RJ 45	Outlet with 2 x RJ 45	Toma con 2 x RJ 45	Prise avec 2 x RJ 45
+Datenanschluss	LWL	Glasfaser (LWL)	Fibre optic	Fibra óptica	Fibre optique
+Datenanschluss	WLAN-Zugangspunkt	WLAN-Zugangspunkt	Wi-Fi access point	Punto de acceso wifi	Point d’accès Wi-Fi
+Datenanschluss	TAE	TAE (Telefon)	TAE (telephone)	TAE (teléfono)	TAE (téléphone)
+Datenanschluss	BK-Anschluss	BK-Anschluss (Antenne)	Cable TV	Toma de antena	Prise antenne
+Datenanschluss	Kamera-Anschluss	Kamera-Anschluss	Camera connection	Conexión de cámara	Raccordement caméra
+Datenanschluss	Wandsprechstelle	Wandsprechstelle	Wall intercom	Interfono mural	Interphone mural
+Brandmelder	optischer Melder	optischer Melder	Smoke detector	Detector óptico	Détecteur optique
+Brandmelder	Thermomelder	Thermomelder	Heat detector	Detector térmico	Détecteur thermique
+Brandmelder	Mehrfachmelder	Mehrfachsensormelder	Multi-sensor detector	Detector multisensor	Détecteur multicapteur
+Brandmelder	Handmelder	Handmelder	Manual call point	Pulsador de alarma	Déclencheur manuel
+Brandmelder	Alarmhupen	Alarmhupe	Alarm sounder	Sirena de alarma	Avertisseur sonore
+Entwaesserung	Bodeneinlauf	Bodeneinlauf	Floor drain	Sumidero de suelo	Siphon de sol
+Entwaesserung	Bodenrinne	Bodenrinne	Floor channel	Canaleta de suelo	Caniveau de sol
+Entnahmestelle	Waschtischarmatur	Waschtischarmatur	Basin tap	Grifo de lavabo	Robinet de lavabo
+Entnahmestelle	Spültischarmatur	Spültischarmatur	Sink tap	Grifo de fregadero	Robinet d’évier
+Entnahmestelle	Dusche	Dusche	Shower	Ducha	Douche
+Entnahmestelle	Auslaufventil	Auslaufventil	Draw-off tap	Grifo de servicio	Robinet de puisage
+Entnahmestelle	Trinkwasserspender	Trinkwasserspender	Drinking fountain	Fuente de agua potable	Fontaine à eau
+Entnahmestelle	Notdusche	Notdusche	Safety shower	Ducha de emergencia	Douche de sécurité
+Entnahmestelle	Laborarmatur	Laborarmatur	Laboratory tap	Grifo de laboratorio	Robinet de laboratoire
+_WandKern	B	Beton	Concrete	Hormigón	Béton
+_WandKern	M	Mauerwerk	Masonry	Mampostería	Maçonnerie
+_WandKern	T	Metallständerwerk	Metal studs	Entramado metálico	Ossature métallique
+_WandSchicht	0
+_WandSchicht	1	Zementbauplatte 2-fach	Cement board, double	Placa de cemento doble	Plaque de ciment double
+_WandSchicht	2	Zementbauplatte + GKBi	Cement board + moisture-resistant plasterboard	Placa de cemento + yeso laminado hidrófugo	Plaque de ciment + plaque de plâtre hydrofuge
+_WandSchicht	3	Gipskarton 2-fach	Plasterboard, double	Yeso laminado doble	Plaque de plâtre double
+_WandSchicht	4	Gipskarton Feuerschutz	Fire-rated plasterboard	Yeso laminado ignífugo	Plaque de plâtre coupe-feu
+_WandSchicht	5	Putz	Plaster	Enlucido	Enduit
+_WandBeschichtung	0
+_WandBeschichtung	1	Epoxidharzbeschichtung	Epoxy coating	Revestimiento epoxi	Revêtement époxy
+_WandBeschichtung	2	2K-Epoxidispersion	2-component epoxy dispersion	Dispersión epoxi bicomponente	Dispersion époxy bicomposant
+_WandBeschichtung	3	Dispersionsfarbe	Emulsion paint	Pintura plástica	Peinture dispersion
+_WandBeschichtung	4	Latexfarbe	Latex paint	Pintura de látex	Peinture latex
+_WandBeschichtung	5	Fliesen	Tiles	Azulejos	Carrelage
+_BodenKern	B	Beton	Concrete	Hormigón	Béton
+_BodenDaemmung	0
+_BodenDaemmung	1	Dämmung 12 cm	Insulation 12 cm	Aislamiento 12 cm	Isolation 12 cm
+_BodenEstrich	0
+_BodenEstrich	1	Estrich 4,5 cm	Screed 4.5 cm	Solado 4,5 cm	Chape 4,5 cm
+_BodenEstrich	2	Estrich 7 cm	Screed 7 cm	Solado 7 cm	Chape 7 cm
+_BodenEstrich	3	Gefälleestrich 8–11 cm, 1 %	Sloped screed 8–11 cm, 1 %	Solado en pendiente 8–11 cm, 1 %	Chape en pente 8–11 cm, 1 %
+_BodenEstrich	4	Estrich 11 cm	Screed 11 cm	Solado 11 cm	Chape 11 cm
+_BodenEstrich	5	Estrich 23 cm	Screed 23 cm	Solado 23 cm	Chape 23 cm
+_BodenEstrich	6	Estrich 25 cm	Screed 25 cm	Solado 25 cm	Chape 25 cm
+_BodenBelag	0
+_BodenBelag	1	Epoxidharzbeschichtung	Epoxy coating	Revestimiento epoxi	Revêtement époxy
+_BodenBelag	2	Fliesen	Tiles	Baldosas	Carrelage
+_BodenBelag	3	Linoleum	Linoleum	Linóleo	Linoléum
+_BodenBelag	4	Teppich	Carpet	Moqueta	Moquette
+_BodenBelag	5	Parkett	Parquet	Parqué	Parquet
+_BodenBelag	6	Naturstein	Natural stone	Piedra natural	Pierre naturelle
+_DeckenKern	B	Beton	Concrete	Hormigón	Béton
+_DeckenSchicht	0
+_DeckenSchicht	1	Zementbauplatte 2-fach	Cement board, double	Placa de cemento doble	Plaque de ciment double
+_DeckenSchicht	2	Zementbauplatte + GKBi	Cement board + moisture-resistant plasterboard	Placa de cemento + yeso laminado hidrófugo	Plaque de ciment + plaque de plâtre hydrofuge
+_DeckenSchicht	3	Gipskarton 2-fach	Plasterboard, double	Yeso laminado doble	Plaque de plâtre double
+_DeckenSchicht	4	Gipskarton Feuerschutz	Fire-rated plasterboard	Yeso laminado ignífugo	Plaque de plâtre coupe-feu
+_DeckenSchicht	5	Akustikdecke abgehängt	Suspended acoustic ceiling	Techo acústico suspendido	Plafond acoustique suspendu
+_DeckenBeschichtung	0
+_DeckenBeschichtung	1	Dispersionsfarbe	Emulsion paint	Pintura plástica	Peinture dispersion
+_DeckenBeschichtung	2	Latexfarbe	Latex paint	Pintura de látex	Peinture latex
+_DeckenBeschichtung	3	2K-Acrylfarbe	2-component acrylic paint	Pintura acrílica bicomponente	Peinture acrylique bicomposant
+_DeckenBeschichtung	4	Epoxidharzbeschichtung	Epoxy coating	Revestimiento epoxi	Revêtement époxy

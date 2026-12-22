@@ -1,0 +1,114 @@
+/* HubeSoft-Design für Webprogramme. Quelle: HS-CoopDesign\design-web – in Programmen nicht direkt ändern.
+   Farben entsprechen design\Theme.cs (Palette), Regeln stehen in DESIGN.md, Abschnitt 12. */
+:root {
+  color-scheme: light;
+  --back: rgb(243 243 243); --card: #fff; --card-border: rgb(225 225 225);
+  --text: rgb(26 26 26); --subtle: rgb(96 96 96);
+  --header-start: rgb(0 95 184); --header-end: rgb(0 62 128); --header-text: #fff; --header-sub: rgb(214 230 250);
+  --accent: rgb(0 95 184); --accent-hover: rgb(0 80 160); --accent-pressed: rgb(0 66 135); --accent-text: #fff;
+  --control: rgb(251 251 251); --control-border: rgb(200 200 200); --input-border: rgb(134 134 134); --control-hover: rgb(236 241 248);
+  --disabled: rgb(230 230 230); --input: #fff; --list-header: rgb(247 248 250); --alt-row: rgb(248 249 251);
+  --selection: rgb(218 232 250); --track: rgb(222 222 222); --link: rgb(0 95 184); --focus: rgb(0 95 184);
+  --ok: rgb(0 110 0); --error: rgb(178 34 34); --busy: rgb(0 90 200); --warn: rgb(160 74 0);
+  --shadow: 0 8px 32px rgb(0 0 0 / .28);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --back: rgb(32 32 32); --card: rgb(43 43 43); --card-border: rgb(60 60 60);
+  --text: rgb(240 240 240); --subtle: rgb(180 180 180);
+  --header-start: rgb(16 64 118); --header-end: rgb(10 40 78);
+  --accent: rgb(0 103 192); --accent-hover: rgb(0 88 168); --accent-pressed: rgb(0 74 145);
+  --control: rgb(55 55 55); --control-border: rgb(85 85 85); --input-border: rgb(140 140 140); --control-hover: rgb(68 68 68);
+  --disabled: rgb(50 50 50); --input: rgb(32 32 32); --list-header: rgb(50 50 50); --alt-row: rgb(48 48 48);
+  --selection: rgb(40 54 72); --track: rgb(64 64 64); --link: rgb(110 180 255); --focus: rgb(110 180 255);
+  --ok: rgb(120 210 105); --error: rgb(255 135 125); --busy: rgb(110 180 255); --warn: rgb(255 180 90);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 100%; }
+body { margin: 0; background: var(--back); color: var(--text); font: 1rem/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+h2 { font-size: 1.2rem; } h3 { font-size: 1.05rem; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.hs-kopf :focus-visible { outline-color: #fff; }
+.hs-nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hs-sprung { position: absolute; left: -999px; } .hs-sprung:focus { left: 8px; top: 8px; z-index: 100; background: var(--card); padding: 8px 14px; }
+
+/* Kopfbereich */
+.hs-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 76px; padding: 10px 20px; color: var(--header-text);
+  background: linear-gradient(90deg, var(--header-start), var(--header-end)); }
+.hs-kopf img { width: 44px; height: 44px; }
+.hs-kopf .titel { font-size: 1.45rem; font-weight: 700; line-height: 1.2; color: inherit; text-decoration: none; }
+.hs-kopf .untertitel { color: var(--header-sub); font-size: .95rem; }
+.hs-kopf .rechts { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hs-kopf select, .hs-kopf .hs-knopf { background: rgb(255 255 255 / .14); color: #fff; border-color: rgb(255 255 255 / .55); }
+.hs-kopf select option { color: var(--text); background: var(--card); }
+.hs-kopf .hs-knopf:hover { background: rgb(255 255 255 / .26); }
+.hs-menue { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 12px; background: var(--card); border-bottom: 1px solid var(--card-border); }
+.hs-menue a { padding: 10px 12px; color: var(--text); text-decoration: none; border-bottom: 3px solid transparent; }
+.hs-menue a:hover { background: var(--control-hover); }
+.hs-menue a.active { border-bottom-color: var(--accent); font-weight: 600; }
+
+/* Karten */
+.hs-karte { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 16px 16px; margin-bottom: 12px; min-width: 0; }
+.hs-karte > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.hs-karte > header .werkzeuge { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.hs-hinweis { color: var(--subtle); }
+
+/* Knöpfe und Felder */
+.hs-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 4px 12px; font: inherit; color: var(--text);
+  background: var(--control); border: 1px solid var(--control-border); border-radius: 4px; cursor: pointer; text-decoration: none; }
+.hs-knopf:hover { background: var(--control-hover); }
+.hs-knopf.haupt { min-height: 44px; min-width: 210px; font-weight: 700; font-size: 1.06rem; color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+.hs-knopf.haupt:hover { background: var(--accent-hover); } .hs-knopf.haupt:active { background: var(--accent-pressed); }
+.hs-knopf:disabled { background: var(--disabled); color: var(--subtle); border-color: var(--control-border); cursor: default; }
+input, select, textarea { font: inherit; color: var(--text); }
+input:not([type=checkbox], [type=radio], [type=file]), select, textarea { width: 100%; min-height: 34px; padding: 4px 8px; background: var(--input); border: 1px solid var(--input-border); border-radius: 4px; }
+input[type=checkbox], input[type=radio] { width: 20px; height: 20px; accent-color: var(--accent); }
+input:disabled, select:disabled, textarea:disabled { background: var(--disabled); color: var(--subtle); }
+[aria-invalid=true] { border-color: var(--error) !important; box-shadow: 0 0 0 1px var(--error); }
+.hs-felder { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px 16px; align-items: start; }
+.hs-feld { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hs-feld.breit { grid-column: 1 / -1; }
+.hs-feld.haken { flex-direction: row; align-items: center; gap: 8px; min-height: 34px; align-self: end; }
+.hs-feld label { font-size: .95rem; } .hs-feld .einheit { color: var(--subtle); }
+.hs-feld .fehler { color: var(--error); font-size: .9rem; }
+.hs-feld output { min-height: 34px; padding: 5px 0; font-weight: 600; }
+
+/* Tabellen */
+.hs-tabelle-rahmen { overflow: auto; max-height: 70vh; border: 1px solid var(--card-border); border-radius: 4px; }
+.hs-tabelle { width: 100%; border-collapse: collapse; }
+.hs-tabelle th { position: sticky; top: 0; z-index: 1; text-align: left; font-weight: 700; color: var(--subtle); background: var(--list-header); white-space: nowrap; }
+.hs-tabelle th button { all: unset; cursor: pointer; } .hs-tabelle th button:focus-visible { outline: 3px solid var(--focus); }
+.hs-tabelle th, .hs-tabelle td { padding: 6px 12px; border-bottom: 1px solid var(--card-border); }
+.hs-tabelle tbody tr:nth-child(even) { background: var(--alt-row); }
+.hs-tabelle tbody tr:hover, .hs-tabelle tr.gewaehlt { background: var(--selection); }
+.hs-tabelle tr.gewaehlt td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.hs-tabelle .zahl { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Reiter, Status, Fortschritt */
+.hs-reiter { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 12px; border-bottom: 1px solid var(--card-border); }
+.hs-reiter [role=tab] { padding: 9px 13px; font: inherit; color: var(--text); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.hs-reiter [role=tab]:hover { background: var(--control-hover); }
+.hs-reiter [aria-selected=true] { border-bottom-color: var(--accent); font-weight: 700; }
+.hs-status { display: inline-flex; align-items: center; gap: 7px; } .hs-status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.hs-status.ok { color: var(--ok); } .hs-status.fehler { color: var(--error); } .hs-status.laeuft { color: var(--busy); } .hs-status.warnung { color: var(--warn); }
+.hs-aktionen { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 0; background: var(--back); }
+.hs-aktionen .meldung, dialog.hs-dialog .fuss .meldung { margin-right: auto; }
+.hs-karte .hs-aktionen { background: var(--card); padding-bottom: 0; }
+
+/* Dialog */
+dialog.hs-dialog { width: min(920px, 94vw); max-height: 90vh; padding: 18px 20px; color: var(--text); background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; box-shadow: var(--shadow); overflow: auto; }
+dialog.hs-dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog.hs-dialog h2 { margin-bottom: 12px; }
+dialog.hs-dialog .fuss { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+@media (forced-colors: active) {
+  .hs-karte, .hs-knopf, dialog.hs-dialog { border: 1px solid ButtonText; }
+  .hs-knopf.haupt { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+  .hs-reiter [aria-selected=true], .hs-menue a.active { border-bottom-color: Highlight; }
+  .hs-tabelle tr.gewaehlt { outline: 2px solid Highlight; }
+  .hs-status::before { background: CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media print { .hs-kopf, .hs-menue, .hs-aktionen { display: none; } body { background: #fff; } }

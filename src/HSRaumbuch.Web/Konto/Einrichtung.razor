@@ -1,0 +1,41 @@
+@page "/einrichtung"
+@attribute [AllowAnonymous]
+@inject UserManager<Benutzer> Verwalter
+@inject SignInManager<Benutzer> Anmeldung
+@inject NavigationManager Weg
+<PageTitle>@T("U_Einrichtung") – HS-Raumbuch</PageTitle>
+<div class="konto"><Karte>
+    <h1>@T("U_Einrichtung")</h1>
+    @if (_vorhanden) { <p>@T("U_SchonEingerichtet")</p><a class="hs-knopf haupt" href="/anmelden">@T("U_Anmelden")</a> }
+    else if (!Konten.AmServer(Http)) { <p>@T("U_NurAmServer")</p> }
+    else
+    {
+        <p>@T("U_EinrichtungText")</p>
+        <form method="post" @formname="einrichtung" @onsubmit="Anlegen">
+            <AntiforgeryToken />
+            @if (_fehler is not null) { <p class="fehlertext" role="alert">@_fehler</p> }
+            <div class="hs-feld"><label for="anzeige">@T("U_Anzeigename")</label><input id="anzeige" name="E.Anzeige" value="@E?.Anzeige" autocomplete="name" required autofocus maxlength="100" /></div>
+            <div class="hs-feld"><label for="name">@T("U_Benutzername")</label><input id="name" name="E.Name" value="@E?.Name" autocomplete="username" required maxlength="100" /></div>
+            <div class="hs-feld"><label for="pw">@T("U_Passwort")</label><input id="pw" name="E.Passwort" type="password" autocomplete="new-password" required maxlength="256" aria-describedby="regel" /><span class="hs-hinweis" id="regel">@F("U_PasswortKurz", 10)</span></div>
+            <div class="hs-feld"><label for="pw2">@T("U_PasswortWdh")</label><input id="pw2" name="E.Wiederholung" type="password" autocomplete="new-password" required maxlength="256" /></div>
+            <button class="hs-knopf haupt">@T("U_KontoAnlegen")</button>
+        </form>
+    }
+</Karte></div>
+@code {
+    public sealed class Eingabe { public string? Anzeige { get; set; } public string? Name { get; set; } public string? Passwort { get; set; } public string? Wiederholung { get; set; } }
+    [CascadingParameter] private HttpContext Http { get; set; } = default!;
+    [SupplyParameterFromForm] private Eingabe? E { get; set; }
+    private bool _vorhanden; private string? _fehler;
+    protected override async Task OnInitializedAsync() => _vorhanden = await Konten.VorhandenAsync(Http.RequestServices);
+    private async Task Anlegen()
+    {
+        if (!Konten.AmServer(Http) || E is null) return;
+        if (string.IsNullOrWhiteSpace(E.Name) || string.IsNullOrWhiteSpace(E.Anzeige)) { _fehler = T("Pruef_Pflicht"); return; }
+        if (E.Passwort != E.Wiederholung) { _fehler = T("U_PasswortUngleich"); return; }
+        var r = await Konten.ErstesAsync(Verwalter, E.Name, E.Anzeige, E.Passwort ?? "");
+        if (!r.Succeeded) { _fehler = Konten.Fehler(r); return; }
+        await Anmeldung.PasswordSignInAsync(E.Name.Trim(), E.Passwort!, false, true);
+        Weg.NavigateTo("/");
+    }
+}

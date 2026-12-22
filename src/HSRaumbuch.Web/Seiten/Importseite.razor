@@ -1,0 +1,63 @@
+@page "/projekt/{ProjektId:int}/import"
+@using HubeSoft.Raumbuch.Ausgabe
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@inject Katalogspeicher Katalog
+<PageTitle>@T("U_Import") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Import")</h1></div>
+<Karte Titel="@T("U_ExcelImport")">
+    <p>@T("U_ImportText")</p>
+    <div class="knoepfe" style="margin-bottom:12px"><a class="hs-knopf" href="@Ausgabeendpunkte.Adresse(ProjektId, "vorlage.xlsx")" download>@T("U_Vorlage")</a><a class="hs-knopf" href="@Ausgabeendpunkte.Adresse(ProjektId, "vorlage-leer.xlsx")" download>@T("U_VorlageLeer")</a></div>
+    <div class="hs-feld" style="max-width:460px"><label for="xl">@T("U_ExcelWaehlen")</label><InputFile id="xl" accept=".xlsx" OnChange="Lesen" disabled="@_laeuft" /></div>
+</Karte>
+@if (_zeilen is not null)
+{
+    <Karte Titel="@T("U_Vorschau")" Hinweis="@F("U_ImportZahlen", Zahl(Importart.Neu), Zahl(Importart.Geaendert), Zahl(Importart.Unveraendert), Zahl(Importart.Fehler))">
+        @if (_zeilen.All(z => z.Art == Importart.Unveraendert)) { <p class="leer">@T("U_KeineUnterschiede")</p> }
+        else
+        {
+            <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_Vorschau")"><table class="hs-tabelle">
+                <thead><tr><th>@T("U_Aktion")</th><th>@T("U_Blatt")</th><th class="zahl">@T("U_Zeile")</th><th>@T("A_Element")</th><th>@T("U_Einzelheiten")</th></tr></thead>
+                <tbody>@foreach (var z in _zeilen.Where(z => z.Art != Importart.Unveraendert).OrderByDescending(z => z.Art == Importart.Fehler).Take(1000)) { <tr><td><span class="hs-status @(z.Art == Importart.Fehler ? "fehler" : z.Art == Importart.Neu ? "ok" : "laeuft")">@T("U_Import" + z.Art)</span></td><td>@z.Blatt</td><td class="zahl">@z.Zeile</td><td>@z.Titel</td><td class="umbruch">@foreach (var e in z.Einzelheiten) { <div>@e</div> }</td></tr> }</tbody>
+            </table></div>
+        }
+    </Karte>
+}
+<div class="hs-aktionen"><Status Text="@_meldung" Art="@_art" />@if (_zeilen is not null) { <button class="hs-knopf haupt" disabled="@(_laeuft || Zahl(Importart.Fehler) > 0 || Zahl(Importart.Neu) + Zahl(Importart.Geaendert) == 0)" @onclick="Uebernehmen">@T("U_ImportUebernehmen")</button> }</div>
+@code {
+    private const long Hoechstens = 20 * 1024 * 1024;
+    [Parameter] public int ProjektId { get; set; }
+    private List<Importzeile>? _zeilen; private string? _meldung; private string _art = "ok"; private bool _laeuft;
+    private int Zahl(Importart a) => _zeilen!.Count(z => z.Art == a);
+
+    private async Task Lesen(InputFileChangeEventArgs e)
+    {
+        _zeilen = null;
+        if (e.File.Size > Hoechstens) { (_meldung, _art) = (F("U_DateiZuGross", 20), "fehler"); return; }
+        (_laeuft, _meldung, _art) = (true, T("U_Laedt"), "laeuft"); StateHasChanged();
+        try
+        {
+            var n = await Sitzung.NutzerAsync();
+            using var s = new MemoryStream();
+            await using (var q = e.File.OpenReadStream(Hoechstens)) await q.CopyToAsync(s);
+            s.Position = 0;
+            var d = new Projektdaten(await Dienst.ProjektAsync(n, ProjektId), await Dienst.RaeumeAsync(n, ProjektId), await Dienst.TuerenAsync(n, ProjektId), await Katalog.WerteAsync());
+            _zeilen = await Task.Run(() => Import.Lesen(s, d, Raumbuchdienst.Klon));
+            (_meldung, _art) = Zahl(Importart.Fehler) > 0 ? (T("U_ImportFehlerHinweis"), "fehler") : (T("U_ImportBereit"), "ok");
+        }
+        catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex), "fehler"); }
+        finally { _laeuft = false; }
+    }
+    private async Task Uebernehmen()
+    {
+        (_laeuft, _meldung, _art) = (true, T("U_Speichert"), "laeuft"); StateHasChanged();
+        try
+        {
+            var saetze = _zeilen!.Where(z => z.Satz is not null).Select(z => z.Satz!).ToList();
+            await Dienst.AlleSpeichernAsync(await Sitzung.NutzerAsync(), saetze);
+            _zeilen = null; (_meldung, _art) = (F("U_ImportFertig", saetze.Count), "ok");
+        }
+        catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex) + " " + T("U_NichtsGespeichert"), "fehler"); }
+        finally { _laeuft = false; }
+    }
+}

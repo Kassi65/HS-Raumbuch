@@ -1,0 +1,20 @@
+<Project>
+  <!-- Gemeinsame Angaben aller Projekte. Die Version wird nur hier gepflegt. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>1.0.0</Version>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;de;es;fr</SatelliteResourceLanguages>
+    <Product>HS-Raumbuch</Product>
+    <Company>HubeSoft</Company>
+    <Authors>HubeSoft</Authors>
+    <Copyright>Copyright © 2026 HubeSoft – MIT License</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://hubesoft.de</PackageProjectUrl>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

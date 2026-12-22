@@ -1,0 +1,191 @@
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@inject NavigationManager Weg
+@* Bearbeitet eine Arbeitskopie eines Datensatzes: Eingabe, Prüfung, Speichern, Konfliktlösung. *@
+<form id="@_id" @onsubmit="Speichern" novalidate>
+    @if (_arbeit is not null)
+    {
+        @if (Kopierquellen is not null && (ErsteGruppen.Any(g => !GesperrtGruppe(g)))) { <div class="knoepfe" style="margin-bottom:10px"><button type="button" class="hs-knopf klein" @onclick="KopierenOeffnen">@T("U_WerteUebernehmen")</button>@Werkzeuge</div> }
+        @foreach (var g in Feld.Von(_arbeit.GetType()).GroupBy(f => f.Gruppe).Where(g => Gruppen is null || Gruppen.Contains(g.Key)))
+        {
+            <fieldset class="gruppe">
+                <legend>@Texte.Gruppe(g.Key)</legend>
+                <div class="hs-felder">
+                    @if (g.Key == ErsteGruppe)
+                    {
+                        @foreach (var v in Verweise)
+                        {
+                            var p = _arbeit.GetType().GetProperty(v.Eigenschaft)!; var id = $"f-{_id}-{v.Eigenschaft}"; var fehler = _fehler.GetValueOrDefault(v.Eigenschaft); var wert = p.GetValue(_arbeit) as int?;
+                            <div class="hs-feld">
+                                <label for="@id">@Texte.Feld(_arbeit.GetType(), v.Eigenschaft)@(v.Pflicht ? " *" : "")</label>
+                                <select id="@id" disabled="@(GesperrtGruppe(g.Key))" value="@(wert is > 0 ? wert : null)" aria-invalid="@(fehler is null ? null : "true")" @onchange="e => VerweisSetzen(v, e.Value as string)">
+                                    @if (!v.Pflicht || wert is null or 0) { <option value=""></option> }
+                                    @foreach (var (i, t) in v.Auswahl) { <option value="@i" selected="@(i == wert)">@t</option> }
+                                </select>
+                                @if (fehler is not null) { <span class="fehler">@fehler</span> }
+                            </div>
+                        }
+                    }
+                    @foreach (var f in g)
+                    {
+                        if (_arbeit is Raum r && Berechnet(r, f) is { } b)
+                        {
+                            <div class="hs-feld"><span>@T("B_" + f.Name) <span class="einheit">[@f.Angaben.Einheit]</span></span><output>@(b.Length > 0 ? b : "–")</output></div>
+                        }
+                        else
+                        {
+                            <FeldEditor @key="f.Name" Feld="f" Satz="_arbeit" Werte="Werte" Praefix="@_id" Gesperrt="GesperrtGruppe(g.Key) || FesteFelder.Contains(f.Name)" Fehler="@_fehler.GetValueOrDefault(f.Name)" Geaendert="Eingabe" />
+                        }
+                    }
+                </div>
+            </fieldset>
+        }
+    }
+</form>
+@ChildContent
+@if (_arbeit is not null && (ImDialog || Gruppen is not { Count: 0 } || Geaendert || _meldung is not null))
+{
+    <div class="@(ImDialog ? "fuss" : "hs-aktionen")">
+        <Status Text="@_meldung" Art="@_art" />
+        @if (ImDialog || Geaendert) { <button type="button" class="hs-knopf" @onclick="Verwerfen">@T(ImDialog ? "U_Abbrechen" : "U_Verwerfen")</button> }
+        @if (Schreibbar) { <button type="submit" form="@_id" class="hs-knopf haupt" disabled="@(_laeuft || !Geaendert && _arbeit.Id != 0)">@T("U_Speichern")</button> }
+    </div>
+}
+@if (_konflikt is not null && _basis is not null && _arbeit is not null)
+{
+    <Konfliktdialog Basis="_basis" Meins="_arbeit" Aktuell="_konflikt" Werte="Werte" Verweise="Verweise" Loesung="KonfliktGeloest" Abbrechen="() => _konflikt = null" />
+}
+@if (_kopieren && _arbeit is not null)
+{
+    <Kopierdialog Ziel="_arbeit" Quellen="_quellen" Gruppen="KopierbareGruppen" Werte="Werte" Uebernommen="KopieUebernommen" Schliessen="() => _kopieren = false" />
+}
+<NavigationLock ConfirmExternalNavigation="Geaendert && !ImDialog" OnBeforeInternalNavigation="Verlassen" />
+@if (_ziel is not null)
+{
+    <Dialog Titel="@T("U_Ungespeichert")" Schliessen="() => _ziel = null">
+        <ChildContent><p>@T("U_UngespeichertText")</p></ChildContent>
+        <Fuss>
+            <button type="button" class="hs-knopf" @onclick="() => { var z = _ziel!; _ziel = null; _frei = true; Weg.NavigateTo(z); }">@T("U_Verwerfen")</button>
+            <button type="button" class="hs-knopf haupt" data-fokus @onclick="() => _ziel = null">@T("U_WeiterBearbeiten")</button>
+        </Fuss>
+    </Dialog>
+}
+@code {
+    private static int _zaehler;
+    private readonly string _id = "form" + Interlocked.Increment(ref _zaehler);
+    [Parameter, EditorRequired] public Datensatz Satz { get; set; } = default!;
+    [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    /// <summary>Angezeigte Feldgruppen, null = alle.</summary>
+    [Parameter] public IReadOnlyList<string>? Gruppen { get; set; }
+    [Parameter] public IReadOnlyList<Verweis> Verweise { get; set; } = [];
+    [Parameter] public IReadOnlyList<string> FesteFelder { get; set; } = [];
+    [Parameter] public Func<Task<List<(string Titel, Datensatz Satz)>>>? Kopierquellen { get; set; }
+    [Parameter] public EventCallback<Datensatz> Gespeichert { get; set; }
+    [Parameter] public EventCallback Abbrechen { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Werkzeuge { get; set; }
+    [Parameter] public bool ImDialog { get; set; }
+    /// <summary>Anderer Speicherweg, z. B. für Kataloge.</summary>
+    [Parameter] public Func<Datensatz, Task>? Speicherweg { get; set; }
+
+    private Datensatz? _arbeit, _basis, _konflikt;
+    private readonly Dictionary<string, string> _fehler = [];
+    private string? _meldung, _ziel; private string _art = "ok"; private bool _laeuft, _kopieren, _frei;
+    private List<(string Titel, Datensatz Satz)> _quellen = [];
+
+    public bool Geaendert => _arbeit is not null && _basis is not null && (_fehler.Count > 0 || Raumbuchdienst.Unterschiede(_arbeit, _basis).Count > 0);
+    public Datensatz? Arbeit => _arbeit;
+    private IEnumerable<string> ErsteGruppen => _arbeit is null ? [] : Feld.Von(_arbeit.GetType()).Select(f => f.Gruppe).Distinct().Where(g => Gruppen is null || Gruppen.Contains(g));
+    private string? ErsteGruppe => _arbeit is null ? null : Feld.Von(_arbeit.GetType())[0].Gruppe;
+    private bool Schreibbar => _arbeit is Raum { Id: not 0 } ? Feld.Von<Raum>().Any(f => !GesperrtGruppe(f.Gruppe)) : _arbeit is not null && Rechte.Aendern(_arbeit.GetType());
+    private bool GesperrtGruppe(string g) => _laeuft || (_arbeit is Raum { Id: not 0 } ? !Rechte.Aendern(Raum.FachDerGruppe(g)) : _arbeit is null || !Rechte.Aendern(_arbeit.GetType()));
+    private List<string> KopierbareGruppen => [.. ErsteGruppen.Where(g => !GesperrtGruppe(g))];
+
+    protected override void OnParametersSet()
+    {
+        if (_arbeit is null || _arbeit.GetType() != Satz.GetType() || _arbeit.Id != Satz.Id && !(_arbeit.Id == 0 && _laeuft)) { Laden(Satz); _meldung = null; }
+        else if (Satz.Version > _arbeit.Version && !Geaendert) Laden(Satz); // Änderung eines anderen Nutzers, hier ist nichts offen
+    }
+
+    private void Laden(Datensatz s) { _basis = Raumbuchdienst.Klon(s); _arbeit = Raumbuchdienst.Klon(s); _fehler.Clear(); _konflikt = null; }
+
+    /// <summary>Der jeweils nicht vorgegebene Luftwert wird nur angezeigt.</summary>
+    private string? Berechnet(Raum r, Feld f) => (f.Name, r.Luftvorgabe) switch
+    {
+        ("Zuluft", Luftvorgabe.Luftwechsel) => Werte.Text(f, Berechnung.Zuluft(r)),
+        ("Luftwechsel", Luftvorgabe.Volumenstrom) => Werte.Text(f, Berechnung.Luftwechsel(r)),
+        _ => null
+    };
+
+    private void Eingabe((string Feld, string? Fehler) e)
+    {
+        _meldung = null;
+        if (e.Fehler is null) _fehler.Remove(e.Feld); else _fehler[e.Feld] = e.Fehler;
+        if (_arbeit is Raum r && e.Feld == nameof(Raum.Luftvorgabe))
+        {
+            // Beim Wechsel den berechneten Wert übernehmen, damit nichts neu eingetippt werden muss
+            if (r.Luftvorgabe == Luftvorgabe.Volumenstrom) { r.Luftvorgabe = Luftvorgabe.Luftwechsel; r.Zuluft = Berechnung.Zuluft(r); r.Luftwechsel = null; r.Luftvorgabe = Luftvorgabe.Volumenstrom; }
+            else { r.Luftvorgabe = Luftvorgabe.Volumenstrom; r.Luftwechsel = Berechnung.Luftwechsel(r); r.Zuluft = null; r.Luftvorgabe = Luftvorgabe.Luftwechsel; }
+            _fehler.Remove("Zuluft"); _fehler.Remove("Luftwechsel");
+        }
+    }
+
+    private void VerweisSetzen(Verweis v, string? wert)
+    {
+        var p = _arbeit!.GetType().GetProperty(v.Eigenschaft)!;
+        p.SetValue(_arbeit, int.TryParse(wert, out var i) ? i : p.PropertyType == typeof(int) ? 0 : null);
+        _fehler.Remove(v.Eigenschaft); _meldung = null;
+    }
+
+    public async Task Speichern()
+    {
+        if (_arbeit is null || _laeuft) return;
+        foreach (var v in Verweise.Where(v => v.Pflicht)) if (_arbeit.GetType().GetProperty(v.Eigenschaft)!.GetValue(_arbeit) is null or 0) _fehler[v.Eigenschaft] = T("Pruef_Pflicht");
+        foreach (var m in Pruefung.Pruefen(_arbeit)) _fehler.TryAdd(m.Feld, F(m.Schluessel, m.Werte));
+        if (_fehler.Count > 0) { FehlerMelden(); return; }
+        _laeuft = true; (_meldung, _art) = (T("U_Speichert"), "laeuft");
+        try
+        {
+            if (Speicherweg is not null) await Speicherweg(_arbeit); else await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), _arbeit);
+            _basis = Raumbuchdienst.Klon(_arbeit);
+            (_meldung, _art) = (T("U_Gespeichert"), "ok");
+            _laeuft = false;
+            await Gespeichert.InvokeAsync(_arbeit);
+        }
+        catch (PruefException ex) { foreach (var m in ex.Meldungen) _fehler[m.Feld] = F(m.Schluessel, m.Werte); FehlerMelden(); }
+        catch (KonfliktException ex) { _konflikt = ex.Aktuell; (_meldung, _art) = (F("U_KonfliktKurz", ex.Aktuell.GeaendertVon), "warnung"); }
+        catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex), "fehler"); }
+        finally { _laeuft = false; }
+    }
+
+    /// <summary>Nennt auch Felder, die gerade auf einem anderen Reiter liegen.</summary>
+    private void FehlerMelden() => (_meldung, _art) = (T("U_BittePruefen") + " " + string.Join(", ", _fehler.Keys.Where(k => k.Length > 0).Select(k => Texte.Feld(_arbeit!.GetType(), k))), "fehler");
+
+    private async Task KonfliktGeloest(Datensatz s)
+    {
+        _basis = _konflikt; _arbeit = s; _konflikt = null;
+        if (Raumbuchdienst.Unterschiede(_arbeit, _basis!).Count == 0) { (_meldung, _art) = (T("U_Uebernommen"), "ok"); await Gespeichert.InvokeAsync(_arbeit); return; }
+        await Speichern();
+    }
+
+    private async Task Verwerfen()
+    {
+        if (ImDialog) { await Abbrechen.InvokeAsync(); return; }
+        Laden(Satz.Version >= _basis!.Version ? Satz : _basis); _meldung = null;
+    }
+
+    private async Task KopierenOeffnen() { _quellen = await Kopierquellen!(); _kopieren = true; }
+    private void KopieUebernommen(Datensatz s) { _arbeit = s; _kopieren = false; (_meldung, _art) = (T("U_KopieUebernommen"), "warnung"); }
+    /// <summary>Übernimmt Werte von außen (z. B. aus VDI-3805-Daten) in die Arbeitskopie.</summary>
+    public void Aendern(Action<Datensatz> tun) { if (_arbeit is null) return; var k = Raumbuchdienst.Klon(_arbeit); tun(k); _arbeit = k; StateHasChanged(); }
+
+    private void Verlassen(LocationChangingContext c)
+    {
+        if (ImDialog || !Geaendert || _frei) return;
+        // Reiterwechsel innerhalb derselben Seite behält die Arbeitskopie
+        if (new Uri(Weg.Uri).AbsolutePath == Weg.ToAbsoluteUri(c.TargetLocation).AbsolutePath) return;
+        c.PreventNavigation(); _ziel = c.TargetLocation; StateHasChanged();
+    }
+
+}

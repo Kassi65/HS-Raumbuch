@@ -1,0 +1,13 @@
+@page "/hilfe"
+@using System.Reflection
+<PageTitle>@T("U_Hilfe") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Hilfe")</h1><span class="hs-hinweis">HS-Raumbuch @(typeof(Hilfe).Assembly.GetName().Version!.ToString(3))</span></div>
+<Karte><div class="hilfe">
+    @foreach (var i in Enumerable.Range(1, 9)) { <h2>@T($"H_{i}_Titel")</h2><p>@T($"H_{i}_Text")</p> }
+    <h2>@T("U_Lizenzen")</h2>
+    <ul>@foreach (var (n, l) in Bausteine_) { <li>@n – @l</li> }</ul>
+    <p>© HubeSoft</p>
+</div></Karte>
+@code {
+    private static readonly (string, string)[] Bausteine_ = [(".NET, ASP.NET Core, Entity Framework Core", "MIT"), ("SQLite", "Public Domain"), ("ClosedXML", "MIT"), ("PDFsharp & MigraDoc 6.2", "MIT"), ("xBIM Essentials", "CDDL-1.0")];
+}

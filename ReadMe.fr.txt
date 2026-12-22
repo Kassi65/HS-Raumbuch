@@ -1,0 +1,99 @@
+﻿HS-Raumbuch 1.0.0
+=================
+HubeSoft – Licence MIT – https://hubesoft.de
+
+Données des locaux pour la conception et l’exploitation : un livre des locaux
+central pour toute l’équipe, dans le navigateur.
+
+Installation
+------------
+Condition : Windows 10/11 ou Windows Server 2019 ou ultérieur (64 bits) sur
+UN ordinateur du réseau (le « serveur »). Il doit être allumé pendant le
+travail. Les postes n’ont besoin que d’un navigateur récent.
+
+1. Lancez HS-Raumbuch_Setup.exe sur le serveur (droits d’administrateur
+   nécessaires). Il configure le service Windows « HS-Raumbuch » et, au
+   choix, la règle de pare-feu pour les réseaux privés et de domaine.
+2. Sur le serveur, ouvrez https://localhost:5443 et créez le compte
+   administrateur. Par sécurité, cette première étape n’est possible que sur
+   le serveur lui-même.
+3. Sous « Utilisateurs », créez les comptes des autres personnes. Elles
+   ouvrent https://<nom du serveur>:5443
+
+Windows SmartScreen : le programme et l’installation ne sont pas signés
+numériquement. Windows peut afficher « Windows a protégé votre ordinateur ».
+Choisissez « Informations complémentaires » > « Exécuter quand même ».
+
+Avertissement de certificat dans le navigateur
+----------------------------------------------
+La connexion est chiffrée. Le programme crée lui-même le certificat ; les
+navigateurs ne le connaissent donc pas et avertissent. Deux possibilités :
+
+- Enregistrer le certificat : copiez https.cer du dossier de données sur
+  chaque poste et exécutez-y en tant qu’administrateur :
+    certutil -addstore Root https.cer
+  Uniquement avec le fichier de votre propre serveur.
+- Utiliser votre certificat : indiquez dans settings.json le fichier PFX sous
+  « Certificate » et son mot de passe sous « CertificatePassword ». Le compte
+  du service doit pouvoir lire le fichier.
+
+Si le serveur change de nom ou d’adresse, supprimez https.pfx et redémarrez
+le service. Un nouveau certificat est alors créé. Il est aussi renouvelé avant
+son expiration (après environ deux ans) ; enregistrez alors https.cer à
+nouveau.
+
+Données et réglages
+-------------------
+Dossier de données : C:\ProgramData\HubeSoft\HS-Raumbuch
+Seuls les administrateurs et le service peuvent l’ouvrir.
+
+  raumbuch.db      Base de données. Doit se trouver sur un disque local, pas
+                   sur un partage réseau.
+  backup\          Sauvegardes quotidiennes
+  settings.json    Port, certificat, heure et nombre de sauvegardes
+                   (BackupHour, BackupKeep), autre dossier de sauvegarde
+                   (BackupFolder ; le compte « NT SERVICE\HS-Raumbuch » doit
+                   pouvoir y écrire)
+
+Les modifications de settings.json prennent effet au redémarrage du service.
+Si vous changez le port, l’adresse et les raccourcis changent aussi.
+Les sauvegardes sont sur le même disque. Copiez-les régulièrement sur un
+autre appareil.
+
+Ligne de commande
+-----------------
+Dans une invite de commandes en tant qu’administrateur, dans le dossier du
+programme :
+
+  HS-Raumbuch.exe /backup            Sauvegarder maintenant
+  HS-Raumbuch.exe /restore:FICHIER   Restaurer une sauvegarde. Arrêtez d’abord
+                                     le service (net stop HS-Raumbuch), puis
+                                     redémarrez-le (net start HS-Raumbuch).
+  HS-Raumbuch.exe /reset-admin       Nouveau mot de passe administrateur
+  HS-Raumbuch.exe /help              Tous les paramètres
+
+Essayer sans installation
+-------------------------
+Décompressez le fichier ZIP et lancez dans une invite de commandes :
+  HS-Raumbuch.exe /data:C:\Dossier /demo
+Un projet d’exemple est créé. La fenêtre affiche l’adresse, le nom
+d’utilisateur et le mot de passe. Ctrl+C quitte le programme.
+
+Remarques
+---------
+- La langue et l’apparence (claire, sombre, comme le système) se choisissent
+  en haut à droite.
+- La structure de la sortie s’inspire de la VDI 6070. La conformité à la
+  directive n’a pas été vérifiée et n’est pas garantie.
+- Le fichier IFC contient des locaux avec propriétés et quantités, sans
+  géométrie 3D.
+- La désinstallation conserve le dossier de données.
+
+Licence
+-------
+HS-Raumbuch : licence MIT, Copyright (c) 2026 HubeSoft (voir LICENSE.txt).
+Composants inclus : voir THIRD-PARTY-NOTICES.txt.
+
+Versions
+--------
+1.0.0  Première version en allemand, anglais, espagnol et français.

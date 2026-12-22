@@ -1,0 +1,93 @@
+using System.Globalization;
+using System.Security.Claims;
+using System.Text.Json;
+using HubeSoft.Raumbuch.Ausgabe;
+using HubeSoft.Raumbuch.Daten;
+using HubeSoft.Raumbuch.Fachlogik;
+using HubeSoft.Raumbuch.Modell;
+using Microsoft.AspNetCore.Localization;
+
+namespace HubeSoft.Raumbuch.Web.Dienste;
+
+public static class Ausgabeendpunkte
+{
+    private const string Xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    /// <summary>Nur Bildformate ohne ausführbaren Inhalt werden im Browser angezeigt (kein SVG).</summary>
+    public static readonly string[] Bilder = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+
+    public static string Adresse(int projekt, string art, string? liste = null, Listenauswahl? auswahl = null, IEnumerable<int>? raeume = null, string? bereich = null)
+    {
+        var q = new List<string>();
+        if (liste is not null) q.Add("liste=" + liste);
+        if (auswahl is not null) q.Add("auswahl=" + Uri.EscapeDataString(JsonSerializer.Serialize(auswahl)));
+        if (raeume is not null) q.Add("raeume=" + string.Join(',', raeume));
+        if (bereich is not null) q.Add("bereich=" + bereich);
+        return $"/ausgabe/{projekt}/{art}{(q.Count > 0 ? "?" + string.Join('&', q) : "")}";
+    }
+
+    public static void Zuordnen(WebApplication app)
+    {
+        app.MapGet("/sprache", (HttpContext c, string? w, string? zurueck) =>
+        {
+            if (Texte.Sprachen.Contains(w))
+                c.Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName, CookieRequestCultureProvider.MakeCookieValue(new(w!)), new() { Expires = DateTimeOffset.UtcNow.AddYears(1), SameSite = SameSiteMode.Lax, Secure = true, HttpOnly = true, IsEssential = true });
+            return Results.LocalRedirect(Lokal(zurueck));
+        }).AllowAnonymous();
+
+        app.MapGet("/ausgabe/{projekt:int}/{art}", async (int projekt, string art, string? liste, string? auswahl, string? raeume, string? bereich, ClaimsPrincipal p, Raumbuchdienst dienst, Katalogspeicher katalog) =>
+        {
+            var n = Sitzung.Nutzer(p);
+            int[]? nur = string.IsNullOrEmpty(raeume) ? null : [.. raeume.Split(',').Select(x => int.TryParse(x, out var i) ? i : 0).Take(5000)];
+            Listenauswahl a;
+            try { a = string.IsNullOrEmpty(auswahl) ? new() : JsonSerializer.Deserialize<Listenauswahl>(auswahl) ?? new(); } catch (JsonException) { return Results.BadRequest(); }
+            try
+            {
+                var d = new Projektdaten(await dienst.ProjektAsync(n, projekt), await dienst.RaeumeAsync(n, projekt, nur), await dienst.TuerenAsync(n, projekt), await katalog.WerteAsync());
+                if (bereich is { Length: > 1 } && int.TryParse(bereich.AsSpan(1), out var bid))
+                {
+                    // „g12“ = Gebäude, „e7“ = Geschoss; Türen gehören dazu, wenn eine Seite im Bereich liegt
+                    d = d with { Raeume = [.. d.Raeume.Where(r => (bereich[0] == 'g' ? r.GebaeudeId : r.GeschossId) == bid)] };
+                    var ids = d.Raeume.Select(r => r.Id).ToHashSet();
+                    d = d with { Tueren = [.. d.Tueren.Where(t => bereich[0] == 'g' ? t.GebaeudeId == bid : t.Seiten.Any(s => ids.Contains(s.Wand?.RaumId ?? 0)))] };
+                }
+                var l = Liste.Von(liste ?? "Raum");
+                (byte[] Inhalt, string Typ, string Name)? e = art.ToLowerInvariant() switch
+                {
+                    "liste.xlsx" => (Excel.Liste(d, l, a), Xlsx, l.Titel),
+                    "liste.pdf" => (Pdf.Liste(d, l, a), "application/pdf", l.Titel),
+                    "liste.csv" => (Textausgabe.Csv(d, l, a), "text/csv; charset=utf-8", l.Titel),
+                    "raumblatt.pdf" => (Pdf.Raumblatt(d), "application/pdf", d.Raeume.Count == 1 ? $"{Texte.T("A_Raumblatt")} {d.Raeume[0].Nummer}" : Texte.T("A_Raumblatt")),
+                    "massen.pdf" => (Pdf.Massen(d), "application/pdf", Texte.T("A_Massen")),
+                    "massen.xlsx" => (Excel.Massen(d), Xlsx, Texte.T("A_Massen")),
+                    "sicherheit.pdf" => (Pdf.Sicherheit(d), "application/pdf", Texte.T("A_Sicherheit")),
+                    "merkmale.xlsx" => (Excel.Merkmalliste(d), Xlsx, Texte.T("A_Merkmalliste")),
+                    "vorlage.xlsx" => (Excel.Vorlage(d, false), Xlsx, Texte.T("U_Vorlage")),
+                    "vorlage-leer.xlsx" => (Excel.Vorlage(d, true), Xlsx, Texte.T("U_VorlageLeer")),
+                    "projekt.json" => (Textausgabe.Json(d), "application/json", "Projekt"),
+                    "projekt.ifc" => (Ifc.Schreiben(d), "application/x-step", "IFC4"),
+                    _ => null
+                };
+                if (e is not { } x) return Results.NotFound();
+                var name = $"{d.Projekt.Nummer ?? d.Projekt.Name} {x.Name} {DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}{Path.GetExtension(art)}";
+                return Results.File(x.Inhalt, x.Typ, string.Concat(name.Select(z => Path.GetInvalidFileNameChars().Contains(z) ? '-' : z)));
+            }
+            catch (KeinZugriffException) { return Results.Forbid(); }
+            catch (NichtGefundenException) { return Results.NotFound(); }
+        }).RequireAuthorization();
+
+        app.MapGet("/anhang/{id:int}", async (int id, bool? bild, ClaimsPrincipal p, Raumbuchdienst dienst) =>
+        {
+            try
+            {
+                var a = await dienst.AnhangAsync(Sitzung.Nutzer(p), id);
+                var daten = a.Inhalt?.Daten ?? [];
+                return bild == true && Bilder.Contains(a.Inhaltstyp) ? Results.File(daten, a.Inhaltstyp) : Results.File(daten, "application/octet-stream", a.Dateiname);
+            }
+            catch (KeinZugriffException) { return Results.Forbid(); }
+            catch (NichtGefundenException) { return Results.NotFound(); }
+        }).RequireAuthorization();
+    }
+
+    /// <summary>Nur Ziele auf diesem Server, damit ein Link nicht auf fremde Seiten umleiten kann.</summary>
+    public static string Lokal(string? ziel) => ziel is { Length: > 0 } && ziel[0] == '/' && !ziel.StartsWith("//", StringComparison.Ordinal) && !ziel.Contains('\\') && !ziel.Any(char.IsControl) ? ziel : "/";
+}

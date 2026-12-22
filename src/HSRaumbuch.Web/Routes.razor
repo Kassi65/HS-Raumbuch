@@ -1,0 +1,8 @@
+<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Seiten.NichtGefunden)">
+    <Found Context="weg">
+        <AuthorizeRouteView RouteData="weg" DefaultLayout="typeof(Hauptlayout)">
+            <NotAuthorized><Karte Titel="@T("U_KeinZugriff")"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte></NotAuthorized>
+        </AuthorizeRouteView>
+        <Seitenfokus Seite="weg" />
+    </Found>
+</Router>

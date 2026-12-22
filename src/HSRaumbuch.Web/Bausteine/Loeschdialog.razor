@@ -1,0 +1,35 @@
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+<Dialog Titel="@F("U_LoeschenTitel", Texte.Art(Satz.GetType()))" Schliessen="Schliessen">
+    <ChildContent>
+        <p><strong>@Titel</strong></p>
+        @if (_mit is { Count: > 0 })
+        {
+            <p>@T("U_MitGeloescht")</p>
+            <ul>@foreach (var (art, n) in _mit) { <li>@n × @T((n == 1 ? "Typ_" : "Typen_") + art)</li> }</ul>
+        }
+        <p>@T("U_LoeschenHinweis")</p>
+        <Status Text="@_fehler" Art="fehler" />
+    </ChildContent>
+    <Fuss>
+        <button type="button" class="hs-knopf" data-fokus @onclick="Schliessen">@T("U_Abbrechen")</button>
+        <button type="button" class="hs-knopf haupt" disabled="@(_mit is null)" @onclick="Loeschen">@T("U_EndgueltigLoeschen")</button>
+    </Fuss>
+</Dialog>
+@code {
+    [Parameter, EditorRequired] public Datensatz Satz { get; set; } = default!;
+    [Parameter, EditorRequired] public string Titel { get; set; } = "";
+    [Parameter] public EventCallback Geloescht { get; set; }
+    [Parameter] public EventCallback Schliessen { get; set; }
+    private Dictionary<string, int>? _mit; private string? _fehler;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _mit = await Dienst.LoeschvorschauAsync(await Sitzung.NutzerAsync(), Satz.GetType(), Satz.Id); } catch (Exception ex) { _fehler = Sitzung.Meldung(ex); }
+    }
+    private async Task Loeschen()
+    {
+        try { await Dienst.LoeschenAsync(await Sitzung.NutzerAsync(), Satz.GetType(), Satz.Id, Satz.Version); await Geloescht.InvokeAsync(); }
+        catch (Exception ex) { _fehler = Sitzung.Meldung(ex); }
+    }
+}

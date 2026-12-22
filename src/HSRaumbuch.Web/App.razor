@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="@Texte.Sprache">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/" />
+    <ResourcePreloader />
+    <script src="@Assets["design/hs-design.js"]"></script>
+    <link rel="stylesheet" href="@Assets["design/hs-design.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="icon" type="image/svg+xml" href="symbol.svg" />
+    <HeadOutlet @rendermode="Modus" />
+</head>
+<body>
+    <Routes @rendermode="Modus" />
+    <div id="components-reconnect-modal" class="hs-karte" role="alertdialog" aria-live="assertive">
+        <p>@T("U_Verbindung")</p>
+        <button type="button" class="hs-knopf" id="neu-laden">@T("U_NeuLaden")</button>
+    </div>
+    <div id="blazor-error-ui" role="alert" class="hs-karte"><p>@T("U_Fehler")</p><a class="hs-knopf" href="">@T("U_NeuLaden")</a></div>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["app.js"]"></script>
+</body>
+</html>
+@code {
+    [CascadingParameter] private HttpContext Http { get; set; } = default!;
+    // Anmeldeseiten setzen Cookies und laufen deshalb ohne dauerhafte Verbindung
+    private IComponentRenderMode? Modus => Http.AcceptsInteractiveRouting() ? new Microsoft.AspNetCore.Components.Web.InteractiveServerRenderMode(prerender: false) : null;
+}

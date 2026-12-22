@@ -1,0 +1,59 @@
+@* Zeigt beide Fassungen Feld für Feld. Nichts wird still überschrieben. *@
+<Dialog Titel="@T("U_Konflikt")" Schliessen="Abbrechen">
+    <ChildContent>
+        <p>@F("U_KonfliktText", Aktuell.GeaendertVon, Aktuell.GeaendertUtc.ToLocalTime().ToString("g"))</p>
+        <div class="hs-tabelle-rahmen">
+            <table class="hs-tabelle">
+                <thead><tr><th>@T("A_Merkmal")</th><th>@T("U_Vorher")</th><th>@T("U_MeinStand")</th><th>@F("U_StandVon", Aktuell.GeaendertVon)</th></tr></thead>
+                <tbody>
+                    @foreach (var z in _zeilen)
+                    {
+                        <tr>
+                            <td>@Texte.Feld(Basis.GetType(), z.Feld)</td>
+                            <td class="umbruch">@Anzeige(z.Feld, Basis)</td>
+                            <td class="umbruch"><label class="hs-feld haken"><input type="radio" name="k-@z.Feld" checked="@(z.Wahl == true)" @onchange="() => z.Wahl = true" /> <span>@Anzeige(z.Feld, Meins)</span></label></td>
+                            <td class="umbruch"><label class="hs-feld haken"><input type="radio" name="k-@z.Feld" checked="@(z.Wahl == false)" @onchange="() => z.Wahl = false" /> <span>@Anzeige(z.Feld, Aktuell)</span></label></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (_zeilen.Any(z => z.Wahl is null)) { <p class="hs-hinweis">@T("U_KonfliktWaehlen")</p> }
+    </ChildContent>
+    <Fuss>
+        <button type="button" class="hs-knopf" @onclick="Abbrechen">@T("U_Abbrechen")</button>
+        <button type="button" class="hs-knopf haupt" disabled="@(_zeilen.Any(z => z.Wahl is null))" @onclick="Uebernehmen">@T("U_AuswahlSpeichern")</button>
+    </Fuss>
+</Dialog>
+@code {
+    private sealed class Zeile(string feld, bool? wahl) { public string Feld { get; } = feld; public bool? Wahl { get; set; } = wahl; }
+    [Parameter, EditorRequired] public Datensatz Basis { get; set; } = default!;
+    [Parameter, EditorRequired] public Datensatz Meins { get; set; } = default!;
+    [Parameter, EditorRequired] public Datensatz Aktuell { get; set; } = default!;
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    [Parameter] public IReadOnlyList<Verweis> Verweise { get; set; } = [];
+    [Parameter] public EventCallback<Datensatz> Loesung { get; set; }
+    [Parameter] public EventCallback Abbrechen { get; set; }
+    private List<Zeile> _zeilen = [];
+
+    protected override void OnInitialized()
+    {
+        var (ich, andere) = (Raumbuchdienst.Unterschiede(Basis, Meins), Raumbuchdienst.Unterschiede(Basis, Aktuell));
+        // Nur einseitig geänderte Felder sind vorausgewählt; bei beidseitigen entscheidet der Nutzer
+        _zeilen = [.. Raumbuchdienst.Unterschiede(Meins, Aktuell).Select(f => new Zeile(f, ich.Contains(f) && andere.Contains(f) ? null : ich.Contains(f)))];
+    }
+
+    private string Anzeige(string feld, Datensatz s)
+    {
+        var t = Verweise.FirstOrDefault(v => v.Eigenschaft == feld) is { } v ? v.Text(s.GetType().GetProperty(feld)!.GetValue(s))
+            : Feld.Von(s.GetType()).FirstOrDefault(f => f.Name == feld) is { } f ? Werte.Text(f, f.Lesen(s)) : s.GetType().GetProperty(feld)!.GetValue(s)?.ToString();
+        return string.IsNullOrEmpty(t) ? "–" : t;
+    }
+
+    private Task Uebernehmen()
+    {
+        var s = Raumbuchdienst.Klon(Aktuell);
+        foreach (var z in _zeilen.Where(z => z.Wahl == true)) { var p = s.GetType().GetProperty(z.Feld)!; p.SetValue(s, p.GetValue(Meins)); }
+        return Loesung.InvokeAsync(s);
+    }
+}

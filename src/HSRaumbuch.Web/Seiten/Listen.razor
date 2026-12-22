@@ -1,0 +1,161 @@
+@page "/projekt/{ProjektId:int}/listen/{Name?}"
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@inject Katalogspeicher Katalog
+@inject NavigationManager Weg
+<PageTitle>@_liste.Titel – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Fachlisten")</h1>@if (_daten is not null) { <span class="hs-hinweis">@Bezeichner.Von(_daten.Projekt, _daten.Werte)</span> }</div>
+@if (_fehler is not null) { <Karte Titel="@_fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
+else if (_daten is null) { <p>@T("U_Laedt")</p> }
+else
+{
+    var spalten = _liste.GewaehlteSpalten(_auswahl); var darf = _rechte.Aendern(_liste.Typ) || _liste.Typ == typeof(Raum) && _rechte.Rolle is not null and not Rolle.Lesen;
+    <div class="leiste">
+        <div class="hs-feld"><label for="liste">@T("U_Liste")</label><select id="liste" value="@_liste.Name" @onchange="@(e => Weg.NavigateTo($"/projekt/{ProjektId}/listen/{e.Value}"))">@foreach (var l in Liste.Alle) { <option value="@l.Name" selected="@(l == _liste)">@l.Titel</option> }</select></div>
+        <div class="hs-feld"><label for="suche">@T("U_Suche")</label><input id="suche" type="search" value="@_auswahl.Suche" @onchange="e => { _auswahl.Suche = e.Value as string; Filtern(); }" /></div>
+        <div class="hs-feld"><label for="vorlage">@T("U_Ansicht")</label><select id="vorlage" value="@_vorlage" @onchange="e => VorlageLaden(e.Value as string)"><option value="">@T("U_Standard")</option>@foreach (var v in _vorlagen.Where(v => v.Liste == _liste.Name)) { <option value="@v.Name" selected="@(v.Name == _vorlage)">@v.Name</option> }</select></div>
+        <button class="hs-knopf" @onclick="() => _dialog = Fenster_.Spalten">@T("U_Spalten")</button>
+        @if (_rechte.Aendern(Fachbereich.Alle)) { <button class="hs-knopf" @onclick="@(() => { _name = _vorlage ?? ""; _dialog = Fenster_.Ansicht; })">@T("U_AnsichtSpeichern")</button> }
+        <span class="knoepfe" style="margin-left:auto">
+            <a class="hs-knopf" href="@Adresse("liste.xlsx")" download>Excel</a><a class="hs-knopf" href="@Adresse("liste.pdf")" download>PDF</a><a class="hs-knopf" href="@Adresse("liste.csv")" download>CSV</a>
+        </span>
+    </div>
+    <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@_liste.Titel" style="max-height:62vh">
+        <table class="hs-tabelle">
+            <thead>
+                <tr>
+                    @if (darf) { <th><input type="checkbox" aria-label="@T("U_AlleWaehlen")" checked="@(_zeilen.Count > 0 && _zeilen.All(z => _gewaehlt.Contains(z.Satz.Id)))" @onchange="e => { _gewaehlt.Clear(); if (e.Value is true) _gewaehlt.UnionWith(_zeilen.Select(z => z.Satz.Id)); }" /></th> }
+                    @foreach (var s in spalten) { <th class="@(s.IstZahl ? "zahl" : null)" aria-sort="@(_auswahl.Sortierung != s.Schluessel ? "none" : _auswahl.Absteigend ? "descending" : "ascending")"><button type="button" @onclick="() => Sortieren(s)">@s.TitelMitEinheit @(_auswahl.Sortierung != s.Schluessel ? "" : _auswahl.Absteigend ? "▼" : "▲")</button></th> }
+                </tr>
+                <tr class="filter">
+                    @if (darf) { <th></th> }
+                    @foreach (var s in spalten) { <th><input type="text" aria-label="@F("U_FilterFuer", s.Titel)" placeholder="@T("U_Filter")" value="@_auswahl.Filter.GetValueOrDefault(s.Schluessel)" @onchange="e => { _auswahl.Filter[s.Schluessel] = e.Value as string ?? string.Empty; Filtern(); }" /></th> }
+                </tr>
+            </thead>
+            <tbody>
+                <Virtualize @ref="_virtuell" Items="_zeilen" Context="z" ItemSize="35" SpacerElement="tr" OverscanCount="15">
+                    <tr @key="z.Satz.Id" class="@(_gewaehlt.Contains(z.Satz.Id) ? "gewaehlt" : null)">
+                        @if (darf) { <td><input type="checkbox" aria-label="@Bezeichner.Von(z.Satz, _daten.Werte)" checked="@_gewaehlt.Contains(z.Satz.Id)" @onchange="e => { if (e.Value is true) _gewaehlt.Add(z.Satz.Id); else _gewaehlt.Remove(z.Satz.Id); }" /></td> }
+                        @foreach (var s in spalten)
+                        {
+                            <td class="@(s.IstZahl ? "zahl" : null)">@if (z.Raum is not null && s.Schluessel is "Nummer" or "RaumNummer" && (s.Schluessel == "RaumNummer" || z.Satz is Raum)) { <a href="@($"/projekt/{ProjektId}/raum/{z.Raum!.Id}?reiter={Reiter}")">@s.Text(z, _daten)</a> } else { @s.Text(z, _daten) }</td>
+                        }
+                    </tr>
+                </Virtualize>
+            </tbody>
+        </table>
+    </div>
+    <div class="hs-aktionen">
+        <Status Text="@(_meldung ?? F("U_Treffer", _zeilen.Count))" Art="@(_meldung is null ? "laeuft" : _art)" />
+        @if (darf) { <span class="hs-hinweis">@F("U_Ausgewaehlt", _gewaehlt.Count)</span><button class="hs-knopf haupt" disabled="@(_gewaehlt.Count == 0)" @onclick="SammelOeffnen">@T("U_Sammelaendern")</button> }
+    </div>
+    @if (_dialog == Fenster_.Spalten)
+    {
+        <Dialog Titel="@T("U_Spalten")" Schliessen="() => _dialog = null">
+            <ChildContent>
+                @{ var aktiv = spalten.Select(s => s.Schluessel).ToHashSet(); }
+                @foreach (var g in _liste.Spalten.GroupBy(s => s.Feld is null ? s.Berechnet ? T("A_Berechnet") : T("U_Zuordnung") : Texte.Gruppe(s.Feld.Gruppe)))
+                {
+                    <fieldset class="gruppe"><legend>@g.Key</legend><div class="haken-liste">@foreach (var s in g) { <label><input type="checkbox" checked="@aktiv.Contains(s.Schluessel)" @onchange="e => SpalteSchalten(s, e.Value is true)" /> @s.Titel</label> }</div></fieldset>
+                }
+            </ChildContent>
+            <Fuss><button class="hs-knopf" @onclick="() => { _auswahl.Spalten.Clear(); Filtern(); }">@T("U_Standard")</button><button class="hs-knopf haupt" @onclick="() => _dialog = null">@T("U_Schliessen")</button></Fuss>
+        </Dialog>
+    }
+    @if (_dialog == Fenster_.Ansicht)
+    {
+        <Dialog Titel="@T("U_AnsichtSpeichern")" Schliessen="() => _dialog = null">
+            <ChildContent><p>@T("U_AnsichtText")</p><div class="hs-feld"><label for="an">@T("F_Name")</label><input id="an" @bind="_name" maxlength="80" /></div></ChildContent>
+            <Fuss>
+                @if (_vorlage is not null) { <button class="hs-knopf" @onclick="() => VorlageSpeichern(true)">@T("U_Loeschen")</button> }
+                <button class="hs-knopf" @onclick="() => _dialog = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" @onclick="() => VorlageSpeichern(false)">@T("U_Speichern")</button>
+            </Fuss>
+        </Dialog>
+    }
+    @if (_dialog == Fenster_.Sammeln)
+    {
+        <Dialog Titel="@T("U_Sammelaendern")" Schliessen="() => _dialog = null">
+            <ChildContent>
+                <p>@F("U_SammelText", _gewaehlt.Count, _liste.Titel)</p>
+                <div class="hs-felder">
+                    <div class="hs-feld"><label for="sf">@T("A_Merkmal")</label><select id="sf" @onchange="e => { _feld = Sammelfelder.FirstOrDefault(f => f.Name == (string?)e.Value); _probe = (Datensatz)Activator.CreateInstance(_liste.Typ)!; _feldFehler = null; }"><option value=""></option>@foreach (var f in Sammelfelder) { <option value="@f.Name">@Texte.Gruppe(f.Gruppe) – @Texte.Feld(_liste.Typ, f.Name)</option> }</select></div>
+                    @if (_feld is not null) { <FeldEditor @key="_feld.Name" Feld="_feld" Satz="_probe!" Werte="_daten.Werte" Praefix="sammel" Fehler="@_feldFehler" Geaendert="e => { _feldFehler = e.Fehler; StateHasChanged(); }" /> }
+                </div>
+                @if (_feld is not null) { <p class="hs-hinweis">@F("U_SammelVorschau", _zeilenGewaehlt.Count(z => !Equals(_feld.Lesen(z.Satz), _feld.Lesen(_probe!))))</p> }
+                <Status Text="@_sammelFehler" Art="fehler" />
+            </ChildContent>
+            <Fuss><button class="hs-knopf" @onclick="() => _dialog = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@(_feld is null || _feldFehler is not null)" @onclick="Sammeln">@T("U_Aendern")</button></Fuss>
+        </Dialog>
+    }
+}
+@code {
+    private enum Fenster_ { Spalten, Ansicht, Sammeln }
+    [Parameter] public int ProjektId { get; set; }
+    [Parameter] public string? Name { get; set; }
+    private Liste _liste = Liste.Alle[0]; private Listenauswahl _auswahl = new(); private Projektdaten? _daten; private Rechte _rechte = new(false, null, Fachbereich.Keiner);
+    private List<Zeile> _zeilen = []; private readonly HashSet<int> _gewaehlt = []; private List<Berichtsvorlage> _vorlagen = []; private Virtualize<Zeile>? _virtuell;
+    private string? _fehler, _meldung, _vorlage, _feldFehler, _sammelFehler; private string _art = "ok", _name = ""; private Fenster_? _dialog; private Feld? _feld; private Datensatz? _probe; private int _geladen;
+    private List<Zeile> _zeilenGewaehlt => [.. _zeilen.Where(z => _gewaehlt.Contains(z.Satz.Id))];
+
+    private string Reiter => _liste.Name switch { "Raum" => "architektur", "Wand" => "waende", "Fenster" => "fenster", "Tuer" or "Tuerseite" => "tueren", "Leuchte" or "Elektroanschluss" or "Datenanschluss" or "Brandmelder" => "elt", "Entnahmestelle" => "schutz", "Ausstattung" or "Wartung" => "ausstattung", _ => "hls" };
+    private IEnumerable<Feld> Sammelfelder => Feld.Von(_liste.Typ).Where(f => f.Angaben.Kopierbar && (_liste.Typ == typeof(Raum) ? _rechte.Aendern(Raum.FachDerGruppe(f.Gruppe)) : _rechte.Aendern(_liste.Typ)));
+    private string Adresse(string art) => Ausgabeendpunkte.Adresse(ProjektId, art, _liste.Name, _auswahl);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var l = Liste.Von(Name ?? "Raum");
+        if (l != _liste) { _liste = l; _auswahl = new(); _vorlage = null; _meldung = null; _gewaehlt.Clear(); }
+        if (_geladen != ProjektId) await Laden(); else Filtern();
+    }
+    private async Task Laden()
+    {
+        try
+        {
+            var n = await Sitzung.NutzerAsync();
+            _rechte = await Dienst.RechteAsync(n, ProjektId);
+            _daten = new(await Dienst.ProjektAsync(n, ProjektId), await Dienst.RaeumeAsync(n, ProjektId), await Dienst.TuerenAsync(n, ProjektId), await Katalog.WerteAsync());
+            _vorlagen = await Dienst.VorlagenAsync(n, ProjektId); _geladen = ProjektId; Filtern();
+        }
+        catch (Exception ex) { _fehler = Sitzung.Meldung(ex); }
+    }
+    private void Filtern()
+    {
+        if (_daten is null) return;
+        _zeilen = _liste.Zeilen(_daten, _auswahl); _gewaehlt.IntersectWith(_zeilen.Select(z => z.Satz.Id)); // Unsichtbares wird nie mitgeändert
+    }
+    private void Sortieren(Spalte s) { if (_auswahl.Sortierung == s.Schluessel) _auswahl.Absteigend = !_auswahl.Absteigend; else (_auswahl.Sortierung, _auswahl.Absteigend) = (s.Schluessel, false); Filtern(); }
+    private void SpalteSchalten(Spalte s, bool an)
+    {
+        var da = _liste.GewaehlteSpalten(_auswahl).Select(x => x.Schluessel).ToHashSet();
+        if (an) da.Add(s.Schluessel); else { da.Remove(s.Schluessel); _auswahl.Filter.Remove(s.Schluessel); }
+        _auswahl.Spalten = [.. _liste.Spalten.Select(x => x.Schluessel).Where(da.Contains)]; Filtern();
+    }
+    private void VorlageLaden(string? name)
+    {
+        _vorlage = string.IsNullOrEmpty(name) ? null : name;
+        _auswahl = _vorlagen.FirstOrDefault(v => v.Name == _vorlage && v.Liste == _liste.Name) is { } v ? new() { Spalten = [.. v.Spalten.Split(',', StringSplitOptions.RemoveEmptyEntries)], Filter = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(v.Filter) ?? [] } : new();
+        Filtern();
+    }
+    private async Task VorlageSpeichern(bool loeschen)
+    {
+        if (!loeschen && string.IsNullOrWhiteSpace(_name)) return;
+        try
+        {
+            var n = await Sitzung.NutzerAsync();
+            await Dienst.VorlageSpeichernAsync(n, new() { ProjektId = ProjektId, Name = loeschen ? _vorlage! : _name.Trim(), Liste = _liste.Name, Spalten = string.Join(',', _liste.GewaehlteSpalten(_auswahl).Select(s => s.Schluessel)), Filter = System.Text.Json.JsonSerializer.Serialize(_auswahl.Filter.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToDictionary()) }, loeschen);
+            _vorlagen = await Dienst.VorlagenAsync(n, ProjektId); _vorlage = loeschen ? null : _name.Trim(); (_meldung, _art) = (T("U_Gespeichert"), "ok");
+        }
+        catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex), "fehler"); }
+        _dialog = null;
+    }
+    private void SammelOeffnen() { _feld = null; _sammelFehler = null; _dialog = Fenster_.Sammeln; }
+    private async Task Sammeln()
+    {
+        try
+        {
+            var n = await Dienst.SammelaendernAsync(await Sitzung.NutzerAsync(), _liste.Typ, _gewaehlt, _feld!.Name, _feld.Lesen(_probe!));
+            _dialog = null; await Laden(); (_meldung, _art) = (F("U_SammelFertig", n), "ok");
+        }
+        catch (Exception ex) { _sammelFehler = Sitzung.Meldung(ex); }
+    }
+}

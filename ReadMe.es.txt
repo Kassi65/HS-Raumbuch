@@ -1,0 +1,97 @@
+﻿HS-Raumbuch 1.0.0
+=================
+HubeSoft – Licencia MIT – https://hubesoft.de
+
+Datos de salas para planificación y operación: un libro de salas central
+para todo el equipo, en el navegador.
+
+Instalación
+-----------
+Requisito: Windows 10/11 o Windows Server 2019 o posterior (64 bits) en UN
+equipo de la red (el «servidor»). Debe estar encendido mientras se trabaja.
+Los puestos de trabajo solo necesitan un navegador actual.
+
+1. Inicie HS-Raumbuch_Setup.exe en el servidor (requiere derechos de
+   administrador). Configura el servicio de Windows «HS-Raumbuch» y, si lo
+   desea, la regla del firewall para redes privadas y de dominio.
+2. En el servidor, abra https://localhost:5443 y cree la cuenta de
+   administrador. Por seguridad, este primer paso solo funciona en el propio
+   servidor.
+3. En «Usuarios», cree las cuentas de los demás. Ellos abren
+   https://<nombre del servidor>:5443
+
+Windows SmartScreen: el programa y el instalador no están firmados
+digitalmente. Windows puede mostrar «Windows protegió su PC». Elija «Más
+información» > «Ejecutar de todas formas».
+
+Advertencia de certificado en el navegador
+------------------------------------------
+La conexión está cifrada. El propio programa crea el certificado, por eso los
+navegadores no lo conocen y avisan. Hay dos opciones:
+
+- Registrar el certificado: copie https.cer de la carpeta de datos a cada
+  puesto y ejecute allí como administrador:
+    certutil -addstore Root https.cer
+  Hágalo solo con el archivo de su propio servidor.
+- Usar un certificado propio: indique en settings.json el archivo PFX en
+  «Certificate» y su contraseña en «CertificatePassword». La cuenta del
+  servicio debe poder leer el archivo.
+
+Si el servidor recibe otro nombre u otra dirección, elimine https.pfx y
+reinicie el servicio. Se creará un certificado nuevo. También se renueva
+antes de caducar (tras unos dos años); registre entonces de nuevo https.cer.
+
+Datos y ajustes
+---------------
+Carpeta de datos: C:\ProgramData\HubeSoft\HS-Raumbuch
+Solo pueden abrirla los administradores y el servicio.
+
+  raumbuch.db      Base de datos. Debe estar en un disco local, no en un
+                   recurso compartido de red.
+  backup\          Copias de seguridad diarias
+  settings.json    Puerto, certificado, hora y número de copias (BackupHour,
+                   BackupKeep), otra carpeta de copias (BackupFolder; la
+                   cuenta «NT SERVICE\HS-Raumbuch» necesita allí permiso de
+                   escritura)
+
+Los cambios en settings.json se aplican al reiniciar el servicio. Si cambia
+el puerto, cambian también la dirección y los accesos directos.
+Las copias están en el mismo disco. Cópielas con regularidad a otro
+dispositivo.
+
+Línea de comandos
+-----------------
+En un símbolo del sistema como administrador, en la carpeta del programa:
+
+  HS-Raumbuch.exe /backup            Crear una copia ahora
+  HS-Raumbuch.exe /restore:ARCHIVO   Restaurar una copia. Detenga antes el
+                                     servicio (net stop HS-Raumbuch) e
+                                     inícielo después (net start HS-Raumbuch).
+  HS-Raumbuch.exe /reset-admin       Contraseña nueva para el administrador
+  HS-Raumbuch.exe /help              Todos los parámetros
+
+Probar sin instalación
+----------------------
+Descomprima el archivo ZIP e inicie en un símbolo del sistema:
+  HS-Raumbuch.exe /data:C:\Carpeta /demo
+Se crea un proyecto de ejemplo. La ventana muestra la dirección, el usuario y
+la contraseña. Ctrl+C cierra el programa.
+
+Notas
+-----
+- El idioma y la apariencia (clara, oscura, como el sistema) se eligen arriba
+  a la derecha.
+- La estructura de la salida se orienta a la VDI 6070. No se ha comprobado ni
+  se garantiza la conformidad con la directriz.
+- El archivo IFC contiene salas con propiedades y cantidades, sin geometría
+  3D.
+- Al desinstalar se conserva la carpeta de datos.
+
+Licencia
+--------
+HS-Raumbuch: licencia MIT, Copyright (c) 2026 HubeSoft (véase LICENSE.txt).
+Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
+
+Versiones
+---------
+1.0.0  Primera versión en alemán, inglés, español y francés.

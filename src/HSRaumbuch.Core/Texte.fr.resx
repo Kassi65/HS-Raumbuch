@@ -1,0 +1,630 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="F_AbgesenkterBetrieb" xml:space="preserve"><value>Régime réduit</value></data>
+  <data name="F_Abluft" xml:space="preserve"><value>Air extrait</value></data>
+  <data name="F_AbluftAuslass" xml:space="preserve"><value>Bouche d’extraction</value></data>
+  <data name="F_AbluftAuslassAnzahl" xml:space="preserve"><value>Bouches d’extraction, nombre</value></data>
+  <data name="F_AbluftAuslassBreiteMm" xml:space="preserve"><value>Bouche d’extraction, largeur</value></data>
+  <data name="F_AbluftAuslassDurchmesserMm" xml:space="preserve"><value>Bouche d’extraction, diamètre</value></data>
+  <data name="F_AbluftAuslassFarbe" xml:space="preserve"><value>Bouche d’extraction, couleur</value></data>
+  <data name="F_AbluftAuslassLaengeMm" xml:space="preserve"><value>Bouche d’extraction, longueur</value></data>
+  <data name="F_Absaugung" xml:space="preserve"><value>Aspiration locale</value></data>
+  <data name="F_AbsaugungVolumen" xml:space="preserve"><value>Aspiration locale, débit</value></data>
+  <data name="F_AbzugFlaeche" xml:space="preserve"><value>Déduire les ouvertures au-delà de</value></data>
+  <data name="F_AbzugLaenge" xml:space="preserve"><value>Déduire les interruptions au-delà de</value></data>
+  <data name="F_Aktiv" xml:space="preserve"><value>Actif</value></data>
+  <data name="F_Anforderungen" xml:space="preserve"><value>Exigences</value></data>
+  <data name="F_Anzahl" xml:space="preserve"><value>Nombre</value></data>
+  <data name="F_Arbeitsplaetze" xml:space="preserve"><value>Postes de travail</value></data>
+  <data name="F_Art" xml:space="preserve"><value>Type</value></data>
+  <data name="F_Aufbau" xml:space="preserve"><value>Composition du mur</value></data>
+  <data name="F_Bandanzahl" xml:space="preserve"><value>Nombre de paumelles</value></data>
+  <data name="F_Bandbelastbarkeit" xml:space="preserve"><value>Charge admissible</value></data>
+  <data name="F_Bandlagerung" xml:space="preserve"><value>Palier</value></data>
+  <data name="F_Bandmaterial" xml:space="preserve"><value>Matériau des paumelles</value></data>
+  <data name="F_Bandqualitaet" xml:space="preserve"><value>Qualité des paumelles</value></data>
+  <data name="F_Bandseite" xml:space="preserve"><value>Côté paumelles</value></data>
+  <data name="F_Bandtyp" xml:space="preserve"><value>Type de paumelle</value></data>
+  <data name="F_Bandverstellung" xml:space="preserve"><value>Réglage</value></data>
+  <data name="F_BankAussenDickeMm" xml:space="preserve"><value>Appui extérieur, épaisseur</value></data>
+  <data name="F_BankAussenLaengeMm" xml:space="preserve"><value>Appui extérieur, longueur</value></data>
+  <data name="F_BankAussenMaterial" xml:space="preserve"><value>Appui extérieur, matériau</value></data>
+  <data name="F_BankAussenTiefeMm" xml:space="preserve"><value>Appui extérieur, profondeur</value></data>
+  <data name="F_BankInnenDickeMm" xml:space="preserve"><value>Tablette intérieure, épaisseur</value></data>
+  <data name="F_BankInnenLaengeMm" xml:space="preserve"><value>Tablette intérieure, longueur</value></data>
+  <data name="F_BankInnenMaterial" xml:space="preserve"><value>Tablette intérieure, matériau</value></data>
+  <data name="F_BankInnenTiefeMm" xml:space="preserve"><value>Tablette intérieure, profondeur</value></data>
+  <data name="F_BarriereBemerkung" xml:space="preserve"><value>Remarques accessibilité</value></data>
+  <data name="F_Barrierefrei" xml:space="preserve"><value>Accessible</value></data>
+  <data name="F_Bauherr" xml:space="preserve"><value>Maître d’ouvrage</value></data>
+  <data name="F_Beleuchtungsstaerke" xml:space="preserve"><value>Éclairement</value></data>
+  <data name="F_Bemerkung" xml:space="preserve"><value>Remarques</value></data>
+  <data name="F_Beschlag" xml:space="preserve"><value>Ferrure</value></data>
+  <data name="F_Beschlagsart" xml:space="preserve"><value>Type de ferrure</value></data>
+  <data name="F_Beschlagsmaterial" xml:space="preserve"><value>Matériau de la ferrure</value></data>
+  <data name="F_Beschlagsqualitaet" xml:space="preserve"><value>Qualité de la ferrure</value></data>
+  <data name="F_Beschreibung" xml:space="preserve"><value>Description</value></data>
+  <data name="F_BewegungsflaecheMm" xml:space="preserve"><value>Aire de rotation, diamètre</value></data>
+  <data name="F_Bewegungsmelder" xml:space="preserve"><value>Détecteurs de mouvement</value></data>
+  <data name="F_Bezeichnung" xml:space="preserve"><value>Désignation</value></data>
+  <data name="F_Bodenaufbau" xml:space="preserve"><value>Composition du sol</value></data>
+  <data name="F_BodendickeMm" xml:space="preserve"><value>Épaisseur du sol</value></data>
+  <data name="F_Bodenfarbe" xml:space="preserve"><value>Couleur du sol</value></data>
+  <data name="F_Bodenhuelse" xml:space="preserve"><value>Douille de sol</value></data>
+  <data name="F_Brandschutz" xml:space="preserve"><value>Protection incendie</value></data>
+  <data name="F_BreiteMm" xml:space="preserve"><value>Largeur</value></data>
+  <data name="F_BruestungMm" xml:space="preserve"><value>Hauteur d’allège</value></data>
+  <data name="F_Dateiname" xml:space="preserve"><value>Nom du fichier</value></data>
+  <data name="F_Datum" xml:space="preserve"><value>Date</value></data>
+  <data name="F_Deckenaufbau" xml:space="preserve"><value>Composition du plafond</value></data>
+  <data name="F_Deckenbelastung" xml:space="preserve"><value>Charge du plancher</value></data>
+  <data name="F_Deckenfarbe" xml:space="preserve"><value>Couleur du plafond</value></data>
+  <data name="F_Dichtung" xml:space="preserve"><value>Joint</value></data>
+  <data name="F_DickeMm" xml:space="preserve"><value>Épaisseur</value></data>
+  <data name="F_Druecker" xml:space="preserve"><value>Béquille</value></data>
+  <data name="F_DurchmesserMm" xml:space="preserve"><value>Diamètre</value></data>
+  <data name="F_Einbruchschutz" xml:space="preserve"><value>Résistance à l’effraction</value></data>
+  <data name="F_ElektroBemerkung" xml:space="preserve"><value>Remarques électricité</value></data>
+  <data name="F_Falz" xml:space="preserve"><value>Feuillure</value></data>
+  <data name="F_Falztreibriegel" xml:space="preserve"><value>Verrou encastré</value></data>
+  <data name="F_Farbe" xml:space="preserve"><value>Couleur</value></data>
+  <data name="F_Fensterart" xml:space="preserve"><value>Type de fenêtre</value></data>
+  <data name="F_Feuchte" xml:space="preserve"><value>Humidité relative</value></data>
+  <data name="F_Firma" xml:space="preserve"><value>Entreprise</value></data>
+  <data name="F_Flaeche" xml:space="preserve"><value>Surface nette</value></data>
+  <data name="F_Flaechenart" xml:space="preserve"><value>Type de surface (DIN 277)</value></data>
+  <data name="F_GWert" xml:space="preserve"><value>Facteur g</value></data>
+  <data name="F_Gewicht" xml:space="preserve"><value>Poids</value></data>
+  <data name="F_Glasausschnitt" xml:space="preserve"><value>Oculus</value></data>
+  <data name="F_Glasbruchmelder" xml:space="preserve"><value>Détecteurs de bris de verre</value></data>
+  <data name="F_GlasdickeMm" xml:space="preserve"><value>Épaisseur du vitrage</value></data>
+  <data name="F_Glastyp" xml:space="preserve"><value>Type de vitrage</value></data>
+  <data name="F_Hersteller" xml:space="preserve"><value>Fabricant</value></data>
+  <data name="F_HoeheMm" xml:space="preserve"><value>Hauteur</value></data>
+  <data name="F_Raum_HoeheMm" xml:space="preserve"><value>Hauteur libre</value></data>
+  <data name="F_HoehenlageMm" xml:space="preserve"><value>Niveau du sol fini</value></data>
+  <data name="F_HygieneBemerkung" xml:space="preserve"><value>Remarques hygiène</value></data>
+  <data name="F_InBetriebAb" xml:space="preserve"><value>En service depuis</value></data>
+  <data name="F_Innenleben" xml:space="preserve"><value>Âme de la porte</value></data>
+  <data name="F_InnereLasten" xml:space="preserve"><value>Charges internes</value></data>
+  <data name="F_InnereLastenArt" xml:space="preserve"><value>Type de charges internes</value></data>
+  <data name="F_Inventarnummer" xml:space="preserve"><value>Numéro d’inventaire</value></data>
+  <data name="F_KlimaBemerkung" xml:space="preserve"><value>Remarques climat</value></data>
+  <data name="F_Knopf" xml:space="preserve"><value>Bouton</value></data>
+  <data name="F_Kosten" xml:space="preserve"><value>Coût</value></data>
+  <data name="F_Kuehllast" xml:space="preserve"><value>Charge frigorifique</value></data>
+  <data name="F_Kuehlung" xml:space="preserve"><value>Refroidissement requis</value></data>
+  <data name="F_Kurz" xml:space="preserve"><value>Code</value></data>
+  <data name="F_Laborsicherheitsstufe" xml:space="preserve"><value>Niveau de biosécurité</value></data>
+  <data name="F_LaengeMm" xml:space="preserve"><value>Longueur</value></data>
+  <data name="F_Leistung" xml:space="preserve"><value>Puissance</value></data>
+  <data name="F_LeistungJeLeuchtmittel" xml:space="preserve"><value>Puissance par lampe</value></data>
+  <data name="F_LetzteSpuelung" xml:space="preserve"><value>Dernière purge</value></data>
+  <data name="F_Leuchtmittel" xml:space="preserve"><value>Type de lampe</value></data>
+  <data name="F_LeuchtmittelAnzahl" xml:space="preserve"><value>Lampes par luminaire</value></data>
+  <data name="F_LueftungBemerkung" xml:space="preserve"><value>Remarques ventilation</value></data>
+  <data name="F_Luftvorgabe" xml:space="preserve"><value>Défini par</value></data>
+  <data name="F_Luftwechsel" xml:space="preserve"><value>Taux de renouvellement d’air</value></data>
+  <data name="F_Magnetkontakte" xml:space="preserve"><value>Contacts magnétiques</value></data>
+  <data name="F_Material" xml:space="preserve"><value>Matériau</value></data>
+  <data name="F_MaxTempSommer" xml:space="preserve"><value>Température d’été max.</value></data>
+  <data name="F_MinBeleuchtung" xml:space="preserve"><value>Éclairement min.</value></data>
+  <data name="F_MinDatenanschluesse" xml:space="preserve"><value>Prises de données min.</value></data>
+  <data name="F_MinFlaeche" xml:space="preserve"><value>Surface min.</value></data>
+  <data name="F_MinHoeheMm" xml:space="preserve"><value>Hauteur libre min.</value></data>
+  <data name="F_MinLuftwechsel" xml:space="preserve"><value>Renouvellement d’air min.</value></data>
+  <data name="F_MinSchalldaemmung" xml:space="preserve"><value>Isolation acoustique min.</value></data>
+  <data name="F_MinSteckdosen" xml:space="preserve"><value>Prises de courant min.</value></data>
+  <data name="F_MinTempWinter" xml:space="preserve"><value>Température d’hiver min.</value></data>
+  <data name="F_Mindestschutzart" xml:space="preserve"><value>Indice IP minimal</value></data>
+  <data name="F_Modell" xml:space="preserve"><value>Modèle</value></data>
+  <data name="F_Montage" xml:space="preserve"><value>Montage</value></data>
+  <data name="F_MussBarrierefrei" xml:space="preserve"><value>Accessibilité exigée</value></data>
+  <data name="F_Nachhallzeit" xml:space="preserve"><value>Temps de réverbération</value></data>
+  <data name="F_Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="F_Nennweite" xml:space="preserve"><value>Diamètre nominal</value></data>
+  <data name="F_Netz" xml:space="preserve"><value>Réseau</value></data>
+  <data name="F_Nummer" xml:space="preserve"><value>Numéro</value></data>
+  <data name="F_Raum_Nummer" xml:space="preserve"><value>Numéro du local</value></data>
+  <data name="F_Nutzungsart" xml:space="preserve"><value>Usage</value></data>
+  <data name="F_Nutzungsrelevant" xml:space="preserve"><value>Pertinent pour l’usage</value></data>
+  <data name="F_Obentuerschliesser" xml:space="preserve"><value>Ferme-porte en applique</value></data>
+  <data name="F_Oberlicht" xml:space="preserve"><value>Imposte</value></data>
+  <data name="F_Oeffnungsart" xml:space="preserve"><value>Type d’ouverture</value></data>
+  <data name="F_Ort" xml:space="preserve"><value>Ville</value></data>
+  <data name="F_Panikfunktion" xml:space="preserve"><value>Fonction antipanique</value></data>
+  <data name="F_Plz" xml:space="preserve"><value>Code postal</value></data>
+  <data name="F_ProfilansichtMm" xml:space="preserve"><value>Largeur vue du profilé</value></data>
+  <data name="F_ProfiltiefeMm" xml:space="preserve"><value>Profondeur du profilé</value></data>
+  <data name="F_Rahmengruppe" xml:space="preserve"><value>Groupe de matériau du cadre</value></data>
+  <data name="F_Rahmenmaterial" xml:space="preserve"><value>Matériau du cadre</value></data>
+  <data name="F_Rahmentuer" xml:space="preserve"><value>Porte à cadre</value></data>
+  <data name="F_Raumdruck" xml:space="preserve"><value>Pression du local</value></data>
+  <data name="F_Reinigungsart" xml:space="preserve"><value>Mode de nettoyage</value></data>
+  <data name="F_Riegelkontakte" xml:space="preserve"><value>Contacts de pêne</value></data>
+  <data name="F_Rollstuhlgerecht" xml:space="preserve"><value>Accessible en fauteuil roulant</value></data>
+  <data name="F_Rosette" xml:space="preserve"><value>Rosace</value></data>
+  <data name="F_Rutschfestigkeit" xml:space="preserve"><value>Résistance au glissement</value></data>
+  <data name="F_Schalldaemmung" xml:space="preserve"><value>Isolation acoustique R′w</value></data>
+  <data name="F_Schallpegel" xml:space="preserve"><value>Niveau sonore max.</value></data>
+  <data name="F_Scharfschaltung" xml:space="preserve"><value>Dispositif d’armement</value></data>
+  <data name="F_Schlagrichtung" xml:space="preserve"><value>Sens d’ouverture</value></data>
+  <data name="F_Schliessfolge" xml:space="preserve"><value>Sélecteur de fermeture</value></data>
+  <data name="F_Schliesswerk" xml:space="preserve"><value>Mécanisme de fermeture</value></data>
+  <data name="F_Schlosstyp" xml:space="preserve"><value>Type de serrure</value></data>
+  <data name="F_Schluessel" xml:space="preserve"><value>Clé</value></data>
+  <data name="F_Schluesselnummer" xml:space="preserve"><value>Numéro de clé</value></data>
+  <data name="F_SchutzBemerkung" xml:space="preserve"><value>Remarques protection</value></data>
+  <data name="F_Schutzart" xml:space="preserve"><value>Indice IP</value></data>
+  <data name="F_Seriennummer" xml:space="preserve"><value>Numéro de série</value></data>
+  <data name="F_Sortierung" xml:space="preserve"><value>Ordre</value></data>
+  <data name="F_Spannung" xml:space="preserve"><value>Tension</value></data>
+  <data name="F_Sperrelemente" xml:space="preserve"><value>Éléments de blocage</value></data>
+  <data name="F_SpuelintervallTage" xml:space="preserve"><value>Intervalle de purge</value></data>
+  <data name="F_StandfluegelBeschlag" xml:space="preserve"><value>Ferrure du vantail semi-fixe</value></data>
+  <data name="F_StandfluegelGlas" xml:space="preserve"><value>Oculus du vantail semi-fixe</value></data>
+  <data name="F_StandfluegelMm" xml:space="preserve"><value>Largeur du vantail semi-fixe</value></data>
+  <data name="F_StandfluegelPanik" xml:space="preserve"><value>Antipanique du vantail semi-fixe</value></data>
+  <data name="F_StandfluegelSchliesser" xml:space="preserve"><value>Ferme-porte du vantail semi-fixe</value></data>
+  <data name="F_Stilllegung" xml:space="preserve"><value>Mise hors service</value></data>
+  <data name="F_Stossgriff" xml:space="preserve"><value>Poignée de tirage</value></data>
+  <data name="F_Strasse" xml:space="preserve"><value>Rue</value></data>
+  <data name="F_Stromversorgung" xml:space="preserve"><value>Alimentation électrique</value></data>
+  <data name="F_TempSommer" xml:space="preserve"><value>Température en été</value></data>
+  <data name="F_TempWinter" xml:space="preserve"><value>Température en hiver</value></data>
+  <data name="F_TextDe" xml:space="preserve"><value>Texte allemand</value></data>
+  <data name="F_TextEn" xml:space="preserve"><value>Texte anglais</value></data>
+  <data name="F_TextEs" xml:space="preserve"><value>Texte espagnol</value></data>
+  <data name="F_TextFr" xml:space="preserve"><value>Texte français</value></data>
+  <data name="F_Thermostatkopf" xml:space="preserve"><value>Tête thermostatique</value></data>
+  <data name="F_TiefeMm" xml:space="preserve"><value>Profondeur</value></data>
+  <data name="F_Tierhaltung" xml:space="preserve"><value>Hébergement d’animaux</value></data>
+  <data name="F_Tueroeffner" xml:space="preserve"><value>Gâche électrique</value></data>
+  <data name="F_Tuerstopper" xml:space="preserve"><value>Butoir de porte</value></data>
+  <data name="F_Tuertyp" xml:space="preserve"><value>Type de porte</value></data>
+  <data name="F_Typ" xml:space="preserve"><value>Modèle</value></data>
+  <data name="F_UWert" xml:space="preserve"><value>Coefficient U</value></data>
+  <data name="F_UWertAussen" xml:space="preserve"><value>Coefficient U de l’enveloppe max.</value></data>
+  <data name="F_Ventilunterteil" xml:space="preserve"><value>Corps de vanne</value></data>
+  <data name="F_Verantwortlich" xml:space="preserve"><value>Responsable</value></data>
+  <data name="F_Verschraubung" xml:space="preserve"><value>Raccord</value></data>
+  <data name="F_VoreinstellungRuecklauf" xml:space="preserve"><value>Préréglage du retour</value></data>
+  <data name="F_VoreinstellungThermostat" xml:space="preserve"><value>Préréglage du thermostat</value></data>
+  <data name="F_Waermebedarf" xml:space="preserve"><value>Besoin de chaleur</value></data>
+  <data name="F_Waermegedaemmt" xml:space="preserve"><value>À isolation thermique</value></data>
+  <data name="F_Warmwasser" xml:space="preserve"><value>Eau chaude</value></data>
+  <data name="F_WartungsintervallTage" xml:space="preserve"><value>Intervalle de maintenance</value></data>
+  <data name="F_Wlan" xml:space="preserve"><value>Wi-Fi requis</value></data>
+  <data name="F_Zargendichtung" xml:space="preserve"><value>Joint d’huisserie</value></data>
+  <data name="F_Zargenfalz" xml:space="preserve"><value>Feuillure d’huisserie</value></data>
+  <data name="F_Zargenfarbe" xml:space="preserve"><value>Couleur de l’huisserie</value></data>
+  <data name="F_Zargenmaterial" xml:space="preserve"><value>Matériau de l’huisserie</value></data>
+  <data name="F_Zargentyp" xml:space="preserve"><value>Type d’huisserie</value></data>
+  <data name="F_Zugangskontrolle" xml:space="preserve"><value>Contrôle d’accès</value></data>
+  <data name="F_Zuluft" xml:space="preserve"><value>Air soufflé</value></data>
+  <data name="F_ZuluftAuslass" xml:space="preserve"><value>Bouche de soufflage</value></data>
+  <data name="F_ZuluftAuslassAnzahl" xml:space="preserve"><value>Bouches de soufflage, nombre</value></data>
+  <data name="F_ZuluftAuslassBreiteMm" xml:space="preserve"><value>Bouche de soufflage, largeur</value></data>
+  <data name="F_ZuluftAuslassDurchmesserMm" xml:space="preserve"><value>Bouche de soufflage, diamètre</value></data>
+  <data name="F_ZuluftAuslassFarbe" xml:space="preserve"><value>Bouche de soufflage, couleur</value></data>
+  <data name="F_ZuluftAuslassLaengeMm" xml:space="preserve"><value>Bouche de soufflage, longueur</value></data>
+  <data name="F_Zulufttemperatur" xml:space="preserve"><value>Température de soufflage</value></data>
+  <data name="F_Zylinderlaenge" xml:space="preserve"><value>Longueur du cylindre</value></data>
+  <data name="F_GeschossId" xml:space="preserve"><value>Étage</value></data>
+  <data name="F_BereichId" xml:space="preserve"><value>Zone</value></data>
+  <data name="F_RaumtypId" xml:space="preserve"><value>Type de local</value></data>
+  <data name="F_WandId" xml:space="preserve"><value>Mur</value></data>
+  <data name="F_TuerId" xml:space="preserve"><value>Porte</value></data>
+  <data name="F_RaumId" xml:space="preserve"><value>Local</value></data>
+  <data name="F_GebaeudeId" xml:space="preserve"><value>Bâtiment</value></data>
+  <data name="F_AusstattungId" xml:space="preserve"><value>Équipement</value></data>
+  <data name="F_Inhaltstyp" xml:space="preserve"><value>Type de fichier</value></data>
+  <data name="F_Groesse" xml:space="preserve"><value>Taille</value></data>
+  <data name="B_Volumen" xml:space="preserve"><value>Volume</value></data>
+  <data name="B_Luftwechsel" xml:space="preserve"><value>Renouvellement d’air (calculé)</value></data>
+  <data name="B_Zuluft" xml:space="preserve"><value>Air soufflé (calculé)</value></data>
+  <data name="B_Luftbilanz" xml:space="preserve"><value>Soufflage moins extraction</value></data>
+  <data name="B_WandBrutto" xml:space="preserve"><value>Surface brute de mur</value></data>
+  <data name="B_WandNetto" xml:space="preserve"><value>Surface nette de mur</value></data>
+  <data name="B_UmfangBrutto" xml:space="preserve"><value>Périmètre brut</value></data>
+  <data name="B_UmfangNetto" xml:space="preserve"><value>Périmètre net (plinthe)</value></data>
+  <data name="B_Fensterflaeche" xml:space="preserve"><value>Surface de fenêtre</value></data>
+  <data name="B_Heizleistung" xml:space="preserve"><value>Puissance de chauffage installée</value></data>
+  <data name="B_Beleuchtungsleistung" xml:space="preserve"><value>Puissance d’éclairage</value></data>
+  <data name="B_NaechsteSpuelung" xml:space="preserve"><value>Prochaine purge</value></data>
+  <data name="B_NaechsteWartung" xml:space="preserve"><value>Prochaine maintenance</value></data>
+  <data name="B_Abweichungen" xml:space="preserve"><value>Écarts par rapport à la cible</value></data>
+  <data name="G_Stamm" xml:space="preserve"><value>Général</value></data>
+  <data name="G_Anschrift" xml:space="preserve"><value>Adresse</value></data>
+  <data name="G_Abzug" xml:space="preserve"><value>Règles de déduction pour les métrés</value></data>
+  <data name="G_Bemerkung" xml:space="preserve"><value>Remarques</value></data>
+  <data name="G_Soll" xml:space="preserve"><value>Exigences cibles</value></data>
+  <data name="G_Ausbau" xml:space="preserve"><value>Finitions et surfaces</value></data>
+  <data name="G_Klima" xml:space="preserve"><value>Chauffage, refroidissement, climat</value></data>
+  <data name="G_Lueftung" xml:space="preserve"><value>Ventilation</value></data>
+  <data name="G_Elektro" xml:space="preserve"><value>Électricité et réseau de données</value></data>
+  <data name="G_Schutz" xml:space="preserve"><value>Protection incendie, acoustique et thermique</value></data>
+  <data name="G_Barriere" xml:space="preserve"><value>Accessibilité</value></data>
+  <data name="G_Hygiene" xml:space="preserve"><value>Hygiène</value></data>
+  <data name="G_Glas" xml:space="preserve"><value>Vitrage</value></data>
+  <data name="G_Rahmen" xml:space="preserve"><value>Cadre</value></data>
+  <data name="G_Fensterbank" xml:space="preserve"><value>Appuis de fenêtre</value></data>
+  <data name="G_Sicherheit" xml:space="preserve"><value>Sécurité</value></data>
+  <data name="G_Blatt" xml:space="preserve"><value>Vantail</value></data>
+  <data name="G_Zarge" xml:space="preserve"><value>Huisserie</value></data>
+  <data name="G_Baender" xml:space="preserve"><value>Paumelles</value></data>
+  <data name="G_Beschlag" xml:space="preserve"><value>Ferrures</value></data>
+  <data name="G_Schloss" xml:space="preserve"><value>Serrure</value></data>
+  <data name="G_Zweifluegelig" xml:space="preserve"><value>Portes à deux vantaux</value></data>
+  <data name="G_Ventil" xml:space="preserve"><value>Vanne et thermostat</value></data>
+  <data name="Typ_Projekt" xml:space="preserve"><value>Projet</value></data>
+  <data name="Typ_Gebaeude" xml:space="preserve"><value>Bâtiment</value></data>
+  <data name="Typ_Geschoss" xml:space="preserve"><value>Étage</value></data>
+  <data name="Typ_Bereich" xml:space="preserve"><value>Zone</value></data>
+  <data name="Typ_Raumtyp" xml:space="preserve"><value>Type de local</value></data>
+  <data name="Typ_Raum" xml:space="preserve"><value>Local</value></data>
+  <data name="Typ_Wand" xml:space="preserve"><value>Mur</value></data>
+  <data name="Typ_Fenster" xml:space="preserve"><value>Fenêtre</value></data>
+  <data name="Typ_Tuer" xml:space="preserve"><value>Porte</value></data>
+  <data name="Typ_Tuerseite" xml:space="preserve"><value>Affectation de porte</value></data>
+  <data name="Typ_Heizkoerper" xml:space="preserve"><value>Radiateur</value></data>
+  <data name="Typ_Sanitaerobjekt" xml:space="preserve"><value>Appareil sanitaire</value></data>
+  <data name="Typ_Medienanschluss" xml:space="preserve"><value>Raccordement technique</value></data>
+  <data name="Typ_Leuchte" xml:space="preserve"><value>Luminaire</value></data>
+  <data name="Typ_Elektroanschluss" xml:space="preserve"><value>Raccordement électrique</value></data>
+  <data name="Typ_Datenanschluss" xml:space="preserve"><value>Prise de données</value></data>
+  <data name="Typ_Brandmelder" xml:space="preserve"><value>Détecteur d’incendie</value></data>
+  <data name="Typ_Entwaesserung" xml:space="preserve"><value>Évacuation</value></data>
+  <data name="Typ_Entnahmestelle" xml:space="preserve"><value>Point de puisage d’eau</value></data>
+  <data name="Typ_Ausstattung" xml:space="preserve"><value>Équipement</value></data>
+  <data name="Typ_Wartung" xml:space="preserve"><value>Maintenance</value></data>
+  <data name="Typ_Anhang" xml:space="preserve"><value>Pièce jointe</value></data>
+  <data name="Typ_Katalogeintrag" xml:space="preserve"><value>Valeur de catalogue</value></data>
+  <data name="Typen_Projekt" xml:space="preserve"><value>Projets</value></data>
+  <data name="Typen_Gebaeude" xml:space="preserve"><value>Bâtiments</value></data>
+  <data name="Typen_Geschoss" xml:space="preserve"><value>Étages</value></data>
+  <data name="Typen_Bereich" xml:space="preserve"><value>Zones</value></data>
+  <data name="Typen_Raumtyp" xml:space="preserve"><value>Types de local</value></data>
+  <data name="Typen_Raum" xml:space="preserve"><value>Locaux</value></data>
+  <data name="Typen_Wand" xml:space="preserve"><value>Murs</value></data>
+  <data name="Typen_Fenster" xml:space="preserve"><value>Fenêtres</value></data>
+  <data name="Typen_Tuer" xml:space="preserve"><value>Portes</value></data>
+  <data name="Typen_Tuerseite" xml:space="preserve"><value>Affectations de portes</value></data>
+  <data name="Typen_Heizkoerper" xml:space="preserve"><value>Radiateurs</value></data>
+  <data name="Typen_Sanitaerobjekt" xml:space="preserve"><value>Appareils sanitaires</value></data>
+  <data name="Typen_Medienanschluss" xml:space="preserve"><value>Raccordements techniques</value></data>
+  <data name="Typen_Leuchte" xml:space="preserve"><value>Luminaires</value></data>
+  <data name="Typen_Elektroanschluss" xml:space="preserve"><value>Raccordements électriques</value></data>
+  <data name="Typen_Datenanschluss" xml:space="preserve"><value>Prises de données</value></data>
+  <data name="Typen_Brandmelder" xml:space="preserve"><value>Détecteurs d’incendie</value></data>
+  <data name="Typen_Entwaesserung" xml:space="preserve"><value>Évacuations</value></data>
+  <data name="Typen_Entnahmestelle" xml:space="preserve"><value>Points de puisage d’eau</value></data>
+  <data name="Typen_Ausstattung" xml:space="preserve"><value>Équipements</value></data>
+  <data name="Typen_Wartung" xml:space="preserve"><value>Maintenances</value></data>
+  <data name="Typen_Anhang" xml:space="preserve"><value>Pièces jointes</value></data>
+  <data name="E_Flaechenart_NUF1" xml:space="preserve"><value>NUF 1 Habitat et séjour</value></data>
+  <data name="E_Flaechenart_NUF2" xml:space="preserve"><value>NUF 2 Travail de bureau</value></data>
+  <data name="E_Flaechenart_NUF3" xml:space="preserve"><value>NUF 3 Production, travail manuel, recherche</value></data>
+  <data name="E_Flaechenart_NUF4" xml:space="preserve"><value>NUF 4 Stockage, distribution, vente</value></data>
+  <data name="E_Flaechenart_NUF5" xml:space="preserve"><value>NUF 5 Éducation, enseignement, culture</value></data>
+  <data name="E_Flaechenart_NUF6" xml:space="preserve"><value>NUF 6 Soins</value></data>
+  <data name="E_Flaechenart_NUF7" xml:space="preserve"><value>NUF 7 Autres usages</value></data>
+  <data name="E_Flaechenart_TF" xml:space="preserve"><value>TF Surface technique</value></data>
+  <data name="E_Flaechenart_VF" xml:space="preserve"><value>VF Surface de circulation</value></data>
+  <data name="E_Luftvorgabe_Luftwechsel" xml:space="preserve"><value>Taux de renouvellement</value></data>
+  <data name="E_Luftvorgabe_Volumenstrom" xml:space="preserve"><value>Débit</value></data>
+  <data name="E_Rolle_Lesen" xml:space="preserve"><value>Lecture</value></data>
+  <data name="E_Rolle_Planung" xml:space="preserve"><value>Planification</value></data>
+  <data name="E_Rolle_Verwaltung" xml:space="preserve"><value>Administration</value></data>
+  <data name="E_Aktion_Angelegt" xml:space="preserve"><value>créé</value></data>
+  <data name="E_Aktion_Geaendert" xml:space="preserve"><value>modifié</value></data>
+  <data name="E_Aktion_Geloescht" xml:space="preserve"><value>supprimé</value></data>
+  <data name="E_Fachbereich_Architektur" xml:space="preserve"><value>Architecture</value></data>
+  <data name="E_Fachbereich_HLS" xml:space="preserve"><value>CVC et plomberie</value></data>
+  <data name="E_Fachbereich_ELT" xml:space="preserve"><value>Électricité/IT</value></data>
+  <data name="E_Fachbereich_Labor" xml:space="preserve"><value>Laboratoire/équipement</value></data>
+  <data name="K_Nutzungsart" xml:space="preserve"><value>Usages</value></data>
+  <data name="K_Rutschfestigkeit" xml:space="preserve"><value>Résistance au glissement</value></data>
+  <data name="K_Schutzart" xml:space="preserve"><value>Indices IP</value></data>
+  <data name="K_Brandschutzklasse" xml:space="preserve"><value>Classes de résistance au feu</value></data>
+  <data name="K_FensterBrandschutz" xml:space="preserve"><value>Protection incendie, fenêtres</value></data>
+  <data name="K_TuerBrandschutz" xml:space="preserve"><value>Protection incendie, portes</value></data>
+  <data name="K_Einbruchschutz" xml:space="preserve"><value>Résistance à l’effraction</value></data>
+  <data name="K_Reinigungsart" xml:space="preserve"><value>Modes de nettoyage</value></data>
+  <data name="K_Laborsicherheitsstufe" xml:space="preserve"><value>Niveaux de biosécurité</value></data>
+  <data name="K_Tierhaltung" xml:space="preserve"><value>Hébergement d’animaux</value></data>
+  <data name="K_Tueroeffnungsart" xml:space="preserve"><value>Types d’ouverture de porte</value></data>
+  <data name="K_Schlagrichtung" xml:space="preserve"><value>Sens d’ouverture</value></data>
+  <data name="K_Tuertyp" xml:space="preserve"><value>Types de porte</value></data>
+  <data name="K_Bandqualitaet" xml:space="preserve"><value>Qualités de paumelle</value></data>
+  <data name="K_Bandtyp" xml:space="preserve"><value>Types de paumelle</value></data>
+  <data name="K_Bandlagerung" xml:space="preserve"><value>Paliers de paumelle</value></data>
+  <data name="K_Bandverstellung" xml:space="preserve"><value>Réglage de paumelle</value></data>
+  <data name="K_Beschlagsart" xml:space="preserve"><value>Types de ferrure</value></data>
+  <data name="K_Zugangskontrolle" xml:space="preserve"><value>Contrôles d’accès</value></data>
+  <data name="K_Sanitaerobjekt" xml:space="preserve"><value>Appareils sanitaires</value></data>
+  <data name="K_Medium" xml:space="preserve"><value>Fluides et raccordements</value></data>
+  <data name="K_Leuchtentyp" xml:space="preserve"><value>Types de luminaire</value></data>
+  <data name="K_Montage" xml:space="preserve"><value>Montage des luminaires</value></data>
+  <data name="K_Leuchtmittel" xml:space="preserve"><value>Types de lampe</value></data>
+  <data name="K_Elektroanschluss" xml:space="preserve"><value>Raccordements électriques</value></data>
+  <data name="K_Elektromontage" xml:space="preserve"><value>Montage électrique</value></data>
+  <data name="K_Stromversorgung" xml:space="preserve"><value>Alimentations électriques</value></data>
+  <data name="K_Datenanschluss" xml:space="preserve"><value>Prises de données</value></data>
+  <data name="K_Brandmelder" xml:space="preserve"><value>Détecteurs d’incendie</value></data>
+  <data name="K_Entwaesserung" xml:space="preserve"><value>Évacuations</value></data>
+  <data name="K_Entnahmestelle" xml:space="preserve"><value>Points de puisage</value></data>
+  <data name="K_Wandaufbau" xml:space="preserve"><value>Compositions de mur</value></data>
+  <data name="K_Bodenaufbau" xml:space="preserve"><value>Compositions de sol</value></data>
+  <data name="K_Deckenaufbau" xml:space="preserve"><value>Compositions de plafond</value></data>
+  <data name="Pruef_Pflicht" xml:space="preserve"><value>Veuillez renseigner ce champ.</value></data>
+  <data name="Pruef_Laenge" xml:space="preserve"><value>{0} caractères au maximum.</value></data>
+  <data name="Pruef_Min" xml:space="preserve"><value>Au moins {0}.</value></data>
+  <data name="Pruef_Max" xml:space="preserve"><value>Au plus {0}.</value></data>
+  <data name="Pruef_Ungueltig" xml:space="preserve"><value>Cette valeur n’est pas autorisée ici.</value></data>
+  <data name="Pruef_Zahl" xml:space="preserve"><value>Veuillez saisir un nombre.</value></data>
+  <data name="Pruef_Datum" xml:space="preserve"><value>Veuillez saisir une date.</value></data>
+  <data name="Pruef_Doppelt" xml:space="preserve"><value>Cette valeur est déjà utilisée.</value></data>
+  <data name="Pruef_Zeitraum" xml:space="preserve"><value>La fin précède le début.</value></data>
+  <data name="Pruef_ZweiSeiten" xml:space="preserve"><value>Une porte relie au plus deux murs.</value></data>
+  <data name="Pruef_NochRaeume" xml:space="preserve"><value>Suppression impossible : des locaux sont encore affectés. Déplacez ou supprimez d’abord les locaux.</value></data>
+  <data name="A_Ja" xml:space="preserve"><value>oui</value></data>
+  <data name="A_Nein" xml:space="preserve"><value>non</value></data>
+  <data name="A_Raumblatt" xml:space="preserve"><value>Fiche de local</value></data>
+  <data name="A_Massen" xml:space="preserve"><value>Métrés</value></data>
+  <data name="A_Sicherheit" xml:space="preserve"><value>Systèmes de sécurité</value></data>
+  <data name="A_Seite" xml:space="preserve"><value>Page</value></data>
+  <data name="A_Stand" xml:space="preserve"><value>État au</value></data>
+  <data name="A_Summe" xml:space="preserve"><value>Total</value></data>
+  <data name="A_KeineEintraege" xml:space="preserve"><value>Aucune entrée.</value></data>
+  <data name="A_JeAufbau" xml:space="preserve"><value>Surfaces par composition</value></data>
+  <data name="A_Tuergruppen" xml:space="preserve"><value>Groupes de portes</value></data>
+  <data name="A_Auslaesse" xml:space="preserve"><value>Bouches d’air</value></data>
+  <data name="A_Geschossflaechen" xml:space="preserve"><value>Surfaces par étage (DIN 277)</value></data>
+  <data name="A_Berechnet" xml:space="preserve"><value>Valeurs calculées</value></data>
+  <data name="A_Soll" xml:space="preserve"><value>Cible</value></data>
+  <data name="A_Ist" xml:space="preserve"><value>Réel</value></data>
+  <data name="A_Merkmal" xml:space="preserve"><value>Caractéristique</value></data>
+  <data name="I_BlattFehlt" xml:space="preserve"><value>Le fichier ne contient aucune feuille correspondante.</value></data>
+  <data name="I_RaumFehlt" xml:space="preserve"><value>Le local « {0} » est introuvable.</value></data>
+  <data name="I_WandFehlt" xml:space="preserve"><value>Le mur « {0} » est introuvable dans le local.</value></data>
+  <data name="I_GebaeudeFehlt" xml:space="preserve"><value>Le bâtiment « {0} » est introuvable.</value></data>
+  <data name="I_VerweisFehlt" xml:space="preserve"><value>« {0} » est introuvable.</value></data>
+  <data name="I_IdFehlt" xml:space="preserve"><value>L’enregistrement avec l’ID {0} n’appartient pas à ce projet.</value></data>
+  <data name="I_Geaendert" xml:space="preserve"><value>L’enregistrement a changé depuis l’export. Veuillez exporter à nouveau.</value></data>
+  <data name="I_VdiUngueltig" xml:space="preserve"><value>Le fichier n’est pas un jeu de données VDI 3805 lisible pour radiateurs.</value></data>
+  <data name="I_DateiUngueltig" xml:space="preserve"><value>Le fichier est illisible. Veuillez choisir un fichier Excel (.xlsx).</value></data>
+  <data name="A_Merkmalliste" xml:space="preserve"><value>Liste des caractéristiques</value></data>
+  <data name="A_Abschnitt" xml:space="preserve"><value>Section</value></data>
+  <data name="A_Element" xml:space="preserve"><value>Élément</value></data>
+  <data name="A_Wert" xml:space="preserve"><value>Valeur</value></data>
+  <data name="A_Einheit" xml:space="preserve"><value>Unité</value></data>
+  <data name="C_Fehler" xml:space="preserve"><value>Erreur : {0}</value></data>
+  <data name="C_Gesichert" xml:space="preserve"><value>Sauvegarde créée : {0}</value></data>
+  <data name="C_KeinKonto" xml:space="preserve"><value>Aucun compte administrateur correspondant : {0}</value></data>
+  <data name="C_KeineDatei" xml:space="preserve"><value>Fichier introuvable : {0}</value></data>
+  <data name="C_Laeuft" xml:space="preserve"><value>HS-Raumbuch est démarré : {0} (sur cet ordinateur aussi {1}). Dossier de données : {2}</value></data>
+  <data name="C_Ordner" xml:space="preserve"><value>Dossier de données {0} inutilisable : {1}</value></data>
+  <data name="C_Passwort" xml:space="preserve"><value>Compte « {0} », nouveau mot de passe : {1}</value></data>
+  <data name="C_Unbekannt" xml:space="preserve"><value>Paramètre inconnu : {0}</value></data>
+  <data name="C_Zurueck" xml:space="preserve"><value>Sauvegarde restaurée : {0}</value></data>
+  <data name="C_Hilfe" xml:space="preserve"><value>Utilisation : HS-Raumbuch.exe [paramètres]\n\n  /port:5443          Port HTTPS\n  /data:dossier       Dossier de données\n  /lang:fr            Langue par défaut (de, en, es, fr)\n  /demo               Créer le projet d’exemple s’il n’existe aucun projet\n  /backup[:dossier]   Sauvegarder la base de données et quitter\n  /restore:fichier    Restaurer une sauvegarde (arrêter d’abord le service)\n  /reset-admin[:nom]  Nouveau mot de passe pour un compte administrateur\n  /version, /help</value></data>
+  <data name="U_Abbrechen" xml:space="preserve"><value>Annuler</value></data>
+  <data name="U_Abmelden" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="U_Abweichungen" xml:space="preserve"><value>{0} écarts par rapport à la cible</value></data>
+  <data name="U_Administrator" xml:space="preserve"><value>Administrateur</value></data>
+  <data name="U_Aendern" xml:space="preserve"><value>Modifier</value></data>
+  <data name="U_Aktion" xml:space="preserve"><value>Action</value></data>
+  <data name="U_Aktionen" xml:space="preserve"><value>Actions</value></data>
+  <data name="U_AlleRechte" xml:space="preserve"><value>tous les projets, tous les droits</value></data>
+  <data name="U_AlleWaehlen" xml:space="preserve"><value>Tout sélectionner</value></data>
+  <data name="U_AnhangHinweis" xml:space="preserve"><value>Plans, photos, fiches techniques</value></data>
+  <data name="U_Anmelden" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="U_AnmeldungFalsch" xml:space="preserve"><value>Nom d’utilisateur ou mot de passe incorrect.</value></data>
+  <data name="U_Ansehen" xml:space="preserve"><value>Afficher</value></data>
+  <data name="U_Ansicht" xml:space="preserve"><value>Vue enregistrée</value></data>
+  <data name="U_AnsichtSpeichern" xml:space="preserve"><value>Enregistrer la vue</value></data>
+  <data name="U_AnsichtText" xml:space="preserve"><value>Enregistre les colonnes et les filtres de cette liste pour tous les utilisateurs du projet.</value></data>
+  <data name="U_Anzeigename" xml:space="preserve"><value>Nom affiché</value></data>
+  <data name="U_AuchGeoeffnet" xml:space="preserve"><value>Ont aussi ouvert ce local : {0}</value></data>
+  <data name="U_AusVdi" xml:space="preserve"><value>Choisir dans les données VDI 3805</value></data>
+  <data name="U_Ausgewaehlt" xml:space="preserve"><value>{0} sélectionnés</value></data>
+  <data name="U_Austausch" xml:space="preserve"><value>Échange de données</value></data>
+  <data name="U_AustauschText" xml:space="preserve"><value>Toutes les données du projet avec des noms de champs fixes pour d’autres logiciels.</value></data>
+  <data name="U_AuswahlSpeichern" xml:space="preserve"><value>Enregistrer la sélection</value></data>
+  <data name="U_Auswahlwerte" xml:space="preserve"><value>Valeurs de sélection</value></data>
+  <data name="U_Bearbeiten" xml:space="preserve"><value>Modifier</value></data>
+  <data name="U_Benutzer" xml:space="preserve"><value>Utilisateurs</value></data>
+  <data name="U_Benutzername" xml:space="preserve"><value>Nom d’utilisateur</value></data>
+  <data name="U_Berichte" xml:space="preserve"><value>Rapports et export</value></data>
+  <data name="U_Bim" xml:space="preserve"><value>BIM (IFC 4)</value></data>
+  <data name="U_BimText" xml:space="preserve"><value>Bâtiments, étages, locaux, portes et fenêtres avec propriétés et quantités, sans géométrie 3D.</value></data>
+  <data name="U_Bisher" xml:space="preserve"><value>Actuel</value></data>
+  <data name="U_BittePruefen" xml:space="preserve"><value>Veuillez vérifier :</value></data>
+  <data name="U_Blatt" xml:space="preserve"><value>Feuille</value></data>
+  <data name="U_Darstellung" xml:space="preserve"><value>Apparence</value></data>
+  <data name="U_DateiHinzufuegen" xml:space="preserve"><value>Ajouter un fichier</value></data>
+  <data name="U_DateiZuGross" xml:space="preserve"><value>Le fichier est trop volumineux ({0} Mo maximum).</value></data>
+  <data name="U_Dunkel" xml:space="preserve"><value>Sombre</value></data>
+  <data name="U_Duplizieren" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="U_DuplizierenText" xml:space="preserve"><value>Les données du local, murs, fenêtres et équipements sont copiés. Les portes, pièces jointes, maintenances et valeurs propres comme la surface ou le besoin de chaleur ne le sont pas.</value></data>
+  <data name="U_Einrichtung" xml:space="preserve"><value>Configuration initiale</value></data>
+  <data name="U_EinrichtungText" xml:space="preserve"><value>Créez le premier compte administrateur. Les autres comptes s’ajoutent ensuite sous « Utilisateurs ».</value></data>
+  <data name="U_Einzelheiten" xml:space="preserve"><value>Détails</value></data>
+  <data name="U_EndgueltigLoeschen" xml:space="preserve"><value>Supprimer définitivement</value></data>
+  <data name="U_ErstWand" xml:space="preserve"><value>Veuillez d’abord créer un mur (onglet « Murs »).</value></data>
+  <data name="U_Excel" xml:space="preserve"><value>Excel</value></data>
+  <data name="U_ExcelImport" xml:space="preserve"><value>Importer un modèle Excel</value></data>
+  <data name="U_ExcelWaehlen" xml:space="preserve"><value>Choisir le modèle rempli (.xlsx)</value></data>
+  <data name="U_Fachbereiche" xml:space="preserve"><value>Disciplines</value></data>
+  <data name="U_Fachlisten" xml:space="preserve"><value>Listes</value></data>
+  <data name="U_FachlistenText" xml:space="preserve"><value>Listes de tous les locaux avec colonnes et filtres au choix, en Excel, PDF ou CSV.</value></data>
+  <data name="U_Fehler" xml:space="preserve"><value>Une erreur est survenue. Veuillez réessayer.</value></data>
+  <data name="U_Feldgruppen" xml:space="preserve"><value>Groupes de champs</value></data>
+  <data name="U_Filter" xml:space="preserve"><value>Filtre</value></data>
+  <data name="U_FilterFuer" xml:space="preserve"><value>Filtre pour {0}</value></data>
+  <data name="U_GanzesProjekt" xml:space="preserve"><value>Projet entier</value></data>
+  <data name="U_GeaendertOffen" xml:space="preserve"><value>{0} a modifié ce local. Vos saisies sont conservées ; les différences s’affichent à l’enregistrement.</value></data>
+  <data name="U_GeaendertVon" xml:space="preserve"><value>{0} a modifié ce local. La dernière version est affichée.</value></data>
+  <data name="U_Gespeichert" xml:space="preserve"><value>Enregistré.</value></data>
+  <data name="U_Gesperrt" xml:space="preserve"><value>Trop d’échecs. Le compte est bloqué pendant 15 minutes.</value></data>
+  <data name="U_Hauptmenue" xml:space="preserve"><value>Menu principal</value></data>
+  <data name="U_Hell" xml:space="preserve"><value>Clair</value></data>
+  <data name="U_Hilfe" xml:space="preserve"><value>Aide</value></data>
+  <data name="U_Ifc" xml:space="preserve"><value>IFC 4</value></data>
+  <data name="U_Import" xml:space="preserve"><value>Import</value></data>
+  <data name="U_ImportNeu" xml:space="preserve"><value>nouveau</value></data>
+  <data name="U_ImportGeaendert" xml:space="preserve"><value>modifié</value></data>
+  <data name="U_ImportUnveraendert" xml:space="preserve"><value>inchangé</value></data>
+  <data name="U_ImportFehler" xml:space="preserve"><value>erreur</value></data>
+  <data name="U_ImportBereit" xml:space="preserve"><value>Aucune erreur. Les modifications peuvent être appliquées.</value></data>
+  <data name="U_ImportFehlerHinweis" xml:space="preserve"><value>Corrigez les erreurs dans le fichier, puis choisissez-le à nouveau. Rien n’a encore été enregistré.</value></data>
+  <data name="U_ImportFertig" xml:space="preserve"><value>{0} enregistrements importés.</value></data>
+  <data name="U_ImportText" xml:space="preserve"><value>Téléchargez le modèle, remplissez-le et choisissez-le ici. Les lignes sans ID sont créées, les lignes existantes modifiées. Les lignes manquantes ne sont pas supprimées.</value></data>
+  <data name="U_ImportUebernehmen" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="U_ImportZahlen" xml:space="preserve"><value>{0} nouveaux · {1} modifiés · {2} inchangés · {3} erreurs</value></data>
+  <data name="U_JetztSichern" xml:space="preserve"><value>Sauvegarder maintenant</value></data>
+  <data name="U_Json" xml:space="preserve"><value>JSON</value></data>
+  <data name="U_Katalog" xml:space="preserve"><value>Catalogue</value></data>
+  <data name="U_KatalogHinweis" xml:space="preserve"><value>Les valeurs ne peuvent pas être supprimées, car des locaux peuvent les utiliser. Désactivez-les plutôt.</value></data>
+  <data name="U_Kataloge" xml:space="preserve"><value>Catalogues</value></data>
+  <data name="U_KeinZugang" xml:space="preserve"><value>aucun accès</value></data>
+  <data name="U_KeinZugriff" xml:space="preserve"><value>Vous n’avez pas l’autorisation nécessaire.</value></data>
+  <data name="U_KeineProjekte" xml:space="preserve"><value>Aucun projet ne vous est encore attribué. Contactez l’administrateur.</value></data>
+  <data name="U_KeineProjekteAdmin" xml:space="preserve"><value>Aucun projet pour l’instant. Créez le premier.</value></data>
+  <data name="U_KeineUnterschiede" xml:space="preserve"><value>Aucune différence.</value></data>
+  <data name="U_Konflikt" xml:space="preserve"><value>Modification simultanée</value></data>
+  <data name="U_KonfliktKurz" xml:space="preserve"><value>{0} a modifié l’enregistrement entre-temps.</value></data>
+  <data name="U_KonfliktText" xml:space="preserve"><value>{0} a enregistré le même enregistrement le {1}. Choisissez la valeur à garder pour chaque champ.</value></data>
+  <data name="U_KonfliktWaehlen" xml:space="preserve"><value>Il reste à choisir pour les champs modifiés des deux côtés.</value></data>
+  <data name="U_KontoAnlegen" xml:space="preserve"><value>Créer un compte</value></data>
+  <data name="U_KopieUebernommen" xml:space="preserve"><value>Valeurs reprises, pas encore enregistrées.</value></data>
+  <data name="U_Laedt" xml:space="preserve"><value>Chargement …</value></data>
+  <data name="U_Leer" xml:space="preserve"><value>Vide</value></data>
+  <data name="U_LetzterAdmin" xml:space="preserve"><value>Il doit rester au moins un compte administrateur actif.</value></data>
+  <data name="U_Liste" xml:space="preserve"><value>Liste</value></data>
+  <data name="U_Lizenzen" xml:space="preserve"><value>Composants et licences</value></data>
+  <data name="U_Loeschen" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="U_LoeschenHinweis" xml:space="preserve"><value>Cette action est irréversible. L’historique indique qui a supprimé.</value></data>
+  <data name="U_LoeschenTitel" xml:space="preserve"><value>Supprimer : {0}</value></data>
+  <data name="U_LuftbilanzHinweis" xml:space="preserve"><value>Le soufflage et l’extraction ne sont pas équilibrés ({0} m³/h). Vérifiez l’air transféré.</value></data>
+  <data name="U_MassenText" xml:space="preserve"><value>Surfaces selon DIN 277 et par composition, plinthes, groupes de portes, luminaires, bouches d’air.</value></data>
+  <data name="U_MeinStand" xml:space="preserve"><value>Ma version</value></data>
+  <data name="U_MerkmalText" xml:space="preserve"><value>Par local, avec section, élément, caractéristique et valeur. Inspiré de VDI 6070, sans garantie de conformité.</value></data>
+  <data name="U_MitDaten" xml:space="preserve"><value>Avec données</value></data>
+  <data name="U_MitGeloescht" xml:space="preserve"><value>Seront aussi supprimés :</value></data>
+  <data name="U_Nachher" xml:space="preserve"><value>Après</value></data>
+  <data name="U_Neu" xml:space="preserve"><value>Nouveau</value></data>
+  <data name="U_NeuAnlegen" xml:space="preserve"><value>créer</value></data>
+  <data name="U_NeuLaden" xml:space="preserve"><value>Recharger</value></data>
+  <data name="U_NichtGefunden" xml:space="preserve"><value>Introuvable. L’entrée a peut-être été supprimée.</value></data>
+  <data name="U_NichtSelbst" xml:space="preserve"><value>Vous ne pouvez pas supprimer votre propre compte.</value></data>
+  <data name="U_NichtsGespeichert" xml:space="preserve"><value>Rien n’a été enregistré.</value></data>
+  <data name="U_NurAmServer" xml:space="preserve"><value>La configuration initiale n’est possible que sur le serveur. Ouvrez-y https://localhost avec le port configuré.</value></data>
+  <data name="U_NurErste" xml:space="preserve"><value>Les {0} premiers résultats sont affichés. Affinez la recherche.</value></data>
+  <data name="U_Oeffnen" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="U_OhneAngabe" xml:space="preserve"><value>non renseigné</value></data>
+  <data name="U_Online" xml:space="preserve"><value>{0} en ligne</value></data>
+  <data name="U_Passwort" xml:space="preserve"><value>Mot de passe</value></data>
+  <data name="U_PasswortAendern" xml:space="preserve"><value>Changer le mot de passe</value></data>
+  <data name="U_PasswortAlt" xml:space="preserve"><value>Mot de passe actuel</value></data>
+  <data name="U_PasswortFalsch" xml:space="preserve"><value>Le mot de passe actuel est incorrect.</value></data>
+  <data name="U_PasswortKurz" xml:space="preserve"><value>Au moins {0} caractères.</value></data>
+  <data name="U_PasswortNeu" xml:space="preserve"><value>Nouveau mot de passe</value></data>
+  <data name="U_PasswortUngleich" xml:space="preserve"><value>Les deux mots de passe ne correspondent pas.</value></data>
+  <data name="U_PasswortWdh" xml:space="preserve"><value>Répéter le mot de passe</value></data>
+  <data name="U_PasswortZeichen" xml:space="preserve"><value>Au moins {0} caractères différents.</value></data>
+  <data name="U_PasswortZuruecksetzen" xml:space="preserve"><value>Nouveau mot de passe (vide = inchangé)</value></data>
+  <data name="U_Pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="U_ProjektAnlegen" xml:space="preserve"><value>Créer un projet</value></data>
+  <data name="U_Projektbaum" xml:space="preserve"><value>Arborescence du projet</value></data>
+  <data name="U_Projekte" xml:space="preserve"><value>Projets</value></data>
+  <data name="U_Projektrechte" xml:space="preserve"><value>Droits sur les projets</value></data>
+  <data name="U_Quelle" xml:space="preserve"><value>Reprendre de</value></data>
+  <data name="U_RaumDuplizieren" xml:space="preserve"><value>Dupliquer le local</value></data>
+  <data name="U_RaumSuchen" xml:space="preserve"><value>Rechercher un local</value></data>
+  <data name="U_RaumblattText" xml:space="preserve"><value>Toutes les données par local, chaque local sur une nouvelle page.</value></data>
+  <data name="U_Raumbuch" xml:space="preserve"><value>Livre des locaux</value></data>
+  <data name="U_RechteDanach" xml:space="preserve"><value>Les droits sur les projets s’attribuent après la création.</value></data>
+  <data name="U_ReiterHls" xml:space="preserve"><value>CVC</value></data>
+  <data name="U_ReiterSchutz" xml:space="preserve"><value>Protection et hygiène</value></data>
+  <data name="U_Rolle" xml:space="preserve"><value>Rôle</value></data>
+  <data name="U_SammelFertig" xml:space="preserve"><value>{0} enregistrements modifiés.</value></data>
+  <data name="U_SammelText" xml:space="preserve"><value>{0} entrées sélectionnées de la liste « {1} » recevront la même valeur.</value></data>
+  <data name="U_SammelVorschau" xml:space="preserve"><value>{0} entrées seront réellement modifiées.</value></data>
+  <data name="U_Sammelaendern" xml:space="preserve"><value>Modification groupée</value></data>
+  <data name="U_Schliessen" xml:space="preserve"><value>Fermer</value></data>
+  <data name="U_SchonEingerichtet" xml:space="preserve"><value>La configuration initiale est déjà terminée.</value></data>
+  <data name="U_SicherheitText" xml:space="preserve"><value>Contrôles d’accès, contacts et classes de résistance des locaux, portes et fenêtres.</value></data>
+  <data name="U_Sicherung" xml:space="preserve"><value>Sauvegarde</value></data>
+  <data name="U_SicherungText" xml:space="preserve"><value>Une sauvegarde est créée chaque jour dans {0}. Dernière sauvegarde quotidienne : {1}</value></data>
+  <data name="U_SollErfuellt" xml:space="preserve"><value>Toutes les exigences du type de local sont respectées.</value></data>
+  <data name="U_SollIst" xml:space="preserve"><value>Comparaison cible/réel</value></data>
+  <data name="U_Spalten" xml:space="preserve"><value>Colonnes</value></data>
+  <data name="U_Speichern" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="U_Speichert" xml:space="preserve"><value>Enregistrement …</value></data>
+  <data name="U_Sprache" xml:space="preserve"><value>Langue</value></data>
+  <data name="U_SpuelungFaellig" xml:space="preserve"><value>Hygiène de l’eau potable : purge à effectuer sur {0} points de puisage.</value></data>
+  <data name="U_StandVon" xml:space="preserve"><value>Version de {0}</value></data>
+  <data name="U_Standard" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="U_Startpasswort" xml:space="preserve"><value>Mot de passe initial</value></data>
+  <data name="U_Suche" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="U_System" xml:space="preserve"><value>Comme le système</value></data>
+  <data name="U_Treffer" xml:space="preserve"><value>{0} entrées</value></data>
+  <data name="U_TuerenImRaum" xml:space="preserve"><value>Portes dans les murs de ce local</value></data>
+  <data name="U_Uebernehmen" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="U_Uebernommen" xml:space="preserve"><value>Version reprise.</value></data>
+  <data name="U_Uebersicht" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="U_Umfang" xml:space="preserve"><value>Étendue de la sortie</value></data>
+  <data name="U_UmfangText" xml:space="preserve"><value>Locaux de</value></data>
+  <data name="U_Ungespeichert" xml:space="preserve"><value>Modifications non enregistrées</value></data>
+  <data name="U_UngespeichertText" xml:space="preserve"><value>Vos modifications seront perdues si vous quittez la page.</value></data>
+  <data name="U_Untertitel" xml:space="preserve"><value>Données des locaux pour la conception et l’exploitation</value></data>
+  <data name="U_VdiErsetzt" xml:space="preserve"><value>Les données existantes du même fabricant sont remplacées. Les radiateurs déjà saisis dans les locaux restent inchangés.</value></data>
+  <data name="U_VdiHinweis" xml:space="preserve"><value>Remarque : la structure de la liste des caractéristiques s’inspire de VDI 6070 partie 1. La conformité à la directive n’est pas garantie.</value></data>
+  <data name="U_VdiLeer" xml:space="preserve"><value>Aucun radiateur trouvé. L’administrateur peut importer des données fabricant (VDI 3805) sous « Catalogues ».</value></data>
+  <data name="U_VdiSuche" xml:space="preserve"><value>Rechercher par fabricant, modèle, type ou dimension en mm</value></data>
+  <data name="U_VdiText" xml:space="preserve"><value>Importe les données de radiateurs d’un fabricant selon VDI 3805 partie 6. La puissance est calculée par longueur.</value></data>
+  <data name="U_VdiTitel" xml:space="preserve"><value>Données de radiateurs (VDI 3805)</value></data>
+  <data name="U_VdiVorschau" xml:space="preserve"><value>{0} radiateurs de {1}. Séries : {2}</value></data>
+  <data name="U_VdiWaehlen" xml:space="preserve"><value>Choisir le fichier fabricant (.vdi)</value></data>
+  <data name="U_Verbindung" xml:space="preserve"><value>La connexion au serveur est interrompue. Reconnexion …</value></data>
+  <data name="U_Verlauf" xml:space="preserve"><value>Historique</value></data>
+  <data name="U_Verwerfen" xml:space="preserve"><value>Abandonner</value></data>
+  <data name="U_Vorher" xml:space="preserve"><value>Avant</value></data>
+  <data name="U_Vorlage" xml:space="preserve"><value>Modèle avec données</value></data>
+  <data name="U_VorlageLeer" xml:space="preserve"><value>Modèle vide</value></data>
+  <data name="U_VorlageText" xml:space="preserve"><value>Classeur Excel à remplir avec listes déroulantes. Il peut être relu sous « Import ».</value></data>
+  <data name="U_Vorschau" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="U_WeiterBearbeiten" xml:space="preserve"><value>Continuer la saisie</value></data>
+  <data name="U_Wer" xml:space="preserve"><value>Qui</value></data>
+  <data name="U_WerteUebernehmen" xml:space="preserve"><value>Reprendre des valeurs …</value></data>
+  <data name="U_WirklichLoeschen" xml:space="preserve"><value>Vraiment supprimer ?</value></data>
+  <data name="U_Zeile" xml:space="preserve"><value>Ligne</value></data>
+  <data name="U_Zeit" xml:space="preserve"><value>Heure</value></data>
+  <data name="U_ZumInhalt" xml:space="preserve"><value>Aller au contenu</value></data>
+  <data name="U_Zuordnung" xml:space="preserve"><value>Affectation</value></data>
+  <data name="U_Zurueck" xml:space="preserve"><value>Retour</value></data>
+  <data name="H_1_Titel" xml:space="preserve"><value>Structure</value></data>
+  <data name="H_1_Text" xml:space="preserve"><value>Un projet contient des bâtiments, qui contiennent des étages, des zones et des locaux. Sélectionnez à gauche dans l’arborescence, modifiez à droite. Les onglets d’un local correspondent aux disciplines.</value></data>
+  <data name="H_2_Titel" xml:space="preserve"><value>Créer des locaux</value></data>
+  <data name="H_2_Text" xml:space="preserve"><value>Créez d’abord les bâtiments et les étages, puis les locaux. Pour des locaux semblables, utilisez « Dupliquer » et « Reprendre des valeurs » avec aperçu. Le prochain numéro libre est proposé.</value></data>
+  <data name="H_3_Titel" xml:space="preserve"><value>Murs, fenêtres et portes</value></data>
+  <data name="H_3_Text" xml:space="preserve"><value>Les fenêtres, radiateurs et appareils sanitaires appartiennent à un mur. Une porte est créée une fois et affectée à deux murs au plus. Les surfaces nettes et les plinthes ne déduisent que les ouvertures dépassant les limites du projet.</value></data>
+  <data name="H_4_Titel" xml:space="preserve"><value>Ventilation</value></data>
+  <data name="H_4_Text" xml:space="preserve"><value>On définit soit le taux de renouvellement, soit le débit de soufflage. L’autre valeur est calculée à partir de la surface et de la hauteur et ne peut pas devenir obsolète.</value></data>
+  <data name="H_5_Titel" xml:space="preserve"><value>Types de local et comparaison</value></data>
+  <data name="H_5_Text" xml:space="preserve"><value>Les types de local de la page du projet contiennent des exigences. Si un type est affecté à un local, l’aperçu affiche tous les écarts.</value></data>
+  <data name="H_6_Titel" xml:space="preserve"><value>Travailler à plusieurs</value></data>
+  <data name="H_6_Text" xml:space="preserve"><value>Les modifications des autres apparaissent aussitôt. Si vous avez modifié le même enregistrement en même temps, une fenêtre montre les deux versions et vous choisissez champ par champ. L’historique consigne chaque modification.</value></data>
+  <data name="H_7_Titel" xml:space="preserve"><value>Listes</value></data>
+  <data name="H_7_Text" xml:space="preserve"><value>Les listes montrent un thème pour tous les locaux. Colonnes, filtres et tri s’appliquent aussi à la sortie. « Modification groupée » donne la même valeur aux entrées sélectionnées.</value></data>
+  <data name="H_8_Titel" xml:space="preserve"><value>Import</value></data>
+  <data name="H_8_Text" xml:space="preserve"><value>Avant chaque import, vous voyez ce qui est nouveau, ce qui change et les lignes en erreur. Tout est repris, ou rien.</value></data>
+  <data name="H_9_Titel" xml:space="preserve"><value>Droits</value></data>
+  <data name="H_9_Text" xml:space="preserve"><value>Chaque projet connaît les rôles Lecture, Planification (par discipline) et Administration. Les administrateurs gèrent les utilisateurs et les catalogues et créent les projets.</value></data>
+</root>

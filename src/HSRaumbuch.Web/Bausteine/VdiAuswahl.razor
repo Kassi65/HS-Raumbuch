@@ -1,0 +1,23 @@
+@inject Raumbuchdienst Dienst
+<Dialog Titel="@T("U_AusVdi")" Schliessen="Schliessen">
+    <ChildContent>
+        <div class="hs-feld" style="margin-bottom:10px"><label for="vs">@T("U_VdiSuche")</label><input id="vs" type="search" value="@_suche" @onchange="async e => { _suche = e.Value as string; await Suchen(); }" /></div>
+        @if (_liste is { Count: 0 }) { <p class="leer">@T("U_VdiLeer")</p> }
+        else if (_liste is not null)
+        {
+            <div class="hs-tabelle-rahmen" style="max-height:50vh"><table class="hs-tabelle">
+                <thead><tr><th>@T("F_Hersteller")</th><th>@T("F_Modell")</th><th>@T("F_Typ")</th><th class="zahl">@T("F_HoeheMm")</th><th class="zahl">@T("F_LaengeMm")</th><th class="zahl">@T("F_TiefeMm")</th><th class="zahl">@T("F_Leistung") [W]</th><th></th></tr></thead>
+                <tbody>@foreach (var v in _liste) { <tr @key="v.Id"><td>@v.Firma</td><td>@v.Serie</td><td>@v.Typ</td><td class="zahl">@v.BauhoeheMm</td><td class="zahl">@v.BaulaengeMm</td><td class="zahl">@v.BautiefeMm</td><td class="zahl">@v.Normwaerme?.ToString("N0")</td><td class="tat"><button type="button" class="hs-knopf" @onclick="() => Gewaehlt.InvokeAsync(v)">@T("U_Uebernehmen")</button></td></tr> }</tbody>
+            </table></div>
+            @if (_liste.Count == 200) { <p class="hs-hinweis">@F("U_NurErste", 200)</p> }
+        }
+    </ChildContent>
+    <Fuss><button type="button" class="hs-knopf" @onclick="Schliessen">@T("U_Abbrechen")</button></Fuss>
+</Dialog>
+@code {
+    [Parameter] public EventCallback Schliessen { get; set; }
+    [Parameter] public EventCallback<VdiHeizkoerper> Gewaehlt { get; set; }
+    private List<VdiHeizkoerper>? _liste; private string? _suche;
+    protected override Task OnInitializedAsync() => Suchen();
+    private async Task Suchen() => _liste = await Dienst.VdiAsync(_suche);
+}

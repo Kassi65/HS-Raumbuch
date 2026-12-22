@@ -1,0 +1,36 @@
+@page "/"
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@inject Katalogspeicher Katalog
+@inject NavigationManager Weg
+<PageTitle>@T("U_Projekte") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Projekte")</h1><div class="werkzeuge">@if (_admin) { <button class="hs-knopf haupt" @onclick="() => _neu = new()">@T("U_ProjektAnlegen")</button> }</div></div>
+@if (_projekte is null) { <p>@T("U_Laedt")</p> }
+else if (_projekte.Count == 0) { <Karte><p class="leer">@T(_admin ? "U_KeineProjekteAdmin" : "U_KeineProjekte")</p></Karte> }
+else
+{
+    <div class="kacheln">
+        @foreach (var p in _projekte)
+        {
+            <Karte Titel="@Bezeichner.Von(p, _werte!)">
+                @if (p.Bauherr is not null) { <div>@p.Bauherr</div> }
+                <div class="hs-hinweis">@p.Plz @p.Ort</div>
+                <div class="knoepfe"><a class="hs-knopf" href="/projekt/@p.Id">@T("U_Oeffnen")</a><a class="hs-knopf" href="/projekt/@p.Id/listen">@T("U_Fachlisten")</a></div>
+            </Karte>
+        }
+    </div>
+}
+@if (_neu is not null)
+{
+    <Dialog Titel="@T("U_ProjektAnlegen")" Schliessen="() => _neu = null">
+        <Satzformular Satz="_neu" Rechte="@(new Rechte(true, null, Fachbereich.Alle))" Werte="_werte!" ImDialog Abbrechen="() => _neu = null" Gespeichert="@(s => Weg.NavigateTo($"/projekt/{s.Id}"))" />
+    </Dialog>
+}
+@code {
+    private List<Projekt>? _projekte; private bool _admin; private Projekt? _neu; private Werte? _werte;
+    protected override async Task OnInitializedAsync()
+    {
+        var n = await Sitzung.NutzerAsync();
+        _werte = await Katalog.WerteAsync(); _admin = await Dienst.IstAdminAsync(n); _projekte = await Dienst.ProjekteAsync(n);
+    }
+}

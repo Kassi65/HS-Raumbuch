@@ -1,0 +1,96 @@
+﻿HS-Raumbuch 1.0.0
+=================
+HubeSoft – MIT-Lizenz – https://hubesoft.de
+
+Raumdaten für Planung und Betrieb: ein zentrales Raumbuch für das ganze
+Team, bedient im Browser.
+
+Installation
+------------
+Voraussetzung: Windows 10/11 oder Windows Server ab 2019 (64 Bit) auf EINEM
+Rechner im Netz (dem „Server“). Er muss eingeschaltet sein, solange
+gearbeitet wird. Die Arbeitsplätze brauchen nur einen aktuellen Browser.
+
+1. HS-Raumbuch_Setup.exe auf dem Server starten (Administratorrechte nötig).
+   Es richtet den Windows-Dienst „HS-Raumbuch“ ein und auf Wunsch die
+   Firewallregel für private und Domänennetze.
+2. Auf dem Server https://localhost:5443 öffnen und das Administratorkonto
+   anlegen. Dieser erste Schritt geht zur Sicherheit nur am Server selbst.
+3. Unter „Benutzer“ die Konten für alle anderen anlegen. Sie öffnen
+   https://<Servername>:5443
+
+Windows SmartScreen: Programm und Installationsprogramm sind nicht digital
+signiert. Windows kann daher „Der Computer wurde durch Windows geschützt“
+melden. Starten über „Weitere Informationen“ > „Trotzdem ausführen“.
+
+Zertifikatswarnung im Browser
+-----------------------------
+Die Verbindung ist verschlüsselt. Das Zertifikat dafür erzeugt das Programm
+selbst, deshalb kennen Browser es nicht und warnen. Es gibt zwei Wege:
+
+- Zertifikat eintragen: https.cer aus dem Datenordner auf jeden Arbeitsplatz
+  kopieren und dort als Administrator ausführen:
+    certutil -addstore Root https.cer
+  Nur mit der Datei vom eigenen Server machen.
+- Eigenes Zertifikat verwenden: in settings.json die PFX-Datei unter
+  „Certificate“ und ihr Passwort unter „CertificatePassword“ eintragen. Das
+  Dienstkonto muss die Datei lesen dürfen.
+
+Bekommt der Server einen neuen Namen oder eine neue Adresse, https.pfx
+löschen und den Dienst neu starten. Dann entsteht ein neues Zertifikat. Vor
+dem Ablauf (nach gut zwei Jahren) wird es ebenfalls erneuert; https.cer dann
+erneut eintragen.
+
+Daten und Einstellungen
+-----------------------
+Datenordner: C:\ProgramData\HubeSoft\HS-Raumbuch
+Öffnen dürfen ihn nur Administratoren und der Dienst.
+
+  raumbuch.db      Datenbank. Muss auf einer lokalen Platte liegen, nicht auf
+                   einer Netzwerkfreigabe.
+  backup\          Tägliche Sicherungen
+  settings.json    Port, Zertifikat, Uhrzeit und Anzahl der Sicherungen
+                   (BackupHour, BackupKeep), anderer Sicherungsordner
+                   (BackupFolder; das Konto „NT SERVICE\HS-Raumbuch“ braucht
+                   dort Schreibrechte)
+
+Änderungen an settings.json gelten nach einem Neustart des Dienstes. Mit dem
+Port ändern sich auch die Adresse und die Verknüpfungen.
+Die Sicherungen liegen auf derselben Platte. Kopiere sie regelmäßig auf ein
+anderes Gerät.
+
+Befehlszeile
+------------
+In einer Eingabeaufforderung als Administrator, im Programmordner:
+
+  HS-Raumbuch.exe /backup            Jetzt sichern
+  HS-Raumbuch.exe /restore:DATEI     Sicherung zurückspielen. Vorher den
+                                     Dienst anhalten (net stop HS-Raumbuch),
+                                     danach starten (net start HS-Raumbuch).
+  HS-Raumbuch.exe /reset-admin       Neues Passwort für den Administrator
+  HS-Raumbuch.exe /help              Alle Parameter
+
+Ohne Installation ausprobieren
+------------------------------
+ZIP-Datei entpacken und in einer Eingabeaufforderung starten:
+  HS-Raumbuch.exe /data:C:\Ordner /demo
+Dabei entsteht ein Beispielprojekt. Adresse, Benutzername und Passwort
+stehen im Fenster. Strg+C beendet das Programm.
+
+Hinweise
+--------
+- Sprache und Darstellung (hell, dunkel, wie System) stellst du oben rechts
+  ein.
+- Die Gliederung der Ausgabe ist an VDI 6070 orientiert. Eine Übereinstimmung
+  mit der Richtlinie ist nicht geprüft und wird nicht zugesagt.
+- Die IFC-Datei enthält Räume mit Merkmalen und Mengen, keine 3D-Geometrie.
+- Beim Deinstallieren bleibt der Datenordner erhalten.
+
+Lizenz
+------
+HS-Raumbuch: MIT-Lizenz, Copyright (c) 2026 HubeSoft (siehe LICENSE.txt).
+Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
+
+Versionen
+---------
+1.0.0  Erste Version in Deutsch, Englisch, Spanisch und Französisch.

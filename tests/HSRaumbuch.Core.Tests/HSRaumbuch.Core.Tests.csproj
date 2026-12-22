@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="..\..\src\HSRaumbuch.Core\HSRaumbuch.Core.csproj" /></ItemGroup>
+</Project>

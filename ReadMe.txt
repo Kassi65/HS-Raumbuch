@@ -1,0 +1,93 @@
+﻿HS-Raumbuch 1.0.0
+=================
+HubeSoft - MIT License - https://hubesoft.de
+
+Room data for planning and operation: one central room book for the whole
+team, used in the browser.
+
+Installation
+------------
+Requirement: Windows 10/11 or Windows Server 2019 or later (64-bit) on ONE
+computer in the network (the "server"). It must be switched on while people
+are working. The workplaces only need a current browser.
+
+1. Run HS-Raumbuch_Setup.exe on the server (administrator rights required).
+   It sets up the Windows service "HS-Raumbuch" and, if you like, the
+   firewall rule for private and domain networks.
+2. On the server, open https://localhost:5443 and create the administrator
+   account. For security this first step only works on the server itself.
+3. Under "Users", create the accounts for your colleagues. They open
+   https://<server name>:5443
+
+Windows SmartScreen: Program and setup are not digitally signed. Windows may
+therefore report "Windows protected your PC". Choose "More info" > "Run
+anyway".
+
+Certificate warning in the browser
+----------------------------------
+The connection is encrypted. The program creates the certificate for this
+itself, so browsers do not know it and show a warning. You have two options:
+
+- Register the certificate: copy https.cer from the data folder to each
+  workplace and run there as administrator:
+    certutil -addstore Root https.cer
+  Only do this with the file from your own server.
+- Use your own certificate: enter the PFX file under "Certificate" and its
+  password under "CertificatePassword" in settings.json. The service account
+  needs read access to the file.
+
+If the server gets a new name or address, delete https.pfx and restart the
+service. A new certificate is then created. It is also renewed automatically
+before it expires (after about two years); register https.cer again then.
+
+Data and settings
+-----------------
+Data folder: C:\ProgramData\HubeSoft\HS-Raumbuch
+Only administrators and the service may open it.
+
+  raumbuch.db      Database. Must be on a local disk, not on a network share.
+  backup\          Daily backups
+  settings.json    Port, certificate, time and number of backups
+                   (BackupHour, BackupKeep), other backup folder
+                   (BackupFolder; the account "NT SERVICE\HS-Raumbuch"
+                   needs write access there)
+
+Changes to settings.json take effect after restarting the service. If you
+change the port, the address and the shortcuts change as well.
+The backups are on the same disk. Copy them regularly to another device.
+
+Command line
+------------
+In a command prompt run as administrator, in the program folder:
+
+  HS-Raumbuch.exe /backup            Create a backup now
+  HS-Raumbuch.exe /restore:FILE      Restore a backup. Stop the service first
+                                     (net stop HS-Raumbuch), then start it
+                                     again (net start HS-Raumbuch).
+  HS-Raumbuch.exe /reset-admin       New password for the administrator
+  HS-Raumbuch.exe /help              All parameters
+
+Trying it out without installation
+----------------------------------
+Extract the ZIP file and run in a command prompt:
+  HS-Raumbuch.exe /data:C:\Folder /demo
+This creates a sample project. The window shows the address, user name and
+password. Ctrl+C quits the program.
+
+Notes
+-----
+- Language and appearance (light, dark, like system) are chosen at the top
+  right.
+- The structure of the output is oriented towards VDI 6070. Conformity with
+  the guideline has not been checked and is not claimed.
+- The IFC file contains rooms with properties and quantities, no 3D geometry.
+- Uninstalling keeps the data folder.
+
+License
+-------
+HS-Raumbuch: MIT License, Copyright (c) 2026 HubeSoft (see LICENSE.txt).
+Included components: see THIRD-PARTY-NOTICES.txt.
+
+Versions
+--------
+1.0.0  First version in German, English, Spanish and French.

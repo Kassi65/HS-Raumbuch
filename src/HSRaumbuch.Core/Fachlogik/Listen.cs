@@ -1,0 +1,143 @@
+using HubeSoft.Raumbuch.Modell;
+
+namespace HubeSoft.Raumbuch.Fachlogik;
+
+/// <summary>Alles, was Listen und Ausgaben eines Projekts brauchen.</summary>
+public sealed record Projektdaten(Projekt Projekt, IReadOnlyList<Raum> Raeume, IReadOnlyList<Tuer> Tueren, Werte Werte)
+{
+    public Abzugsregel Abzug => Abzugsregel.Von(Projekt);
+}
+
+public sealed record Zeile(Datensatz Satz, Raum? Raum, Wand? Wand);
+
+public sealed class Spalte(string schluessel, Func<string> titel, Func<Zeile, Projektdaten, object?> lesen, Feld? feld = null, string? einheit = null, int nachkomma = 2, bool zahl = false, bool berechnet = false)
+{
+    public string Schluessel { get; } = schluessel;
+    public string Titel => titel();
+    public string TitelMitEinheit => Einheit is null ? Titel : $"{Titel} [{Einheit}]";
+    public Feld? Feld { get; } = feld;
+    public string? Einheit { get; } = feld?.Angaben.Einheit ?? einheit;
+    public int Nachkomma { get; } = feld?.Angaben.Nachkomma ?? nachkomma;
+    public bool IstZahl { get; } = feld?.IstZahl ?? zahl;
+    public bool Berechnet { get; } = berechnet;
+    public object? Lesen(Zeile z, Projektdaten d) => lesen(z, d);
+    public string Text(Zeile z, Projektdaten d) => d.Werte.Text(Lesen(z, d), Feld?.Angaben.Katalog, Nachkomma);
+}
+
+/// <summary>Filter und Sortierung einer Liste; dieselbe Auswahl gilt für Anzeige und Ausgabe.</summary>
+public sealed class Listenauswahl
+{
+    public string? Suche { get; set; }
+    public Dictionary<string, string> Filter { get; set; } = [];
+    public List<string> Spalten { get; set; } = [];
+    public string? Sortierung { get; set; }
+    public bool Absteigend { get; set; }
+}
+
+/// <summary>Eine Fachliste über alle Räume. Die Spalten folgen aus den Feldangaben des Datentyps.</summary>
+public sealed class Liste
+{
+    private readonly Func<Projektdaten, IEnumerable<Zeile>> _zeilen;
+    private readonly string[] _standard;
+    public Type Typ { get; }
+    public string Name => Typ.Name;
+    public string Titel => Texte.Mehrzahl(Typ);
+    public IReadOnlyList<Spalte> Spalten { get; }
+    public IEnumerable<Spalte> Standard => _standard.Select(s => Spalten.First(x => x.Schluessel == s));
+    public bool HatWand { get; }
+
+    private Liste(Type typ, Func<Projektdaten, IEnumerable<Zeile>> zeilen, string[] standard, params Spalte[] berechnet)
+    {
+        Typ = typ; _zeilen = zeilen;
+        HatWand = typeof(IWandteil).IsAssignableFrom(typ);
+        List<Spalte> s = [new("Gebaeude", () => Texte.T("Typ_Gebaeude"), (z, _) => (z.Raum?.Gebaeude ?? (z.Satz as Tuer)?.Gebaeude)?.Kurz)];
+        string[] ort = ["Gebaeude"];
+        if (typ == typeof(Tuer)) { s.Add(new("Raeume", () => Texte.T("Typen_Raum"), (z, _) => string.Join(" ↔ ", ((Tuer)z.Satz).Seiten.Select(x => x.Wand?.Raum?.Nummer)))); ort = ["Gebaeude", "Raeume"]; }
+        else
+        {
+            s.Add(new("Geschoss", () => Texte.T("Typ_Geschoss"), (z, _) => z.Raum?.Geschoss?.Kurz));
+            s.Add(new("Bereich", () => Texte.T("Typ_Bereich"), (z, _) => z.Raum?.Bereich?.Name));
+            if (typ == typeof(Raum)) { s.Add(new("Raumtyp", () => Texte.T("Typ_Raumtyp"), (z, _) => z.Raum?.Raumtyp?.Name)); ort = ["Gebaeude", "Geschoss"]; }
+            else
+            {
+                s.Add(new("RaumNummer", () => Texte.T("F_Raum_Nummer"), (z, _) => z.Raum?.Nummer));
+                s.Add(new("RaumBezeichnung", () => Texte.T("Typ_Raum"), (z, _) => z.Raum?.Bezeichnung));
+                ort = ["Gebaeude", "RaumNummer", "RaumBezeichnung"];
+            }
+            if (HatWand) { s.Add(new("Wand", () => Texte.T("Typ_Wand"), (z, _) => z.Wand?.Nummer)); ort = [.. ort, "Wand"]; }
+            if (typ == typeof(Tuerseite)) s.Add(new("Tuer", () => Texte.T("Typ_Tuer"), (z, _) => ((Tuerseite)z.Satz).Tuer?.Nummer));
+            if (typ == typeof(Wartung)) s.Add(new("Ausstattung", () => Texte.T("Typ_Ausstattung"), (z, _) => ((Wartung)z.Satz).Ausstattung?.Bezeichnung));
+        }
+        foreach (var f in Feld.Von(typ)) s.Add(new(f.Name, () => Texte.Feld(typ, f.Name), (z, _) => f.Lesen(z.Satz), f));
+        s.AddRange(berechnet);
+        Spalten = s; _standard = [.. ort, .. standard];
+    }
+
+    public IEnumerable<Zeile> Zeilen(Projektdaten d) => _zeilen(d);
+
+    public IReadOnlyList<Spalte> GewaehlteSpalten(Listenauswahl a)
+    {
+        var g = a.Spalten.Select(n => Spalten.FirstOrDefault(s => s.Schluessel == n)).OfType<Spalte>().Distinct().ToList();
+        return g.Count > 0 ? g : [.. Standard];
+    }
+
+    public List<Zeile> Zeilen(Projektdaten d, Listenauswahl a)
+    {
+        var q = Zeilen(d);
+        foreach (var (name, text) in a.Filter)
+            if (!string.IsNullOrWhiteSpace(text) && Spalten.FirstOrDefault(s => s.Schluessel == name) is { } sp)
+                q = q.Where(z => sp.Text(z, d).Contains(text.Trim(), StringComparison.CurrentCultureIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(a.Suche))
+        {
+            var sichtbar = GewaehlteSpalten(a);
+            q = q.Where(z => sichtbar.Any(s => s.Text(z, d).Contains(a.Suche.Trim(), StringComparison.CurrentCultureIgnoreCase)));
+        }
+        if (Spalten.FirstOrDefault(s => s.Schluessel == a.Sortierung) is { } sort)
+        {
+            IComparer<object?> v = Comparer<object?>.Create((x, y) => (x, y) switch
+            {
+                (null, null) => 0, (null, _) => -1, (_, null) => 1,
+                (string or bool or Enum, _) or (_, string or bool or Enum) => Nummern.Natuerlich.Compare(d.Werte.Text(x, sort.Feld?.Angaben.Katalog), d.Werte.Text(y, sort.Feld?.Angaben.Katalog)),
+                _ => ((IComparable)x).CompareTo(y)
+            });
+            q = a.Absteigend ? q.OrderByDescending(z => sort.Lesen(z, d), v) : q.OrderBy(z => sort.Lesen(z, d), v);
+        }
+        return [.. q];
+    }
+
+    private static Spalte B(string name, Func<Zeile, Projektdaten, object?> lesen, string? einheit, int nachkomma = 2) =>
+        new("B_" + name, () => Texte.T("B_" + name), lesen, null, einheit, nachkomma, zahl: einheit is not null, berechnet: true);
+    private static Liste R<T>(Func<Raum, IEnumerable<T>> teile, string[] standard, params Spalte[] b) where T : Datensatz =>
+        new(typeof(T), d => d.Raeume.SelectMany(r => teile(r).Select(x => new Zeile(x, r, null))), standard, b);
+    private static Liste W<T>(Func<Wand, IEnumerable<T>> teile, string[] standard, params Spalte[] b) where T : Datensatz =>
+        new(typeof(T), d => d.Raeume.SelectMany(r => r.Waende.SelectMany(w => teile(w).Select(x => new Zeile(x, r, w)))), standard, b);
+
+    /// <summary>Reihenfolge zugleich Importreihenfolge: Übergeordnetes zuerst.</summary>
+    public static readonly IReadOnlyList<Liste> Alle =
+    [
+        new(typeof(Raum), d => d.Raeume.Select(r => new Zeile(r, r, null)), ["Nummer", "Bezeichnung", "Nutzungsart", "Flaechenart", "Flaeche", "HoeheMm"],
+            B("Volumen", (z, _) => Berechnung.Volumen(z.Raum!), "m³"), B("Luftwechsel", (z, _) => Berechnung.Luftwechsel(z.Raum!), "1/h"), B("Zuluft", (z, _) => Berechnung.Zuluft(z.Raum!), "m³/h", 1),
+            B("Luftbilanz", (z, _) => Berechnung.Luftbilanz(z.Raum!), "m³/h", 1), B("Heizleistung", (z, _) => Berechnung.Heizleistung(z.Raum!), "W"),
+            B("UmfangBrutto", (z, _) => Berechnung.UmfangBrutto(z.Raum!), "m"), B("UmfangNetto", (z, d) => Berechnung.UmfangNetto(z.Raum!, d.Abzug), "m"),
+            B("WandNetto", (z, d) => z.Raum!.Waende.Sum(w => Berechnung.WandflaecheNetto(w, d.Abzug)), "m²"),
+            B("Abweichungen", (z, _) => string.Join(", ", SollIst.Vergleichen(z.Raum!, z.Raum!.Raumtyp).Select(a => Texte.Feld(typeof(Raumtyp), a.Feld))), null)),
+        R(r => r.Waende, ["Nummer", "LaengeMm", "HoeheMm", "Aufbau", "Farbe", "B_WandBrutto", "B_WandNetto"],
+            B("WandBrutto", (z, _) => Berechnung.WandflaecheBrutto((Wand)z.Satz), "m²"), B("WandNetto", (z, d) => Berechnung.WandflaecheNetto((Wand)z.Satz, d.Abzug), "m²")),
+        W(w => w.Fenster, ["Nummer", "BreiteMm", "HoeheMm", "Fensterart", "UWert", "Einbruchschutz"], B("Fensterflaeche", (z, _) => Berechnung.Fensterflaeche((Fenster)z.Satz), "m²")),
+        new(typeof(Tuer), d => d.Tueren.Select(t => new Zeile(t, null, null)), ["Nummer", "BreiteMm", "HoeheMm", "Tuertyp", "Schlagrichtung", "Brandschutz", "Schalldaemmung"]),
+        W(w => w.Tuerseiten, ["Tuer", "Zugangskontrolle", "Bandseite", "Tueroeffner", "Scharfschaltung"]),
+        W(w => w.Heizkoerper, ["Hersteller", "Modell", "LaengeMm", "HoeheMm", "Leistung", "VoreinstellungThermostat"]),
+        W(w => w.Sanitaerobjekte, ["Art", "Anzahl", "Hersteller", "Material"]),
+        W(w => w.Medienanschluesse, ["Art", "Anzahl", "Nennweite", "Bemerkung"]),
+        R(r => r.Leuchten, ["Art", "Anzahl", "Beleuchtungsstaerke", "Montage", "Leuchtmittel", "B_Beleuchtungsleistung"], B("Beleuchtungsleistung", (z, _) => Berechnung.Beleuchtungsleistung((Leuchte)z.Satz), "W")),
+        R(r => r.Elektroanschluesse, ["Art", "Anzahl", "Montage", "Schutzart", "Spannung", "Stromversorgung"]),
+        R(r => r.Datenanschluesse, ["Art", "Anzahl", "Montage", "Netz"]),
+        R(r => r.Brandmelder, ["Art", "Anzahl", "Bemerkung"]),
+        R(r => r.Entwaesserungen, ["Art", "Anzahl", "Nennweite", "Material"]),
+        R(r => r.Entnahmestellen, ["Art", "Anzahl", "Warmwasser", "SpuelintervallTage", "LetzteSpuelung", "B_NaechsteSpuelung"], B("NaechsteSpuelung", (z, _) => Berechnung.NaechsteSpuelung((Entnahmestelle)z.Satz), null)),
+        R(r => r.Ausstattungen, ["Bezeichnung", "Anzahl", "Hersteller", "Typ", "Inventarnummer", "B_NaechsteWartung"], B("NaechsteWartung", (z, _) => Berechnung.NaechsteWartung((Ausstattung)z.Satz), null)),
+        R(r => r.Ausstattungen.SelectMany(a => a.Wartungen), ["Ausstattung", "Datum", "Beschreibung", "Firma", "Kosten"])
+    ];
+
+    public static Liste Von(string name) => Alle.FirstOrDefault(l => l.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? Alle[0];
+}

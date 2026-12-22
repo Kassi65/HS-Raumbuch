@@ -1,0 +1,31 @@
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+<Karte Titel="@T("U_Verlauf")">
+    @if (_liste is null) { <p>@T("U_Laedt")</p> }
+    else if (_liste.Count == 0) { <p class="leer">@T("A_KeineEintraege")</p> }
+    else
+    {
+        <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_Verlauf")"><table class="hs-tabelle">
+            <thead><tr><th>@T("U_Zeit")</th><th>@T("U_Wer")</th><th>@T("A_Element")</th><th>@T("U_Aktion")</th><th>@T("A_Merkmal")</th><th>@T("U_Vorher")</th><th>@T("U_Nachher")</th></tr></thead>
+            <tbody>@foreach (var e in _liste)
+            {
+                var typ = typeof(Raum).Assembly.GetType("HubeSoft.Raumbuch.Modell." + e.Art); var f = typ is null || e.Feld is null ? null : Feld.Von(typ).FirstOrDefault(x => x.Name == e.Feld);
+                <tr @key="e.Id"><td>@e.ZeitUtc.ToLocalTime().ToString("g")</td><td>@e.Benutzer</td><td>@T("Typ_" + e.Art) @e.Titel</td><td>@Texte.Wert(e.Aktion)</td><td>@(e.Feld is null ? "" : Texte.Feld(typ ?? typeof(Raum), e.Feld))</td><td class="umbruch">@Wert(f, e.Alt)</td><td class="umbruch">@Wert(f, e.Neu)</td></tr>
+            }</tbody>
+        </table></div>
+    }
+</Karte>
+@code {
+    [Parameter] public int ProjektId { get; set; }
+    [Parameter] public int? RaumId { get; set; }
+    [Parameter] public int Stand { get; set; }
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    private List<Protokolleintrag>? _liste; private int _geladen = -1;
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_geladen == Stand) return;
+        _geladen = Stand;
+        try { _liste = await Dienst.ProtokollAsync(await Sitzung.NutzerAsync(), ProjektId, RaumId); } catch (KeinZugriffException) { _liste = []; }
+    }
+    private string Wert(Feld? f, string? t) => t is null ? "" : f?.Angaben.Katalog is { } k ? Werte.KatalogText(k, t) : f?.Typ == typeof(bool) ? T(t is "True" or "true" or "1" or "ja" ? "A_Ja" : "A_Nein") : f?.Typ.IsEnum == true ? T($"E_{f.Typ.Name}_{t}") : t;
+}

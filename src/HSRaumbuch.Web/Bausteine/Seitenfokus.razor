@@ -1,0 +1,21 @@
+@inject NavigationManager Weg
+@inject IJSRuntime Js
+@code {
+    // Wie FocusOnNavigate, aber nur bei einem Seitenwechsel: Ein Reiterwechsel ändert nur die Abfrage
+    // hinter dem Fragezeichen und darf den Fokus nicht vom Reiter wegnehmen.
+    [Parameter] public RouteData? Seite { get; set; }
+    private string? _pfad;
+    private bool _neu;
+
+    protected override void OnParametersSet()
+    {
+        var pfad = new Uri(Weg.Uri).AbsolutePath;
+        if (pfad != _pfad) (_pfad, _neu) = (pfad, true);
+    }
+    protected override async Task OnAfterRenderAsync(bool erstesMal)
+    {
+        if (!_neu) return;
+        _neu = false;
+        await Js.InvokeVoidAsync("raumbuch.fokusSeite");
+    }
+}
