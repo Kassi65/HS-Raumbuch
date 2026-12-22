@@ -4,6 +4,8 @@
 
 HS-Raumbuch es un libro de salas gratuito y de código abierto para proyectos de construcción. Todos los datos de las salas están en un solo lugar y todo el equipo trabaja en ellos a la vez en el navegador: desde el primer programa de necesidades hasta la recepción en obra.
 
+La idea no es nueva: el primer libro de salas de HubeSoft.de se creó en 2003 como programa de Windows en Visual Basic 6. HS-Raumbuch continúa aquella experiencia, pero se desarrolló por completo de nuevo en 2026: como aplicación web para todo el equipo.
+
 <p>
   <img src="docs/screenshot-es-hell.png" alt="Sala con pestañas por especialidad en apariencia clara" width="49%">
   <img src="docs/screenshot-es-dunkel.png" alt="Lista de salas en apariencia oscura" width="49%">
@@ -21,8 +23,9 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 
 ## Puntos fuertes
 
+- **Funciona en el navegador.** No se instala nada en los puestos de trabajo. La oficina y la obra usan la misma aplicación web, en PC, tableta o teléfono.
+- **Hecho para muchos usuarios a la vez.** Todo el equipo trabaja en el mismo proyecto con cuentas y permisos propios. Los cambios de otros aparecen al instante. Si dos personas cambian lo mismo, usted elige qué vale; nada se sobrescribe sin avisar.
 - **Una sola fuente para todos.** Cada dato se introduce una vez. Las mediciones, los costes y los informes se obtienen de él y siempre coinciden.
-- **Trabajo en equipo de verdad.** Los cambios de otros aparecen al instante. Si dos personas cambian lo mismo, usted elige qué vale; nada se sobrescribe sin avisar.
 - **Sus datos se quedan en su casa.** El programa funciona en un ordenador Windows propio de la red, sin nube, sin suscripción y sin límite de usuarios.
 - **Instalación rápida.** Basta un instalador. No hacen falta servidor de bases de datos, IIS ni .NET; los puestos solo necesitan un navegador.
 - **Todo queda registrado.** El historial muestra quién cambió qué y cuándo, con el valor anterior y el nuevo.
@@ -69,6 +72,28 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - Catálogos adaptables en cuatro idiomas
 - Conexión cifrada con certificado generado o propio
 - Copia de seguridad diaria y antes de cada actualización
+
+## Comparación con la directriz VDI 6070
+
+Existe una directriz alemana propia para los libros de salas: [VDI 6070 parte 1 «Raumbuch – Allgemeine Anforderungen und Grundlagen» (requisitos generales y fundamentos)](https://www.vdi.de/en/home/vdi-standards/details/vdi-6070-blatt-1-raumbuch-allgemeine-anforderungen-und-grundlagen), edición de junio de 2024. Describe los fundamentos, una estructura y los contenidos para las fases de concepción, planificación, construcción y operación y uso. Las partes 2 a 5, sobre cada fase, aún estaban en preparación cuando se publicó.
+
+| Tema de la directriz | HS-Raumbuch | Estado |
+|---|---|---|
+| Forma: hoja impresa, tabla, base de datos con interfaces abiertas o parte de un modelo BIM | Base de datos con interfaz web; intercambio por IFC, Excel, CSV y JSON; fichas de sala en PDF y Word. No integrado en un modelo BIM | sí |
+| Datos de las salas de todos los oficios | Arquitectura, climatización, electricidad/TI, protección, higiene y equipamiento de cada sala | sí |
+| Concepción | Requisitos, tipos de sala, comparación entre previsto y real, marco de costes | sí |
+| Planificación | Elementos e instalaciones de cada sala, mediciones, costes, comparación de estados del proyecto | sí |
+| Construcción | Estado, plazos, listas de control, defectos y recepción por sala y oficio | sí |
+| Operación y uso | Fechas de mantenimiento y purga, sin gestión completa del inmueble | en parte |
+| Datos legibles por máquina, relación con IFC (DIN EN ISO 16739-1) | IFC 4 con salas, puertas, ventanas, características y mediciones, sin geometría | en parte |
+| Plantillas para hojas impresas | Fichas de sala propias, no las plantillas de la directriz | en parte |
+| Estructura y atributos estructurales | Estructura fija del proyecto a la sala; lista de características orientada a ella, no comparada en detalle | en parte |
+| Identificadores de referencia | Números de salas y puertas, pero sin sistema de identificación propio | no |
+| Clasificación (DIN EN ISO 12006) | No incluida | no |
+
+La base es la [parte de la directriz accesible al público](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf), con índice, introducción y ámbito de aplicación. No se ha evaluado el texto completo. La comparación es una valoración propia, no una comprobación ni una garantía de conformidad.
+
+Otras reglas en las que se orienta HS-Raumbuch: DIN 276 (estructura de costes), DIN 277 (tipos de superficie) y VDI 3805 parte 6 (lectura de datos de radiadores).
 
 ## Límites
 

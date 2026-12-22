@@ -4,6 +4,8 @@
 
 HS-Raumbuch is a free, open-source room book (room data sheets) for construction projects. All room information is kept in one place, and the whole team works on it at the same time in the browser: from the first room programme to acceptance on site.
 
+The idea is not new: the first room book by HubeSoft.de was created in 2003 as a Windows program in Visual Basic 6. HS-Raumbuch builds on that experience, but was developed completely from scratch in 2026: as a web application for the whole team.
+
 <p>
   <img src="docs/screenshot-en-hell.png" alt="Room with specialist tabs in light appearance" width="49%">
   <img src="docs/screenshot-en-dunkel.png" alt="Room list in dark appearance" width="49%">
@@ -21,8 +23,9 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 
 ## Strengths
 
+- **Runs in the browser.** Nothing is installed at the workplaces. Office and building site use the same web application, on a PC, tablet or smartphone.
+- **Made for many users at once.** The whole team works on the same project with their own accounts and rights. Changes by others appear immediately. If two people change the same thing, you choose which version counts; nothing is overwritten silently.
 - **One source for everyone.** Each piece of information is entered once. Quantities, costs and reports are derived from it and always match.
-- **Real teamwork.** Changes by others appear immediately. If two people change the same thing, you choose which version counts; nothing is overwritten silently.
 - **Your data stays with you.** The program runs on your own Windows computer in the network: no cloud, no subscription, no limit on the number of users.
 - **Set up quickly.** One installer is all you need. No database server, IIS or .NET required; workplaces only need a browser.
 - **Traceable.** The history shows who changed what and when, with old and new values.
@@ -69,6 +72,28 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - Customisable catalogues in four languages
 - Encrypted connection with a generated certificate or your own
 - Daily backup and a backup before every update
+
+## Comparison with the VDI 6070 guideline
+
+There is a dedicated German guideline for room books: [VDI 6070 Part 1 “Room book – General requirements and fundamentals”](https://www.vdi.de/en/home/vdi-standards/details/vdi-6070-blatt-1-raumbuch-allgemeine-anforderungen-und-grundlagen), issued in June 2024. It describes the fundamentals, an organisational structure and contents for the phases of conception, planning, construction, and operation and use. Parts 2 to 5 on the individual phases were still in preparation when it was published.
+
+| Topic of the guideline | HS-Raumbuch | Status |
+|---|---|---|
+| Form: printed sheet, table, database with open interfaces or part of a BIM model | Database with a web interface; exchange via IFC, Excel, CSV and JSON; room data sheets as PDF and Word. Not integrated into a BIM model | yes |
+| Room data across all trades | Architecture, HVAC, electrical/IT, protection, hygiene and equipment for each room | yes |
+| Conception | Requirements, room types, target/actual comparison, cost framework | yes |
+| Planning | Components and services for each room, quantities, costs, comparison of planning states | yes |
+| Construction | Status, schedule, checklists, defects, acceptance per room and trade | yes |
+| Operation and use | Maintenance and flushing dates, no complete facility management | partly |
+| Machine-readable data, reference to IFC (DIN EN ISO 16739-1) | IFC 4 with rooms, doors, windows, properties and quantities, without geometry | partly |
+| Templates for printed room book sheets | Own room data sheets, not the templates of the guideline | partly |
+| Organisational structure and structure attributes | Fixed structure from project to room; property list oriented towards it, not checked in detail | partly |
+| Reference indicators | Numbers for rooms and doors, but no separate designation system | no |
+| Classification (DIN EN ISO 12006) | Not included | no |
+
+The basis is the [publicly available part of the guideline](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf) with table of contents, introduction and scope. The full text was not evaluated. The comparison is our own assessment, not a check and not a claim of conformity.
+
+Other rules HS-Raumbuch is oriented towards: DIN 276 (cost structure), DIN 277 (types of area) and VDI 3805 part 6 (reading radiator data).
 
 ## Limits
 

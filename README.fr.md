@@ -4,6 +4,8 @@
 
 HS-Raumbuch est un livre des locaux gratuit et open source pour les projets de construction. Toutes les informations sur les locaux se trouvent en un seul endroit, et toute l’équipe y travaille en même temps dans le navigateur : du premier programme à la réception sur le chantier.
 
+L’idée n’est pas nouvelle : le premier livre des locaux de HubeSoft.de est né en 2003 sous la forme d’un programme Windows en Visual Basic 6. HS-Raumbuch prolonge cette expérience, mais a été entièrement redéveloppé en 2026 : comme application web pour toute l’équipe.
+
 <p>
   <img src="docs/screenshot-fr-hell.png" alt="Local avec onglets par discipline, apparence claire" width="49%">
   <img src="docs/screenshot-fr-dunkel.png" alt="Liste des locaux, apparence sombre" width="49%">
@@ -21,8 +23,9 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 
 ## Points forts
 
+- **Fonctionne dans le navigateur.** Rien à installer sur les postes. Le bureau et le chantier utilisent la même application web, sur PC, tablette ou téléphone.
+- **Conçu pour plusieurs utilisateurs à la fois.** Toute l’équipe travaille sur le même projet avec ses propres comptes et droits. Les modifications des autres apparaissent aussitôt. Si deux personnes modifient la même chose, vous choisissez ce qui compte ; rien n’est écrasé en silence.
 - **Une seule source pour tous.** Chaque donnée n’est saisie qu’une fois. Métrés, coûts et rapports en découlent et concordent toujours.
-- **Un vrai travail d’équipe.** Les modifications des autres apparaissent aussitôt. Si deux personnes modifient la même chose, vous choisissez ce qui compte ; rien n’est écrasé en silence.
 - **Vos données restent chez vous.** Le programme fonctionne sur votre propre ordinateur Windows du réseau, sans cloud, sans abonnement et sans limite du nombre d’utilisateurs.
 - **Vite installé.** Un seul programme d’installation suffit. Ni serveur de base de données, ni IIS, ni .NET ; les postes n’ont besoin que d’un navigateur.
 - **Traçable.** L’historique montre qui a modifié quoi et quand, avec l’ancienne et la nouvelle valeur.
@@ -69,6 +72,28 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - Catalogues adaptables en quatre langues
 - Connexion chiffrée avec un certificat généré ou le vôtre
 - Sauvegarde quotidienne et avant chaque mise à jour
+
+## Comparaison avec la directive VDI 6070
+
+Il existe une directive allemande consacrée aux livres des locaux : [VDI 6070 partie 1 « Raumbuch – Allgemeine Anforderungen und Grundlagen » (exigences générales et principes)](https://www.vdi.de/en/home/vdi-standards/details/vdi-6070-blatt-1-raumbuch-allgemeine-anforderungen-und-grundlagen), édition de juin 2024. Elle décrit les principes, une structure et les contenus pour les phases de conception, de planification, de construction, puis d’exploitation et d’utilisation. Les parties 2 à 5, consacrées à chaque phase, étaient encore en préparation lors de sa parution.
+
+| Thème de la directive | HS-Raumbuch | État |
+|---|---|---|
+| Forme : feuille imprimée, tableau, base de données à interfaces ouvertes ou partie d’une maquette BIM | Base de données avec interface web ; échange par IFC, Excel, CSV et JSON ; fiches de local en PDF et Word. Non intégré à une maquette BIM | oui |
+| Données des locaux pour tous les corps d’état | Architecture, CVC, électricité/IT, protection, hygiène et équipements de chaque local | oui |
+| Conception | Besoins, types de locaux, comparaison prévu/réel, cadre des coûts | oui |
+| Planification | Éléments et équipements techniques de chaque local, métrés, coûts, comparaison d’états du projet | oui |
+| Construction | Avancement, planning, listes de contrôle, réserves et réception par local et corps d’état | oui |
+| Exploitation et utilisation | Dates de maintenance et de rinçage, sans gestion complète du patrimoine | en partie |
+| Données lisibles par machine, lien avec IFC (DIN EN ISO 16739-1) | IFC 4 avec locaux, portes, fenêtres, caractéristiques et métrés, sans géométrie | en partie |
+| Modèles de feuilles imprimées | Fiches de local propres, pas les modèles de la directive | en partie |
+| Structure et attributs de structure | Structure fixe du projet au local ; liste de caractéristiques qui s’en inspire, non comparée en détail | en partie |
+| Identifiants de référence | Numéros des locaux et des portes, mais pas de système d’identification propre | non |
+| Classification (DIN EN ISO 12006) | Non incluse | non |
+
+La base est la [partie de la directive accessible au public](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf), avec table des matières, introduction et domaine d’application. Le texte complet n’a pas été évalué. Cette comparaison est notre propre appréciation, ni un contrôle ni une garantie de conformité.
+
+Autres règles dont s’inspire HS-Raumbuch : DIN 276 (structure des coûts), DIN 277 (types de surface) et VDI 3805 partie 6 (lecture de données de radiateurs).
 
 ## Limites
 

@@ -4,6 +4,8 @@
 
 HS-Raumbuch ist ein kostenloses, quelloffenes Raumbuch für Bauvorhaben. Alle Angaben zu den Räumen stehen an einer Stelle, und das ganze Team arbeitet gleichzeitig im Browser daran: vom ersten Raumprogramm bis zur Abnahme auf der Baustelle.
 
+Die Idee ist nicht neu: Das erste Raumbuch von HubeSoft.de entstand 2003 als Windows-Programm in Visual Basic 6. HS-Raumbuch führt die Erfahrung daraus weiter, wurde 2026 aber vollständig neu entwickelt: als Webanwendung für das ganze Team.
+
 <p>
   <img src="docs/screenshot-de-hell.png" alt="Raum mit Fachreitern in heller Darstellung" width="49%">
   <img src="docs/screenshot-de-dunkel.png" alt="Raumliste in dunkler Darstellung" width="49%">
@@ -21,8 +23,9 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 
 ## Stärken
 
+- **Läuft im Browser.** An den Arbeitsplätzen wird nichts installiert. Büro und Baustelle nutzen dieselbe Webanwendung, am PC, Tablet oder Smartphone.
+- **Für viele gleichzeitig gemacht.** Das ganze Team arbeitet mit eigenen Konten und Rechten am selben Projekt. Änderungen anderer erscheinen sofort. Bei gleichzeitigen Änderungen wählst du, was gilt; nichts wird still überschrieben.
 - **Eine Quelle für alle.** Jede Angabe steht nur einmal. Mengen, Kosten und Berichte entstehen daraus und passen immer zusammen.
-- **Echtes gemeinsames Arbeiten.** Änderungen anderer erscheinen sofort. Bei gleichzeitigen Änderungen wählst du, was gilt; nichts wird still überschrieben.
 - **Deine Daten bleiben bei dir.** Das Programm läuft auf einem eigenen Windows-Rechner im Netz, ohne Cloud, ohne Abo und ohne Begrenzung der Nutzerzahl.
 - **Schnell eingerichtet.** Ein Installationsprogramm genügt. Datenbankserver, IIS oder .NET sind nicht nötig, die Arbeitsplätze brauchen nur einen Browser.
 - **Nachvollziehbar.** Der Verlauf zeigt, wer wann was geändert hat, mit altem und neuem Wert.
@@ -69,6 +72,28 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - Anpassbare Kataloge in vier Sprachen
 - Verschlüsselte Verbindung mit selbst erzeugtem oder eigenem Zertifikat
 - Tägliche Sicherung und Sicherung vor jedem Update
+
+## Vergleich mit der Richtlinie VDI 6070
+
+Für Raumbücher gibt es eine eigene Richtlinie: [VDI 6070 Blatt 1 „Raumbuch – Allgemeine Anforderungen und Grundlagen“](https://www.vdi.de/en/home/vdi-standards/details/vdi-6070-blatt-1-raumbuch-allgemeine-anforderungen-und-grundlagen), Ausgabe Juni 2024. Sie beschreibt Grundlagen, eine Gliederungsstruktur und Inhalte für die Phasen Konzeption, Planung, Errichtung sowie Betrieb und Nutzung. Die Blätter 2 bis 5 zu den einzelnen Phasen waren bei Erscheinen noch in Vorbereitung.
+
+| Thema der Richtlinie | HS-Raumbuch | Stand |
+|---|---|---|
+| Form: gedrucktes Blatt, Tabelle, Datenbank mit offenen Schnittstellen oder Teil eines BIM-Modells | Datenbank mit Weboberfläche; Austausch über IFC, Excel, CSV und JSON; Raumblätter als PDF und Word. Nicht in ein BIM-Modell integriert | ja |
+| Gewerkeübergreifende Raumdaten | Architektur, HLS, ELT/IT, Schutz, Hygiene und Ausstattung je Raum | ja |
+| Konzeption | Bedarf, Raumtypen mit Anforderungen, Soll-Ist-Vergleich, Kostenrahmen | ja |
+| Planung | Bauteile und Technik je Raum, Mengen, Kosten, Vergleich von Planungsständen | ja |
+| Errichtung | Stand, Termine, Checklisten, Mängel, Abnahme je Raum und Gewerk | ja |
+| Betrieb und Nutzung | Wartungs- und Spültermine, keine vollständige Bewirtschaftung | teilweise |
+| Maschinenlesbare Daten, Bezug zu IFC (DIN EN ISO 16739-1) | IFC 4 mit Räumen, Türen, Fenstern, Merkmalen und Mengen, ohne Geometrie | teilweise |
+| Vorlagen für gedruckte Raumbuchblätter | eigene Raumblätter, nicht die Vorlagen der Richtlinie | teilweise |
+| Gliederungsstruktur und Strukturattribute | feste Gliederung vom Projekt bis zum Raum; Merkmalliste daran orientiert, nicht im Einzelnen abgeglichen | teilweise |
+| Referenzkennzeichen | Nummern für Räume und Türen, aber kein eigenes Kennzeichnungssystem | nein |
+| Klassifizierung (DIN EN ISO 12006) | nicht enthalten | nein |
+
+Grundlage ist der [öffentlich zugängliche Teil der Richtlinie](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf) mit Inhaltsverzeichnis, Einleitung und Anwendungsbereich. Der vollständige Text wurde nicht ausgewertet. Der Vergleich ist eine eigene Einschätzung, keine Prüfung und keine Zusage der Konformität.
+
+Weitere Regeln, an denen sich HS-Raumbuch orientiert: DIN 276 (Gliederung der Kosten), DIN 277 (Flächenarten) und VDI 3805 Blatt 6 (Einlesen von Heizkörperdaten).
 
 ## Grenzen
 
