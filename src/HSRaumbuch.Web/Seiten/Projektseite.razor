@@ -14,7 +14,7 @@ else
     <div class="arbeitsbereich">
         <Baum Projekt="_projekt" Art="@(Art ?? "projekt")" Id="@(Id ?? ProjektId)" Reiter="@Reiter" />
         <div>
-            @if (Art == "raum") { <Raumseite @key="Id" RaumId="Id!.Value" Projekt="_projekt" Rechte="_rechte" Werte="_daten.Werte" Reiter="@(Reiter ?? "uebersicht")" Neu="Neu" /> }
+            @if (Art == "raum") { <Raumseite @key="Id" RaumId="Id!.Value" Projekt="_projekt" Rechte="_rechte" Werte="_daten.Werte" Reiter="@(Reiter ?? "uebersicht")" Gewerk="@Gewerk" Neu="Neu" /> }
             else if (Satz is { } satz)
             {
                 <div class="kopfzeile"><h1 tabindex="-1">@Bezeichner.Von(satz, _daten.Werte)</h1><span class="hs-hinweis">@Texte.Art(satz.GetType())</span>
@@ -52,6 +52,7 @@ else
     [Parameter] public string? Art { get; set; }
     [Parameter] public int? Id { get; set; }
     [SupplyParameterFromQuery] private string? Reiter { get; set; }
+    [SupplyParameterFromQuery] private string? Gewerk { get; set; }
     private Projekt? _projekt; private Projektdaten? _daten; private Rechte _rechte = new(false, null, Fachbereich.Keiner); private Datensatz? _loeschen; private string? _fehler; private string _titel = "";
     private int _geladen, _ueberfaellig; private CancellationTokenSource? _wartet;
 

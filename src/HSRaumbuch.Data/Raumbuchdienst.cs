@@ -107,7 +107,8 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         .Include(r => r.Waende).ThenInclude(w => w.Medienanschluesse)
         .Include(r => r.Leuchten).Include(r => r.Elektroanschluesse).Include(r => r.Datenanschluesse).Include(r => r.Brandmelder).ThenInclude(b => b.Wartungen)
         .Include(r => r.Entwaesserungen).Include(r => r.Entnahmestellen)
-        .Include(r => r.Ausstattungen).ThenInclude(a => a.Wartungen).Include(r => r.Anhaenge);
+        .Include(r => r.Ausstattungen).ThenInclude(a => a.Wartungen).Include(r => r.Anhaenge)
+        .Include(r => r.Staende).Include(r => r.Maengel).Include(r => r.Pruefergebnisse);
 
     private static void Ordnen(Raum r)
     {
@@ -117,6 +118,8 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             w.Fenster = [.. w.Fenster.OrderBy(f => f.Nummer, Nummern.Natuerlich)];
             w.Tuerseiten = [.. w.Tuerseiten.OrderBy(s => s.Tuer?.Nummer, Nummern.Natuerlich)];
         }
+        r.Maengel = [.. r.Maengel.OrderBy(m => m.Nummer)];
+        foreach (var m in r.Maengel) m.Fotos = [.. r.Anhaenge.Where(a => a.MangelId == m.Id).OrderBy(a => a.Id)];
         foreach (var a in r.Ausstattungen) a.Wartungen = [.. a.Wartungen.OrderByDescending(w => w.Datum)];
         foreach (var a in r.Brandmelder) a.Wartungen = [.. a.Wartungen.OrderByDescending(w => w.Datum)];
         foreach (var a in r.Waende.SelectMany(w => w.Heizkoerper)) a.Wartungen = [.. a.Wartungen.OrderByDescending(w => w.Datum)];
@@ -212,6 +215,19 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         return a;
     }
 
+    /// <summary>Fotos zu Mängeln für die Ausgabe, höchstens <paramref name="jeMangel"/> je Mangel.</summary>
+    public async Task<ILookup<int, byte[]>> MangelfotosAsync(Nutzer n, int projektId, IReadOnlyCollection<int> maengel, int jeMangel = 4)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        await LesenPruefen(db, n, projektId);
+        var l = await db.Anhaenge.AsNoTracking().Where(a => a.MangelId != null && maengel.Contains(a.MangelId.Value) && a.Mangel!.ProjektId == projektId).OrderBy(a => a.Id).Select(a => new { a.Id, Mangel = a.MangelId!.Value }).ToListAsync();
+        var ids = l.GroupBy(a => a.Mangel).SelectMany(g => g.Take(jeMangel)).ToDictionary(a => a.Id, a => a.Mangel);
+        var fotos = new List<(int, byte[])>();
+        foreach (var teil in ids.Keys.Order().Chunk(500))
+            fotos.AddRange((await db.Set<AnhangInhalt>().AsNoTracking().Where(i => teil.Contains(i.AnhangId)).OrderBy(i => i.AnhangId).ToListAsync()).Select(i => (ids[i.AnhangId], i.Daten)));
+        return fotos.ToLookup(x => x.Item1, x => x.Item2);
+    }
+
     public async Task<List<Katalogeintrag>> KatalogAsync()
     {
         await using var db = await fabrik.CreateDbContextAsync();
@@ -261,6 +277,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         {
             ziel = (Datensatz)Activator.CreateInstance(typ)!;
             recht = await RechtPruefen(db, n, satz, null);
+            if (satz is IGewerkteil) await Bauregeln(db, n, recht, satz, null);
         }
         else
         {
@@ -270,6 +287,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             recht = await Rechte(db, n, (await Ort(db, ziel)).Projekt);
             if (!recht.Lesen || ziel is Preisposition && !recht.Kosten) throw new KeinZugriffException(); // auch der Konflikthinweis zeigt Daten
             if (ziel.Version != satz.Version) throw Konflikt(recht, ziel);
+            if (satz is IGewerkteil) { await RechtPruefen(db, n, ziel, null); await RechtPruefen(db, n, satz, null); await Bauregeln(db, n, recht, satz, ziel); }
         }
         // Ohne Kostenrecht kommen Kostenfelder leer an: gespeicherte Werte bleiben, gesetzte werden abgelehnt
         var spalten = Spalten(typ).ToList();
@@ -313,6 +331,81 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         return ort;
     }
 
+    private static Task<bool> Abgenommen(RaumbuchKontext db, int raum, string gewerk) => db.Raumstaende.AnyAsync(x => x.RaumId == raum && x.Gewerk == gewerk && x.Stand == Baustand.Abgenommen);
+
+    /// <summary>
+    /// Regeln für Stand, Mängel und Prüfpunkte. Sie gelten hier und nicht nur in der Oberfläche, weil die Abnahme als Nachweis dient.
+    /// Bestimmt auch Nummern, Personen und den Wortlaut der Prüfpunkte.
+    /// </summary>
+    private static async Task Bauregeln(RaumbuchKontext db, Nutzer n, Rechte recht, Datensatz satz, Datensatz? vorher)
+    {
+        PruefException Fehler(string feld, string schluessel, params object?[] werte) => new([new(feld, schluessel, werte)]) { Satz = satz };
+        void Abnahmerecht() { if (!recht.Abnehmen) throw new KeinZugriffException(); }
+        var heute = DateOnly.FromDateTime(DateTime.Today);
+        if (vorher is IGewerkteil v0) ((IGewerkteil)satz).RaumId = v0.RaumId; // Nachweise wandern nicht in andere Räume
+        var raum = ((IGewerkteil)satz).RaumId;
+        switch (satz)
+        {
+            case Raumstand s:
+                var alt = (Raumstand?)vorher; var war = alt?.Stand ?? Baustand.Geplant;
+                if (alt is not null) s.Gewerk = alt.Gewerk;
+                if (await db.Raumstaende.AnyAsync(x => x.RaumId == raum && x.Gewerk == s.Gewerk && x.Id != s.Id)) throw Fehler(nameof(s.Gewerk), "Pruef_Doppelt");
+                if (war == Baustand.Abgenommen)
+                {
+                    if (s.Stand == Baustand.Abgenommen) { if (Unterschiede(s, alt!).Count > 0) throw Fehler("", "Pruef_Abgenommen"); return; }
+                    Abnahmerecht();
+                    if (string.IsNullOrWhiteSpace(s.Ruecknahmegrund)) throw Fehler(nameof(s.Ruecknahmegrund), "Pruef_Pflicht");
+                }
+                else s.Ruecknahmegrund = alt?.Ruecknahmegrund;
+                if (s.AusgefuehrtAm > heute) throw Fehler(nameof(s.AusgefuehrtAm), "Pruef_Zukunft");
+                if (s.AbgenommenAm > heute) throw Fehler(nameof(s.AbgenommenAm), "Pruef_Zukunft");
+                if (s.Stand == Baustand.Abgenommen)
+                {
+                    Abnahmerecht();
+                    var nummer = await db.Raeume.Where(r => r.Id == raum).Select(r => r.Nummer).FirstAsync();
+                    var offen = await db.Maengel.CountAsync(m => m.RaumId == raum && m.Gewerk == s.Gewerk && m.Wesentlich && m.Status != Mangelstatus.Geprueft);
+                    if (offen > 0) throw Fehler("", "Pruef_OffeneMaengel", nummer, offen);
+                    var punkte = await db.Katalog.CountAsync(k => k.Art == "Pruefpunkt" && k.Aktiv && k.Gewerk == s.Gewerk && !db.Pruefergebnisse.Any(e => e.RaumId == raum && e.Gewerk == s.Gewerk && e.Pruefpunkt == k.Schluessel));
+                    if (punkte > 0) throw Fehler("", "Pruef_OffenePunkte", nummer, punkte);
+                    s.AbgenommenAm ??= heute; s.AbgenommenVon = n.Name;
+                }
+                else (s.AbgenommenAm, s.AbgenommenVon) = (null, null);
+                if (s.Stand == Baustand.Geplant) (s.AusgefuehrtAm, s.AusgefuehrtVon) = (null, null);
+                else
+                {
+                    s.AusgefuehrtAm ??= s.AbgenommenAm ?? heute;
+                    s.AusgefuehrtVon = war != Baustand.Geplant && alt!.AusgefuehrtAm == s.AusgefuehrtAm ? alt.AusgefuehrtVon : n.Name;
+                    if (s.AbgenommenAm < s.AusgefuehrtAm) throw Fehler(nameof(s.AbgenommenAm), "Pruef_Zeitraum");
+                }
+                break;
+            case Mangel m:
+                if (vorher is Mangel a)
+                {
+                    (m.ProjektId, m.Nummer) = (a.ProjektId, a.Nummer);
+                    if (a.Status == Mangelstatus.Geprueft || m.Status == Mangelstatus.Geprueft || a.Wesentlich && (!m.Wesentlich || m.Gewerk != a.Gewerk)) Abnahmerecht();
+                }
+                else
+                {
+                    if (m.Status == Mangelstatus.Geprueft) Abnahmerecht();
+                    m.ProjektId = (await Ort(db, m)).Projekt;
+                    var kreis = await db.Nummernkreise.FindAsync(m.ProjektId);
+                    if (kreis is null) db.Add(kreis = new() { ProjektId = m.ProjektId });
+                    m.Nummer = ++kreis.Letzte;
+                }
+                break;
+            case Pruefergebnis p:
+                if (vorher is Pruefergebnis b) (p.Gewerk, p.Pruefpunkt, p.TextDe, p.TextEn, p.TextEs, p.TextFr) = (b.Gewerk, b.Pruefpunkt, b.TextDe, b.TextEn, b.TextEs, b.TextFr);
+                if (await Abgenommen(db, raum, p.Gewerk)) throw Fehler("", "Pruef_Abgenommen");
+                if (vorher is null)
+                {
+                    if (await db.Pruefergebnisse.AsNoTracking().FirstOrDefaultAsync(x => x.RaumId == raum && x.Gewerk == p.Gewerk && x.Pruefpunkt == p.Pruefpunkt) is { } da) throw new KonfliktException(da); // ein anderer war schneller
+                    var k = await db.Katalog.AsNoTracking().FirstOrDefaultAsync(x => x.Art == "Pruefpunkt" && x.Schluessel == p.Pruefpunkt && x.Gewerk == p.Gewerk) ?? throw Fehler(nameof(p.Pruefpunkt), "Pruef_Ungueltig");
+                    (p.TextDe, p.TextEn, p.TextEs, p.TextFr) = (k.TextDe, k.TextEn, k.TextEs, k.TextFr);
+                }
+                break;
+        }
+    }
+
     /// <summary>Was beim Löschen mit entfernt wird (Art → Anzahl).</summary>
     public async Task<Dictionary<string, int>> LoeschvorschauAsync(Nutzer n, Type typ, int id)
     {
@@ -348,7 +441,11 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             await Zaehlen(db.Set<Entnahmestelle>().Where(w => ids.Contains(w.RaumId)));
             await Zaehlen(db.Ausstattungen.Where(w => ids.Contains(w.RaumId)));
             await Zaehlen(db.Anhaenge.Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Raumstaende.Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Maengel.Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(db.Pruefergebnisse.Where(w => ids.Contains(w.RaumId)));
         }
+        if (satz is Mangel) await Zaehlen(db.Anhaenge.Where(a => a.MangelId == id));
         if (raeume is not null || satz is Wand)
         {
             var waende = satz is Wand ? db.Waende.Where(w => w.Id == satz.Id).Select(w => w.Id)
@@ -380,6 +477,10 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         var satz = (Datensatz?)await db.FindAsync(typ, id) ?? throw new NichtGefundenException();
         var recht = await RechtPruefen(db, n, satz, null);
         if (satz.Version != version) throw Konflikt(recht, satz);
+        // Nachweise bleiben, solange eine Abnahme gilt; Mängel löscht nur, wer abnehmen darf
+        if (satz is Raumstand { Stand: Baustand.Abgenommen } || satz is Pruefergebnis pe && await Abgenommen(db, pe.RaumId, pe.Gewerk) || satz is Raum && await db.Raumstaende.AnyAsync(x => x.RaumId == id && x.Stand == Baustand.Abgenommen))
+            throw new PruefException([new("", "Pruef_Abgenommen")]);
+        if (satz is Mangel && !recht.Abnehmen) throw new KeinZugriffException();
         // Geschosse und Bereiche mit Räumen bleiben: Räume dürfen nicht nebenbei verschwinden
         if (satz is Geschoss && await db.Raeume.AnyAsync(r => r.GeschossId == id) || satz is Bereich && await db.Raeume.AnyAsync(r => r.BereichId == id))
             throw new PruefException([new("", "Pruef_NochRaeume")]);
@@ -487,7 +588,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         var ziel = k.Id == 0 ? new Katalogeintrag { Art = k.Art, Schluessel = k.Schluessel } : await db.Katalog.FindAsync(k.Id) ?? throw new NichtGefundenException();
         if (k.Id != 0 && ziel.Version != k.Version) throw new KonfliktException(Klon(ziel));
         // Der Schlüssel steht in den Fachdaten und bleibt deshalb unveränderlich
-        (ziel.TextDe, ziel.TextEn, ziel.TextEs, ziel.TextFr, ziel.Sortierung, ziel.Aktiv) = (k.TextDe, k.TextEn, k.TextEs, k.TextFr, k.Sortierung, k.Aktiv);
+        (ziel.TextDe, ziel.TextEn, ziel.TextEs, ziel.TextFr, ziel.Sortierung, ziel.Aktiv, ziel.Fach, ziel.Gewerk) = (k.TextDe, k.TextEn, k.TextEs, k.TextFr, k.Sortierung, k.Aktiv, k.Fach, k.Gewerk);
         ziel.Version++; ziel.GeaendertUtc = DateTime.UtcNow; ziel.GeaendertVon = n.Name;
         if (k.Id == 0) db.Add(ziel);
         await db.SaveChangesAsync();
@@ -598,7 +699,14 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         var r = await Rechte(db, n, (await Ort(db, s)).Projekt);
         var ok = s is Raum && felder is not null
             ? felder.All(f => r.Aendern(Feld.Von<Raum>().FirstOrDefault(x => x.Name == f) is { } x ? Raum.FachDerGruppe(x.Gruppe) : Fachbereich.Architektur))
-            : r.Aendern(s is Wartung w ? w.Bauteilart : s.GetType());
+            : s switch
+            {
+                IGewerkteil g => await Gewerk(g.Gewerk),
+                Anhang { MangelId: { } id } => await Gewerk(await db.Maengel.Where(m => m.Id == id).Select(m => m.Gewerk).FirstOrDefaultAsync() ?? ""),
+                Wartung w => r.Aendern(w.Bauteilart),
+                _ => r.Aendern(s.GetType())
+            };
+        async Task<bool> Gewerk(string g) => r.Baustelle(await db.Katalog.Where(k => k.Art == "Gewerk" && k.Schluessel == g).Select(k => k.Fach).FirstOrDefaultAsync() ?? Fachbereich.Keiner);
         return ok ? r : throw new KeinZugriffException();
     }
 
@@ -620,6 +728,8 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
                 if (await db.Bedarfe.AnyAsync(x => x.ProjektId == bd.ProjektId && x.RaumtypId == bd.RaumtypId && x.GebaeudeId == bd.GebaeudeId && x.Id != bd.Id)) Doppelt("RaumtypId");
                 break;
             case Preisposition p when await db.Preise.AnyAsync(x => x.ProjektId == p.ProjektId && x.Bauteilart == p.Bauteilart && x.Schluessel == p.Schluessel && x.Bezeichnung == p.Bezeichnung && x.Id != p.Id): Doppelt("Bezeichnung"); break;
+            case IGewerkteil g when !await db.Katalog.AnyAsync(k => k.Art == "Gewerk" && k.Schluessel == g.Gewerk): Ungueltig("Gewerk"); break;
+            case Anhang { MangelId: { } mid } an when !await db.Maengel.AnyAsync(x => x.Id == mid && x.RaumId == an.RaumId): Ungueltig("Dateiname"); break;
             case Tuer t when await db.Tueren.AnyAsync(x => x.GebaeudeId == t.GebaeudeId && x.Nummer == t.Nummer && x.Id != t.Id): Doppelt("Nummer"); break;
             case Wand w when await db.Waende.AnyAsync(x => x.RaumId == w.RaumId && x.Nummer == w.Nummer && x.Id != w.Id): Doppelt("Nummer"); break;
             case Fenster x:
@@ -653,6 +763,9 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         Ausstattung a => a.Bezeichnung,
         Preisposition p => p.Bezeichnung,
         Anhang a => a.Dateiname,
+        Raumstand r => r.Gewerk,
+        Mangel m => $"{m.Nummer} {(m.Beschreibung.Length > 60 ? m.Beschreibung[..60] + "…" : m.Beschreibung).ReplaceLineEndings(" ")}",
+        Pruefergebnis p => p.TextDe,
         Wartung w => w.Beschreibung,
         _ => (s.GetType().GetProperty("Nummer") ?? s.GetType().GetProperty("Kurz") ?? s.GetType().GetProperty("Art") ?? s.GetType().GetProperty("Modell"))?.GetValue(s) as string ?? ""
     };

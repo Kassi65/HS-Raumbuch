@@ -53,6 +53,7 @@ public static class Ausgabeendpunkte
                 }
                 var l = Liste.Von(liste ?? "Raum");
                 if ((l.Kostenliste && art.StartsWith("liste.", StringComparison.OrdinalIgnoreCase) || art.StartsWith("kosten.", StringComparison.OrdinalIgnoreCase)) && !recht.Kosten) return Results.Forbid();
+                var mf = new Mangelfilter(a.Filter.GetValueOrDefault("Gebaeude"), a.Filter.GetValueOrDefault("Gewerk"), a.Filter.GetValueOrDefault("Firma"), a.Filter.GetValueOrDefault("Status"), a.Filter.GetValueOrDefault("Raum"));
                 async Task<List<Auswertung>> Wartung()
                 {
                     var f = new Fristfilter(a.Filter.GetValueOrDefault("Gebaeude"), a.Filter.GetValueOrDefault("Art"), a.Filter.GetValueOrDefault("Firma"), a.Filter.GetValueOrDefault("Stufe"));
@@ -72,6 +73,11 @@ public static class Ausgabeendpunkte
                     "wartung.xlsx" => (Excel.Auswertungen(d, await Wartung()), Xlsx, Texte.T("Typen_Wartung")),
                     "kosten.pdf" => (Pdf.Auswertungen(d, Texte.T("U_Kosten"), Kostenrechnung.Auswertungen(d, false)), "application/pdf", Texte.T("U_Kosten")),
                     "kosten.xlsx" => (Excel.Auswertungen(d, Kostenrechnung.Auswertungen(d, true)), Xlsx, Texte.T("U_Kosten")),
+                    "abnahme.pdf" => (Pdf.Abnahme(d, mf.Gewerk), "application/pdf", Texte.T("A_Abnahmeprotokoll")),
+                    "checkliste.pdf" => (Pdf.Abnahme(d, mf.Gewerk, leer: true), "application/pdf", Texte.T("A_Checkliste")),
+                    "maengel.pdf" => (Pdf.Maengel(d, mf, await dienst.MangelfotosAsync(n, projekt, [.. Baustelle.Maengel(d, mf).Select(x => x.Mangel.Id)])), "application/pdf", Texte.T("Typen_Mangel")),
+                    "maengel.xlsx" => (Excel.Auswertungen(d, [Baustelle.Maengelliste(d, mf)]), Xlsx, Texte.T("Typen_Mangel")),
+                    "bauablauf.xlsx" => (Excel.Auswertungen(d, [Baustelle.Uebersicht(d)]), Xlsx, Texte.T("U_Bauablauf")),
                     "sicherheit.pdf" => (Pdf.Sicherheit(d), "application/pdf", Texte.T("A_Sicherheit")),
                     "merkmale.xlsx" => (Excel.Merkmalliste(d), Xlsx, Texte.T("A_Merkmalliste")),
                     "vorlage.xlsx" => (Excel.Vorlage(d, false), Xlsx, Texte.T("U_Vorlage")),

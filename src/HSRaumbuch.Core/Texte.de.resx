@@ -761,4 +761,85 @@
   <data name="U_PreiseUebernehmen" xml:space="preserve"><value>{0} Preise übernehmen</value></data>
   <data name="U_PreiseUebernommen" xml:space="preserve"><value>{0} Preise übernommen.</value></data>
   <data name="U_WeitereZeilen" xml:space="preserve"><value>… {0} weitere Zeilen, vollständig in der Excel-Ausgabe</value></data>
+  <data name="Typ_Raumstand" xml:space="preserve"><value>Bauablauf</value></data>
+  <data name="Typen_Raumstand" xml:space="preserve"><value>Bauablauf</value></data>
+  <data name="Typ_Mangel" xml:space="preserve"><value>Mangel</value></data>
+  <data name="Typen_Mangel" xml:space="preserve"><value>Mängel</value></data>
+  <data name="Typ_Pruefergebnis" xml:space="preserve"><value>Prüfergebnis</value></data>
+  <data name="Typen_Pruefergebnis" xml:space="preserve"><value>Prüfergebnisse</value></data>
+  <data name="K_Gewerk" xml:space="preserve"><value>Gewerke</value></data>
+  <data name="K_Pruefpunkt" xml:space="preserve"><value>Prüfpunkte je Gewerk</value></data>
+  <data name="G_Zustaendig" xml:space="preserve"><value>Zuständigkeit</value></data>
+  <data name="G_Checkliste" xml:space="preserve"><value>Checkliste</value></data>
+  <data name="G_Kennung" xml:space="preserve"><value>Kennung</value></data>
+  <data name="G_Stand" xml:space="preserve"><value>Stand</value></data>
+  <data name="F_Fach" xml:space="preserve"><value>Fachbereich</value></data>
+  <data name="F_Gewerk" xml:space="preserve"><value>Gewerk</value></data>
+  <data name="F_Stand" xml:space="preserve"><value>Stand</value></data>
+  <data name="F_AusgefuehrtAm" xml:space="preserve"><value>Ausgeführt am</value></data>
+  <data name="F_AusgefuehrtVon" xml:space="preserve"><value>Gemeldet von</value></data>
+  <data name="F_AbgenommenAm" xml:space="preserve"><value>Abgenommen am</value></data>
+  <data name="F_AbgenommenVon" xml:space="preserve"><value>Abgenommen von</value></data>
+  <data name="F_Ruecknahmegrund" xml:space="preserve"><value>Grund der Rücknahme</value></data>
+  <data name="F_Wesentlich" xml:space="preserve"><value>Wesentlich</value></data>
+  <data name="F_Frist" xml:space="preserve"><value>Frist</value></data>
+  <data name="F_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="F_Pruefpunkt" xml:space="preserve"><value>Prüfpunkt</value></data>
+  <data name="F_Ergebnis" xml:space="preserve"><value>Ergebnis</value></data>
+  <data name="E_Fachbereich_Keiner" xml:space="preserve"><value>keiner (nur Bauleitung und Verwaltung)</value></data>
+  <data name="E_Fachbereich_Alle" xml:space="preserve"><value>alle</value></data>
+  <data name="E_Baustand_Geplant" xml:space="preserve"><value>geplant</value></data>
+  <data name="E_Baustand_Ausgefuehrt" xml:space="preserve"><value>ausgeführt</value></data>
+  <data name="E_Baustand_Abgenommen" xml:space="preserve"><value>abgenommen</value></data>
+  <data name="E_Mangelstatus_Offen" xml:space="preserve"><value>offen</value></data>
+  <data name="E_Mangelstatus_Behoben" xml:space="preserve"><value>behoben gemeldet</value></data>
+  <data name="E_Mangelstatus_Geprueft" xml:space="preserve"><value>geprüft und erledigt</value></data>
+  <data name="E_Ergebnis_InOrdnung" xml:space="preserve"><value>in Ordnung</value></data>
+  <data name="E_Ergebnis_NichtInOrdnung" xml:space="preserve"><value>nicht in Ordnung</value></data>
+  <data name="E_Ergebnis_Entfaellt" xml:space="preserve"><value>entfällt</value></data>
+  <data name="Pruef_Abgenommen" xml:space="preserve"><value>Das Gewerk ist abgenommen und damit gesperrt. Zum Ändern zuerst die Abnahme zurücknehmen.</value></data>
+  <data name="Pruef_OffeneMaengel" xml:space="preserve"><value>Raum {0}: Abnahme nicht möglich, offene wesentliche Mängel: {1}.</value></data>
+  <data name="Pruef_OffenePunkte" xml:space="preserve"><value>Raum {0}: Abnahme nicht möglich, unbeantwortete Prüfpunkte: {1}.</value></data>
+  <data name="A_Checkliste" xml:space="preserve"><value>Checkliste</value></data>
+  <data name="A_Abnahmeprotokoll" xml:space="preserve"><value>Abnahmeprotokoll</value></data>
+  <data name="A_Vorgaben" xml:space="preserve"><value>Vorgaben aus dem Raumbuch</value></data>
+  <data name="A_OrtDatum" xml:space="preserve"><value>Ort, Datum</value></data>
+  <data name="A_Auftraggeber" xml:space="preserve"><value>Auftraggeber</value></data>
+  <data name="A_Auftragnehmer" xml:space="preserve"><value>Auftragnehmer</value></data>
+  <data name="U_Nr" xml:space="preserve"><value>Nr.</value></data>
+  <data name="U_Baustelle" xml:space="preserve"><value>Baustelle</value></data>
+  <data name="U_Bauablauf" xml:space="preserve"><value>Bauablauf</value></data>
+  <data name="U_Abnahme" xml:space="preserve"><value>Abnahme</value></data>
+  <data name="U_OffeneMaengel" xml:space="preserve"><value>Offene Mängel</value></data>
+  <data name="U_KeinePruefpunkte" xml:space="preserve"><value>Für dieses Gewerk sind keine Prüfpunkte hinterlegt.</value></data>
+  <data name="U_KeineGewerke" xml:space="preserve"><value>Hier sind noch keine Gewerke festgelegt.</value></data>
+  <data name="U_GewerkeWaehlen" xml:space="preserve"><value>Gewerke festlegen</value></data>
+  <data name="U_GewerkeText" xml:space="preserve"><value>Welche Gewerke betreffen diesen Raum? Vorgeschlagen sind die Gewerke zu den erfassten Bauteilen. Gewerke mit gemeldetem Stand oder Prüfergebnissen lassen sich nicht abwählen.</value></data>
+  <data name="U_GewerkeVorschlagen" xml:space="preserve"><value>Gewerke vorschlagen</value></data>
+  <data name="U_GewerkeAngelegt" xml:space="preserve"><value>{0} Gewerke in {1} Räumen angelegt.</value></data>
+  <data name="U_Vorgeschlagen" xml:space="preserve"><value>vorgeschlagen</value></data>
+  <data name="U_AusgefuehrtMelden" xml:space="preserve"><value>Als ausgeführt melden</value></data>
+  <data name="U_AufGeplant" xml:space="preserve"><value>Zurück auf geplant</value></data>
+  <data name="U_Abnehmen" xml:space="preserve"><value>Abnehmen</value></data>
+  <data name="U_AbnahmeText" xml:space="preserve"><value>Mit der Abnahme werden die Prüfergebnisse dieses Gewerks gesperrt. Name und Datum stehen danach im Verlauf.</value></data>
+  <data name="U_Zuruecknehmen" xml:space="preserve"><value>Abnahme zurücknehmen</value></data>
+  <data name="U_ZuruecknehmenText" xml:space="preserve"><value>Der Stand geht auf „ausgeführt“ zurück, die Prüfergebnisse werden wieder änderbar. Die Begründung steht im Verlauf.</value></data>
+  <data name="U_PunkteBeantwortet" xml:space="preserve"><value>{0} von {1} Prüfpunkten beantwortet</value></data>
+  <data name="U_MangelAnlegen" xml:space="preserve"><value>Mangel aufnehmen</value></data>
+  <data name="U_BehobenMelden" xml:space="preserve"><value>Behoben melden</value></data>
+  <data name="U_MangelGeprueft" xml:space="preserve"><value>Geprüft, erledigt</value></data>
+  <data name="U_MangelOffen" xml:space="preserve"><value>Wieder öffnen</value></data>
+  <data name="U_FotoHinzufuegen" xml:space="preserve"><value>Foto aufnehmen oder auswählen</value></data>
+  <data name="U_FotoNurBild" xml:space="preserve"><value>Diese Datei ist kein lesbares Bild.</value></data>
+  <data name="U_Foto" xml:space="preserve"><value>Foto {0} zu Mangel {1}</value></data>
+  <data name="U_StandSetzen" xml:space="preserve"><value>Stand setzen</value></data>
+  <data name="U_StandGesetzt" xml:space="preserve"><value>{0} Einträge geändert.</value></data>
+  <data name="U_StandHinweis" xml:space="preserve"><value>Wirkt auf die ausgewählten Räume, in denen das Gewerk festgelegt ist. Es wird alles oder nichts gespeichert.</value></data>
+  <data name="U_Unerledigt" xml:space="preserve"><value>unerledigt</value></data>
+  <data name="U_Ueberfaellig" xml:space="preserve"><value>überfällig</value></data>
+  <data name="U_AlleGewerke" xml:space="preserve"><value>Alle Gewerke</value></data>
+  <data name="U_MangelZurRaumseite" xml:space="preserve"><value>Mängel werden im Raum auf dem Reiter „Abnahme“ aufgenommen und bearbeitet.</value></data>
+  <data name="U_WennBetroffen" xml:space="preserve"><value>Trage nur Gewerke ein, die im Raum vorkommen. Ohne Eintrag zählt das Gewerk dort nicht.</value></data>
+  <data name="F_SollBeginn" xml:space="preserve"><value>Geplanter Beginn</value></data>
+  <data name="F_SollEnde" xml:space="preserve"><value>Geplantes Ende</value></data>
 </root>

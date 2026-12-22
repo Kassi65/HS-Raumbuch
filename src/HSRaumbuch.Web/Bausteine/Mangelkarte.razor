@@ -1,0 +1,86 @@
+@* Mängel eines Gewerks in einem Raum, mit Fotos. *@
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@{ var hier = Raum.Maengel.Where(m => m.Gewerk == Gewerk).ToList(); }
+<Karte Titel="@($"{T("Typen_Mangel")} – {Werte.KatalogText("Gewerk", Gewerk)}")" Hinweis="@(hier.Count > 0 ? hier.Count.ToString() : null)">
+    <Werkzeuge>@if (Darf) { <button class="hs-knopf klein" @onclick="() => Neu(null)">+ @T("Typ_Mangel")</button> }</Werkzeuge>
+    <ChildContent>
+        @if (hier.Count == 0) { <p class="leer">@T("A_KeineEintraege")</p> }
+        @foreach (var m in hier)
+        {
+            var fest = m.Status == Mangelstatus.Geprueft;
+            <article class="mangel" @key="m.Id" aria-label="@($"{T("Typ_Mangel")} {m.Nummer}")">
+                <p class="standzeile"><strong>@T("U_Nr") @m.Nummer</strong><span class="hs-status @Farbe(m)">@Texte.Wert(m.Status)</span>@if (m.Wesentlich) { <strong class="fehler">@T("F_Wesentlich")</strong> }
+                    @if (m.Firma is not null) { <span>@m.Firma</span> } @if (m.Frist is { } f) { <span class="@(Baustelle.Ueberfaellig(m, DateOnly.FromDateTime(DateTime.Today)) ? "fehlertext" : null)">@T("F_Frist") @f.ToString("d")@(Baustelle.Ueberfaellig(m, DateOnly.FromDateTime(DateTime.Today)) ? $" ({T("U_Ueberfaellig")})" : "")</span> }</p>
+                <p class="beschreibung">@m.Beschreibung</p>
+                @if (m.Fotos.Count > 0)
+                {
+                    <div class="fotos">@foreach (var (a, i) in m.Fotos.Select((a, i) => (a, i + 1)))
+                    {
+                        <figure @key="a.Id"><a href="/anhang/@a.Id?bild=true" target="_blank" rel="noopener"><img src="/anhang/@a.Id?bild=true" alt="@F("U_Foto", i, m.Nummer)" loading="lazy" /></a>@if (Darf && !fest) { <button class="hs-knopf klein" aria-label="@($"{T("U_Loeschen")}: {F("U_Foto", i, m.Nummer)}")" @onclick="() => _loeschen = a">✕</button> }</figure>
+                    }</div>
+                }
+                <div class="knoepfe gross">
+                    @if (Darf && !fest)
+                    {
+                        <label class="hs-knopf foto">@T("U_FotoHinzufuegen")<InputFile accept="image/*" OnChange="e => Foto(m, e)" disabled="@_laeuft" /></label>
+                        <button class="hs-knopf" @onclick="() => _satz = m">@T("U_Bearbeiten")</button>
+                        @if (m.Status == Mangelstatus.Offen) { <button class="hs-knopf" disabled="@_laeuft" @onclick="() => Setzen(m, Mangelstatus.Behoben)">@T("U_BehobenMelden")</button> }
+                    }
+                    @if (Rechte.Abnehmen && !fest) { <button class="hs-knopf haupt" disabled="@_laeuft" @onclick="() => Setzen(m, Mangelstatus.Geprueft)">@T("U_MangelGeprueft")</button> }
+                    @if (m.Status == Mangelstatus.Behoben && Darf || fest && Rechte.Abnehmen) { <button class="hs-knopf" disabled="@_laeuft" @onclick="() => Setzen(m, Mangelstatus.Offen)">@T("U_MangelOffen")</button> }
+                    @if (Rechte.Abnehmen) { <button class="hs-knopf" aria-label="@($"{T("U_Loeschen")}: {T("Typ_Mangel")} {m.Nummer}")" @onclick="() => _loeschen = m">✕</button> }
+                </div>
+            </article>
+        }
+        <Status Text="@_meldung" Art="@(_laeuft ? "laeuft" : "fehler")" />
+    </ChildContent>
+</Karte>
+@if (_satz is not null)
+{
+    <Dialog Titel="@($"{T("Typ_Mangel")} {(_satz.Id == 0 ? $"– {T("U_NeuAnlegen")}" : _satz.Nummer)}")" Schliessen="() => _satz = null">
+        <Satzformular Satz="_satz" Rechte="Rechte" Werte="Werte" Gruppen="@(["Stamm"])" ImDialog Abbrechen="() => _satz = null" Gespeichert="async _ => { _satz = null; await Geaendert.InvokeAsync(); }" />
+    </Dialog>
+}
+@if (_loeschen is not null) { <Loeschdialog Satz="_loeschen" Titel="@Bezeichner.Von(_loeschen, Werte)" Schliessen="() => _loeschen = null" Geloescht="async () => { _loeschen = null; await Geaendert.InvokeAsync(); }" /> }
+@code {
+    [Parameter, EditorRequired] public Raum Raum { get; set; } = default!;
+    [Parameter, EditorRequired] public string Gewerk { get; set; } = "";
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
+    /// <summary>Darf Mängel dieses Gewerks melden und bearbeiten.</summary>
+    [Parameter] public bool Darf { get; set; }
+    [Parameter] public EventCallback Geaendert { get; set; }
+    private Mangel? _satz; private Datensatz? _loeschen; private string? _meldung; private bool _laeuft;
+
+    public static string Farbe(Mangel m) => m.Status switch { Mangelstatus.Geprueft => "ok", Mangelstatus.Behoben => "laeuft", _ => m.Wesentlich ? "fehler" : "warnung" };
+    public void Neu(string? beschreibung) { _satz = new() { RaumId = Raum.Id, Gewerk = Gewerk, Beschreibung = beschreibung ?? "" }; StateHasChanged(); }
+
+    private async Task Setzen(Mangel m, Mangelstatus status)
+    {
+        var k = (Mangel)Raumbuchdienst.Klon(m); k.Status = status; (_laeuft, _meldung) = (true, null);
+        try { await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), k); } catch (Exception ex) { _meldung = Sitzung.Meldung(ex); }
+        try { await Geaendert.InvokeAsync(); } finally { _laeuft = false; }
+    }
+
+    /// <summary>Der Browser verkleinert das Foto vor dem Senden, das spart auf der Baustelle Zeit und Datenmenge.</summary>
+    private async Task Foto(Mangel m, InputFileChangeEventArgs e)
+    {
+        const long hoechstens = 12 * 1024 * 1024;
+        if (!e.File.ContentType.StartsWith("image/", StringComparison.Ordinal)) { _meldung = T("U_FotoNurBild"); return; }
+        (_laeuft, _meldung) = (true, T("U_Speichert")); StateHasChanged();
+        try
+        {
+            IBrowserFile bild;
+            try { bild = await e.File.RequestImageFileAsync("image/jpeg", 1600, 1600).AsTask().WaitAsync(TimeSpan.FromSeconds(30)); }
+            catch (Exception ex) when (ex is TimeoutException or JSException) { _meldung = T("U_FotoNurBild"); return; }
+            using var s = new MemoryStream(); await using (var q = bild.OpenReadStream(hoechstens)) await q.CopyToAsync(s);
+            if (s.Length == 0) { _meldung = T("U_FotoNurBild"); return; }
+            var name = Path.GetFileNameWithoutExtension(e.File.Name);
+            await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), new Anhang { RaumId = Raum.Id, MangelId = m.Id, Dateiname = $"{(name.Length > 150 ? name[..150] : name)}.jpg", Inhaltstyp = "image/jpeg", Groesse = s.Length, Inhalt = new() { Daten = s.ToArray() } });
+            _meldung = null; await Geaendert.InvokeAsync();
+        }
+        catch (Exception ex) { _meldung = Sitzung.Meldung(ex); }
+        finally { _laeuft = false; }
+    }
+}

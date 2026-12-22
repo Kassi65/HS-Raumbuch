@@ -98,6 +98,29 @@ public sealed class AblaufTests(Server server)
     }
 
     [Fact]
+    public async Task Bauleitung_PrueftMeldetMangelMitFotoUndNimmtAb()
+    {
+        var pw = await Konto("bauleiter", "Bauleitung");
+        var s = await server.Anmelden("de", "bauleiter", pw, breite: 820, hoehe: 1180); // Tablet
+        await Oeffnen(s, server.Adresse + Raum + "7?reiter=abnahme&gewerk=Trockenbau");
+        await Expect(Knopf(s, "Abnehmen")).ToBeVisibleAsync();
+        var punkte = s.Locator(".pruefpunkt"); var n = await punkte.CountAsync(); Assert.True(n >= 3);
+        for (var i = 0; i < n; i++) { await punkte.Nth(i).Locator("button.inordnung").ClickAsync(); await Expect(punkte.Nth(i).Locator("button.inordnung")).ToHaveAttributeAsync("aria-pressed", "true"); }
+        await punkte.Nth(0).Locator("button.nichtinordnung").ClickAsync(); await Knopf(s, "Mangel aufnehmen").ClickAsync();
+        await s.Locator("dialog").GetByLabel("Wesentlich").CheckAsync(); await s.Locator("dialog").GetByLabel("Firma").FillAsync("Muster-Ausbau"); await s.Keyboard.PressAsync("Tab");
+        await s.Locator("dialog .haupt").ClickAsync(); await Expect(s.Locator(".mangel")).ToHaveCountAsync(1);
+        await s.Locator(".mangel input[type=file]").SetInputFilesAsync(new FilePayload { Name = "foto.png", MimeType = "image/png", Buffer = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==") });
+        await Expect(s.Locator(".mangel img")).ToHaveCountAsync(1);
+        async Task Abnehmen() { await Knopf(s, "Abnehmen").First.ClickAsync(); await s.Locator("dialog .haupt").ClickAsync(); }
+        await Abnehmen(); await Expect(s.Locator("dialog")).ToContainTextAsync("wesentliche Mängel"); await s.Locator("dialog").GetByText("Abbrechen").ClickAsync();
+        await Knopf(s, "Geprüft, erledigt").ClickAsync(); await Expect(s.Locator(".mangel")).ToContainTextAsync("geprüft und erledigt");
+        await Abnehmen(); await Expect(s.Locator("dialog")).ToHaveCountAsync(0); await Expect(Knopf(s, "Abnahme zurücknehmen")).ToBeVisibleAsync();
+        await Expect(punkte.Nth(1).Locator("button.entfaellt")).ToBeDisabledAsync();
+        await Oeffnen(s, server.Adresse + Raum + "7?reiter=architektur"); await Expect(s.GetByLabel("Bodenfarbe")).Not.ToBeEditableAsync();
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
     public async Task FachplanerHls_AendertNurSeinenBereich()
     {
         var pw = await Konto("hls", "Planung", "Architektur", "ELT/IT", "Labor/Ausstattung");

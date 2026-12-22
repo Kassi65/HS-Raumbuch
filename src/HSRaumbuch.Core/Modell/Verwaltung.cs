@@ -12,6 +12,13 @@ public class Katalogeintrag : Datensatz
     [Feld("Stamm", Laenge = 200)] public string? TextFr { get; set; }
     [Feld("Stamm", Min = 0, Max = 100000)] public int Sortierung { get; set; }
     [Feld("Stamm")] public bool Aktiv { get; set; } = true;
+    /// <summary>Nur bei Gewerken: Fachbereich, der Stand und Mängel melden darf.</summary>
+    [Feld("Zustaendig")] public Fachbereich? Fach { get; set; }
+    /// <summary>Nur bei Prüfpunkten: Gewerk, zu dessen Checkliste der Punkt gehört.</summary>
+    [Feld("Checkliste", Katalog = "Gewerk")] public string? Gewerk { get; set; }
+
+    /// <summary>Feldgruppen, die für eine Katalogart gelten.</summary>
+    public static string[] Gruppen(string art) => art switch { "Gewerk" => ["Stamm", "Zustaendig"], "Pruefpunkt" => ["Stamm", "Checkliste"], _ => ["Stamm"] };
 
     public string Text(string sprache) => sprache switch { "en" => TextEn, "es" => TextEs, "fr" => TextFr, _ => null } is { Length: > 0 } t ? t : TextDe;
 }

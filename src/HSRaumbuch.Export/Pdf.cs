@@ -91,13 +91,92 @@ public static class Pdf
         return Bytes(doc);
     }
 
+    /// <summary>
+    /// Checkliste und Abnahmeprotokoll je Raum und Gewerk, jeweils auf eigener Seite. leer = zum Ausfüllen von Hand, ohne vorhandene Ergebnisse.
+    /// </summary>
+    public static byte[] Abnahme(Projektdaten d, string? nurGewerk = null, bool leer = false)
+    {
+        var doc = Neu(d, Texte.T(leer ? "A_Checkliste" : "A_Abnahmeprotokoll"), quer: false);
+        var s = doc.LastSection; var erster = true;
+        var folge = Baustelle.Vorkommend(d.Raeume, d.Werte);
+        foreach (var r in d.Raeume)
+            foreach (var st in r.Staende.Where(x => string.IsNullOrEmpty(nurGewerk) || x.Gewerk == nurGewerk).OrderBy(x => folge.IndexOf(x.Gewerk)))
+            {
+                if (!erster) s.AddPageBreak();
+                erster = false;
+                s.AddParagraph($"{d.Werte.KatalogText("Gewerk", st.Gewerk)}  ·  {r.Nummer} {r.Bezeichnung}", "Heading1");
+                var ort = s.AddParagraph(string.Join("  ·  ", new[] { r.Gebaeude?.Name, r.Geschoss?.Name, r.Bereich?.Name }.Where(x => !string.IsNullOrEmpty(x)))); ort.Format.Font.Color = Grau;
+                if (!leer)
+                    Paare(s, Texte.T("F_Stand"), [(Texte.T("F_Stand"), Texte.Wert(st.Stand)), ("", ""), (Texte.T("F_AusgefuehrtAm"), d.Werte.Text(st.AusgefuehrtAm)), (Texte.T("F_AusgefuehrtVon"), st.AusgefuehrtVon ?? ""), (Texte.T("F_AbgenommenAm"), d.Werte.Text(st.AbgenommenAm)), (Texte.T("F_AbgenommenVon"), st.AbgenommenVon ?? "")]);
+                var fach = d.Werte.Fach(st.Gewerk);
+                Paare(s, Texte.T("A_Vorgaben"), Feld.Von<Raum>().Where(f => f.Gruppe != "Stamm" && !f.Angaben.Mehrzeilig && (Raum.FachDerGruppe(f.Gruppe) & fach) != 0 && f.Lesen(r) is not (null or "" or false)).Take(16)
+                    .Select(f => (Texte.Feld(typeof(Raum), f.Name), Mit(d.Werte.Text(f, f.Lesen(r)), f.Angaben.Einheit))));
+
+                s.AddParagraph(Texte.T("A_Checkliste"), "Heading2");
+                var liste = Baustelle.Checkliste(r, st.Gewerk, d.Werte);
+                if (liste.Count == 0) s.AddParagraph(Texte.T("U_KeinePruefpunkte")).Format.Font.Color = Grau;
+                else Punkte(liste);
+
+                var maengel = r.Maengel.Where(m => m.Gewerk == st.Gewerk && m.Status != Mangelstatus.Geprueft).ToList();
+                s.AddParagraph(Texte.T("U_OffeneMaengel"), "Heading2");
+                Tabelle(s, [Texte.T("U_Nr"), Texte.T("F_Beschreibung"), Texte.T("F_Wesentlich"), Texte.T("F_Firma"), Texte.T("F_Frist"), Texte.T("F_Status")],
+                    maengel.Select(m => new[] { m.Nummer.ToString(CultureInfo.InvariantCulture), m.Beschreibung, d.Werte.Text(m.Wesentlich), m.Firma ?? "", d.Werte.Text(m.Frist), Texte.Wert(m.Status) }), new bool[6], 180);
+
+                s.AddParagraph(Texte.T("F_Bemerkung"), "Heading2");
+                var frei = s.AddParagraph(); frei.Format.SpaceAfter = leer ? "22mm" : "12mm";
+                var u = s.AddTable(); u.Rows.LeftIndent = 0; foreach (var b in new[] { 52, 12, 52, 12, 52 }) u.AddColumn(Unit.FromMillimeter(b));
+                var z = u.AddRow(); z.TopPadding = "1mm";
+                foreach (var (i, t) in new[] { (0, "A_OrtDatum"), (2, "A_Auftraggeber"), (4, "A_Auftragnehmer") }) { z.Cells[i].Borders.Top = new() { Color = Grau, Width = 0.5 }; var p = z.Cells[i].AddParagraph(Texte.T(t)); p.Format.Font.Color = Grau; p.Format.Font.Size = 7.5; }
+            }
+        if (erster) s.AddParagraph(Texte.T("U_KeineGewerke"));
+        return Bytes(doc);
+
+        void Punkte(List<Pruefzeile> liste)
+        {
+            var t = s.AddTable(); t.Borders = new() { Color = Linie, Width = 0.25 }; t.Rows.LeftIndent = 0;
+            foreach (var b in new[] { 8, 82, 17, 17, 17, 39 }) t.AddColumn(Unit.FromMillimeter(b));
+            var h = t.AddRow(); h.HeadingFormat = true; h.Shading.Color = Blau; h.Format.Font.Color = Colors.White; h.Format.Font.Bold = true; h.Format.Font.Size = 7.5; h.VerticalAlignment = VerticalAlignment.Bottom;
+            foreach (var (k, i) in new[] { Texte.T("U_Nr"), Texte.T("F_Pruefpunkt"), Texte.Wert(Ergebnis.InOrdnung), Texte.Wert(Ergebnis.NichtInOrdnung), Texte.Wert(Ergebnis.Entfaellt), Texte.T("F_Bemerkung") }.Select((k, i) => (k, i))) Zelle(h.Cells[i], k, i is 1 or 5 ? 60 : 12);
+            var n = 0;
+            foreach (var p in liste)
+            {
+                var z = t.AddRow(); z.TopPadding = z.BottomPadding = leer ? "2mm" : "1.2mm"; z.VerticalAlignment = VerticalAlignment.Center;
+                z.Cells[0].AddParagraph((++n).ToString(CultureInfo.InvariantCulture)); Zelle(z.Cells[1], p.Text, 60);
+                if (leer || p.Ergebnis is not { } e) continue;
+                var x = z.Cells[2 + (int)e.Ergebnis].AddParagraph("X"); x.Format.Alignment = ParagraphAlignment.Center; x.Format.Font.Bold = true;
+                Zelle(z.Cells[5], e.Bemerkung ?? "", 26);
+            }
+        }
+    }
+
+    /// <summary>Mängelliste mit Fotos, z. B. zum Weitergeben an eine Firma.</summary>
+    public static byte[] Maengel(Projektdaten d, Mangelfilter filter, ILookup<int, byte[]> fotos)
+    {
+        var doc = Neu(d, Texte.Mehrzahl(typeof(Mangel)), quer: false); var s = doc.LastSection;
+        var l = Baustelle.Maengel(d, filter).ToList();
+        if (l.Count == 0) s.AddParagraph(Texte.T("A_KeineEintraege"));
+        foreach (var (m, r) in l)
+        {
+            var h = s.AddParagraph($"{Texte.T("U_Nr")} {m.Nummer}  ·  {r.Gebaeude?.Kurz} {r.Nummer} {r.Bezeichnung}", "Heading2"); h.Format.SpaceBefore = "5mm";
+            Paare(s, null, [(Texte.T("F_Gewerk"), d.Werte.KatalogText("Gewerk", m.Gewerk)), (Texte.T("F_Status"), Texte.Wert(m.Status)), (Texte.T("F_Firma"), m.Firma ?? ""), (Texte.T("F_Frist"), d.Werte.Text(m.Frist)), (Texte.T("F_Wesentlich"), d.Werte.Text(m.Wesentlich)), ("", "")]);
+            var p = s.AddParagraph(m.Beschreibung); p.Format.SpaceBefore = "1.5mm"; p.Format.SpaceAfter = "1.5mm";
+            foreach (var paar in fotos[m.Id].Where(Druckbar).Chunk(2))
+            {
+                var t = s.AddTable(); t.Rows.LeftIndent = 0; t.AddColumn(Unit.FromMillimeter(90)); t.AddColumn(Unit.FromMillimeter(90)); var z = t.AddRow(); z.BottomPadding = "2mm";
+                for (var i = 0; i < paar.Length; i++) { var b = z.Cells[i].AddParagraph().AddImage("base64:" + Convert.ToBase64String(paar[i])); b.LockAspectRatio = true; b.Height = Unit.FromMillimeter(60); }
+            }
+        }
+        return Bytes(doc);
+        static bool Druckbar(byte[] b) => b is [0xFF, 0xD8, ..] or [0x89, 0x50, 0x4E, 0x47, ..];
+    }
+
     private static string Mit(string wert, string? einheit) => einheit is null ? wert : $"{wert} {einheit}";
 
-    private static void Paare(Section s, string titel, IEnumerable<(string Name, string Wert)> paare)
+    private static void Paare(Section s, string? titel, IEnumerable<(string Name, string Wert)> paare)
     {
         var l = paare.ToList();
         if (l.Count == 0) return;
-        s.AddParagraph(titel, "Heading2");
+        if (titel is not null) s.AddParagraph(titel, "Heading2");
         var t = s.AddTable(); t.Borders.Bottom = new() { Color = Linie, Width = 0.25 }; t.Rows.LeftIndent = 0;
         foreach (var b in new[] { 45, 45, 45, 45 }) t.AddColumn(Unit.FromMillimeter(b));
         for (var i = 0; i < l.Count;)

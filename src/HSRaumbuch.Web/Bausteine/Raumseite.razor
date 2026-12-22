@@ -75,6 +75,7 @@ else
                 <Listenkarte Typ="typeof(Ausstattung)" Zeilen="@R(_raum.Ausstattungen)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Ausstattung { RaumId = RaumId })" Geaendert="_ => Gespeichert()" />
                 <Wartungskarte Bauteile="_raum.Ausstattungen" Bauteilart="typeof(Ausstattung)" Daten="_daten" Rechte="Rechte" Immer Geaendert="Gespeichert" />
                 break;
+            case "abnahme": <Abnahmekarte @key="Gewerk" Raum="_raum" Werte="Werte" Rechte="Rechte" Start="@Gewerk" Geaendert="Gespeichert" /> break;
             case "verlauf": <Verlauf ProjektId="Projekt.Id" RaumId="RaumId" Stand="_stand" Werte="Werte" /> break;
         }
     </div>
@@ -96,12 +97,14 @@ else
     }
 }
 @code {
-    private static readonly (string, string)[] _reiter = [("uebersicht", "U_Uebersicht"), ("architektur", "E_Fachbereich_Architektur"), ("waende", "Typen_Wand"), ("fenster", "Typen_Fenster"), ("tueren", "Typen_Tuer"), ("hls", "U_ReiterHls"), ("elt", "E_Fachbereich_ELT"), ("schutz", "U_ReiterSchutz"), ("ausstattung", "Typen_Ausstattung"), ("verlauf", "U_Verlauf")];
+    private static readonly (string, string)[] _reiter = [("uebersicht", "U_Uebersicht"), ("architektur", "E_Fachbereich_Architektur"), ("waende", "Typen_Wand"), ("fenster", "Typen_Fenster"), ("tueren", "Typen_Tuer"), ("hls", "U_ReiterHls"), ("elt", "E_Fachbereich_ELT"), ("schutz", "U_ReiterSchutz"), ("ausstattung", "Typen_Ausstattung"), ("abnahme", "U_Abnahme"), ("verlauf", "U_Verlauf")];
     [Parameter] public int RaumId { get; set; }
     [Parameter, EditorRequired] public Projekt Projekt { get; set; } = default!;
     [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
     [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
     [Parameter] public string Reiter { get; set; } = "uebersicht";
+    /// <summary>Gewerk, das der Reiter „Abnahme“ zuerst zeigt (Verweis aus der Mängelliste).</summary>
+    [Parameter] public string? Gewerk { get; set; }
     [Parameter] public EventCallback Neu { get; set; }
     private Raum? _raum, _duplikat; private Projektdaten? _daten; private Satzformular? _form, _vdi; private Listenkarte? _seiten; private string? _fehler, _hinweis, _duplikatFehler; private bool _loeschen; private List<string> _andere = []; private Nutzer? _ich; private int _stand;
 

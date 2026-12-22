@@ -1,0 +1,151 @@
+@* Raumreiter „Abnahme“: Gewerke des Raums, Checkliste, Stand und Mängel. Große Schaltflächen für das Tablet; jede Eingabe wird sofort gespeichert. *@
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@{ var staende = Staende; var wahl = Wahl; }
+<Karte Titel="@T("U_Bauablauf")">
+    <Werkzeuge>
+        @if (staende.Count > 0)
+        {
+            <a class="hs-knopf klein" href="@Adresse("checkliste.pdf")" download>@T("A_Checkliste") (PDF)</a><a class="hs-knopf klein" href="@Adresse("abnahme.pdf")" download>@T("A_Abnahmeprotokoll") (PDF)</a>
+        }
+        @if (Rechte.Aendern(typeof(Raumstand))) { <button class="hs-knopf klein" @onclick="GewerkeOeffnen">@T("U_GewerkeWaehlen")</button> }
+    </Werkzeuge>
+    <ChildContent>
+        @if (staende.Count == 0) { <p class="leer">@T("U_KeineGewerke") @T("U_WennBetroffen")</p> }
+        else
+        {
+            <div class="gewerke">
+                @foreach (var s in staende)
+                {
+                    var liste = Baustelle.Checkliste(Raum, s.Gewerk, Werte); var offen = Raum.Maengel.Count(m => m.Gewerk == s.Gewerk && m.Status != Mangelstatus.Geprueft);
+                    <button type="button" @key="s.Id" aria-pressed="@(s == wahl ? "true" : "false")" @onclick="() => { _gewerk = s.Gewerk; _meldung = null; }"><strong>@Name(s.Gewerk)</strong><span class="hs-status @Farbe(s.Stand)">@Texte.Wert(s.Stand)</span><span>✓ @liste.Count(p => p.Ergebnis is not null)/@liste.Count@(offen > 0 ? $" · {T("U_OffeneMaengel")}: {offen}" : "")</span></button>
+                }
+            </div>
+        }
+        <Status Text="@_meldung" Art="fehler" />
+    </ChildContent>
+</Karte>
+@if (wahl is not null)
+{
+    var darf = Rechte.Baustelle(Werte.Fach(wahl.Gewerk)); var fest = wahl.Stand == Baustand.Abgenommen; var punkte = Baustelle.Checkliste(Raum, wahl.Gewerk, Werte);
+    <Karte Titel="@($"{T("A_Checkliste")} – {Name(wahl.Gewerk)}")" Hinweis="@F("U_PunkteBeantwortet", punkte.Count(p => p.Ergebnis is not null), punkte.Count)">
+        <p class="standzeile"><span class="hs-status @Farbe(wahl.Stand)">@Texte.Wert(wahl.Stand)</span>
+            @if (wahl.AusgefuehrtAm is { } a) { <span>@T("F_AusgefuehrtAm") @a.ToString("d") (@wahl.AusgefuehrtVon)</span> }
+            @if (wahl.AbgenommenAm is { } b) { <span>@T("F_AbgenommenAm") @b.ToString("d") (@wahl.AbgenommenVon)</span> }</p>
+        @if (punkte.Count == 0) { <p class="leer">@T("U_KeinePruefpunkte")</p> }
+        @foreach (var p in punkte)
+        {
+            <div class="pruefpunkt" @key="p.Schluessel" role="group" aria-label="@p.Text">
+                <span class="text">@p.Text</span>
+                <div class="antwort">
+                    @foreach (var e in Enum.GetValues<Ergebnis>()) { <button type="button" class="@e.ToString().ToLowerInvariant()" aria-pressed="@(p.Ergebnis?.Ergebnis == e ? "true" : "false")" disabled="@(!darf || fest || _laeuft)" @onclick="() => Antworten(wahl, p, e)">@Texte.Wert(e)</button> }
+                </div>
+                @if (p.Ergebnis is { } erg)
+                {
+                    <input class="bemerkung" value="@erg.Bemerkung" maxlength="500" placeholder="@T("F_Bemerkung")" aria-label="@($"{T("F_Bemerkung")}: {p.Text}")" readonly="@(!darf || fest)" @onchange="e => Bemerken(erg, e.Value as string)" />
+                    @if (erg.Ergebnis == Ergebnis.NichtInOrdnung && darf) { <button type="button" class="hs-knopf" @onclick="() => MangelZu(p, erg)">@T("U_MangelAnlegen")</button> }
+                }
+            </div>
+        }
+        <div class="knoepfe gross">
+            @if (darf && wahl.Stand == Baustand.Geplant) { <button class="hs-knopf haupt" disabled="@_laeuft" @onclick="() => Setzen(wahl, Baustand.Ausgefuehrt)">@T("U_AusgefuehrtMelden")</button> }
+            @if (wahl.Stand == Baustand.Ausgefuehrt)
+            {
+                @if (darf) { <button class="hs-knopf" disabled="@_laeuft" @onclick="() => Setzen(wahl, Baustand.Geplant)">@T("U_AufGeplant")</button> }
+                @if (Rechte.Abnehmen) { <button class="hs-knopf haupt" disabled="@_laeuft" @onclick="() => Oeffnen(wahl, Baustand.Abgenommen)">@T("U_Abnehmen")</button> }
+            }
+            @if (fest && Rechte.Abnehmen) { <button class="hs-knopf" disabled="@_laeuft" @onclick="() => Oeffnen(wahl, Baustand.Ausgefuehrt)">@T("U_Zuruecknehmen")</button> }
+        </div>
+    </Karte>
+    <Mangelkarte @ref="_maengel" Raum="Raum" Gewerk="@wahl.Gewerk" Werte="Werte" Rechte="Rechte" Darf="darf" Geaendert="Geaendert" />
+}
+@if (_dialog is { } d)
+{
+    var nimmt = d.Stand == Baustand.Abgenommen;
+    <Dialog Titel="@($"{T(nimmt ? "U_Abnehmen" : "U_Zuruecknehmen")}: {Name(d.Gewerk)}")" Schliessen="() => _dialog = null">
+        <ChildContent>
+            <p>@T(nimmt ? "U_AbnahmeText" : "U_ZuruecknehmenText")</p>
+            @if (nimmt) { <div class="hs-feld"><label for="abn">@T("F_AbgenommenAm") *</label><input type="date" id="abn" value="@Tag(d.AbgenommenAm)" @onchange="e => d.AbgenommenAm = Tag(e.Value)" /></div> }
+            else { <div class="hs-feld"><label for="grund">@T("F_Ruecknahmegrund") *</label><textarea id="grund" rows="3" maxlength="1000" @bind="d.Ruecknahmegrund"></textarea></div> }
+            <Status Text="@_dialogFehler" Art="fehler" />
+        </ChildContent>
+        <Fuss><button class="hs-knopf" @onclick="() => _dialog = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@_laeuft" @onclick="Bestaetigen">@T(nimmt ? "U_Abnehmen" : "U_Zuruecknehmen")</button></Fuss>
+    </Dialog>
+}
+@if (_auswahl is not null)
+{
+    <Dialog Titel="@T("U_GewerkeWaehlen")" Schliessen="() => _auswahl = null">
+        <ChildContent>
+            <p>@T("U_GewerkeText")</p>
+            <div class="haken-liste">@foreach (var k in Werte.Auswahl("Gewerk"))
+            {
+                var vorhanden = Raum.Staende.FirstOrDefault(s => s.Gewerk == k.Schluessel);
+                <label><input type="checkbox" checked="@_auswahl.Contains(k.Schluessel)" disabled="@(!Rechte.Baustelle(Werte.Fach(k.Schluessel)) || vorhanden is not null && !Entfernbar(vorhanden))" @onchange="e => { if (e.Value is true) _auswahl.Add(k.Schluessel); else _auswahl.Remove(k.Schluessel); }" /> @k.Text(Texte.Sprache) @if (vorhanden is null && _vorschlag.Contains(k.Schluessel)) { <span class="hs-hinweis">(@T("U_Vorgeschlagen"))</span> }</label>
+            }</div>
+            <Status Text="@_dialogFehler" Art="fehler" />
+        </ChildContent>
+        <Fuss><button class="hs-knopf" @onclick="() => _auswahl = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@_laeuft" @onclick="GewerkeSpeichern">@T("U_Speichern")</button></Fuss>
+    </Dialog>
+}
+@code {
+    [Parameter, EditorRequired] public Raum Raum { get; set; } = default!;
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
+    [Parameter] public string? Start { get; set; }
+    [Parameter] public EventCallback Geaendert { get; set; }
+    protected override void OnInitialized() => _gewerk = Start;
+    private string? _gewerk, _meldung, _dialogFehler; private bool _laeuft; private Raumstand? _dialog; private Mangelkarte? _maengel; private HashSet<string>? _auswahl; private List<string> _vorschlag = [];
+
+    private List<Raumstand> Staende { get { var folge = Baustelle.Vorkommend([Raum], Werte); return [.. Raum.Staende.OrderBy(s => folge.IndexOf(s.Gewerk))]; } }
+    /// <summary>Gewähltes Gewerk, sonst das erste noch nicht abgenommene, das der Nutzer bearbeiten darf.</summary>
+    private Raumstand? Wahl { get { var l = Staende; var w = l.FirstOrDefault(s => s.Gewerk == _gewerk) ?? l.FirstOrDefault(s => s.Stand != Baustand.Abgenommen && Rechte.Baustelle(Werte.Fach(s.Gewerk))) ?? l.FirstOrDefault(); _gewerk = w?.Gewerk; return w; } }
+    private string Name(string gewerk) => Werte.KatalogText("Gewerk", gewerk);
+    public static string Farbe(Baustand s) => s switch { Baustand.Abgenommen => "ok", Baustand.Ausgefuehrt => "laeuft", _ => "" };
+    private string Adresse(string art) => Ausgabeendpunkte.Adresse(Raum.Gebaeude!.ProjektId, art, auswahl: _gewerk is null ? null : new() { Filter = new() { ["Gewerk"] = _gewerk } }, raeume: [Raum.Id]);
+    private bool Entfernbar(Raumstand s) => s.Stand == Baustand.Geplant && Raum.Pruefergebnisse.All(p => p.Gewerk != s.Gewerk) && Raum.Maengel.All(m => m.Gewerk != s.Gewerk);
+
+    private async Task<string?> Tun(Func<Nutzer, Task> tun)
+    {
+        if (_laeuft) return null;
+        _laeuft = true; string? fehler = null;
+        try { await tun(await Sitzung.NutzerAsync()); } catch (Exception ex) { fehler = Sitzung.Meldung(ex); }
+        try { await Geaendert.InvokeAsync(); } finally { _laeuft = false; } // auch nach einem Konflikt den aktuellen Stand zeigen
+        return fehler;
+    }
+    private async Task Antworten(Raumstand s, Pruefzeile p, Ergebnis e)
+    {
+        if (p.Ergebnis?.Ergebnis == e) return;
+        var satz = p.Ergebnis is { } da ? (Pruefergebnis)Raumbuchdienst.Klon(da) : new() { RaumId = Raum.Id, Gewerk = s.Gewerk, Pruefpunkt = p.Schluessel };
+        satz.Ergebnis = e; _meldung = await Tun(n => Dienst.SpeichernAsync(n, satz));
+    }
+    private void MangelZu(Pruefzeile p, Pruefergebnis e) => _maengel?.Neu(string.IsNullOrEmpty(e.Bemerkung) ? p.Text : $"{p.Text}: {e.Bemerkung}");
+    private async Task Bemerken(Pruefergebnis p, string? text) { var k = (Pruefergebnis)Raumbuchdienst.Klon(p); k.Bemerkung = text; _meldung = await Tun(n => Dienst.SpeichernAsync(n, k)); }
+    private async Task Setzen(Raumstand s, Baustand stand) { var k = (Raumstand)Raumbuchdienst.Klon(s); k.Stand = stand; _meldung = await Tun(n => Dienst.SpeichernAsync(n, k)); }
+    private void Oeffnen(Raumstand s, Baustand stand)
+    {
+        var k = (Raumstand)Raumbuchdienst.Klon(s); k.Stand = stand; (_dialogFehler, k.Ruecknahmegrund) = (null, stand == Baustand.Abgenommen ? k.Ruecknahmegrund : null);
+        if (stand == Baustand.Abgenommen) k.AbgenommenAm = DateOnly.FromDateTime(DateTime.Today);
+        _dialog = k;
+    }
+    private async Task Bestaetigen()
+    {
+        var k = _dialog!;
+        if (k.Stand == Baustand.Abgenommen && k.AbgenommenAm is null) { _dialogFehler = $"{T("F_AbgenommenAm")}: {T("Pruef_Pflicht")}"; return; }
+        _dialogFehler = await Tun(n => Dienst.SpeichernAsync(n, k));
+        if (_dialogFehler is null) _dialog = null;
+    }
+
+    private void GewerkeOeffnen()
+    {
+        _dialogFehler = null; _vorschlag = Baustelle.Vorschlag(Raum);
+        _auswahl = [.. Raum.Staende.Select(s => s.Gewerk)];
+        if (Raum.Staende.Count == 0) _auswahl.UnionWith(Werte.Auswahl("Gewerk").Select(k => k.Schluessel).Where(g => _vorschlag.Contains(g) && Rechte.Baustelle(Werte.Fach(g))));
+    }
+    private async Task GewerkeSpeichern()
+    {
+        var neu = _auswahl!.Where(g => Raum.Staende.All(s => s.Gewerk != g)).Select(g => (Datensatz)new Raumstand { RaumId = Raum.Id, Gewerk = g }).ToList();
+        var weg = Raum.Staende.Where(s => !_auswahl!.Contains(s.Gewerk) && Entfernbar(s)).ToList();
+        _dialogFehler = await Tun(async n => { if (neu.Count > 0) await Dienst.AlleSpeichernAsync(n, neu); foreach (var s in weg) await Dienst.LoeschenAsync(n, typeof(Raumstand), s.Id, s.Version); });
+        if (_dialogFehler is null) _auswahl = null;
+    }
+}

@@ -32,6 +32,10 @@ public sealed class Werte(IEnumerable<Katalogeintrag> katalog)
     public IEnumerable<Katalogeintrag> Auswahl(string art, string? gesetzt = null) => _jeArt[art].Where(k => k.Aktiv || k.Schluessel == gesetzt);
     public string KatalogText(string art, string schluessel) => _katalog.TryGetValue((art, schluessel), out var k) ? k.Text(Texte.Sprache) : schluessel;
 
+    /// <summary>Fachbereich, der zu einem Gewerk Stand und Mängel melden darf; unbekannt = nur Bauleitung und Verwaltung.</summary>
+    public Fachbereich Fach(string gewerk) => _katalog.GetValueOrDefault(("Gewerk", gewerk))?.Fach ?? Fachbereich.Keiner;
+    public IEnumerable<Katalogeintrag> Pruefpunkte(string gewerk) => _jeArt["Pruefpunkt"].Where(k => k.Aktiv && k.Gewerk == gewerk);
+
     public string Text(Feld f, object? wert) => Text(wert, f.Angaben.Katalog, f.Angaben.Nachkomma);
 
     public string Text(object? wert, string? katalogArt = null, int nachkomma = 2) => wert switch

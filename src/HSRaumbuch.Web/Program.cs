@@ -114,7 +114,7 @@ app.Use(async (c, weiter) =>
 {
     var h = c.Response.Headers;
     h.XContentTypeOptions = "nosniff"; h["Referrer-Policy"] = "same-origin"; h.XFrameOptions = "DENY";
-    h.ContentSecurityPolicy = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+    h.ContentSecurityPolicy = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
     await weiter();
 });
 app.UseRequestLocalization();

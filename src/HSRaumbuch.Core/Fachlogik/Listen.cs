@@ -50,7 +50,8 @@ public sealed class Liste
     /// <summary>Nur mit Kostenrecht.</summary>
     public bool Kostenliste { get; private init; }
     /// <summary>In der Excel-Vorlage enthalten.</summary>
-    public bool Importierbar { get; private init; } = true;
+    public bool Importierbar { get; private set; } = true;
+    private static Liste OhneImport(Liste l) { l.Importierbar = false; return l; }
 
     /// <summary>Liste ohne Raumbezug: Zuordnungsspalten werden angegeben statt abgeleitet.</summary>
     private Liste(Type typ, Func<Projekt, IEnumerable<Datensatz>> saetze, Spalte[] zuordnung, string[] standard, params Spalte[] berechnet)
@@ -165,6 +166,8 @@ public sealed class Liste
         // Türen verbinden zwei Räume; ihre Wartungen stehen deshalb einmal je Tür ohne Raum
         new(typeof(Wartung), d => d.Raeume.SelectMany(r => r.Ausstattungen.Concat<IWartbar>(r.Waende.SelectMany(w => w.Heizkoerper)).Concat(r.Brandmelder).SelectMany(b => b.Wartungen).Select(w => new Zeile(w, r, null)))
             .Concat(d.Tueren.SelectMany(t => t.Wartungen).Select(w => new Zeile(w, null, null))), ["Bauteilart", "Bauteil", "Datum", "Beschreibung", "Firma", "Kosten"]),
+        OhneImport(R(r => r.Staende, ["Gewerk", "SollBeginn", "SollEnde", "Stand", "AusgefuehrtAm", "AusgefuehrtVon", "AbgenommenAm", "AbgenommenVon"])),
+        OhneImport(R(r => r.Maengel, ["Nummer", "Gewerk", "Beschreibung", "Wesentlich", "Firma", "Frist", "Status"])),
         new(typeof(Bedarf), p => p.Bedarfe, [new("Raumtyp", () => Texte.T("Typ_Raumtyp"), (z, _) => ((Bedarf)z.Satz).Raumtyp?.Name), new("Gebaeude", () => Texte.T("Typ_Gebaeude"), (z, _) => ((Bedarf)z.Satz).Gebaeude?.Kurz)],
             ["Raumtyp", "Gebaeude", "Anzahl", "SollFlaeche", "Bemerkung"]),
         new(typeof(Preisposition), p => p.Preise, [], ["Bauteilart", "Schluessel", "Bezeichnung", "Kostengruppe", "Einheitspreis", "Einheit", "Zaehlweise", "Preisstand"]) { Kostenliste = true }

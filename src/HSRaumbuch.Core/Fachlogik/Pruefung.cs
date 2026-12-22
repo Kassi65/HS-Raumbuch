@@ -31,6 +31,9 @@ public static class Pruefung
             if (pp.Zaehlweise == Zaehlweise.GeteiltesBauteil && pp.Bauteilart != Preisart.Wand) m.Add(new(nameof(pp.Zaehlweise), "Pruef_NurWand"));
             if (pp.Bauteilart == Preisart.Sockel && pp.Schluessel is not null) m.Add(new(nameof(pp.Schluessel), "Pruef_OhneSchluessel"));
         }
+        if (satz is Raumstand rs && rs.SollEnde < rs.SollBeginn) m.Add(new(nameof(Raumstand.SollEnde), "Pruef_Zeitraum"));
+        if (satz is Katalogeintrag { Art: "Gewerk", Fach: null }) m.Add(new(nameof(Katalogeintrag.Fach), "Pruef_Pflicht"));
+        if (satz is Katalogeintrag { Art: "Pruefpunkt", Gewerk: null }) m.Add(new(nameof(Katalogeintrag.Gewerk), "Pruef_Pflicht"));
         if (satz is Wartung wa && new object?[] { (object?)wa.Ausstattung ?? wa.AusstattungId, (object?)wa.Heizkoerper ?? wa.HeizkoerperId, (object?)wa.Tuer ?? wa.TuerId, (object?)wa.Brandmelder ?? wa.BrandmelderId }.Count(x => x is not (null or 0)) != 1)
             m.Add(new("Bauteil", "Pruef_Pflicht"));
         return m;

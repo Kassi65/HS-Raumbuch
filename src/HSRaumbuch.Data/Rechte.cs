@@ -15,7 +15,11 @@ public sealed record Rechte(bool Admin, Rolle? Rolle, Fachbereich Fach, bool Kos
     public bool Verwalten => Admin || Rolle == Modell.Rolle.Verwaltung;
     /// <summary>Keiner = nur Verwaltung. Bei mehreren Fachbereichen genügt einer.</summary>
     public bool Aendern(Fachbereich f) => Verwalten || Rolle == Modell.Rolle.Planung && (Fach & f) != 0;
-    public bool Aendern(Type typ) => typ == typeof(Preisposition) ? KostenAendern : Aendern(FachVon(typ));
+    public bool Aendern(Type typ) => typ == typeof(Preisposition) ? KostenAendern : typeof(IGewerkteil).IsAssignableFrom(typ) ? Baustelle(Fachbereich.Alle) : Aendern(FachVon(typ));
+    /// <summary>Stand, Mängel und Prüfpunkte eines Gewerks melden; f = Fachbereich des Gewerks.</summary>
+    public bool Baustelle(Fachbereich f) => Abnehmen || Aendern(f);
+    /// <summary>Gewerke abnehmen, Abnahmen zurücknehmen und behobene Mängel als geprüft bestätigen.</summary>
+    public bool Abnehmen => Verwalten || Rolle == Modell.Rolle.Bauleitung;
     /// <summary>Für Unterformulare, die sich nach dem Recht am übergeordneten Bauteil richten.</summary>
     public Rechte Nur(Type typ) => Aendern(typ) ? this : new(false, Modell.Rolle.Lesen, Fachbereich.Keiner, Kosten);
     public static Fachbereich FachVon(Type typ) =>

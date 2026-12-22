@@ -150,6 +150,9 @@ public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
         Ablegen($"raumblatt-{sprache}.pdf", Pdf.Raumblatt(d)); Ablegen($"massen-{sprache}.pdf", Pdf.Auswertungen(d, "Massen", Massenauszug.Von(d))); Ablegen($"sicherheit-{sprache}.pdf", Pdf.Sicherheit(d));
         Ablegen($"raumliste-{sprache}.pdf", Pdf.Liste(d, Liste.Von("Raum"), new()));
         Ablegen($"merkmale-{sprache}.xlsx", Excel.Merkmalliste(d)); Ablegen($"massen-{sprache}.xlsx", Excel.Auswertungen(d, Massenauszug.Von(d)));
+        foreach (var leer in new[] { false, true }) Ablegen($"abnahme{(leer ? "-leer" : "")}-{sprache}.pdf", Pdf.Abnahme(d with { Raeume = [.. d.Raeume.Take(3)] }, null, leer));
+        var bild = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+        Ablegen($"maengel-{sprache}.pdf", Pdf.Maengel(d, new(), new[] { (1, bild), (1, bild), (1, bild), (2, new byte[] { 1, 2 }) }.ToLookup(x => x.Item1, x => x.Item2)));
         Ablegen($"kosten-{sprache}.pdf", Pdf.Auswertungen(d, Texte.T("U_Kosten"), Kostenrechnung.Auswertungen(d, false)));
         Ablegen($"bedarf-{sprache}.pdf", Pdf.Auswertungen(d, Texte.T("U_Bedarf"), Bedarfsrechnung.Auswertungen(d.Projekt)));
     }

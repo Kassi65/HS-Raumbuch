@@ -99,6 +99,7 @@ public static class Kataloge
     private static Katalogeintrag Neu(string art, string schluessel, string[] t, int sort) => new()
     {
         Art = art, Schluessel = schluessel, Sortierung = sort, Version = 1, GeaendertUtc = DateTime.UtcNow, GeaendertVon = "HS-Raumbuch",
-        TextDe = t is [{ Length: > 0 } a, ..] ? a : schluessel, TextEn = t.ElementAtOrDefault(1), TextEs = t.ElementAtOrDefault(2), TextFr = t.ElementAtOrDefault(3)
+        TextDe = t is [{ Length: > 0 } a, ..] ? a : schluessel, TextEn = t.ElementAtOrDefault(1), TextEs = t.ElementAtOrDefault(2), TextFr = t.ElementAtOrDefault(3),
+        Fach = art == "Gewerk" ? Enum.Parse<Fachbereich>(t[4]) : null, Gewerk = art == "Pruefpunkt" ? t[4] : null
     };
 }

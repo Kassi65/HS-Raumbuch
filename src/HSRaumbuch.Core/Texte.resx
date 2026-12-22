@@ -761,4 +761,85 @@
   <data name="U_PreiseUebernehmen" xml:space="preserve"><value>Copy {0} prices</value></data>
   <data name="U_PreiseUebernommen" xml:space="preserve"><value>{0} prices copied.</value></data>
   <data name="U_WeitereZeilen" xml:space="preserve"><value>… {0} more rows, complete in the Excel export</value></data>
+  <data name="Typ_Raumstand" xml:space="preserve"><value>Construction status</value></data>
+  <data name="Typen_Raumstand" xml:space="preserve"><value>Construction status</value></data>
+  <data name="Typ_Mangel" xml:space="preserve"><value>Defect</value></data>
+  <data name="Typen_Mangel" xml:space="preserve"><value>Defects</value></data>
+  <data name="Typ_Pruefergebnis" xml:space="preserve"><value>Check result</value></data>
+  <data name="Typen_Pruefergebnis" xml:space="preserve"><value>Check results</value></data>
+  <data name="K_Gewerk" xml:space="preserve"><value>Trades</value></data>
+  <data name="K_Pruefpunkt" xml:space="preserve"><value>Check items per trade</value></data>
+  <data name="G_Zustaendig" xml:space="preserve"><value>Responsibility</value></data>
+  <data name="G_Checkliste" xml:space="preserve"><value>Checklist</value></data>
+  <data name="G_Kennung" xml:space="preserve"><value>Identification</value></data>
+  <data name="G_Stand" xml:space="preserve"><value>Status</value></data>
+  <data name="F_Fach" xml:space="preserve"><value>Discipline</value></data>
+  <data name="F_Gewerk" xml:space="preserve"><value>Trade</value></data>
+  <data name="F_Stand" xml:space="preserve"><value>Status</value></data>
+  <data name="F_AusgefuehrtAm" xml:space="preserve"><value>Completed on</value></data>
+  <data name="F_AusgefuehrtVon" xml:space="preserve"><value>Reported by</value></data>
+  <data name="F_AbgenommenAm" xml:space="preserve"><value>Accepted on</value></data>
+  <data name="F_AbgenommenVon" xml:space="preserve"><value>Accepted by</value></data>
+  <data name="F_Ruecknahmegrund" xml:space="preserve"><value>Reason for withdrawal</value></data>
+  <data name="F_Wesentlich" xml:space="preserve"><value>Major</value></data>
+  <data name="F_Frist" xml:space="preserve"><value>Due date</value></data>
+  <data name="F_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="F_Pruefpunkt" xml:space="preserve"><value>Check item</value></data>
+  <data name="F_Ergebnis" xml:space="preserve"><value>Result</value></data>
+  <data name="E_Fachbereich_Keiner" xml:space="preserve"><value>none (site management and administration only)</value></data>
+  <data name="E_Fachbereich_Alle" xml:space="preserve"><value>all</value></data>
+  <data name="E_Baustand_Geplant" xml:space="preserve"><value>planned</value></data>
+  <data name="E_Baustand_Ausgefuehrt" xml:space="preserve"><value>completed</value></data>
+  <data name="E_Baustand_Abgenommen" xml:space="preserve"><value>accepted</value></data>
+  <data name="E_Mangelstatus_Offen" xml:space="preserve"><value>open</value></data>
+  <data name="E_Mangelstatus_Behoben" xml:space="preserve"><value>reported as fixed</value></data>
+  <data name="E_Mangelstatus_Geprueft" xml:space="preserve"><value>checked and closed</value></data>
+  <data name="E_Ergebnis_InOrdnung" xml:space="preserve"><value>OK</value></data>
+  <data name="E_Ergebnis_NichtInOrdnung" xml:space="preserve"><value>not OK</value></data>
+  <data name="E_Ergebnis_Entfaellt" xml:space="preserve"><value>not applicable</value></data>
+  <data name="Pruef_Abgenommen" xml:space="preserve"><value>The trade has been accepted and is locked. Withdraw the acceptance before making changes.</value></data>
+  <data name="Pruef_OffeneMaengel" xml:space="preserve"><value>Room {0}: acceptance not possible, open major defects: {1}.</value></data>
+  <data name="Pruef_OffenePunkte" xml:space="preserve"><value>Room {0}: acceptance not possible, unanswered check items: {1}.</value></data>
+  <data name="A_Checkliste" xml:space="preserve"><value>Checklist</value></data>
+  <data name="A_Abnahmeprotokoll" xml:space="preserve"><value>Acceptance record</value></data>
+  <data name="A_Vorgaben" xml:space="preserve"><value>Requirements from the room book</value></data>
+  <data name="A_OrtDatum" xml:space="preserve"><value>Place, date</value></data>
+  <data name="A_Auftraggeber" xml:space="preserve"><value>Client</value></data>
+  <data name="A_Auftragnehmer" xml:space="preserve"><value>Contractor</value></data>
+  <data name="U_Nr" xml:space="preserve"><value>No.</value></data>
+  <data name="U_Baustelle" xml:space="preserve"><value>Site</value></data>
+  <data name="U_Bauablauf" xml:space="preserve"><value>Construction status</value></data>
+  <data name="U_Abnahme" xml:space="preserve"><value>Acceptance</value></data>
+  <data name="U_OffeneMaengel" xml:space="preserve"><value>Open defects</value></data>
+  <data name="U_KeinePruefpunkte" xml:space="preserve"><value>No check items are defined for this trade.</value></data>
+  <data name="U_KeineGewerke" xml:space="preserve"><value>No trades have been defined here yet.</value></data>
+  <data name="U_GewerkeWaehlen" xml:space="preserve"><value>Define trades</value></data>
+  <data name="U_GewerkeText" xml:space="preserve"><value>Which trades concern this room? Trades matching the recorded components are suggested. Trades with a reported status or check results cannot be deselected.</value></data>
+  <data name="U_GewerkeVorschlagen" xml:space="preserve"><value>Suggest trades</value></data>
+  <data name="U_GewerkeAngelegt" xml:space="preserve"><value>{0} trades created in {1} rooms.</value></data>
+  <data name="U_Vorgeschlagen" xml:space="preserve"><value>suggested</value></data>
+  <data name="U_AusgefuehrtMelden" xml:space="preserve"><value>Report as completed</value></data>
+  <data name="U_AufGeplant" xml:space="preserve"><value>Back to planned</value></data>
+  <data name="U_Abnehmen" xml:space="preserve"><value>Accept</value></data>
+  <data name="U_AbnahmeText" xml:space="preserve"><value>Acceptance locks the check results of this trade. Name and date are then recorded in the history.</value></data>
+  <data name="U_Zuruecknehmen" xml:space="preserve"><value>Withdraw acceptance</value></data>
+  <data name="U_ZuruecknehmenText" xml:space="preserve"><value>The status returns to “completed” and the check results can be changed again. The reason is recorded in the history.</value></data>
+  <data name="U_PunkteBeantwortet" xml:space="preserve"><value>{0} of {1} check items answered</value></data>
+  <data name="U_MangelAnlegen" xml:space="preserve"><value>Record defect</value></data>
+  <data name="U_BehobenMelden" xml:space="preserve"><value>Report as fixed</value></data>
+  <data name="U_MangelGeprueft" xml:space="preserve"><value>Checked, closed</value></data>
+  <data name="U_MangelOffen" xml:space="preserve"><value>Reopen</value></data>
+  <data name="U_FotoHinzufuegen" xml:space="preserve"><value>Take or choose photo</value></data>
+  <data name="U_FotoNurBild" xml:space="preserve"><value>This file is not a readable image.</value></data>
+  <data name="U_Foto" xml:space="preserve"><value>Photo {0} of defect {1}</value></data>
+  <data name="U_StandSetzen" xml:space="preserve"><value>Set status</value></data>
+  <data name="U_StandGesetzt" xml:space="preserve"><value>{0} entries changed.</value></data>
+  <data name="U_StandHinweis" xml:space="preserve"><value>Applies to the selected rooms where the trade is defined. Either everything or nothing is saved.</value></data>
+  <data name="U_Unerledigt" xml:space="preserve"><value>unresolved</value></data>
+  <data name="U_Ueberfaellig" xml:space="preserve"><value>overdue</value></data>
+  <data name="U_AlleGewerke" xml:space="preserve"><value>All trades</value></data>
+  <data name="U_MangelZurRaumseite" xml:space="preserve"><value>Defects are recorded and edited in the room on the “Acceptance” tab.</value></data>
+  <data name="U_WennBetroffen" xml:space="preserve"><value>Only enter trades that occur in the room. Without an entry, the trade does not count there.</value></data>
+  <data name="F_SollBeginn" xml:space="preserve"><value>Planned start</value></data>
+  <data name="F_SollEnde" xml:space="preserve"><value>Planned end</value></data>
 </root>

@@ -34,6 +34,10 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
     public DbSet<Tuerseite> Tuerseiten => Set<Tuerseite>();
     public DbSet<Anhang> Anhaenge => Set<Anhang>();
     public DbSet<Ausstattung> Ausstattungen => Set<Ausstattung>();
+    public DbSet<Raumstand> Raumstaende => Set<Raumstand>();
+    public DbSet<Mangel> Maengel => Set<Mangel>();
+    public DbSet<Pruefergebnis> Pruefergebnisse => Set<Pruefergebnis>();
+    public DbSet<Nummernkreis> Nummernkreise => Set<Nummernkreis>();
     public DbSet<Katalogeintrag> Katalog => Set<Katalogeintrag>();
     public DbSet<VdiHeizkoerper> VdiHeizkoerper => Set<VdiHeizkoerper>();
     public DbSet<Projektrolle> Projektrollen => Set<Projektrolle>();
@@ -86,6 +90,11 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
             e.HasOne(x => x.Brandmelder).WithMany(x => x.Wartungen).HasForeignKey(x => x.BrandmelderId).OnDelete(DeleteBehavior.Cascade);
             e.Ignore(x => x.Bauteil);
         });
+        m.Entity<Raumstand>().HasIndex(x => new { x.RaumId, x.Gewerk }).IsUnique();
+        m.Entity<Pruefergebnis>().HasIndex(x => new { x.RaumId, x.Gewerk, x.Pruefpunkt }).IsUnique();
+        m.Entity<Mangel>().HasIndex(x => new { x.ProjektId, x.Nummer }).IsUnique();
+        m.Entity<Nummernkreis>(e => { e.HasKey(x => x.ProjektId); e.Property(x => x.ProjektId).ValueGeneratedNever(); e.HasOne<Projekt>().WithOne().HasForeignKey<Nummernkreis>(x => x.ProjektId).OnDelete(DeleteBehavior.Cascade); });
+        m.Entity<Anhang>().HasOne(x => x.Mangel).WithMany(x => x.Fotos).HasForeignKey(x => x.MangelId).OnDelete(DeleteBehavior.Cascade);
         m.Entity<Tuer>().HasIndex(x => new { x.GebaeudeId, x.Nummer }).IsUnique();
         m.Entity<Tuerseite>().HasIndex(x => new { x.TuerId, x.WandId }).IsUnique();
         m.Entity<AnhangInhalt>(e =>

@@ -139,6 +139,9 @@ public class Anhang : Datensatz, IRaumteil
     public Raum? Raum { get; set; }
     [Feld("Stamm", Pflicht = true, Laenge = 200)] public string Dateiname { get; set; } = "";
     [Feld("Stamm", Laenge = 255)] public string? Beschreibung { get; set; }
+    /// <summary>Foto zu einem Mangel desselben Raums.</summary>
+    public int? MangelId { get; set; }
+    public Mangel? Mangel { get; set; }
     public string Inhaltstyp { get; set; } = "application/octet-stream";
     public long Groesse { get; set; }
     /// <summary>Inhalt liegt in einer eigenen Tabelle, damit Listen ihn nicht mitladen.</summary>

@@ -1,7 +1,7 @@
 @inject Raumbuchdienst Dienst
 @inject Sitzung Sitzung
 <Karte Titel="@Texte.Mehrzahl(typeof(Anhang))" Hinweis="@T("U_AnhangHinweis")">
-    @foreach (var a in Raum.Anhaenge)
+    @foreach (var a in Hier)
     {
         <div class="knoepfe" style="align-items:center;margin-bottom:8px" @key="a.Id">
             <a href="/anhang/@a.Id" download>@a.Dateiname</a> <span class="hs-hinweis">@((a.Groesse / 1024m).ToString("N0")) KB · @a.GeaendertVon · @a.GeaendertUtc.ToLocalTime().ToString("d")</span>
@@ -9,7 +9,7 @@
         </div>
         @if (Ausgabeendpunkte.Bilder.Contains(a.Inhaltstyp)) { <img class="bild" src="/anhang/@a.Id?bild=true" alt="@(a.Beschreibung ?? a.Dateiname)" loading="lazy" /> }
     }
-    @if (Raum.Anhaenge.Count == 0) { <p class="leer">@T("A_KeineEintraege")</p> }
+    @if (!Hier.Any()) { <p class="leer">@T("A_KeineEintraege")</p> }
     @if (Rechte.Aendern(typeof(Anhang))) { <div class="hs-feld" style="margin-top:10px;max-width:420px"><label for="datei">@T("U_DateiHinzufuegen")</label><InputFile id="datei" OnChange="Hochladen" disabled="@_laeuft" /></div> }
     <Status Text="@_meldung" Art="@(_laeuft ? "laeuft" : "fehler")" />
 </Karte>
@@ -19,6 +19,8 @@
     [Parameter, EditorRequired] public Raum Raum { get; set; } = default!;
     [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
     [Parameter] public EventCallback Geaendert { get; set; }
+    /// <summary>Fotos zu Mängeln stehen beim Mangel.</summary>
+    private IEnumerable<Anhang> Hier => Raum.Anhaenge.Where(a => a.MangelId is null);
     private Anhang? _loeschen; private string? _meldung; private bool _laeuft;
     private async Task Hochladen(InputFileChangeEventArgs e)
     {

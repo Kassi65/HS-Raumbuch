@@ -11,8 +11,8 @@
     <ChildContent>
         <div class="leiste"><div class="hs-feld" style="flex:0 1 340px"><label for="art">@T("U_Katalog")</label><select id="art" value="@_art" @onchange="@(e => _art = e.Value as string ?? _art)">@foreach (var a in _alle.Select(k => k.Art).Distinct().OrderBy(a => T("K_" + a), StringComparer.CurrentCulture)) { <option value="@a" selected="@(a == _art)">@T("K_" + a)</option> }</select></div></div>
         <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("K_" + _art)" style="max-height:52vh"><table class="hs-tabelle">
-            <thead><tr>@foreach (var f in _spalten) { <th>@Texte.Feld(typeof(Katalogeintrag), f)</th> }<th></th></tr></thead>
-            <tbody>@foreach (var k in Hier) { <tr @key="k.Id"><td>@k.Schluessel</td><td>@k.TextDe</td><td>@k.TextEn</td><td>@k.TextEs</td><td>@k.TextFr</td><td>@T(k.Aktiv ? "A_Ja" : "A_Nein")</td><td class="tat"><button class="hs-knopf" aria-label="@($"{T("U_Bearbeiten")}: {k.TextDe}")" @onclick="() => _satz = k">@T("U_Bearbeiten")</button></td></tr> }</tbody>
+            <thead><tr>@foreach (var f in _spalten) { <th>@Texte.Feld(typeof(Katalogeintrag), f)</th> }@if (Zusatz is { } zf) { <th>@Texte.Feld(typeof(Katalogeintrag), zf.Name)</th> }<th></th></tr></thead>
+            <tbody>@foreach (var k in Hier) { <tr @key="k.Id"><td>@k.Schluessel</td><td>@k.TextDe</td><td>@k.TextEn</td><td>@k.TextEs</td><td>@k.TextFr</td><td>@T(k.Aktiv ? "A_Ja" : "A_Nein")</td>@if (Zusatz is { } z) { <td>@_werte!.Text(z, z.Lesen(k))</td> }<td class="tat"><button class="hs-knopf" aria-label="@($"{T("U_Bearbeiten")}: {k.TextDe}")" @onclick="() => _satz = k">@T("U_Bearbeiten")</button></td></tr> }</tbody>
         </table></div>
         <p class="hs-hinweis">@T("U_KatalogHinweis")</p>
     </ChildContent>
@@ -31,12 +31,13 @@
 @if (_satz is not null && _werte is not null)
 {
     <Dialog Titel="@T("Typ_Katalogeintrag")" Schliessen="() => _satz = null">
-        <Satzformular Satz="_satz" Rechte="@(new Rechte(true, null, Fachbereich.Alle))" Werte="_werte" FesteFelder="@(_satz.Id == 0 ? [] : [nameof(Katalogeintrag.Schluessel)])" ImDialog Abbrechen="() => _satz = null" Speicherweg="Speichern" Gespeichert="async _ => { _satz = null; await Laden(); }" />
+        <Satzformular Satz="_satz" Rechte="@(new Rechte(true, null, Fachbereich.Alle))" Werte="_werte" Gruppen="Katalogeintrag.Gruppen(_art)" FesteFelder="@(_satz.Id == 0 ? [] : [nameof(Katalogeintrag.Schluessel)])" ImDialog Abbrechen="() => _satz = null" Speicherweg="Speichern" Gespeichert="async _ => { _satz = null; await Laden(); }" />
     </Dialog>
 }
 @code {
     private static readonly string[] _spalten = ["Schluessel", "TextDe", "TextEn", "TextEs", "TextFr", "Aktiv"];
     private List<Katalogeintrag> _alle = []; private string _art = "Nutzungsart"; private Katalogeintrag? _satz; private Werte? _werte; private List<VdiHeizkoerper>? _vdi; private string? _meldung; private string _meldungArt = "ok"; private bool _laeuft;
+    private Feld? Zusatz => _werte is null ? null : _art switch { "Gewerk" => Feld.Von(typeof(Katalogeintrag), nameof(Katalogeintrag.Fach)), "Pruefpunkt" => Feld.Von(typeof(Katalogeintrag), nameof(Katalogeintrag.Gewerk)), _ => null };
     private IEnumerable<Katalogeintrag> Hier => _alle.Where(k => k.Art == _art);
     protected override Task OnInitializedAsync() => Laden();
     private async Task Laden() { Katalog.Leeren(); _alle = await Dienst.KatalogAsync(); _werte = await Katalog.WerteAsync(); }

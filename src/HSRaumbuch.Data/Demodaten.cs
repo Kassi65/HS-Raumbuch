@@ -1,3 +1,4 @@
+using HubeSoft.Raumbuch.Fachlogik;
 using HubeSoft.Raumbuch.Modell;
 
 namespace HubeSoft.Raumbuch.Daten;
@@ -87,7 +88,33 @@ public static class Demodaten
             alle.Add(new Tuerseite { Tuer = t, Wand = b, Bandseite = true, Zugangskontrolle = nr == "T 1.1" ? "Kartenleser" : "keine" });
         }
         await dienst.AlleSpeichernAsync(admin, alle);
+        await BaustelleAsync(dienst, admin, projekt.Id);
         return projekt.Id;
+    }
+
+    /// <summary>Bauablauf im Erdgeschoss: ein Raum fertig abgenommen, mehrere ausgeführt, dazu erfundene Mängel.</summary>
+    private static async Task BaustelleAsync(Raumbuchdienst dienst, Nutzer admin, int projekt)
+    {
+        var raeume = (await dienst.RaeumeAsync(admin, projekt)).Where(r => r.Nummer.StartsWith("0.", StringComparison.Ordinal)).ToList();
+        var punkte = (await dienst.KatalogAsync()).Where(k => k.Art == "Pruefpunkt").ToLookup(k => k.Gewerk);
+        var staende = raeume.SelectMany(r => Baustelle.Vorschlag(r).Select(g => new Raumstand { RaumId = r.Id, Gewerk = g })).ToList();
+        await dienst.AlleSpeichernAsync(admin, [.. staende]);
+        var tag = new DateOnly(2026, 2, 2); var l = new List<Datensatz>();
+        foreach (var s in staende)
+        {
+            var nummer = raeume.First(r => r.Id == s.RaumId).Nummer; var fertig = nummer == "0.1.2";
+            if (!fertig && s.Gewerk is not (Baustelle.Mauerwerk or Baustelle.Trockenbau or Baustelle.Estrich)) continue;
+            foreach (var p in fertig || s.Gewerk == Baustelle.Mauerwerk ? punkte[s.Gewerk] : []) l.Add(new Pruefergebnis { RaumId = s.RaumId, Gewerk = s.Gewerk, Pruefpunkt = p.Schluessel });
+            s.Stand = Baustand.Ausgefuehrt; s.AusgefuehrtAm = tag; l.Add(s);
+        }
+        await dienst.AlleSpeichernAsync(admin, l);
+        foreach (var s in staende.Where(s => raeume.First(r => r.Id == s.RaumId).Nummer == "0.1.2" || s.Gewerk == Baustelle.Mauerwerk)) { s.Stand = Baustand.Abgenommen; s.AbgenommenAm = tag.AddDays(14); }
+        await dienst.AlleSpeichernAsync(admin, [.. staende.Where(s => s.Stand == Baustand.Abgenommen)]);
+        int R(string nr) => raeume.First(r => r.Nummer == nr).Id;
+        await dienst.AlleSpeichernAsync(admin, [
+            new Mangel { RaumId = R("0.1.3"), Gewerk = Baustelle.Trockenbau, Beschreibung = "Durchführung über der Tür nicht geschlossen", Wesentlich = true, Firma = "Muster-Ausbau", Frist = new DateOnly(2026, 3, 1) },
+            new Mangel { RaumId = R("0.1.3"), Gewerk = Baustelle.Trockenbau, Beschreibung = "Fuge an der Ostwand nachspachteln", Firma = "Muster-Ausbau", Status = Mangelstatus.Behoben },
+            new Mangel { RaumId = R("0.1.5"), Gewerk = Baustelle.Estrich, Beschreibung = "Randstreifen fehlt an der Westwand", Firma = "Muster-Estrich", Status = Mangelstatus.Geprueft }]);
     }
 
     /// <summary>Frei erfundene Preise, damit die Kostenseite etwas zeigt. Einige Bauteile bleiben absichtlich ohne Preis.</summary>

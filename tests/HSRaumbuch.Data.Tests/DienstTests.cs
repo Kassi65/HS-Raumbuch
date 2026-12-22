@@ -152,6 +152,92 @@ public sealed class DienstTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Abnahme_RegelnGeltenImDienst()
+    {
+        await _dienst.RolleSetzenAsync(_admin, "f", _projekt, Rolle.Bauleitung, Fachbereich.Keiner);
+        async Task<Raumstand> St(string g, string nr = "0.1.3") => (await Raum(nr)).Staende.Single(s => s.Gewerk == g);
+        async Task Setzen(Nutzer n, string g, Baustand b, string? grund = null) { var s = await St(g); s.Stand = b; s.Ruecknahmegrund = grund; await _dienst.SpeichernAsync(n, s); }
+        async Task<string> Fehler(Func<Task> t) => (await Assert.ThrowsAsync<PruefException>(t)).Meldungen.Single().Schluessel;
+        var r = await Raum("0.1.3");
+
+        // Planung HLS: nur eigene Gewerke, nie abnehmen
+        await Setzen(_hls, "Heizung", Baustand.Ausgefuehrt);
+        var h = await St("Heizung"); Assert.Equal(("Planer HLS", DateOnly.FromDateTime(DateTime.Today)), (h.AusgefuehrtVon, h.AusgefuehrtAm!.Value));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => Setzen(_hls, "Maler", Baustand.Ausgefuehrt));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => Setzen(_hls, "Heizung", Baustand.Abgenommen));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => Setzen(_leser, "Heizung", Baustand.Geplant));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_hls, new Mangel { RaumId = r.Id, Gewerk = "Maler", Beschreibung = "x" }));
+
+        // Sperren: erst Prüfpunkte, dann wesentliche Mängel
+        Assert.Equal("Pruef_OffenePunkte", await Fehler(() => Setzen(_fremd, "Heizung", Baustand.Abgenommen)));
+        var punkte = (await _dienst.KatalogAsync()).Where(k => k.Art == "Pruefpunkt" && k.Gewerk == "Heizung").ToList();
+        var ergebnisse = punkte.Select(p => new Pruefergebnis { RaumId = r.Id, Gewerk = "Heizung", Pruefpunkt = p.Schluessel, TextDe = "gefälscht" }).ToList();
+        await _dienst.AlleSpeichernAsync(_fremd, [.. ergebnisse]);
+        Assert.All((await Raum("0.1.3")).Pruefergebnisse.Where(p => p.Gewerk == "Heizung"), p => Assert.Contains(punkte, k => k.TextDe == p.TextDe && k.TextFr == p.TextFr));
+        await Assert.ThrowsAsync<KonfliktException>(() => _dienst.SpeichernAsync(_hls, new Pruefergebnis { RaumId = r.Id, Gewerk = "Heizung", Pruefpunkt = punkte[0].Schluessel })); // zweiter Bauleiter
+        await _dienst.SpeichernAsync(_hls, new Mangel { RaumId = r.Id, Gewerk = "Heizung", Beschreibung = "undicht", Wesentlich = true });
+        Assert.Equal("Pruef_OffeneMaengel", await Fehler(() => Setzen(_fremd, "Heizung", Baustand.Abgenommen)));
+        async Task<Mangel> M() => (await Raum("0.1.3")).Maengel.Single(x => x.Beschreibung == "undicht");
+        var m = await M(); m.Wesentlich = false; await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_hls, m)); // Sperre nicht umgehbar
+        m = await M(); m.Status = Mangelstatus.Geprueft; await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_hls, m));
+        m = await M(); await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.LoeschenAsync(_hls, typeof(Mangel), m.Id, m.Version));
+        m.Status = Mangelstatus.Behoben; await _dienst.SpeichernAsync(_hls, m);
+        Assert.Equal("Pruef_OffeneMaengel", await Fehler(() => Setzen(_fremd, "Heizung", Baustand.Abgenommen))); // behoben gemeldet genügt nicht
+        m = await M(); m.Status = Mangelstatus.Geprueft; await _dienst.SpeichernAsync(_fremd, m);
+        await Setzen(_fremd, "Heizung", Baustand.Abgenommen);
+
+        // Danach gesperrt, auch für die Verwaltung und gegen Löschen
+        h = await St("Heizung"); Assert.Equal(("Fremd", "Planer HLS"), (h.AbgenommenVon, h.AusgefuehrtVon));
+        var e = (await Raum("0.1.3")).Pruefergebnisse.First(p => p.Gewerk == "Heizung"); e.Ergebnis = Ergebnis.Entfaellt;
+        Assert.Equal("Pruef_Abgenommen", await Fehler(() => _dienst.SpeichernAsync(_admin, e)));
+        Assert.Equal("Pruef_Abgenommen", await Fehler(() => _dienst.LoeschenAsync(_admin, typeof(Pruefergebnis), e.Id, e.Version)));
+        Assert.Equal("Pruef_Abgenommen", await Fehler(() => _dienst.LoeschenAsync(_admin, typeof(Raumstand), h.Id, h.Version)));
+        r = await Raum("0.1.3"); Assert.Equal("Pruef_Abgenommen", await Fehler(() => _dienst.LoeschenAsync(_admin, typeof(Raum), r.Id, r.Version)));
+        h.AbgenommenAm = new(2020, 1, 1); Assert.Equal("Pruef_Abgenommen", await Fehler(() => _dienst.SpeichernAsync(_admin, h)));
+
+        Assert.Equal("Pruef_Pflicht", await Fehler(() => Setzen(_fremd, "Heizung", Baustand.Ausgefuehrt)));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => Setzen(_hls, "Heizung", Baustand.Ausgefuehrt, "Grund"));
+        await Setzen(_fremd, "Heizung", Baustand.Ausgefuehrt, "Ventil getauscht");
+        Assert.Contains(await _dienst.ProtokollAsync(_admin, _projekt, r.Id), p => p.Feld == "Ruecknahmegrund" && p.Neu == "Ventil getauscht" && p.Benutzer == "Fremd");
+        await _dienst.SpeichernAsync(_admin, e);
+    }
+
+    [Fact]
+    public async Task Maengel_NummernUndFotos()
+    {
+        var r = await Raum("1.1.2"); Mangel Neu() => new() { RaumId = r.Id, Gewerk = "Elektro", Beschreibung = "x" };
+        var (a, b) = (Neu(), Neu()); await _dienst.AlleSpeichernAsync(_admin, [a, b]); Assert.Equal((4, 5), (a.Nummer, b.Nummer));
+        await _dienst.LoeschenAsync(_admin, typeof(Mangel), b.Id, b.Version);
+        var c = Neu(); await _dienst.SpeichernAsync(_admin, c); Assert.Equal(6, c.Nummer);  // keine Wiederverwendung
+        c.Nummer = 1; c.Beschreibung = "y"; await _dienst.SpeichernAsync(_admin, c); Assert.Equal(6, c.Nummer);
+        var p = await _dienst.ProjektAsync(_admin, _projekt); p.Bemerkung = "neu"; await _dienst.SpeichernAsync(_admin, p);
+
+        await _dienst.RolleSetzenAsync(_admin, "f", _projekt, Rolle.Bauleitung, Fachbereich.Keiner);
+        Anhang Foto(int? m, int raum) => new() { RaumId = raum, MangelId = m, Dateiname = "f.jpg", Inhaltstyp = "image/jpeg", Inhalt = new() { Daten = [1, 2] } };
+        await _dienst.SpeichernAsync(_fremd, Foto(c.Id, r.Id));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_hls, Foto(c.Id, r.Id)));  // Elektro ist nicht HLS
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_fremd, Foto(null, r.Id)));  // allgemeine Anhänge bleiben der Planung
+        var anderer = (await Raum("0.1.2")).Id; await Assert.ThrowsAsync<PruefException>(() => _dienst.SpeichernAsync(_admin, Foto(c.Id, anderer)));
+        Assert.Single((await Raum("1.1.2")).Maengel.Single(m => m.Id == c.Id).Fotos);
+        Assert.Single((await _dienst.MangelfotosAsync(_leser, _projekt, [c.Id]))[c.Id]);
+        Assert.Equal(1, (await _dienst.LoeschvorschauAsync(_admin, typeof(Mangel), c.Id))["Anhang"]);
+
+        var id = await _dienst.RaumDuplizierenAsync(_admin, (await Raum("0.1.2")).Id, "0.1.77", "Kopie"); var k = await _dienst.RaumAsync(_admin, id);
+        Assert.Empty(k.Staende); Assert.Empty(k.Maengel); Assert.Empty(k.Pruefergebnisse);
+    }
+
+    [Fact]
+    public async Task Pruefpunkt_AenderungLaesstNachweiseUnveraendert()
+    {
+        var k = (await _dienst.KatalogAsync()).First(x => x.Art == "Pruefpunkt" && x.Gewerk == "Maler"); var alt = k.TextDe;
+        k.TextDe = "geändert"; await _dienst.KatalogSpeichernAsync(_admin, k);
+        await _dienst.KatalogSpeichernAsync(_admin, new() { Art = "Pruefpunkt", Schluessel = "MA-9", TextDe = "neu", Gewerk = "Maler" });
+        var liste = Baustelle.Checkliste(await Raum("0.1.2"), "Maler", new(await _dienst.KatalogAsync()));
+        Assert.Contains(liste, z => z.Ergebnis?.TextDe == alt); Assert.DoesNotContain(liste, z => z.Schluessel == "MA-9" || z.Ergebnis?.TextDe == "geändert");
+        await Assert.ThrowsAsync<PruefException>(() => _dienst.KatalogSpeichernAsync(_admin, new() { Art = "Pruefpunkt", Schluessel = "MA-10", TextDe = "ohne Gewerk" }));
+    }
+
+    [Fact]
     public async Task Bedarf_IstEindeutigUndErzeugtRaeumeGanzOderGarNicht()
     {
         var p = await _dienst.ProjektAsync(_admin, _projekt); var t = p.Raumtypen.Single(x => x.Name == "Büro Standard"); var g = p.Gebaeude[0]; var eg = g.Geschosse.Single(x => x.Kurz == "EG");
@@ -253,9 +339,9 @@ public sealed class DienstTests : IAsyncLifetime
     [Fact]
     public async Task Loeschen_VorschauStimmtMitErgebnisUeberein()
     {
-        var r = await Raum("0.1.2");
+        var r = await Raum("1.1.2");
         var v = await _dienst.LoeschvorschauAsync(_admin, typeof(Raum), r.Id);
-        Assert.Equal((4, 2, 1, 1), (v["Wand"], v["Fenster"], v["Tuerseite"], v["Leuchte"]));
+        Assert.Equal((4, 1, 1, 1), (v["Wand"], v["Fenster"], v["Tuerseite"], v["Leuchte"]));
         await _dienst.LoeschenAsync(_admin, typeof(Raum), r.Id, r.Version);
         await using var db = _fabrik.CreateDbContext();
         Assert.False(await db.Waende.AnyAsync(w => w.RaumId == r.Id));
@@ -291,10 +377,10 @@ public sealed class DienstTests : IAsyncLifetime
     public async Task Sicherung_LaesstSichZurueckspielen()
     {
         var s = await Datenbankpflege.SichernAsync(Datei, _ordner);
-        var r = await Raum("0.1.2"); await _dienst.LoeschenAsync(_admin, typeof(Raum), r.Id, r.Version);
+        var r = await Raum("1.1.2"); await _dienst.LoeschenAsync(_admin, typeof(Raum), r.Id, r.Version);
         SqliteConnection.ClearAllPools();
         await Datenbankpflege.ZurueckspielenAsync(s, Datei, _ordner);
-        Assert.Equal(r.Bezeichnung, (await Raum("0.1.2")).Bezeichnung);
+        Assert.Equal(r.Bezeichnung, (await Raum("1.1.2")).Bezeichnung);
     }
 
     [Fact]

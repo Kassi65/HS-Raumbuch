@@ -86,6 +86,7 @@ public static class Textausgabe
                     Liste("Leuchten", r.Leuchten); Liste("Elektroanschluesse", r.Elektroanschluesse); Liste("Datenanschluesse", r.Datenanschluesse); Liste("Brandmelder", r.Brandmelder, b => Liste("Wartungen", b.Wartungen));
                     Liste("Entwaesserungen", r.Entwaesserungen); Liste("Entnahmestellen", r.Entnahmestellen);
                     Liste("Ausstattungen", r.Ausstattungen, a => Liste("Wartungen", a.Wartungen));
+                    Liste("Staende", r.Staende); Liste("Maengel", r.Maengel); Liste("Pruefergebnisse", r.Pruefergebnisse);
                 });
             });
             w.WriteEndObject();

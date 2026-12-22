@@ -761,4 +761,85 @@
   <data name="U_PreiseUebernehmen" xml:space="preserve"><value>Reprendre {0} prix</value></data>
   <data name="U_PreiseUebernommen" xml:space="preserve"><value>{0} prix repris.</value></data>
   <data name="U_WeitereZeilen" xml:space="preserve"><value>… {0} lignes supplémentaires, complètes dans l’export Excel</value></data>
+  <data name="Typ_Raumstand" xml:space="preserve"><value>Avancement</value></data>
+  <data name="Typen_Raumstand" xml:space="preserve"><value>Avancement</value></data>
+  <data name="Typ_Mangel" xml:space="preserve"><value>Réserve</value></data>
+  <data name="Typen_Mangel" xml:space="preserve"><value>Réserves</value></data>
+  <data name="Typ_Pruefergebnis" xml:space="preserve"><value>Résultat de contrôle</value></data>
+  <data name="Typen_Pruefergebnis" xml:space="preserve"><value>Résultats de contrôle</value></data>
+  <data name="K_Gewerk" xml:space="preserve"><value>Corps d’état</value></data>
+  <data name="K_Pruefpunkt" xml:space="preserve"><value>Points de contrôle par corps d’état</value></data>
+  <data name="G_Zustaendig" xml:space="preserve"><value>Responsabilité</value></data>
+  <data name="G_Checkliste" xml:space="preserve"><value>Liste de contrôle</value></data>
+  <data name="G_Kennung" xml:space="preserve"><value>Identification</value></data>
+  <data name="G_Stand" xml:space="preserve"><value>État</value></data>
+  <data name="F_Fach" xml:space="preserve"><value>Discipline</value></data>
+  <data name="F_Gewerk" xml:space="preserve"><value>Corps d’état</value></data>
+  <data name="F_Stand" xml:space="preserve"><value>État</value></data>
+  <data name="F_AusgefuehrtAm" xml:space="preserve"><value>Exécuté le</value></data>
+  <data name="F_AusgefuehrtVon" xml:space="preserve"><value>Signalé par</value></data>
+  <data name="F_AbgenommenAm" xml:space="preserve"><value>Réceptionné le</value></data>
+  <data name="F_AbgenommenVon" xml:space="preserve"><value>Réceptionné par</value></data>
+  <data name="F_Ruecknahmegrund" xml:space="preserve"><value>Motif du retrait</value></data>
+  <data name="F_Wesentlich" xml:space="preserve"><value>Majeure</value></data>
+  <data name="F_Frist" xml:space="preserve"><value>Échéance</value></data>
+  <data name="F_Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="F_Pruefpunkt" xml:space="preserve"><value>Point de contrôle</value></data>
+  <data name="F_Ergebnis" xml:space="preserve"><value>Résultat</value></data>
+  <data name="E_Fachbereich_Keiner" xml:space="preserve"><value>aucune (direction de chantier et administration uniquement)</value></data>
+  <data name="E_Fachbereich_Alle" xml:space="preserve"><value>toutes</value></data>
+  <data name="E_Baustand_Geplant" xml:space="preserve"><value>prévu</value></data>
+  <data name="E_Baustand_Ausgefuehrt" xml:space="preserve"><value>exécuté</value></data>
+  <data name="E_Baustand_Abgenommen" xml:space="preserve"><value>réceptionné</value></data>
+  <data name="E_Mangelstatus_Offen" xml:space="preserve"><value>ouverte</value></data>
+  <data name="E_Mangelstatus_Behoben" xml:space="preserve"><value>signalée levée</value></data>
+  <data name="E_Mangelstatus_Geprueft" xml:space="preserve"><value>vérifiée et close</value></data>
+  <data name="E_Ergebnis_InOrdnung" xml:space="preserve"><value>conforme</value></data>
+  <data name="E_Ergebnis_NichtInOrdnung" xml:space="preserve"><value>non conforme</value></data>
+  <data name="E_Ergebnis_Entfaellt" xml:space="preserve"><value>sans objet</value></data>
+  <data name="Pruef_Abgenommen" xml:space="preserve"><value>Le corps d’état est réceptionné et donc verrouillé. Retirez d’abord la réception pour le modifier.</value></data>
+  <data name="Pruef_OffeneMaengel" xml:space="preserve"><value>Local {0} : réception impossible, réserves majeures ouvertes : {1}.</value></data>
+  <data name="Pruef_OffenePunkte" xml:space="preserve"><value>Local {0} : réception impossible, points de contrôle sans réponse : {1}.</value></data>
+  <data name="A_Checkliste" xml:space="preserve"><value>Liste de contrôle</value></data>
+  <data name="A_Abnahmeprotokoll" xml:space="preserve"><value>Procès-verbal de réception</value></data>
+  <data name="A_Vorgaben" xml:space="preserve"><value>Exigences du livre des locaux</value></data>
+  <data name="A_OrtDatum" xml:space="preserve"><value>Lieu, date</value></data>
+  <data name="A_Auftraggeber" xml:space="preserve"><value>Maître d’ouvrage</value></data>
+  <data name="A_Auftragnehmer" xml:space="preserve"><value>Entreprise</value></data>
+  <data name="U_Nr" xml:space="preserve"><value>N°</value></data>
+  <data name="U_Baustelle" xml:space="preserve"><value>Chantier</value></data>
+  <data name="U_Bauablauf" xml:space="preserve"><value>Avancement</value></data>
+  <data name="U_Abnahme" xml:space="preserve"><value>Réception</value></data>
+  <data name="U_OffeneMaengel" xml:space="preserve"><value>Réserves ouvertes</value></data>
+  <data name="U_KeinePruefpunkte" xml:space="preserve"><value>Aucun point de contrôle n’est défini pour ce corps d’état.</value></data>
+  <data name="U_KeineGewerke" xml:space="preserve"><value>Aucun corps d’état n’est encore défini ici.</value></data>
+  <data name="U_GewerkeWaehlen" xml:space="preserve"><value>Définir les corps d’état</value></data>
+  <data name="U_GewerkeText" xml:space="preserve"><value>Quels corps d’état concernent ce local ? Ceux des éléments saisis sont proposés. Un corps d’état avec un avancement signalé ou des résultats de contrôle ne peut pas être retiré.</value></data>
+  <data name="U_GewerkeVorschlagen" xml:space="preserve"><value>Proposer les corps d’état</value></data>
+  <data name="U_GewerkeAngelegt" xml:space="preserve"><value>{0} corps d’état créés dans {1} locaux.</value></data>
+  <data name="U_Vorgeschlagen" xml:space="preserve"><value>proposé</value></data>
+  <data name="U_AusgefuehrtMelden" xml:space="preserve"><value>Signaler comme exécuté</value></data>
+  <data name="U_AufGeplant" xml:space="preserve"><value>Revenir à prévu</value></data>
+  <data name="U_Abnehmen" xml:space="preserve"><value>Réceptionner</value></data>
+  <data name="U_AbnahmeText" xml:space="preserve"><value>La réception verrouille les résultats de contrôle de ce corps d’état. Le nom et la date figurent ensuite dans l’historique.</value></data>
+  <data name="U_Zuruecknehmen" xml:space="preserve"><value>Retirer la réception</value></data>
+  <data name="U_ZuruecknehmenText" xml:space="preserve"><value>L’état revient à « exécuté » et les résultats de contrôle redeviennent modifiables. Le motif figure dans l’historique.</value></data>
+  <data name="U_PunkteBeantwortet" xml:space="preserve"><value>{0} points de contrôle sur {1} renseignés</value></data>
+  <data name="U_MangelAnlegen" xml:space="preserve"><value>Saisir une réserve</value></data>
+  <data name="U_BehobenMelden" xml:space="preserve"><value>Signaler comme levée</value></data>
+  <data name="U_MangelGeprueft" xml:space="preserve"><value>Vérifiée, close</value></data>
+  <data name="U_MangelOffen" xml:space="preserve"><value>Rouvrir</value></data>
+  <data name="U_FotoHinzufuegen" xml:space="preserve"><value>Prendre ou choisir une photo</value></data>
+  <data name="U_FotoNurBild" xml:space="preserve"><value>Ce fichier n’est pas une image lisible.</value></data>
+  <data name="U_Foto" xml:space="preserve"><value>Photo {0} de la réserve {1}</value></data>
+  <data name="U_StandSetzen" xml:space="preserve"><value>Définir l’état</value></data>
+  <data name="U_StandGesetzt" xml:space="preserve"><value>{0} entrées modifiées.</value></data>
+  <data name="U_StandHinweis" xml:space="preserve"><value>S’applique aux locaux sélectionnés où le corps d’état est défini. Tout est enregistré, ou rien.</value></data>
+  <data name="U_Unerledigt" xml:space="preserve"><value>non closes</value></data>
+  <data name="U_Ueberfaellig" xml:space="preserve"><value>en retard</value></data>
+  <data name="U_AlleGewerke" xml:space="preserve"><value>Tous les corps d’état</value></data>
+  <data name="U_MangelZurRaumseite" xml:space="preserve"><value>Les réserves se saisissent et se modifient dans le local, onglet « Réception ».</value></data>
+  <data name="U_WennBetroffen" xml:space="preserve"><value>N’indiquez que les corps d’état présents dans le local. Sans entrée, le corps d’état n’y est pas compté.</value></data>
+  <data name="F_SollBeginn" xml:space="preserve"><value>Début prévu</value></data>
+  <data name="F_SollEnde" xml:space="preserve"><value>Fin prévue</value></data>
 </root>

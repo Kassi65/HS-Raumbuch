@@ -120,6 +120,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("MangelId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("RaumId")
                         .HasColumnType("INTEGER");
 
@@ -128,6 +131,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MangelId");
 
                     b.HasIndex("RaumId");
 
@@ -916,11 +921,18 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("Fach")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("GeaendertUtc")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("GeaendertVon")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Gewerk")
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Schluessel")
@@ -1020,6 +1032,65 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.ToTable("Leuchte");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Mangel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Beschreibung")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Firma")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("Frist")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("GeaendertUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GeaendertVon")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Gewerk")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Nummer")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ProjektId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RaumId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Wesentlich")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RaumId");
+
+                    b.HasIndex("ProjektId", "Nummer")
+                        .IsUnique();
+
+                    b.ToTable("Maengel");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Medienanschluss", b =>
                 {
                     b.Property<int>("Id")
@@ -1061,6 +1132,19 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.HasIndex("WandId");
 
                     b.ToTable("Medienanschluss");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Nummernkreis", b =>
+                {
+                    b.Property<int>("ProjektId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Letzte")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ProjektId");
+
+                    b.ToTable("Nummernkreise");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Preisposition", b =>
@@ -1270,6 +1354,68 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.HasIndex("ProjektId", "ZeitUtc");
 
                     b.ToTable("Protokoll");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Pruefergebnis", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Bemerkung")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Ergebnis")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("GeaendertUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GeaendertVon")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Gewerk")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Pruefpunkt")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RaumId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TextDe")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TextEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TextEs")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TextFr")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RaumId", "Gewerk", "Pruefpunkt")
+                        .IsUnique();
+
+                    b.ToTable("Pruefergebnisse");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raum", b =>
@@ -1536,6 +1682,66 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsUnique();
 
                     b.ToTable("Raeume");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raumstand", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("AbgenommenAm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AbgenommenVon")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("AusgefuehrtAm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AusgefuehrtVon")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("GeaendertUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GeaendertVon")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Gewerk")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RaumId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ruecknahmegrund")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("SollBeginn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("SollEnde")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Stand")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RaumId", "Gewerk")
+                        .IsUnique();
+
+                    b.ToTable("Raumstaende");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raumtyp", b =>
@@ -2266,11 +2472,18 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Anhang", b =>
                 {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Mangel", "Mangel")
+                        .WithMany("Fotos")
+                        .HasForeignKey("MangelId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("HubeSoft.Raumbuch.Modell.Raum", "Raum")
                         .WithMany("Anhaenge")
                         .HasForeignKey("RaumId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Mangel");
 
                     b.Navigation("Raum");
                 });
@@ -2451,6 +2664,17 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Raum");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Mangel", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Raum", "Raum")
+                        .WithMany("Maengel")
+                        .HasForeignKey("RaumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Raum");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Medienanschluss", b =>
                 {
                     b.HasOne("HubeSoft.Raumbuch.Modell.Wand", "Wand")
@@ -2460,6 +2684,15 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired();
 
                     b.Navigation("Wand");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Nummernkreis", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Projekt", null)
+                        .WithOne()
+                        .HasForeignKey("HubeSoft.Raumbuch.Modell.Nummernkreis", "ProjektId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Preisposition", b =>
@@ -2485,6 +2718,17 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasForeignKey("ProjektId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Pruefergebnis", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Raum", "Raum")
+                        .WithMany("Pruefergebnisse")
+                        .HasForeignKey("RaumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Raum");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raum", b =>
@@ -2518,6 +2762,17 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Geschoss");
 
                     b.Navigation("Raumtyp");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raumstand", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Raum", "Raum")
+                        .WithMany("Staende")
+                        .HasForeignKey("RaumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Raum");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raumtyp", b =>
@@ -2696,6 +2951,11 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Wartungen");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Mangel", b =>
+                {
+                    b.Navigation("Fotos");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Projekt", b =>
                 {
                     b.Navigation("Bedarfe");
@@ -2724,6 +2984,12 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Entwaesserungen");
 
                     b.Navigation("Leuchten");
+
+                    b.Navigation("Maengel");
+
+                    b.Navigation("Pruefergebnisse");
+
+                    b.Navigation("Staende");
 
                     b.Navigation("Waende");
                 });

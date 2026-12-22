@@ -1,0 +1,145 @@
+@page "/projekt/{ProjektId:int}/baustelle"
+@inherits Projektbasis
+<PageTitle>@T("U_Baustelle") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Baustelle")</h1>
+    @if (Bereit && Fehler is null)
+    {
+        <div class="werkzeuge">
+            @if (Hier == "maengel") { <a class="hs-knopf klein" href="@Adresse("maengel.pdf")" download>PDF</a><a class="hs-knopf klein" href="@Adresse("maengel.xlsx")" download>Excel</a> }
+            else { <a class="hs-knopf klein" href="@Adresse("checkliste.pdf")" download>@T("A_Checkliste") (PDF)</a><a class="hs-knopf klein" href="@Adresse("abnahme.pdf")" download>@T("A_Abnahmeprotokoll") (PDF)</a><a class="hs-knopf klein" href="@Adresse("bauablauf.xlsx")" download>Excel</a> }
+        </div>
+    }
+</div>
+@if (Fehler is not null) { <Karte Titel="@Fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
+else if (!Bereit) { <p>@T("U_Laedt")</p> }
+else
+{
+    var heute = DateOnly.FromDateTime(DateTime.Today); var alleStaende = _raeume.SelectMany(r => r.Staende).ToList(); var alleMaengel = _raeume.SelectMany(r => r.Maengel).ToList();
+    <div class="kennzahlen">
+        @foreach (var s in Enum.GetValues<Baustand>()) { <div><strong class="@Abnahmekarte.Farbe(s)">@alleStaende.Count(x => x.Stand == s).ToString("N0")</strong><span>@Texte.Wert(s)</span></div> }
+        <div><strong class="@(alleMaengel.Any(Baustelle.Verhindert) ? "fehler" : null)">@alleMaengel.Count(m => m.Status != Mangelstatus.Geprueft).ToString("N0")</strong><span>@T("U_OffeneMaengel")</span></div>
+        <div><strong class="@(alleMaengel.Any(m => Baustelle.Ueberfaellig(m, heute)) ? "fehler" : null)">@alleMaengel.Count(m => Baustelle.Ueberfaellig(m, heute)).ToString("N0")</strong><span>@T("U_Ueberfaellig")</span></div>
+    </div>
+    <div class="hs-reiter" role="tablist" aria-label="@T("U_Baustelle")">
+        @foreach (var (k, t) in new[] { ("stand", "U_Bauablauf"), ("maengel", "Typen_Mangel") }) { <button role="tab" id="reiter-@k" aria-selected="@(k == Hier ? "true" : "false")" aria-controls="reiterinhalt" tabindex="@(k == Hier ? 0 : -1)" @onclick="@(() => Weg.NavigateTo($"/projekt/{ProjektId}/baustelle?reiter={k}"))">@T(t)</button> }
+    </div>
+    <div role="tabpanel" id="reiterinhalt" aria-labelledby="reiter-@Hier">
+        <div class="leiste">
+            @Auswahl("Typ_Gebaeude", "bg", _gebaeude, _raeume.Select(r => r.Gebaeude!.Kurz).Distinct().Select(x => (x, x)), w => _gebaeude = w)
+            @Auswahl("F_Gewerk", "bw", _gewerk, Baustelle.Vorkommend(_raeume, _werte!).Select(x => (x, _werte!.KatalogText("Gewerk", x))), w => _gewerk = w)
+            @if (Hier == "stand") { @Auswahl("Typ_Geschoss", "be", _geschoss, _raeume.Select(r => r.Geschoss!.Kurz).Distinct().Select(x => (x, x)), w => _geschoss = w) }
+            else
+            {
+                @Auswahl("F_Firma", "bf", _firma, alleMaengel.Select(m => m.Firma).OfType<string>().Distinct().Order().Select(x => (x, x)), w => _firma = w)
+                @Auswahl("F_Status", "bs", _status, Enum.GetValues<Mangelstatus>().Select(x => (x.ToString(), Texte.Wert(x))).Prepend((Mangelfilter.Unerledigt, T("U_Unerledigt"))), w => _status = w)
+            }
+        </div>
+        @if (Hier == "stand")
+        {
+            var raeume = Raeume; var gewerke = string.IsNullOrEmpty(_gewerk) ? Baustelle.Vorkommend(raeume, _werte!) : [_gewerk];
+            <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_Bauablauf")" style="max-height:56vh"><table class="hs-tabelle bauablauf">
+                <thead><tr><th>@if (Darf) { <input type="checkbox" aria-label="@T("U_AlleWaehlen")" checked="@(raeume.Count > 0 && raeume.All(r => _gewaehlt.Contains(r.Id)))" @onchange="e => { _gewaehlt.Clear(); if (e.Value is true) _gewaehlt.UnionWith(raeume.Select(r => r.Id)); }" /> }</th><th>@T("Typ_Raum")</th>
+                    @foreach (var g in gewerke) { <th>@_werte!.KatalogText("Gewerk", g)</th> }<th class="zahl">@T("U_OffeneMaengel")</th></tr></thead>
+                <tbody>@foreach (var r in raeume)
+                {
+                    <tr @key="r.Id" class="@(_gewaehlt.Contains(r.Id) ? "gewaehlt" : null)"><td>@if (Darf) { <input type="checkbox" aria-label="@($"{r.Nummer} {r.Bezeichnung}")" checked="@_gewaehlt.Contains(r.Id)" @onchange="e => { if (e.Value is true) _gewaehlt.Add(r.Id); else _gewaehlt.Remove(r.Id); }" /> }</td>
+                        <th scope="row"><a href="/projekt/@ProjektId/raum/@r.Id?reiter=abnahme">@r.Nummer @r.Bezeichnung</a></th>
+                        @foreach (var g in gewerke) { <td>@if (r.Staende.FirstOrDefault(s => s.Gewerk == g) is { } s) { <span class="hs-status @Abnahmekarte.Farbe(s.Stand)">@Texte.Wert(s.Stand)</span> } else { <span class="leer">–</span> }</td> }
+                        <td class="zahl">@(r.Maengel.Count(m => m.Status != Mangelstatus.Geprueft) is > 0 and var n ? n : null)</td></tr>
+                }</tbody>
+            </table></div>
+            @if (gewerke.Count == 0) { <p class="leer">@T("U_KeineGewerke") @T("U_WennBetroffen")</p> }
+            <div class="hs-aktionen">
+                <Status Text="@(_meldung ?? F("U_Treffer", raeume.Count))" Art="@(_meldung is null ? "laeuft" : _art)" />
+                @if (Darf)
+                {
+                    <span class="hs-hinweis">@F("U_Ausgewaehlt", _gewaehlt.Count)</span>
+                    <button class="hs-knopf" disabled="@(_gewaehlt.Count == 0 || _laeuft)" @onclick="Vorschlagen">@T("U_GewerkeVorschlagen")</button>
+                    <button class="hs-knopf haupt" disabled="@(_gewaehlt.Count == 0 || _laeuft)" @onclick="() => { _dialog = new() { Gewerk = _gewerk ?? string.Empty, Stand = Baustand.Ausgefuehrt, AusgefuehrtAm = heute }; _dialogFehler = null; }">@T("U_StandSetzen")</button>
+                }
+            </div>
+        }
+        else
+        {
+            var zeilen = Baustelle.Maengel(new(_projekt!, _raeume, [], _werte!), Filter).ToList();
+            @if (zeilen.Count == 0) { <p class="leer">@T("A_KeineEintraege")</p> }
+            else
+            {
+                <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("Typen_Mangel")" style="max-height:60vh"><table class="hs-tabelle">
+                    <thead><tr><th class="zahl">@T("U_Nr")</th><th>@T("Typ_Raum")</th><th>@T("F_Gewerk")</th><th>@T("F_Beschreibung")</th><th>@T("F_Wesentlich")</th><th>@T("F_Firma")</th><th>@T("F_Frist")</th><th>@T("F_Status")</th></tr></thead>
+                    <tbody>@foreach (var (m, r) in zeilen)
+                    {
+                        <tr @key="m.Id"><td class="zahl">@m.Nummer</td><td><a href="@($"/projekt/{ProjektId}/raum/{r.Id}?reiter=abnahme&gewerk={Uri.EscapeDataString(m.Gewerk)}")">@r.Nummer @r.Bezeichnung</a></td><td>@_werte!.KatalogText("Gewerk", m.Gewerk)</td><td class="umbruch">@m.Beschreibung</td><td>@T(m.Wesentlich ? "A_Ja" : "A_Nein")</td><td>@m.Firma</td>
+                            <td>@m.Frist?.ToString("d")@if (Baustelle.Ueberfaellig(m, heute)) { <span class="fehlertext">@(" ")(@T("U_Ueberfaellig"))</span> }</td><td><span class="hs-status @Mangelkarte.Farbe(m)">@Texte.Wert(m.Status)</span></td></tr>
+                    }</tbody>
+                </table></div>
+            }
+            <p class="hs-hinweis">@T("U_MangelZurRaumseite")</p>
+        }
+    </div>
+    @if (_dialog is { } d)
+    {
+        <Dialog Titel="@T("U_StandSetzen")" Schliessen="() => _dialog = null">
+            <ChildContent>
+                <p>@F("U_Ausgewaehlt", _gewaehlt.Count). @T("U_StandHinweis")</p>
+                <div class="hs-felder">
+                    <div class="hs-feld"><label for="sg">@T("F_Gewerk") *</label><select id="sg" @bind="d.Gewerk"><option value=""></option>@foreach (var g in Baustelle.Vorkommend(_raeume.Where(r => _gewaehlt.Contains(r.Id)), _werte!).Where(g => Recht.Baustelle(_werte!.Fach(g)))) { <option value="@g">@_werte!.KatalogText("Gewerk", g)</option> }</select></div>
+                    <div class="hs-feld"><label for="ss">@T("F_Stand")</label><select id="ss" @bind="d.Stand">@foreach (var s in Enum.GetValues<Baustand>().Where(s => s != Baustand.Abgenommen || Recht.Abnehmen)) { <option value="@s">@Texte.Wert(s)</option> }</select></div>
+                    @if (d.Stand != Baustand.Geplant) { <div class="hs-feld"><label for="sd">@T(d.Stand == Baustand.Abgenommen ? "F_AbgenommenAm" : "F_AusgefuehrtAm") *</label><input type="date" id="sd" value="@Tag(d.AusgefuehrtAm)" @onchange="e => d.AusgefuehrtAm = Tag(e.Value)" /></div> }
+                </div>
+                <Status Text="@_dialogFehler" Art="fehler" />
+            </ChildContent>
+            <Fuss><button class="hs-knopf" @onclick="() => _dialog = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@_laeuft" @onclick="Setzen">@T("U_Speichern")</button></Fuss>
+        </Dialog>
+    }
+}
+@code {
+    [SupplyParameterFromQuery] private string? Reiter { get; set; }
+    private Projekt? _projekt; private List<Raum> _raeume = []; private Werte? _werte; private readonly HashSet<int> _gewaehlt = []; private Raumstand? _dialog; private bool _laeuft;
+    private string? _gebaeude, _geschoss, _gewerk, _firma, _status = Mangelfilter.Unerledigt, _meldung, _dialogFehler; private string _art = "ok";
+    private string Hier => Reiter == "maengel" ? "maengel" : "stand";
+    private bool Darf => Recht.Aendern(typeof(Raumstand));
+    private Mangelfilter Filter => new(_gebaeude, _gewerk, _firma, _status);
+    private List<Raum> Raeume => [.. _raeume.Where(r => (string.IsNullOrEmpty(_gebaeude) || r.Gebaeude!.Kurz == _gebaeude) && (string.IsNullOrEmpty(_geschoss) || r.Geschoss!.Kurz == _geschoss) && (string.IsNullOrEmpty(_gewerk) || r.Staende.Any(s => s.Gewerk == _gewerk)))];
+    /// <summary>Ausgaben folgen den Filtern; auf dem Reiter Bauablauf zusätzlich der Auswahl.</summary>
+    private string Adresse(string art) => Ausgabeendpunkte.Adresse(ProjektId, art, auswahl: new() { Filter = new[] { ("Gebaeude", _gebaeude), ("Gewerk", _gewerk), ("Firma", _firma), ("Status", _status) }.Where(x => !string.IsNullOrEmpty(x.Item2)).ToDictionary(x => x.Item1, x => x.Item2!) },
+        raeume: Hier == "maengel" ? null : _gewaehlt.Count > 0 ? _gewaehlt : string.IsNullOrEmpty(_gebaeude) && string.IsNullOrEmpty(_geschoss) ? null : Raeume.Select(r => r.Id));
+
+    protected override async Task LadenAsync()
+    {
+        _werte = await Katalog.WerteAsync(); _projekt = await Dienst.ProjektAsync(Ich, ProjektId); _raeume = await Dienst.RaeumeAsync(Ich, ProjektId);
+        _gewaehlt.IntersectWith(_raeume.Select(r => r.Id));
+    }
+
+    private RenderFragment Auswahl(string titel, string id, string? wert, IEnumerable<(string Wert, string Text)> werte, Action<string?> setzen) => @<div class="hs-feld"><label for="@id">@T(titel)</label>
+        <select id="@id" @onchange="e => { setzen(e.Value as string); _gewaehlt.IntersectWith(Raeume.Select(r => r.Id)); _meldung = null; }"><option value="">@T("U_Alle")</option>@foreach (var (w, t) in werte) { <option value="@w" selected="@(w == wert)">@t</option> }</select></div>;
+
+    private async Task Vorschlagen()
+    {
+        var aktiv = _werte!.Auswahl("Gewerk").Select(k => k.Schluessel).Where(g => Recht.Baustelle(_werte.Fach(g))).ToHashSet();
+        var neu = _raeume.Where(r => _gewaehlt.Contains(r.Id)).SelectMany(r => Baustelle.Vorschlag(r).Where(g => aktiv.Contains(g) && r.Staende.All(s => s.Gewerk != g)).Select(g => (Datensatz)new Raumstand { RaumId = r.Id, Gewerk = g })).ToList();
+        _laeuft = true;
+        try { if (neu.Count > 0) await Dienst.AlleSpeichernAsync(Ich, neu); (_meldung, _art) = (F("U_GewerkeAngelegt", neu.Count, neu.Cast<Raumstand>().Select(s => s.RaumId).Distinct().Count()), "ok"); }
+        catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex), "fehler"); }
+        finally { _laeuft = false; }
+        await NeuAsync();
+    }
+
+    private async Task Setzen()
+    {
+        var d = _dialog!;
+        if (string.IsNullOrEmpty(d.Gewerk)) { _dialogFehler = $"{T("F_Gewerk")}: {T("Pruef_Pflicht")}"; return; }
+        if (d.Stand != Baustand.Geplant && d.AusgefuehrtAm is null) { _dialogFehler = $"{T("F_AusgefuehrtAm")}: {T("Pruef_Pflicht")}"; return; }
+        var saetze = _raeume.Where(r => _gewaehlt.Contains(r.Id)).SelectMany(r => r.Staende).Where(s => s.Gewerk == d.Gewerk && s.Stand != d.Stand).Select(s =>
+        {
+            var k = (Raumstand)Raumbuchdienst.Klon(s); k.Stand = d.Stand;
+            if (d.Stand == Baustand.Ausgefuehrt) k.AusgefuehrtAm = d.AusgefuehrtAm; else if (d.Stand == Baustand.Abgenommen) k.AbgenommenAm = d.AusgefuehrtAm;
+            return (Datensatz)k;
+        }).ToList();
+        _laeuft = true;
+        try { if (saetze.Count > 0) await Dienst.AlleSpeichernAsync(Ich, saetze); (_dialog, _meldung, _art) = (null, F("U_StandGesetzt", saetze.Count), "ok"); }
+        catch (Exception ex) { _dialogFehler = Sitzung.Meldung(ex); }
+        finally { _laeuft = false; }
+        await NeuAsync();
+    }
+}

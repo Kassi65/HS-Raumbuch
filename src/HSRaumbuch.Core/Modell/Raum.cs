@@ -100,6 +100,9 @@ public class Raum : Datensatz
     public List<Entnahmestelle> Entnahmestellen { get; set; } = [];
     public List<Ausstattung> Ausstattungen { get; set; } = [];
     public List<Anhang> Anhaenge { get; set; } = [];
+    public List<Raumstand> Staende { get; set; } = [];
+    public List<Mangel> Maengel { get; set; } = [];
+    public List<Pruefergebnis> Pruefergebnisse { get; set; } = [];
 
     /// <summary>Fachbereich, der eine Feldgruppe des Raums ändern darf.</summary>
     public static Fachbereich FachDerGruppe(string gruppe) => gruppe switch

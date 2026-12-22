@@ -102,7 +102,7 @@ public sealed class WeitereAblaufTests(Server server)
     {
         var s = await server.Anmelden("fr");
         var adressen = new HashSet<string>();
-        foreach (var seite in new[] { "/projekt/1/ausgabe", "/projekt/1/import", "/projekt/1/listen/Raum", "/projekt/1/raum/3", "/projekt/1/kosten", "/projekt/1/bedarf", "/projekt/1/wartung" })
+        foreach (var seite in new[] { "/projekt/1/ausgabe", "/projekt/1/import", "/projekt/1/listen/Raum", "/projekt/1/raum/3", "/projekt/1/kosten", "/projekt/1/baustelle", "/projekt/1/baustelle?reiter=maengel", "/projekt/1/raum/3?reiter=abnahme", "/projekt/1/bedarf", "/projekt/1/wartung" })
         {
             await s.GotoAsync(server.Adresse + seite); await s.WaitForSelectorAsync("a[href*='/ausgabe/1/']");
             adressen.UnionWith(await s.EvaluateAsync<string[]>("() => [...document.querySelectorAll(\"a[href*='/ausgabe/1/']\")].map(a => a.href)"));

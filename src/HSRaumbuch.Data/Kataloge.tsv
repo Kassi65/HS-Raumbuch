@@ -364,3 +364,62 @@ _DeckenBeschichtung	1	Dispersionsfarbe	Emulsion paint	Pintura plástica	Peinture
 _DeckenBeschichtung	2	Latexfarbe	Latex paint	Pintura de látex	Peinture latex
 _DeckenBeschichtung	3	2K-Acrylfarbe	2-component acrylic paint	Pintura acrílica bicomponente	Peinture acrylique bicomposant
 _DeckenBeschichtung	4	Epoxidharzbeschichtung	Epoxy coating	Revestimiento epoxi	Revêtement époxy
+# Gewerke mit zuständigem Fachbereich, Prüfpunkte mit ihrem Gewerk in der letzten Spalte
+Gewerk	Mauerwerk	Mauerwerk	Masonry	Albañilería	Maçonnerie	Architektur
+Gewerk	Trockenbau	Trockenbau	Drywall	Tabiquería seca	Cloisons sèches	Architektur
+Gewerk	Estrich	Estrich	Screed	Solado	Chape	Architektur
+Gewerk	Bodenbelag	Bodenbelag	Floor covering	Pavimento	Revêtement de sol	Architektur
+Gewerk	Decken	Decken	Ceilings	Techos	Plafonds	Architektur
+Gewerk	Maler	Maler	Painting	Pintura	Peinture	Architektur
+Gewerk	Fenster	Fenster	Windows	Ventanas	Fenêtres	Architektur
+Gewerk	Türen	Türen	Doors	Puertas	Portes	Architektur
+Gewerk	Heizung	Heizung	Heating	Calefacción	Chauffage	HLS
+Gewerk	Lüftung	Lüftung	Ventilation	Ventilación	Ventilation	HLS
+Gewerk	Sanitär	Sanitär	Plumbing	Fontanería	Plomberie	HLS
+Gewerk	Elektro	Elektro	Electrical	Electricidad	Électricité	ELT
+Gewerk	IT	IT und Kommunikation	IT and communications	TI y comunicaciones	Informatique et communication	ELT
+Gewerk	Brandmeldetechnik	Brandmeldetechnik	Fire detection	Detección de incendios	Détection incendie	ELT
+Gewerk	Ausstattung	Ausstattung	Equipment	Equipamiento	Équipement	Labor
+Pruefpunkt	MW-1	Lage, Maße und Wanddicke stimmen mit dem Plan überein	Position, dimensions and wall thickness match the drawing	Posición, medidas y espesor coinciden con el plano	Position, dimensions et épaisseur conformes au plan	Mauerwerk
+Pruefpunkt	MW-2	Wände lotrecht und eben	Walls plumb and even	Paredes aplomadas y planas	Murs d’aplomb et plans	Mauerwerk
+Pruefpunkt	MW-3	Öffnungen, Schlitze und Durchbrüche richtig angelegt	Openings, chases and penetrations correctly placed	Huecos, rozas y pasos bien ejecutados	Ouvertures, saignées et réservations correctement placées	Mauerwerk
+Pruefpunkt	TB-1	Aufbau und Beplankung wie geplant	Build-up and boarding as planned	Composición y aplacado según proyecto	Composition et parement conformes au projet	Trockenbau
+Pruefpunkt	TB-2	Fugen verspachtelt, Oberfläche eben	Joints filled, surface even	Juntas selladas, superficie plana	Joints enduits, surface plane	Trockenbau
+Pruefpunkt	TB-3	Anschlüsse und Durchführungen geschlossen	Connections and penetrations sealed	Encuentros y pasos cerrados	Raccords et traversées fermés	Trockenbau
+Pruefpunkt	ES-1	Höhe und Ebenheit geprüft	Level and evenness checked	Nivel y planeidad comprobados	Niveau et planéité contrôlés	Estrich
+Pruefpunkt	ES-2	Randstreifen und Fugen vorhanden	Edge strips and joints in place	Bandas perimetrales y juntas presentes	Bandes périphériques et joints présents	Estrich
+Pruefpunkt	ES-3	Belegreife gemessen und dokumentiert	Readiness for covering measured and recorded	Humedad apta para revestir, medida y documentada	Siccité avant revêtement mesurée et documentée	Estrich
+Pruefpunkt	BB-1	Material und Farbe wie festgelegt	Material and colour as specified	Material y color según lo definido	Matériau et couleur conformes	Bodenbelag
+Pruefpunkt	BB-2	Belag ohne Blasen, Stöße und Beschädigungen	Covering free of bubbles, open joints and damage	Pavimento sin burbujas, juntas abiertas ni daños	Revêtement sans bulles, joints ouverts ni dégâts	Bodenbelag
+Pruefpunkt	BB-3	Sockelleisten und Übergänge fertig	Skirting and transitions finished	Rodapiés y transiciones terminados	Plinthes et seuils terminés	Bodenbelag
+Pruefpunkt	DE-1	Raumhöhe eingehalten	Room height maintained	Altura libre respetada	Hauteur sous plafond respectée	Decken
+Pruefpunkt	DE-2	Deckenbild und Einbauteile wie geplant	Ceiling layout and fittings as planned	Despiece y elementos empotrados según proyecto	Calepinage et éléments encastrés conformes	Decken
+Pruefpunkt	DE-3	Revisionsöffnungen zugänglich	Access panels reachable	Registros accesibles	Trappes de visite accessibles	Decken
+Pruefpunkt	MA-1	Farbton und Qualität wie festgelegt	Colour and finish as specified	Color y acabado según lo definido	Teinte et finition conformes	Maler
+Pruefpunkt	MA-2	Anstrich deckend, ohne Läufer und Flecken	Paint covers evenly, no runs or stains	Pintura cubriente, sin descuelgues ni manchas	Peinture couvrante, sans coulures ni taches	Maler
+Pruefpunkt	MA-3	Angrenzende Bauteile sauber	Adjacent components clean	Elementos contiguos limpios	Éléments adjacents propres	Maler
+Pruefpunkt	FE-1	Flügel schließen dicht und leichtgängig	Sashes close tightly and run smoothly	Hojas cierran con estanqueidad y suavidad	Ouvrants étanches et faciles à manœuvrer	Fenster
+Pruefpunkt	FE-2	Glas und Rahmen ohne Beschädigung	Glass and frame undamaged	Vidrio y marco sin daños	Vitrage et cadre sans dégâts	Fenster
+Pruefpunkt	FE-3	Innere Anschlüsse und Fensterbank fertig	Internal connections and sill finished	Encuentros interiores y alféizar terminados	Raccords intérieurs et tablette terminés	Fenster
+Pruefpunkt	TU-1	Tür schließt selbstständig bzw. leichtgängig	Door closes by itself or runs smoothly	La puerta cierra sola o con suavidad	La porte se ferme seule ou facilement	Türen
+Pruefpunkt	TU-2	Beschläge, Schloss und Dichtungen vollständig	Hardware, lock and seals complete	Herrajes, cerradura y juntas completos	Quincaillerie, serrure et joints complets	Türen
+Pruefpunkt	TU-3	Kennzeichnung der Brandschutztür vorhanden, falls gefordert	Fire door marking present where required	Marcado de puerta cortafuegos presente si se exige	Marquage de porte coupe-feu présent si exigé	Türen
+Pruefpunkt	HE-1	Heizkörper befestigt, angeschlossen und dicht	Radiators fixed, connected and leak-free	Radiadores fijados, conectados y sin fugas	Radiateurs fixés, raccordés et étanches	Heizung
+Pruefpunkt	HE-2	Ventile voreingestellt, hydraulischer Abgleich dokumentiert	Valves preset, hydronic balancing recorded	Válvulas preajustadas, equilibrado hidráulico documentado	Vannes préréglées, équilibrage hydraulique documenté	Heizung
+Pruefpunkt	HE-3	Raumtemperatur im Probebetrieb erreicht	Room temperature reached in trial operation	Temperatura alcanzada en la prueba de funcionamiento	Température atteinte lors de l’essai	Heizung
+Pruefpunkt	LU-1	Auslässe montiert, sauber und zugänglich	Outlets fitted, clean and accessible	Difusores montados, limpios y accesibles	Bouches posées, propres et accessibles	Lüftung
+Pruefpunkt	LU-2	Volumenströme eingeregelt und gemessen	Air flows adjusted and measured	Caudales regulados y medidos	Débits réglés et mesurés	Lüftung
+Pruefpunkt	LU-3	Keine störenden Geräusche	No disturbing noise	Sin ruidos molestos	Pas de bruit gênant	Lüftung
+Pruefpunkt	SA-1	Objekte befestigt, angeschlossen und dicht	Fixtures fixed, connected and leak-free	Aparatos fijados, conectados y sin fugas	Appareils fixés, raccordés et étanches	Sanitär
+Pruefpunkt	SA-2	Abläufe funktionieren, Geruchsverschluss vorhanden	Drains work, traps in place	Desagües funcionan, sifones presentes	Évacuations fonctionnelles, siphons présents	Sanitär
+Pruefpunkt	SA-3	Trinkwasserleitungen gespült und dokumentiert	Drinking water pipes flushed and recorded	Tuberías de agua potable purgadas y documentadas	Réseaux d’eau potable rincés et documentés	Sanitär
+Pruefpunkt	EL-1	Anzahl und Lage der Anschlüsse wie geplant	Number and position of connections as planned	Número y posición de tomas según proyecto	Nombre et position des raccordements conformes	Elektro
+Pruefpunkt	EL-2	Beleuchtung und Schalter funktionieren	Lighting and switches work	Iluminación e interruptores funcionan	Éclairage et interrupteurs fonctionnels	Elektro
+Pruefpunkt	EL-3	Messprotokoll der Stromkreise liegt vor	Circuit test report available	Protocolo de medición de circuitos disponible	Rapport de mesure des circuits disponible	Elektro
+Pruefpunkt	IT-1	Anschlüsse beschriftet und vollständig	Connections labelled and complete	Tomas rotuladas y completas	Prises repérées et complètes	IT
+Pruefpunkt	IT-2	Messprotokoll der Datenstrecken liegt vor	Data link test report available	Protocolo de medición de enlaces disponible	Rapport de mesure des liaisons disponible	IT
+Pruefpunkt	BM-1	Melder an der geplanten Stelle, Schutzkappen entfernt	Detectors in planned position, dust caps removed	Detectores en su lugar, tapas protectoras retiradas	Détecteurs à l’emplacement prévu, capots retirés	Brandmeldetechnik
+Pruefpunkt	BM-2	Melder beschriftet und an der Zentrale geprüft	Detectors labelled and tested at the panel	Detectores rotulados y probados en la central	Détecteurs repérés et testés à la centrale	Brandmeldetechnik
+Pruefpunkt	AU-1	Lieferung vollständig und unbeschädigt	Delivery complete and undamaged	Suministro completo y sin daños	Livraison complète et sans dégâts	Ausstattung
+Pruefpunkt	AU-2	Funktion geprüft, Einweisung erfolgt	Function tested, instruction given	Funcionamiento probado, instrucción realizada	Fonctionnement testé, mise en main effectuée	Ausstattung
+Pruefpunkt	AU-3	Bedienungs- und Wartungsunterlagen übergeben	Operating and maintenance documents handed over	Documentación de uso y mantenimiento entregada	Documents d’exploitation et de maintenance remis	Ausstattung

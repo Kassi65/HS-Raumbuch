@@ -761,4 +761,85 @@
   <data name="U_PreiseUebernehmen" xml:space="preserve"><value>Adoptar {0} precios</value></data>
   <data name="U_PreiseUebernommen" xml:space="preserve"><value>{0} precios adoptados.</value></data>
   <data name="U_WeitereZeilen" xml:space="preserve"><value>… {0} filas más, completas en la salida Excel</value></data>
+  <data name="Typ_Raumstand" xml:space="preserve"><value>Estado de obra</value></data>
+  <data name="Typen_Raumstand" xml:space="preserve"><value>Estado de obra</value></data>
+  <data name="Typ_Mangel" xml:space="preserve"><value>Defecto</value></data>
+  <data name="Typen_Mangel" xml:space="preserve"><value>Defectos</value></data>
+  <data name="Typ_Pruefergebnis" xml:space="preserve"><value>Resultado de control</value></data>
+  <data name="Typen_Pruefergebnis" xml:space="preserve"><value>Resultados de control</value></data>
+  <data name="K_Gewerk" xml:space="preserve"><value>Oficios</value></data>
+  <data name="K_Pruefpunkt" xml:space="preserve"><value>Puntos de control por oficio</value></data>
+  <data name="G_Zustaendig" xml:space="preserve"><value>Responsabilidad</value></data>
+  <data name="G_Checkliste" xml:space="preserve"><value>Lista de control</value></data>
+  <data name="G_Kennung" xml:space="preserve"><value>Identificación</value></data>
+  <data name="G_Stand" xml:space="preserve"><value>Estado</value></data>
+  <data name="F_Fach" xml:space="preserve"><value>Disciplina</value></data>
+  <data name="F_Gewerk" xml:space="preserve"><value>Oficio</value></data>
+  <data name="F_Stand" xml:space="preserve"><value>Estado</value></data>
+  <data name="F_AusgefuehrtAm" xml:space="preserve"><value>Ejecutado el</value></data>
+  <data name="F_AusgefuehrtVon" xml:space="preserve"><value>Notificado por</value></data>
+  <data name="F_AbgenommenAm" xml:space="preserve"><value>Recibido el</value></data>
+  <data name="F_AbgenommenVon" xml:space="preserve"><value>Recibido por</value></data>
+  <data name="F_Ruecknahmegrund" xml:space="preserve"><value>Motivo de la anulación</value></data>
+  <data name="F_Wesentlich" xml:space="preserve"><value>Grave</value></data>
+  <data name="F_Frist" xml:space="preserve"><value>Plazo</value></data>
+  <data name="F_Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="F_Pruefpunkt" xml:space="preserve"><value>Punto de control</value></data>
+  <data name="F_Ergebnis" xml:space="preserve"><value>Resultado</value></data>
+  <data name="E_Fachbereich_Keiner" xml:space="preserve"><value>ninguna (solo dirección de obra y administración)</value></data>
+  <data name="E_Fachbereich_Alle" xml:space="preserve"><value>todas</value></data>
+  <data name="E_Baustand_Geplant" xml:space="preserve"><value>previsto</value></data>
+  <data name="E_Baustand_Ausgefuehrt" xml:space="preserve"><value>ejecutado</value></data>
+  <data name="E_Baustand_Abgenommen" xml:space="preserve"><value>recibido</value></data>
+  <data name="E_Mangelstatus_Offen" xml:space="preserve"><value>abierto</value></data>
+  <data name="E_Mangelstatus_Behoben" xml:space="preserve"><value>notificado como resuelto</value></data>
+  <data name="E_Mangelstatus_Geprueft" xml:space="preserve"><value>comprobado y cerrado</value></data>
+  <data name="E_Ergebnis_InOrdnung" xml:space="preserve"><value>correcto</value></data>
+  <data name="E_Ergebnis_NichtInOrdnung" xml:space="preserve"><value>no correcto</value></data>
+  <data name="E_Ergebnis_Entfaellt" xml:space="preserve"><value>no procede</value></data>
+  <data name="Pruef_Abgenommen" xml:space="preserve"><value>El oficio está recibido y bloqueado. Para modificarlo, anule antes la recepción.</value></data>
+  <data name="Pruef_OffeneMaengel" xml:space="preserve"><value>Sala {0}: recepción no posible, defectos graves abiertos: {1}.</value></data>
+  <data name="Pruef_OffenePunkte" xml:space="preserve"><value>Sala {0}: recepción no posible, puntos de control sin responder: {1}.</value></data>
+  <data name="A_Checkliste" xml:space="preserve"><value>Lista de control</value></data>
+  <data name="A_Abnahmeprotokoll" xml:space="preserve"><value>Acta de recepción</value></data>
+  <data name="A_Vorgaben" xml:space="preserve"><value>Especificaciones del libro de salas</value></data>
+  <data name="A_OrtDatum" xml:space="preserve"><value>Lugar, fecha</value></data>
+  <data name="A_Auftraggeber" xml:space="preserve"><value>Cliente</value></data>
+  <data name="A_Auftragnehmer" xml:space="preserve"><value>Contratista</value></data>
+  <data name="U_Nr" xml:space="preserve"><value>N.º</value></data>
+  <data name="U_Baustelle" xml:space="preserve"><value>Obra</value></data>
+  <data name="U_Bauablauf" xml:space="preserve"><value>Estado de obra</value></data>
+  <data name="U_Abnahme" xml:space="preserve"><value>Recepción</value></data>
+  <data name="U_OffeneMaengel" xml:space="preserve"><value>Defectos abiertos</value></data>
+  <data name="U_KeinePruefpunkte" xml:space="preserve"><value>No hay puntos de control definidos para este oficio.</value></data>
+  <data name="U_KeineGewerke" xml:space="preserve"><value>Aquí todavía no se han definido oficios.</value></data>
+  <data name="U_GewerkeWaehlen" xml:space="preserve"><value>Definir oficios</value></data>
+  <data name="U_GewerkeText" xml:space="preserve"><value>¿Qué oficios afectan a esta sala? Se proponen los oficios de los elementos registrados. Los oficios con estado notificado o resultados de control no se pueden quitar.</value></data>
+  <data name="U_GewerkeVorschlagen" xml:space="preserve"><value>Proponer oficios</value></data>
+  <data name="U_GewerkeAngelegt" xml:space="preserve"><value>{0} oficios creados en {1} salas.</value></data>
+  <data name="U_Vorgeschlagen" xml:space="preserve"><value>propuesto</value></data>
+  <data name="U_AusgefuehrtMelden" xml:space="preserve"><value>Notificar como ejecutado</value></data>
+  <data name="U_AufGeplant" xml:space="preserve"><value>Volver a previsto</value></data>
+  <data name="U_Abnehmen" xml:space="preserve"><value>Recibir</value></data>
+  <data name="U_AbnahmeText" xml:space="preserve"><value>La recepción bloquea los resultados de control de este oficio. El nombre y la fecha quedan en el historial.</value></data>
+  <data name="U_Zuruecknehmen" xml:space="preserve"><value>Anular recepción</value></data>
+  <data name="U_ZuruecknehmenText" xml:space="preserve"><value>El estado vuelve a «ejecutado» y los resultados de control se pueden modificar de nuevo. El motivo queda en el historial.</value></data>
+  <data name="U_PunkteBeantwortet" xml:space="preserve"><value>{0} de {1} puntos de control respondidos</value></data>
+  <data name="U_MangelAnlegen" xml:space="preserve"><value>Registrar defecto</value></data>
+  <data name="U_BehobenMelden" xml:space="preserve"><value>Notificar como resuelto</value></data>
+  <data name="U_MangelGeprueft" xml:space="preserve"><value>Comprobado, cerrado</value></data>
+  <data name="U_MangelOffen" xml:space="preserve"><value>Reabrir</value></data>
+  <data name="U_FotoHinzufuegen" xml:space="preserve"><value>Hacer o elegir foto</value></data>
+  <data name="U_FotoNurBild" xml:space="preserve"><value>Este archivo no es una imagen legible.</value></data>
+  <data name="U_Foto" xml:space="preserve"><value>Foto {0} del defecto {1}</value></data>
+  <data name="U_StandSetzen" xml:space="preserve"><value>Definir estado</value></data>
+  <data name="U_StandGesetzt" xml:space="preserve"><value>{0} entradas modificadas.</value></data>
+  <data name="U_StandHinweis" xml:space="preserve"><value>Se aplica a las salas seleccionadas en las que el oficio está definido. Se guarda todo o nada.</value></data>
+  <data name="U_Unerledigt" xml:space="preserve"><value>sin cerrar</value></data>
+  <data name="U_Ueberfaellig" xml:space="preserve"><value>vencido</value></data>
+  <data name="U_AlleGewerke" xml:space="preserve"><value>Todos los oficios</value></data>
+  <data name="U_MangelZurRaumseite" xml:space="preserve"><value>Los defectos se registran y editan en la sala, en la pestaña «Recepción».</value></data>
+  <data name="U_WennBetroffen" xml:space="preserve"><value>Indique solo los oficios presentes en la sala. Sin entrada, el oficio no cuenta allí.</value></data>
+  <data name="F_SollBeginn" xml:space="preserve"><value>Inicio previsto</value></data>
+  <data name="F_SollEnde" xml:space="preserve"><value>Fin prevista</value></data>
 </root>
