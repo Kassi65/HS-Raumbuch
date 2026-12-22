@@ -36,6 +36,7 @@ public sealed class WeitereAblaufTests(Server server)
         await Expect(s.Locator("h1")).ToContainTextAsync("0.9.99"); // die Nummer wird nie mitkopiert
         await Knopf(s, "Löschen").ClickAsync(); await Bild(s, "d-loeschen");
         await Knopf(s, "Endgültig löschen").ClickAsync();
+        await Expect(s).ToHaveURLAsync(new Regex("/geschoss/\\d+$"));
         await Expect(s.GetByRole(AriaRole.Link, new() { NameRegex = new("^0\\.9\\.99") })).ToHaveCountAsync(0);
         await s.Context.CloseAsync();
     }

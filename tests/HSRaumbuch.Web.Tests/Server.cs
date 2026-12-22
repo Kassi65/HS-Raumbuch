@@ -27,12 +27,15 @@ public sealed class Server : IAsyncLifetime
         {
             if (Regex.Match(e.Data ?? "", "“demo”, new password: (\\S+)") is { Success: true } m) Passwort = m.Groups[1].Value;
             if (e.Data?.Contains("is running") == true) bereit.TrySetResult();
+            // Protokollierte Fehler samt der Zeilen danach merken, auch wenn die Oberfläche sie überspielt
+            if (e.Data is { } z && (Regex.IsMatch(z, "^(fail|crit):") || _rest > 0)) { _rest = z.StartsWith("fail") || z.StartsWith("crit") ? 8 : _rest - 1; _protokoll.Add(z); }
         };
         _p.ErrorDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) Fehler.Add(e.Data); };
         _p.Start(); _p.BeginOutputReadLine(); _p.BeginErrorReadLine();
         await bereit.Task.WaitAsync(TimeSpan.FromSeconds(60));
     }
     public List<string> Fehler { get; } = [];
+    private readonly List<string> _protokoll = []; private int _rest;
 
     public HttpClient Http(bool folgen = false) => new(new HttpClientHandler { ServerCertificateCustomValidationCallback = (_, _, _, _) => true, AllowAutoRedirect = folgen, CookieContainer = new() }) { BaseAddress = new(Adresse) };
 
@@ -63,6 +66,7 @@ public sealed class Server : IAsyncLifetime
         _pw?.Dispose();
         if (!_p.HasExited) { _p.Kill(true); await _p.WaitForExitAsync(); }
         try { Directory.Delete(_ordner, true); } catch (IOException) { /* Virenscanner hält die Datei kurz fest */ }
+        if (_protokoll.Count > 0) throw new InvalidOperationException("Das Programm hat Fehler protokolliert:\n" + string.Join("\n", _protokoll));
     }
 }
 

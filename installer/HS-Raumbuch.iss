@@ -112,8 +112,10 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{#Adresse}"; IconFilename: "{app}\
 Name: "{autodesktop}\{#AppName}"; Filename: "{#Adresse}"; IconFilename: "{app}\{#AppExe}"; Comment: "{cm:AppComment}"; Tasks: desktopicon
 
 [Registry]
-; Quelle für das Ereignisprotokoll; anlegen darf sie nur ein Administrator
-Root: HKLM64; Subkey: "SYSTEM\CurrentControlSet\Services\EventLog\Application\{#AppName}"; ValueType: expandsz; ValueName: "EventMessageFile"; ValueData: "{app}\System.Diagnostics.EventLog.Messages.dll"; Flags: uninsdeletekey
+; Quelle für das Ereignisprotokoll; anlegen darf sie nur ein Administrator.
+; Die Meldungsdatei von Windows verwenden, nicht die im Programmordner: Die Ereignisanzeige hält sie
+; geöffnet, und dann bliebe sie beim Deinstallieren liegen.
+Root: HKLM64; Subkey: "SYSTEM\CurrentControlSet\Services\EventLog\Application\{#AppName}"; ValueType: expandsz; ValueName: "EventMessageFile"; ValueData: "%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\EventLogMessages.dll"; Flags: uninsdeletekey
 Root: HKLM64; Subkey: "SYSTEM\CurrentControlSet\Services\EventLog\Application\{#AppName}"; ValueType: dword; ValueName: "TypesSupported"; ValueData: "7"
 
 [Run]

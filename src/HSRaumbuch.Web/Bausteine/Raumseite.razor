@@ -126,7 +126,7 @@ else
     {
         try
         {
-            _raum = await Dienst.RaumAsync(_ich!, RaumId);
+            _raum = await Dienst.RaumAsync(_ich!, RaumId); _geschoss = _raum.GeschossId;
             _daten = new(Projekt, [], await Dienst.TuerenAsync(_ich!, Projekt.Id), Werte); _stand++;
         }
         catch (Exception ex) { _fehler = Sitzung.Meldung(ex); _raum = null; }
@@ -160,6 +160,7 @@ else
         try { var id = await Dienst.RaumDuplizierenAsync(_ich!, RaumId, _duplikat!.Nummer ?? "", _duplikat.Bezeichnung ?? ""); _duplikat = null; await Neu.InvokeAsync(); Weg.NavigateTo($"/projekt/{Projekt.Id}/raum/{id}?reiter=architektur"); }
         catch (Exception ex) { _duplikatFehler = Sitzung.Meldung(ex); }
     }
-    private async Task Geloescht() { _loeschen = false; var g = _raum!.GeschossId; Weg.NavigateTo($"/projekt/{Projekt.Id}/geschoss/{g}"); await Neu.InvokeAsync(); }
+    private int _geschoss; // bleibt bekannt, wenn die Änderungsmeldung den gelöschten Raum schon entfernt hat
+    private async Task Geloescht() { _loeschen = false; Weg.NavigateTo($"/projekt/{Projekt.Id}/geschoss/{_geschoss}"); await Neu.InvokeAsync(); }
     public void Dispose() { Melder.Geaendert -= Gemeldet; Anwesenheit.Geaendert -= AnwesendNeu; if (_ich is not null) Anwesenheit.Setzen(Sitzung, _ich.Name); }
 }
