@@ -148,6 +148,28 @@ public sealed class DienstTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Fristen_SammelnUndGemeinsamErledigen()
+    {
+        async Task<List<Frist>> F() => Fristen.Von(await _dienst.FristbauteileAsync(_admin, _projekt), DateOnly.FromDateTime(DateTime.Today), new([]));
+        var alle = await F();
+        Assert.Equal(2, alle.Count(f => f.Satz is Tuer));                                  // Türen verbinden zwei Räume und stehen einmal da
+        Assert.Contains(alle, f => f.Satz is Brandmelder && f.Stufe == Friststufe.Unbekannt);
+        var tuer = alle.First(f => f.Satz is Tuer).Satz; var dusche = alle.First(f => f.Satz is Entnahmestelle).Satz;
+        var heute = DateOnly.FromDateTime(DateTime.Today);
+        await Assert.ThrowsAsync<PruefException>(() => _dienst.FristenErledigtAsync(_admin, [tuer], new() { Datum = heute.AddDays(1), Beschreibung = "x" }));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.FristenErledigtAsync(_hls, [dusche, tuer], new() { Datum = heute, Beschreibung = "x" })); // Tür gehört zur Architektur
+        Assert.Equal(((Entnahmestelle)dusche).LetzteSpuelung, ((Entnahmestelle)(await F()).Single(f => f.Satz is Entnahmestelle && f.Satz.Id == dusche.Id).Satz).LetzteSpuelung);
+        await _dienst.FristenErledigtAsync(_admin, [dusche, tuer], new() { Datum = heute, Beschreibung = "Jahresprüfung", Firma = "Muster" });
+        var danach = await F();
+        Assert.Equal((heute, "Muster", heute.AddDays(365)), danach.Where(f => f.Satz is Tuer && f.Satz.Id == tuer.Id).Select(f => (f.Letzte!.Value, f.Firma!, f.Faellig!.Value)).Single());
+        Assert.Equal(heute, danach.Single(f => f.Satz is Entnahmestelle && f.Satz.Id == dusche.Id).Letzte);
+        Assert.Equal(1, (await _dienst.LoeschvorschauAsync(_admin, typeof(Tuer), tuer.Id))["Wartung"]);
+        var t = (await _dienst.TuerenAsync(_admin, _projekt)).Single(x => x.Id == tuer.Id);
+        await _dienst.LoeschenAsync(_admin, typeof(Tuer), t.Id, t.Version);
+        await using var db = _fabrik.CreateDbContext(); Assert.Equal(1, await db.Set<Wartung>().CountAsync());
+    }
+
+    [Fact]
     public async Task Bauleitung_DarfPlanungsdatenNichtAendern()
     {
         await _dienst.RolleSetzenAsync(_admin, "f", _projekt, Rolle.Bauleitung, Fachbereich.Alle);

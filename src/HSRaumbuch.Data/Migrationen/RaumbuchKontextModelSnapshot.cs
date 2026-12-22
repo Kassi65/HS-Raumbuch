@@ -361,11 +361,17 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateOnly?>("InBetriebAb")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("RaumId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("WartungsintervallTage")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -846,6 +852,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("HoeheMm")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateOnly?>("InBetriebAb")
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("LaengeMm")
                         .HasColumnType("INTEGER");
 
@@ -882,6 +891,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("WandId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("WartungsintervallTage")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -1691,6 +1703,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("HoeheMm")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateOnly?>("InBetriebAb")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Innenleben")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
@@ -1791,6 +1806,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("WartungsintervallTage")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Zargendichtung")
@@ -1988,13 +2006,16 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("AusstattungId")
+                    b.Property<int?>("AusstattungId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Beschreibung")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("BrandmelderId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateOnly>("Datum")
                         .HasColumnType("TEXT");
@@ -2010,7 +2031,13 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("HeizkoerperId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long?>("Kosten")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("TuerId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Verantwortlich")
@@ -2024,6 +2051,12 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.HasKey("Id");
 
                     b.HasIndex("AusstattungId");
+
+                    b.HasIndex("BrandmelderId");
+
+                    b.HasIndex("HeizkoerperId");
+
+                    b.HasIndex("TuerId");
 
                     b.ToTable("Wartung");
                 });
@@ -2470,10 +2503,30 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.HasOne("HubeSoft.Raumbuch.Modell.Ausstattung", "Ausstattung")
                         .WithMany("Wartungen")
                         .HasForeignKey("AusstattungId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Brandmelder", "Brandmelder")
+                        .WithMany("Wartungen")
+                        .HasForeignKey("BrandmelderId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Heizkoerper", "Heizkoerper")
+                        .WithMany("Wartungen")
+                        .HasForeignKey("HeizkoerperId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Tuer", "Tuer")
+                        .WithMany("Wartungen")
+                        .HasForeignKey("TuerId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Ausstattung");
+
+                    b.Navigation("Brandmelder");
+
+                    b.Navigation("Heizkoerper");
+
+                    b.Navigation("Tuer");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -2537,6 +2590,11 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Wartungen");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Brandmelder", b =>
+                {
+                    b.Navigation("Wartungen");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Gebaeude", b =>
                 {
                     b.Navigation("Bereiche");
@@ -2546,6 +2604,11 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Raeume");
 
                     b.Navigation("Tueren");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Heizkoerper", b =>
+                {
+                    b.Navigation("Wartungen");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Projekt", b =>
@@ -2581,6 +2644,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Tuer", b =>
                 {
                     b.Navigation("Seiten");
+
+                    b.Navigation("Wartungen");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Wand", b =>

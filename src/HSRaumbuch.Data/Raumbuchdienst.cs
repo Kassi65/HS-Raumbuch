@@ -40,7 +40,8 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         if (r.Kosten) return;
         foreach (var s in saetze) foreach (var f in Feld.Von(s.GetType())) if (f.Angaben.Kosten) f.Schreiben(s, null);
     }
-    private static void Verdecken(Rechte r, IEnumerable<Raum> raeume) { if (!r.Kosten) foreach (var x in raeume) Verdecken(r, x.Ausstattungen.SelectMany(a => a.Wartungen)); }
+    private static void Verdecken(Rechte r, IEnumerable<Raum> raeume) { if (!r.Kosten) foreach (var x in raeume) Verdecken(r, x.Ausstattungen.SelectMany(a => a.Wartungen).Concat(x.Brandmelder.SelectMany(b => b.Wartungen))
+        .Concat(x.Waende.SelectMany(w => w.Heizkoerper.SelectMany(h => h.Wartungen).Concat(w.Tuerseiten.SelectMany(s => s.Tuer?.Wartungen ?? []))))); }
 
     private static async Task<Rechte> LesenPruefen(RaumbuchKontext db, Nutzer n, int projektId)
     {
@@ -86,11 +87,11 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         .Include(r => r.Gebaeude!).ThenInclude(g => g.Projekt)
         .Include(r => r.Geschoss).Include(r => r.Bereich).Include(r => r.Raumtyp)
         .Include(r => r.Waende).ThenInclude(w => w.Fenster)
-        .Include(r => r.Waende).ThenInclude(w => w.Tuerseiten).ThenInclude(s => s.Tuer)
-        .Include(r => r.Waende).ThenInclude(w => w.Heizkoerper)
+        .Include(r => r.Waende).ThenInclude(w => w.Tuerseiten).ThenInclude(s => s.Tuer!).ThenInclude(t => t.Wartungen)
+        .Include(r => r.Waende).ThenInclude(w => w.Heizkoerper).ThenInclude(h => h.Wartungen)
         .Include(r => r.Waende).ThenInclude(w => w.Sanitaerobjekte)
         .Include(r => r.Waende).ThenInclude(w => w.Medienanschluesse)
-        .Include(r => r.Leuchten).Include(r => r.Elektroanschluesse).Include(r => r.Datenanschluesse).Include(r => r.Brandmelder)
+        .Include(r => r.Leuchten).Include(r => r.Elektroanschluesse).Include(r => r.Datenanschluesse).Include(r => r.Brandmelder).ThenInclude(b => b.Wartungen)
         .Include(r => r.Entwaesserungen).Include(r => r.Entnahmestellen)
         .Include(r => r.Ausstattungen).ThenInclude(a => a.Wartungen).Include(r => r.Anhaenge);
 
@@ -103,6 +104,8 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             w.Tuerseiten = [.. w.Tuerseiten.OrderBy(s => s.Tuer?.Nummer, Nummern.Natuerlich)];
         }
         foreach (var a in r.Ausstattungen) a.Wartungen = [.. a.Wartungen.OrderByDescending(w => w.Datum)];
+        foreach (var a in r.Brandmelder) a.Wartungen = [.. a.Wartungen.OrderByDescending(w => w.Datum)];
+        foreach (var a in r.Waende.SelectMany(w => w.Heizkoerper)) a.Wartungen = [.. a.Wartungen.OrderByDescending(w => w.Datum)];
     }
 
     public async Task<Raum> RaumAsync(Nutzer n, int raumId)
@@ -131,10 +134,46 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
     public async Task<List<Tuer>> TuerenAsync(Nutzer n, int projektId)
     {
         await using var db = await fabrik.CreateDbContextAsync();
-        await LesenPruefen(db, n, projektId);
-        var l = await db.Tueren.AsNoTrackingWithIdentityResolution().AsSplitQuery().Include(t => t.Gebaeude)
+        var recht = await LesenPruefen(db, n, projektId);
+        var l = await db.Tueren.AsNoTrackingWithIdentityResolution().AsSplitQuery().Include(t => t.Gebaeude).Include(t => t.Wartungen.OrderByDescending(w => w.Datum))
             .Include(t => t.Seiten).ThenInclude(s => s.Wand!).ThenInclude(w => w.Raum).Where(t => t.Gebaeude!.ProjektId == projektId).ToListAsync();
+        Verdecken(recht, l.SelectMany(t => t.Wartungen));
         return [.. l.OrderBy(t => t.Gebaeude!.Kurz, Nummern.Natuerlich).ThenBy(t => t.Nummer, Nummern.Natuerlich)];
+    }
+
+    /// <summary>Alle Bauteile mit Wartungs- oder Spülintervall, ohne die übrigen Raumdaten (Grundlage für Fristen).</summary>
+    public async Task<List<Datensatz>> FristbauteileAsync(Nutzer n, int projektId)
+    {
+        await using var db = await fabrik.CreateDbContextAsync();
+        var recht = await LesenPruefen(db, n, projektId);
+        var l = new List<Datensatz>();
+        l.AddRange(await db.Ausstattungen.AsNoTracking().Include(x => x.Wartungen).Include(x => x.Raum!).ThenInclude(r => r.Gebaeude).Where(x => x.WartungsintervallTage != null && x.Raum!.Gebaeude!.ProjektId == projektId).ToListAsync());
+        l.AddRange(await db.Set<Brandmelder>().AsNoTracking().Include(x => x.Wartungen).Include(x => x.Raum!).ThenInclude(r => r.Gebaeude).Where(x => x.WartungsintervallTage != null && x.Raum!.Gebaeude!.ProjektId == projektId).ToListAsync());
+        l.AddRange(await db.Set<Heizkoerper>().AsNoTracking().Include(x => x.Wartungen).Include(x => x.Wand!).ThenInclude(w => w.Raum!).ThenInclude(r => r.Gebaeude).Where(x => x.WartungsintervallTage != null && x.Wand!.Raum!.Gebaeude!.ProjektId == projektId).ToListAsync());
+        l.AddRange(await db.Tueren.AsNoTracking().AsSplitQuery().Include(x => x.Wartungen).Include(x => x.Gebaeude).Include(x => x.Seiten).ThenInclude(s => s.Wand!).ThenInclude(w => w.Raum).Where(x => x.WartungsintervallTage != null && x.Gebaeude!.ProjektId == projektId).ToListAsync());
+        Verdecken(recht, l.OfType<IWartbar>().SelectMany(x => x.Wartungen));
+        l.AddRange(await db.Set<Entnahmestelle>().AsNoTracking().Include(x => x.Raum!).ThenInclude(r => r.Gebaeude).Where(x => x.SpuelintervallTage != null && x.Raum!.Gebaeude!.ProjektId == projektId).ToListAsync());
+        return l;
+    }
+
+    /// <summary>Trägt für mehrere Bauteile eine erledigte Wartung ein, bei Entnahmestellen die Spülung. Ganz oder gar nicht.</summary>
+    public async Task FristenErledigtAsync(Nutzer n, IReadOnlyList<Datensatz> bauteile, Wartung angaben)
+    {
+        if (angaben.Datum > DateOnly.FromDateTime(DateTime.Today)) throw new PruefException([new(nameof(Wartung.Datum), "Pruef_Zukunft")]);
+        var saetze = new List<Datensatz>();
+        foreach (var b in bauteile)
+        {
+            if (b is Entnahmestelle e)
+            {
+                var k = (Entnahmestelle)Klon(e);
+                if (!(k.LetzteSpuelung >= angaben.Datum)) { k.LetzteSpuelung = angaben.Datum; saetze.Add(k); }
+                continue;
+            }
+            var w = Wartung.Fuer(b);
+            (w.Datum, w.Beschreibung, w.Firma, w.Verantwortlich) = (angaben.Datum, angaben.Beschreibung, angaben.Firma, angaben.Verantwortlich);
+            saetze.Add(w);
+        }
+        if (saetze.Count > 0) await AlleSpeichernAsync(n, saetze);
     }
 
     public async Task<List<Protokolleintrag>> ProtokollAsync(Nutzer n, int projektId, int? raumId, int anzahl = 300)
@@ -305,7 +344,16 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             await Zaehlen(db.Set<Medienanschluss>().Where(x => waende.Contains(x.WandId)));
         }
         if (satz is Tuer) await Zaehlen(db.Tuerseiten.Where(s => s.TuerId == satz.Id));
-        if (satz is Ausstattung) await Zaehlen(db.Set<Wartung>().Where(w => w.AusstattungId == satz.Id));
+        var wartungen = db.Set<Wartung>();
+        if (raeume is not null)
+        {
+            var ids = raeume.Select(r => r.Id); int? geb = satz is Gebaeude ? id : null, pro = satz is Projekt ? id : null;
+            await Zaehlen(wartungen.Where(w => ids.Contains(w.Ausstattung!.RaumId) || ids.Contains(w.Brandmelder!.RaumId) || ids.Contains(w.Heizkoerper!.Wand!.RaumId)
+                || geb != null && w.Tuer!.GebaeudeId == geb || pro != null && w.Tuer!.Gebaeude!.ProjektId == pro));
+        }
+        else if (satz is Wand) await Zaehlen(wartungen.Where(w => w.Heizkoerper!.WandId == id));
+        else if (satz is IWartbar)
+            await Zaehlen(satz switch { Ausstattung => wartungen.Where(w => w.AusstattungId == id), Heizkoerper => wartungen.Where(w => w.HeizkoerperId == id), Tuer => wartungen.Where(w => w.TuerId == id), _ => wartungen.Where(w => w.BrandmelderId == id) });
         return v;
     }
 
@@ -374,7 +422,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
                 var k = Neu(f); k.Wand = wand;
                 k.Nummer = f.Nummer.StartsWith(q.Nummer + ".", StringComparison.Ordinal) ? nummer + f.Nummer[q.Nummer.Length..] : f.Nummer;
             }
-            foreach (var h in w.Heizkoerper) Neu(h).Wand = wand;
+            foreach (var h in w.Heizkoerper) Neu(h).Wand = wand; // Wartungsintervalle gelten auch für die Kopie, erledigte Wartungen nicht
             foreach (var h in w.Sanitaerobjekte) Neu(h).Wand = wand;
             foreach (var h in w.Medienanschluesse) Neu(h).Wand = wand;
         }
@@ -499,7 +547,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         if (s is IRaumteil rt && s.GetType().GetProperty("Raum")?.GetValue(s) is Raum { Id: > 0 } r) rt.RaumId = r.Id;
         if (s is IWandteil wt && s.GetType().GetProperty("Wand")?.GetValue(s) is Wand { Id: > 0 } w) wt.WandId = w.Id;
         if (s is Tuerseite { Tuer: { Id: > 0 } t } ts) ts.TuerId = t.Id;
-        if (s is Wartung { Ausstattung: { Id: > 0 } a } wa) wa.AusstattungId = a.Id;
+        if (s is Wartung { Bauteil: { Id: > 0 } b } wa) _ = b switch { Ausstattung => wa.AusstattungId = b.Id, Heizkoerper => wa.HeizkoerperId = b.Id, Tuer => wa.TuerId = b.Id, _ => wa.BrandmelderId = b.Id };
     }
 
     private static async Task<(int Projekt, int? Raum)> Ort(RaumbuchKontext db, Datensatz s)
@@ -519,6 +567,9 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             Raum r => (await Geb(r.GebaeudeId), r.Id == 0 ? null : r.Id),
             IRaumteil t => await Rau(t.RaumId),
             IWandteil w => await Wan(w.WandId),
+            Wartung { TuerId: { } id } => (await Geb(await db.Tueren.Where(t => t.Id == id).Select(t => (int?)t.GebaeudeId).FirstOrDefaultAsync() ?? throw new NichtGefundenException()), null),
+            Wartung { HeizkoerperId: { } id } => await Wan(await db.Set<Heizkoerper>().Where(h => h.Id == id).Select(h => (int?)h.WandId).FirstOrDefaultAsync() ?? throw new NichtGefundenException()),
+            Wartung { BrandmelderId: { } id } => await Rau(await db.Set<Brandmelder>().Where(b => b.Id == id).Select(b => (int?)b.RaumId).FirstOrDefaultAsync() ?? throw new NichtGefundenException()),
             Wartung w => await Rau(await db.Ausstattungen.Where(a => a.Id == w.AusstattungId).Select(a => (int?)a.RaumId).FirstOrDefaultAsync() ?? throw new NichtGefundenException()),
             _ => throw new InvalidOperationException(s.GetType().Name)
         };
@@ -530,7 +581,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         var r = await Rechte(db, n, (await Ort(db, s)).Projekt);
         var ok = s is Raum && felder is not null
             ? felder.All(f => r.Aendern(Feld.Von<Raum>().FirstOrDefault(x => x.Name == f) is { } x ? Raum.FachDerGruppe(x.Gruppe) : Fachbereich.Architektur))
-            : r.Aendern(s.GetType());
+            : r.Aendern(s is Wartung w ? w.Bauteilart : s.GetType());
         return ok ? r : throw new KeinZugriffException();
     }
 

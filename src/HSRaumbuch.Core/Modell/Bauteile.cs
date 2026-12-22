@@ -60,7 +60,7 @@ public class Fenster : Datensatz, IWandteil
 
 /// <summary>Eine Tür gehört zum Gebäude und verbindet über ihre Seiten höchstens zwei Wände.</summary>
 [Datensatzart(Fachbereich.Architektur)]
-public class Tuer : Datensatz
+public class Tuer : Datensatz, IWartbar
 {
     public int GebaeudeId { get; set; }
     public Gebaeude? Gebaeude { get; set; }
@@ -122,6 +122,9 @@ public class Tuer : Datensatz
     [Feld("Sicherheit", Min = 0, Max = 100)] public int? Magnetkontakte { get; set; }
     [Feld("Sicherheit", Min = 0, Max = 100)] public int? Riegelkontakte { get; set; }
     [Feld("Sicherheit", Min = 0, Max = 100)] public int? Sperrelemente { get; set; }
+    [Feld("Wartung")] public DateOnly? InBetriebAb { get; set; }
+    [Feld("Wartung", Einheit = "d", Min = 1, Max = 3650)] public int? WartungsintervallTage { get; set; }
+    public List<Wartung> Wartungen { get; set; } = [];
     public List<Tuerseite> Seiten { get; set; } = [];
 }
 
@@ -141,7 +144,7 @@ public class Tuerseite : Datensatz, IWandteil
 }
 
 [Datensatzart(Fachbereich.HLS)]
-public class Heizkoerper : Datensatz, IWandteil
+public class Heizkoerper : Datensatz, IWandteil, IWartbar
 {
     public int WandId { get; set; }
     public Wand? Wand { get; set; }
@@ -157,6 +160,9 @@ public class Heizkoerper : Datensatz, IWandteil
     [Feld("Ventil")] public string? Thermostatkopf { get; set; }
     [Feld("Ventil")] public string? Verschraubung { get; set; }
     [Feld("Ventil")] public string? Ventilunterteil { get; set; }
+    [Feld("Wartung")] public DateOnly? InBetriebAb { get; set; }
+    [Feld("Wartung", Einheit = "d", Min = 1, Max = 3650)] public int? WartungsintervallTage { get; set; }
+    public List<Wartung> Wartungen { get; set; } = [];
     [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
 }
 

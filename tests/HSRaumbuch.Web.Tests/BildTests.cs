@@ -8,7 +8,7 @@ public sealed class BildTests(Server server)
 {
     private static readonly string? Ordner = Environment.GetEnvironmentVariable("HSRB_BILDER");
     public static readonly string[] Seiten = ["/", "/projekt/1", "/projekt/1/gebaeude/1", "/projekt/1/geschoss/2", "/projekt/1/raum/2?reiter=uebersicht", "/projekt/1/raum/2?reiter=architektur", "/projekt/1/raum/2?reiter=waende", "/projekt/1/raum/2?reiter=fenster", "/projekt/1/raum/2?reiter=tueren",
-        "/projekt/1/raum/2?reiter=hls", "/projekt/1/raum/2?reiter=elt", "/projekt/1/raum/2?reiter=schutz", "/projekt/1/raum/2?reiter=ausstattung", "/projekt/1/raum/2?reiter=verlauf", "/projekt/1/bedarf", "/projekt/1/listen", "/projekt/1/listen/Tuer", "/projekt/1/ausgabe", "/projekt/1/import", "/kataloge", "/benutzer", "/hilfe"];
+        "/projekt/1/raum/2?reiter=hls", "/projekt/1/raum/2?reiter=elt", "/projekt/1/raum/2?reiter=schutz", "/projekt/1/raum/2?reiter=ausstattung", "/projekt/1/raum/2?reiter=verlauf", "/projekt/1/bedarf", "/projekt/1/wartung", "/projekt/1/listen", "/projekt/1/listen/Tuer", "/projekt/1/ausgabe", "/projekt/1/import", "/kataloge", "/benutzer", "/hilfe"];
 
     [Fact]
     public async Task AlleSeiten_OhneFehlendeTexteUndUeberlauf()

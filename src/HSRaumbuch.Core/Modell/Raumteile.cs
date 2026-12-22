@@ -44,13 +44,16 @@ public class Datenanschluss : Datensatz, IRaumteil
 }
 
 [Datensatzart(Fachbereich.ELT)]
-public class Brandmelder : Datensatz, IRaumteil
+public class Brandmelder : Datensatz, IRaumteil, IWartbar
 {
     public int RaumId { get; set; }
     public Raum? Raum { get; set; }
     [Feld("Stamm", Pflicht = true, Katalog = "Brandmelder")] public string Art { get; set; } = "";
     [Feld("Stamm", Min = 1, Max = 10000)] public int Anzahl { get; set; } = 1;
+    [Feld("Stamm")] public DateOnly? InBetriebAb { get; set; }
+    [Feld("Stamm", Einheit = "d", Min = 1, Max = 3650)] public int? WartungsintervallTage { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    public List<Wartung> Wartungen { get; set; } = [];
 }
 
 [Datensatzart(Fachbereich.HLS)]
@@ -84,7 +87,7 @@ public class Entnahmestelle : Datensatz, IRaumteil
 }
 
 [Datensatzart(Fachbereich.Labor)]
-public class Ausstattung : Datensatz, IRaumteil
+public class Ausstattung : Datensatz, IRaumteil, IWartbar
 {
     public int RaumId { get; set; }
     public Raum? Raum { get; set; }
@@ -102,11 +105,26 @@ public class Ausstattung : Datensatz, IRaumteil
     public List<Wartung> Wartungen { get; set; } = [];
 }
 
-[Datensatzart(Fachbereich.Labor)]
+/// <summary>Erledigte Wartung an genau einem Bauteil. Ändern darf sie, wer das Bauteil ändern darf.</summary>
+[Datensatzart(Fachbereich.Alle)]
 public class Wartung : Datensatz
 {
-    public int AusstattungId { get; set; }
+    public int? AusstattungId { get; set; }
     public Ausstattung? Ausstattung { get; set; }
+    public int? HeizkoerperId { get; set; }
+    public Heizkoerper? Heizkoerper { get; set; }
+    public int? TuerId { get; set; }
+    public Tuer? Tuer { get; set; }
+    public int? BrandmelderId { get; set; }
+    public Brandmelder? Brandmelder { get; set; }
+    public Datensatz? Bauteil => (Datensatz?)Ausstattung ?? Heizkoerper ?? (Datensatz?)Tuer ?? Brandmelder;
+    public Type Bauteilart => HeizkoerperId is not null || Heizkoerper is not null ? typeof(Heizkoerper) : TuerId is not null || Tuer is not null ? typeof(Tuer)
+        : BrandmelderId is not null || Brandmelder is not null ? typeof(Brandmelder) : typeof(Ausstattung);
+
+    public static Wartung Fuer(Datensatz bauteil) => bauteil switch
+    {
+        Heizkoerper h => new() { HeizkoerperId = h.Id }, Tuer t => new() { TuerId = t.Id }, Brandmelder b => new() { BrandmelderId = b.Id }, _ => new() { AusstattungId = bauteil.Id }
+    };
     [Feld("Stamm", Pflicht = true)] public DateOnly Datum { get; set; } = DateOnly.FromDateTime(DateTime.Today);
     [Feld("Stamm", Pflicht = true, Laenge = 255)] public string Beschreibung { get; set; } = "";
     [Feld("Stamm")] public string? Firma { get; set; }

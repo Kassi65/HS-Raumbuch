@@ -654,4 +654,25 @@
   <data name="U_RaeumeAnlegen" xml:space="preserve"><value>Créer {0} locaux</value></data>
   <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} locaux créés.</value></data>
   <data name="U_FlaechenartHinweis" xml:space="preserve"><value>La cible suit la catégorie de surface du type de local, le réel celle du local.</value></data>
+  <data name="E_Friststufe_Ueberfaellig" xml:space="preserve"><value>en retard ou aujourd’hui</value></data>
+  <data name="E_Friststufe_Unbekannt" xml:space="preserve"><value>échéance inconnue</value></data>
+  <data name="E_Friststufe_Tage30" xml:space="preserve"><value>sous 30 jours</value></data>
+  <data name="E_Friststufe_Tage90" xml:space="preserve"><value>sous 90 jours</value></data>
+  <data name="E_Friststufe_Spaeter" xml:space="preserve"><value>plus tard</value></data>
+  <data name="B_Faellig" xml:space="preserve"><value>Échéance</value></data>
+  <data name="B_LetzteErledigung" xml:space="preserve"><value>Dernière réalisation</value></data>
+  <data name="A_Bauteil" xml:space="preserve"><value>Élément</value></data>
+  <data name="A_Bauteilart" xml:space="preserve"><value>Type d’élément</value></data>
+  <data name="A_Intervall" xml:space="preserve"><value>Intervalle</value></data>
+  <data name="G_Wartung" xml:space="preserve"><value>Maintenance</value></data>
+  <data name="F_HeizkoerperId" xml:space="preserve"><value>Radiateur</value></data>
+  <data name="F_BrandmelderId" xml:space="preserve"><value>Détecteur d’incendie</value></data>
+  <data name="Pruef_Zukunft" xml:space="preserve"><value>La date est dans le futur.</value></data>
+  <data name="U_Alle" xml:space="preserve"><value>Tous</value></data>
+  <data name="U_WartungHinweis" xml:space="preserve"><value>Éléments avec intervalle de maintenance ou de rinçage</value></data>
+  <data name="U_WartungLeer" xml:space="preserve"><value>Aucun élément n’a d’intervalle de maintenance ou de rinçage. Saisissez-le pour les équipements, radiateurs, portes, détecteurs d’incendie ou points de puisage ; les listes permettent de le faire pour de nombreux éléments à la fois.</value></data>
+  <data name="U_WartungFaellig" xml:space="preserve"><value>{0} opérations de maintenance ou de rinçage sont en retard ou dues aujourd’hui.</value></data>
+  <data name="U_ErledigtMelden" xml:space="preserve"><value>Signaler comme effectué</value></data>
+  <data name="U_ErledigtText" xml:space="preserve"><value>Une maintenance est enregistrée pour {0} éléments ; pour les points de puisage, la date de rinçage.</value></data>
+  <data name="U_ErledigtFertig" xml:space="preserve"><value>{0} éléments signalés comme effectués.</value></data>
 </root>

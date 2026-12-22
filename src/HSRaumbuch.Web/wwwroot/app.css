@@ -33,3 +33,5 @@
 #components-reconnect-modal.components-reconnect-show, #components-reconnect-modal.components-reconnect-failed, #components-reconnect-modal.components-reconnect-rejected { display: block; }
 @media (max-width: 900px) { .arbeitsbereich { grid-template-columns: minmax(0, 1fr); } .baum { position: static; max-height: 38vh; } .seite { padding: 10px 10px 0; } }
 @media (max-height: 500px) { .hs-aktionen { position: static; } }
+.kennzahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-bottom: 12px; } .kennzahlen > div { display: flex; flex-direction: column; padding: 10px 14px; background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; } .kennzahlen strong { font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; } .kennzahlen span { color: var(--subtle); }
+strong.fehler { color: var(--error); } strong.warnung { color: var(--warn); } strong.ok { color: var(--ok); } strong.laeuft { color: var(--busy); }

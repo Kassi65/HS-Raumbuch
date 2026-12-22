@@ -37,7 +37,7 @@ public static class Demodaten
         void Leu(Raum r, string art, int n, int lx, string montage = "Decken-Anbauleuchte") => alle.Add(new Leuchte { Raum = r, Art = art, Anzahl = n, Beleuchtungsstaerke = lx, Montage = montage, Leuchtmittel = "LED", LeuchtmittelAnzahl = 1, LeistungJeLeuchtmittel = 36, Schutzart = "IP20" });
         void Elt(Raum r, string art, int n) => alle.Add(new Elektroanschluss { Raum = r, Art = art, Anzahl = n, Montage = "Unterputz Trockenbauwand", Schutzart = "IP20", Spannung = 230, Stromversorgung = "Normalnetz (NN)" });
         void Dat(Raum r, string art, int n) => alle.Add(new Datenanschluss { Raum = r, Art = art, Anzahl = n, Montage = "Unterputz Trockenbauwand", Netz = "LAN" });
-        void Mel(Raum r) => alle.Add(new Brandmelder { Raum = r, Art = "optischer Melder", Anzahl = 1 });
+        void Mel(Raum r) => alle.Add(new Brandmelder { Raum = r, Art = "optischer Melder", Anzahl = 1, InBetriebAb = r.Nummer == "U.1.1" ? null : new DateOnly(2026, 3, 1), WartungsintervallTage = 365 });
 
         var flurEg = R("0.1.1", "Flur", "Flur", Flaechenart.VF, eg, nord, 18000, 2200, 2800, "BA B 021", r => { r.Rutschfestigkeit = "R 9"; r.Brandschutz = "F 90"; });
         Leu(flurEg.Raum, "LED-Panel", 6, 150); Elt(flurEg.Raum, "Einfach-Steckdose", 4); Mel(flurEg.Raum);
@@ -79,7 +79,8 @@ public static class Demodaten
         foreach (var (nr, a, b, breite, schutz) in tueren)
         {
             var t = new Tuer { GebaeudeId = geb.Id, Nummer = nr, BreiteMm = breite, HoeheMm = 2135, Oeffnungsart = "1-flg.", Schlagrichtung = "DIN-rechts", Tuertyp = schutz is null ? "Normal" : "Brandschutz", Material = "Holz", DickeMm = 40, Farbe = "RAL 9010",
-                Zargentyp = "Umfassungszarge", Zargenmaterial = "Stahl", Bandqualitaet = "Objekt", Bandanzahl = 2, Beschlagsart = "Drückergarnitur", Beschlagsmaterial = "Edelstahl", Brandschutz = schutz, Einbruchschutz = "keiner" };
+                Zargentyp = "Umfassungszarge", Zargenmaterial = "Stahl", Bandqualitaet = "Objekt", Bandanzahl = 2, Beschlagsart = "Drückergarnitur", Beschlagsmaterial = "Edelstahl", Brandschutz = schutz, Einbruchschutz = "keiner",
+                InBetriebAb = schutz is null ? null : new DateOnly(2025, 11, 3), WartungsintervallTage = schutz is null ? null : 365 };
             alle.Add(t);
             alle.Add(new Tuerseite { Tuer = t, Wand = a, Nutzungsrelevant = true });
             alle.Add(new Tuerseite { Tuer = t, Wand = b, Bandseite = true, Zugangskontrolle = nr == "T 1.1" ? "Kartenleser" : "keine" });

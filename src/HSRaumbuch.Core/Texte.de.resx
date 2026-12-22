@@ -654,4 +654,25 @@
   <data name="U_RaeumeAnlegen" xml:space="preserve"><value>{0} Räume anlegen</value></data>
   <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} Räume angelegt.</value></data>
   <data name="U_FlaechenartHinweis" xml:space="preserve"><value>Das Soll folgt der Flächenart am Raumtyp, das Ist der Flächenart am Raum.</value></data>
+  <data name="E_Friststufe_Ueberfaellig" xml:space="preserve"><value>überfällig oder heute</value></data>
+  <data name="E_Friststufe_Unbekannt" xml:space="preserve"><value>Termin unbekannt</value></data>
+  <data name="E_Friststufe_Tage30" xml:space="preserve"><value>in 30 Tagen</value></data>
+  <data name="E_Friststufe_Tage90" xml:space="preserve"><value>in 90 Tagen</value></data>
+  <data name="E_Friststufe_Spaeter" xml:space="preserve"><value>später</value></data>
+  <data name="B_Faellig" xml:space="preserve"><value>Fällig am</value></data>
+  <data name="B_LetzteErledigung" xml:space="preserve"><value>Zuletzt erledigt</value></data>
+  <data name="A_Bauteil" xml:space="preserve"><value>Bauteil</value></data>
+  <data name="A_Bauteilart" xml:space="preserve"><value>Bauteilart</value></data>
+  <data name="A_Intervall" xml:space="preserve"><value>Intervall</value></data>
+  <data name="G_Wartung" xml:space="preserve"><value>Wartung</value></data>
+  <data name="F_HeizkoerperId" xml:space="preserve"><value>Heizkörper</value></data>
+  <data name="F_BrandmelderId" xml:space="preserve"><value>Brandmelder</value></data>
+  <data name="Pruef_Zukunft" xml:space="preserve"><value>Das Datum liegt in der Zukunft.</value></data>
+  <data name="U_Alle" xml:space="preserve"><value>Alle</value></data>
+  <data name="U_WartungHinweis" xml:space="preserve"><value>Bauteile mit Wartungs- oder Spülintervall</value></data>
+  <data name="U_WartungLeer" xml:space="preserve"><value>Kein Bauteil hat ein Wartungs- oder Spülintervall. Trage es bei Ausstattung, Heizkörpern, Türen, Brandmeldern oder Entnahmestellen ein, für viele Bauteile gleichzeitig in den Fachlisten.</value></data>
+  <data name="U_WartungFaellig" xml:space="preserve"><value>{0} Wartungen oder Spülungen sind überfällig oder heute fällig.</value></data>
+  <data name="U_ErledigtMelden" xml:space="preserve"><value>Als erledigt melden</value></data>
+  <data name="U_ErledigtText" xml:space="preserve"><value>Für {0} Bauteile wird eine Wartung eingetragen, bei Entnahmestellen das Datum der Spülung.</value></data>
+  <data name="U_ErledigtFertig" xml:space="preserve"><value>{0} Bauteile als erledigt gemeldet.</value></data>
 </root>

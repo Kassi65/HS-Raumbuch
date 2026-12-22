@@ -66,7 +66,7 @@ public sealed class Liste
     {
         Typ = typ; _zeilen = zeilen;
         HatWand = typeof(IWandteil).IsAssignableFrom(typ);
-        List<Spalte> s = [new("Gebaeude", () => Texte.T("Typ_Gebaeude"), (z, _) => (z.Raum?.Gebaeude ?? (z.Satz as Tuer)?.Gebaeude)?.Kurz)];
+        List<Spalte> s = [new("Gebaeude", () => Texte.T("Typ_Gebaeude"), (z, _) => (z.Raum?.Gebaeude ?? (z.Satz as Tuer ?? (z.Satz as Wartung)?.Tuer)?.Gebaeude)?.Kurz)];
         string[] ort = ["Gebaeude"];
         if (typ == typeof(Tuer)) { s.Add(new("Raeume", () => Texte.T("Typen_Raum"), (z, _) => string.Join(" ↔ ", ((Tuer)z.Satz).Seiten.Select(x => x.Wand?.Raum?.Nummer)))); ort = ["Gebaeude", "Raeume"]; }
         else
@@ -82,7 +82,11 @@ public sealed class Liste
             }
             if (HatWand) { s.Add(new("Wand", () => Texte.T("Typ_Wand"), (z, _) => z.Wand?.Nummer)); ort = [.. ort, "Wand"]; }
             if (typ == typeof(Tuerseite)) s.Add(new("Tuer", () => Texte.T("Typ_Tuer"), (z, _) => ((Tuerseite)z.Satz).Tuer?.Nummer));
-            if (typ == typeof(Wartung)) s.Add(new("Ausstattung", () => Texte.T("Typ_Ausstattung"), (z, _) => ((Wartung)z.Satz).Ausstattung?.Bezeichnung));
+            if (typ == typeof(Wartung))
+            {
+                s.Add(new("Bauteilart", () => Texte.T("A_Bauteilart"), (z, _) => Texte.Art(((Wartung)z.Satz).Bauteilart)));
+                s.Add(new("Bauteil", () => Texte.T("A_Bauteil"), (z, d) => Fristen.Name(((Wartung)z.Satz).Bauteil, d.Werte)));
+            }
         }
         s.AddRange(Fachspalten(typ));
         s.AddRange(berechnet);
@@ -132,6 +136,8 @@ public sealed class Liste
     private static Liste W<T>(Func<Wand, IEnumerable<T>> teile, string[] standard, params Spalte[] b) where T : Datensatz =>
         new(typeof(T), d => d.Raeume.SelectMany(r => r.Waende.SelectMany(w => teile(w).Select(x => new Zeile(x, r, w)))), standard, b);
 
+    private static Spalte WartungFaellig => B("NaechsteWartung", (z, _) => Berechnung.NaechsteWartung((IWartbar)z.Satz), null);
+
     /// <summary>Reihenfolge zugleich Importreihenfolge: Übergeordnetes zuerst.</summary>
     public static readonly IReadOnlyList<Liste> Alle =
     [
@@ -144,19 +150,21 @@ public sealed class Liste
         R(r => r.Waende, ["Nummer", "LaengeMm", "HoeheMm", "Aufbau", "Farbe", "B_WandBrutto", "B_WandNetto"],
             B("WandBrutto", (z, _) => Berechnung.WandflaecheBrutto((Wand)z.Satz), "m²"), B("WandNetto", (z, d) => Berechnung.WandflaecheNetto((Wand)z.Satz, d.Abzug), "m²")),
         W(w => w.Fenster, ["Nummer", "BreiteMm", "HoeheMm", "Fensterart", "UWert", "Einbruchschutz"], B("Fensterflaeche", (z, _) => Berechnung.Fensterflaeche((Fenster)z.Satz), "m²")),
-        new(typeof(Tuer), d => d.Tueren.Select(t => new Zeile(t, null, null)), ["Nummer", "BreiteMm", "HoeheMm", "Tuertyp", "Schlagrichtung", "Brandschutz", "Schalldaemmung"]),
+        new(typeof(Tuer), d => d.Tueren.Select(t => new Zeile(t, null, null)), ["Nummer", "BreiteMm", "HoeheMm", "Tuertyp", "Schlagrichtung", "Brandschutz", "Schalldaemmung"], WartungFaellig),
         W(w => w.Tuerseiten, ["Tuer", "Zugangskontrolle", "Bandseite", "Tueroeffner", "Scharfschaltung"]),
-        W(w => w.Heizkoerper, ["Hersteller", "Modell", "LaengeMm", "HoeheMm", "Leistung", "VoreinstellungThermostat"]),
+        W(w => w.Heizkoerper, ["Hersteller", "Modell", "LaengeMm", "HoeheMm", "Leistung", "VoreinstellungThermostat"], WartungFaellig),
         W(w => w.Sanitaerobjekte, ["Art", "Anzahl", "Hersteller", "Material"]),
         W(w => w.Medienanschluesse, ["Art", "Anzahl", "Nennweite", "Bemerkung"]),
         R(r => r.Leuchten, ["Art", "Anzahl", "Beleuchtungsstaerke", "Montage", "Leuchtmittel", "B_Beleuchtungsleistung"], B("Beleuchtungsleistung", (z, _) => Berechnung.Beleuchtungsleistung((Leuchte)z.Satz), "W")),
         R(r => r.Elektroanschluesse, ["Art", "Anzahl", "Montage", "Schutzart", "Spannung", "Stromversorgung"]),
         R(r => r.Datenanschluesse, ["Art", "Anzahl", "Montage", "Netz"]),
-        R(r => r.Brandmelder, ["Art", "Anzahl", "Bemerkung"]),
+        R(r => r.Brandmelder, ["Art", "Anzahl", "Bemerkung"], WartungFaellig),
         R(r => r.Entwaesserungen, ["Art", "Anzahl", "Nennweite", "Material"]),
         R(r => r.Entnahmestellen, ["Art", "Anzahl", "Warmwasser", "SpuelintervallTage", "LetzteSpuelung", "B_NaechsteSpuelung"], B("NaechsteSpuelung", (z, _) => Berechnung.NaechsteSpuelung((Entnahmestelle)z.Satz), null)),
-        R(r => r.Ausstattungen, ["Bezeichnung", "Anzahl", "Hersteller", "Typ", "Inventarnummer", "B_NaechsteWartung"], B("NaechsteWartung", (z, _) => Berechnung.NaechsteWartung((Ausstattung)z.Satz), null)),
-        R(r => r.Ausstattungen.SelectMany(a => a.Wartungen), ["Ausstattung", "Datum", "Beschreibung", "Firma", "Kosten"]),
+        R(r => r.Ausstattungen, ["Bezeichnung", "Anzahl", "Hersteller", "Typ", "Inventarnummer", "B_NaechsteWartung"], WartungFaellig),
+        // Türen verbinden zwei Räume; ihre Wartungen stehen deshalb einmal je Tür ohne Raum
+        new(typeof(Wartung), d => d.Raeume.SelectMany(r => r.Ausstattungen.Concat<IWartbar>(r.Waende.SelectMany(w => w.Heizkoerper)).Concat(r.Brandmelder).SelectMany(b => b.Wartungen).Select(w => new Zeile(w, r, null)))
+            .Concat(d.Tueren.SelectMany(t => t.Wartungen).Select(w => new Zeile(w, null, null))), ["Bauteilart", "Bauteil", "Datum", "Beschreibung", "Firma", "Kosten"]),
         new(typeof(Bedarf), p => p.Bedarfe, [new("Raumtyp", () => Texte.T("Typ_Raumtyp"), (z, _) => ((Bedarf)z.Satz).Raumtyp?.Name), new("Gebaeude", () => Texte.T("Typ_Gebaeude"), (z, _) => ((Bedarf)z.Satz).Gebaeude?.Kurz)],
             ["Raumtyp", "Gebaeude", "Anzahl", "SollFlaeche", "Bemerkung"])
     ];

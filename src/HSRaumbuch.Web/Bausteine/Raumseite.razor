@@ -52,11 +52,13 @@ else
             case "fenster": <Listenkarte Typ="typeof(Fenster)" Zeilen="@W(w => w.Fenster)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Neu="@OhneWand(() => new Fenster { WandId = ErsteWand, Nummer = Nummern.Naechste(_raum.Nummer, _raum.Waende.SelectMany(w => w.Fenster).Select(f => f.Nummer)) })" Verweise="_ => Waende" Kopierquellen="Fensterquellen" Geaendert="_ => Gespeichert()" /> break;
             case "tueren":
                 <Listenkarte @ref="_seiten" Typ="typeof(Tuerseite)" Titel="@T("U_TuerenImRaum")" Zeilen="@W(w => w.Tuerseiten)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Duplizieren="false" Neu="@OhneWand(() => new Tuerseite { WandId = ErsteWand })" Verweise="@(s => [new Verweis("TuerId", true, Tuerauswahl((Tuerseite)s)), .. Waende])" Geaendert="_ => Gespeichert()" />
-                <Listenkarte Typ="typeof(Tuer)" Zeilen="@Tueren" Daten="_daten" Rechte="Rechte" Neu="@OhneWand(() => Seiten.Projektseite.Tuervorschlag(Projekt.Gebaeude.First(g => g.Id == _raum.GebaeudeId), _daten.Tueren))" Kopierquellen="Tuerquellen" Geaendert="NeueTuer" /> break;
+                <Listenkarte Typ="typeof(Tuer)" Zeilen="@Tueren" Daten="_daten" Rechte="Rechte" Neu="@OhneWand(() => Seiten.Projektseite.Tuervorschlag(Projekt.Gebaeude.First(g => g.Id == _raum.GebaeudeId), _daten.Tueren))" Kopierquellen="Tuerquellen" Geaendert="NeueTuer" />
+                <Wartungskarte Bauteile="@([.. Tueren.Select(z => (IWartbar)z.Satz)])" Bauteilart="typeof(Tuer)" Daten="_daten" Rechte="Rechte" Geaendert="Gespeichert" /> break;
             case "hls":
                 <Listenkarte Typ="typeof(Heizkoerper)" Zeilen="@W(w => w.Heizkoerper)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Neu="@OhneWand(() => new Heizkoerper { WandId = ErsteWand })" Verweise="_ => Waende" Kopierquellen="Heizquellen" Geaendert="_ => Gespeichert()">
                     <Formularwerkzeuge Context="f"><button type="button" class="hs-knopf klein" @onclick="() => _vdi = f">@T("U_AusVdi")</button></Formularwerkzeuge>
                 </Listenkarte>
+                <Wartungskarte Bauteile="@([.. _raum.Waende.SelectMany(w => w.Heizkoerper)])" Bauteilart="typeof(Heizkoerper)" Daten="_daten" Rechte="Rechte" Geaendert="Gespeichert" />
                 <Listenkarte Typ="typeof(Sanitaerobjekt)" Zeilen="@W(w => w.Sanitaerobjekte)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Neu="@OhneWand(() => new Sanitaerobjekt { WandId = ErsteWand })" Verweise="_ => Waende" Geaendert="_ => Gespeichert()" />
                 <Listenkarte Typ="typeof(Medienanschluss)" Zeilen="@W(w => w.Medienanschluesse)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Neu="@OhneWand(() => new Medienanschluss { WandId = ErsteWand })" Verweise="_ => Waende" Geaendert="_ => Gespeichert()" />
                 <Listenkarte Typ="typeof(Entwaesserung)" Zeilen="@R(_raum.Entwaesserungen)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Entwaesserung { RaumId = RaumId })" Geaendert="_ => Gespeichert()" /> break;
@@ -64,13 +66,14 @@ else
                 <Listenkarte Typ="typeof(Leuchte)" Zeilen="@R(_raum.Leuchten)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Leuchte { RaumId = RaumId, Schutzart = stand.Mindestschutzart })" Geaendert="_ => Gespeichert()" />
                 <Listenkarte Typ="typeof(Elektroanschluss)" Zeilen="@R(_raum.Elektroanschluesse)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Elektroanschluss { RaumId = RaumId, Schutzart = stand.Mindestschutzart, Spannung = 230 })" Geaendert="_ => Gespeichert()" />
                 <Listenkarte Typ="typeof(Datenanschluss)" Zeilen="@R(_raum.Datenanschluesse)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Datenanschluss { RaumId = RaumId })" Geaendert="_ => Gespeichert()" />
-                <Listenkarte Typ="typeof(Brandmelder)" Zeilen="@R(_raum.Brandmelder)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Brandmelder { RaumId = RaumId })" Geaendert="_ => Gespeichert()" /> break;
+                <Listenkarte Typ="typeof(Brandmelder)" Zeilen="@R(_raum.Brandmelder)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Brandmelder { RaumId = RaumId })" Geaendert="_ => Gespeichert()" />
+                <Wartungskarte Bauteile="_raum.Brandmelder" Bauteilart="typeof(Brandmelder)" Daten="_daten" Rechte="Rechte" Geaendert="Gespeichert" /> break;
             case "schutz":
                 @if (_raum.Entnahmestellen.Count(e => Berechnung.SpuelungFaellig(e, DateOnly.FromDateTime(DateTime.Today))) is > 0 and var n) { <div class="hinweisband">@F("U_SpuelungFaellig", n)</div> }
                 <Listenkarte Typ="typeof(Entnahmestelle)" Zeilen="@R(_raum.Entnahmestellen)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Entnahmestelle { RaumId = RaumId })" Geaendert="_ => Gespeichert()" /> break;
             case "ausstattung":
                 <Listenkarte Typ="typeof(Ausstattung)" Zeilen="@R(_raum.Ausstattungen)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Ausstattung { RaumId = RaumId })" Geaendert="_ => Gespeichert()" />
-                @if (_raum.Ausstattungen.Count > 0) { <Listenkarte Typ="typeof(Wartung)" Zeilen="@R(_raum.Ausstattungen.SelectMany(a => a.Wartungen))" Daten="_daten" Rechte="Rechte" Neu="@(() => new Wartung { AusstattungId = _raum.Ausstattungen[0].Id })" Verweise="@(_ => [new Verweis("AusstattungId", true, [.. _raum.Ausstattungen.Select(a => (a.Id, a.Bezeichnung))])])" Geaendert="_ => Gespeichert()" /> }
+                <Wartungskarte Bauteile="_raum.Ausstattungen" Bauteilart="typeof(Ausstattung)" Daten="_daten" Rechte="Rechte" Immer Geaendert="Gespeichert" />
                 break;
             case "verlauf": <Verlauf ProjektId="Projekt.Id" RaumId="RaumId" Stand="_stand" Werte="Werte" /> break;
         }

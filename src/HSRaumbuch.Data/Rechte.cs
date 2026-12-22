@@ -16,6 +16,8 @@ public sealed record Rechte(bool Admin, Rolle? Rolle, Fachbereich Fach, bool Kos
     /// <summary>Keiner = nur Verwaltung. Bei mehreren Fachbereichen genügt einer.</summary>
     public bool Aendern(Fachbereich f) => Verwalten || Rolle == Modell.Rolle.Planung && (Fach & f) != 0;
     public bool Aendern(Type typ) => Aendern(FachVon(typ));
+    /// <summary>Für Unterformulare, die sich nach dem Recht am übergeordneten Bauteil richten.</summary>
+    public Rechte Nur(Type typ) => Aendern(typ) ? this : new(false, Modell.Rolle.Lesen, Fachbereich.Keiner, Kosten);
     public static Fachbereich FachVon(Type typ) =>
         ((DatensatzartAttribute?)Attribute.GetCustomAttribute(typ, typeof(DatensatzartAttribute)))?.Fach ?? Fachbereich.Keiner;
 }

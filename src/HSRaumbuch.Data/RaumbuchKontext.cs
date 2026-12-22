@@ -75,6 +75,15 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
         });
         m.Entity<Wand>().HasIndex(x => new { x.RaumId, x.Nummer }).IsUnique();
         m.Entity<Fenster>().HasIndex(x => new { x.WandId, x.Nummer }).IsUnique();
+        m.Entity<Wartung>(e =>
+        {
+            // Verweise sind einzeln optional (genau einer ist gesetzt), das Löschen des Bauteils nimmt seine Wartungen trotzdem mit
+            e.HasOne(x => x.Ausstattung).WithMany(x => x.Wartungen).HasForeignKey(x => x.AusstattungId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Heizkoerper).WithMany(x => x.Wartungen).HasForeignKey(x => x.HeizkoerperId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Tuer).WithMany(x => x.Wartungen).HasForeignKey(x => x.TuerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Brandmelder).WithMany(x => x.Wartungen).HasForeignKey(x => x.BrandmelderId).OnDelete(DeleteBehavior.Cascade);
+            e.Ignore(x => x.Bauteil);
+        });
         m.Entity<Tuer>().HasIndex(x => new { x.GebaeudeId, x.Nummer }).IsUnique();
         m.Entity<Tuerseite>().HasIndex(x => new { x.TuerId, x.WandId }).IsUnique();
         m.Entity<AnhangInhalt>(e =>

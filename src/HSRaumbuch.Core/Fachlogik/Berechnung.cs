@@ -54,6 +54,7 @@ public static class Berechnung
     public static bool SpuelungFaellig(Entnahmestelle e, DateOnly heute) =>
         e.SpuelintervallTage is not null && (NaechsteSpuelung(e) is not { } n || n <= heute);
 
-    public static DateOnly? NaechsteWartung(Ausstattung a) => a.WartungsintervallTage is not { } t || a.Stilllegung is not null ? null
-        : (a.Wartungen.Count > 0 ? a.Wartungen.Max(w => w.Datum) : a.InBetriebAb)?.AddDays(t);
+    /// <summary>Ab der letzten Wartung, sonst ab Inbetriebnahme. Nach der Stilllegung wird nicht mehr gewartet.</summary>
+    public static DateOnly? NaechsteWartung(IWartbar a) =>
+        a.WartungsintervallTage is { } t && (a.Wartungen.Count > 0 ? a.Wartungen.Max(w => w.Datum) : a.InBetriebAb)?.AddDays(t) is { } n && !(a.Stilllegung <= n) ? n : null;
 }

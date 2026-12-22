@@ -1,0 +1,77 @@
+@page "/projekt/{ProjektId:int}/wartung"
+@inherits Projektbasis
+<PageTitle>@T("Typen_Wartung") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("Typen_Wartung")</h1><span class="hs-hinweis">@T("U_WartungHinweis")</span><div class="werkzeuge"><a class="hs-knopf klein" href="@Adresse("wartung.pdf")" download>PDF</a><a class="hs-knopf klein" href="@Adresse("wartung.xlsx")" download>Excel</a></div></div>
+@if (Fehler is not null) { <Karte Titel="@Fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
+else if (!Bereit) { <p>@T("U_Laedt")</p> }
+else if (_alle.Count == 0) { <Karte><p class="leer">@T("U_WartungLeer")</p></Karte> }
+else
+{
+    <div class="kennzahlen">@foreach (var s in Enum.GetValues<Friststufe>()) { <div><strong class="@Farbe(s)">@_alle.Count(f => f.Stufe == s).ToString("N0")</strong><span>@Texte.Wert(s)</span></div> }</div>
+    <div class="leiste">
+        @Auswahl("Typ_Gebaeude", "wg", _filter.Gebaeude, _alle.Select(f => f.Gebaeude?.Kurz).OfType<string>().Distinct().Select(x => (x, x)), w => _filter = _filter with { Gebaeude = w })
+        @Auswahl("F_Art", "wa", _filter.Art, _alle.Select(f => f.Art).Distinct().Select(x => (x, T("Typ_" + x))), w => _filter = _filter with { Art = w })
+        @Auswahl("F_Firma", "wf", _filter.Firma, _alle.Select(f => f.Firma).OfType<string>().Distinct().Order().Select(x => (x, x)), w => _filter = _filter with { Firma = w })
+        @Auswahl("U_Zustand", "ws", _filter.Stufe, Enum.GetValues<Friststufe>().Select(x => (x.ToString(), Texte.Wert(x))), w => _filter = _filter with { Stufe = w })
+    </div>
+    var zeilen = Zeilen;
+    <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("Typen_Wartung")" style="max-height:58vh"><table class="hs-tabelle">
+        <thead><tr><th>@if (Darf) { <input type="checkbox" aria-label="@T("U_AlleWaehlen")" checked="@(zeilen.Any(Waehlbar) && zeilen.Where(Waehlbar).All(z => _gewaehlt.Contains(Kennung(z))))" @onchange="e => { _gewaehlt.Clear(); if (e.Value is true) _gewaehlt.UnionWith(zeilen.Where(Waehlbar).Select(Kennung)); }" /> }</th>
+            <th>@T("U_Zustand")</th><th>@T("B_Faellig")</th><th>@T("Typ_Gebaeude")</th><th>@T("Typ_Raum")</th><th>@T("F_Art")</th><th>@T("A_Bauteil")</th><th>@T("B_LetzteErledigung")</th><th class="zahl">@T("A_Intervall") [d]</th><th>@T("F_Firma")</th></tr></thead>
+        <tbody>@foreach (var z in zeilen)
+        {
+            var k = Kennung(z);
+            <tr @key="k" class="@(_gewaehlt.Contains(k) ? "gewaehlt" : null)"><td>@if (Waehlbar(z)) { <input type="checkbox" aria-label="@($"{z.Ort} {z.Bauteil}")" checked="@_gewaehlt.Contains(k)" @onchange="e => { if (e.Value is true) _gewaehlt.Add(k); else _gewaehlt.Remove(k); }" /> }</td>
+                <td><span class="hs-status @Farbe(z.Stufe)">@Texte.Wert(z.Stufe)</span></td><td>@z.Faellig?.ToString("d")</td><td>@z.Gebaeude?.Kurz</td>
+                <td>@if (z.RaumId is { } r) { <a href="@($"/projekt/{ProjektId}/raum/{r}?reiter={Reiter(z)}")">@z.Ort</a> } else { @z.Ort }</td><td>@T("Typ_" + z.Art)</td><td>@z.Bauteil</td><td>@z.Letzte?.ToString("d")</td><td class="zahl">@z.Intervall</td><td>@z.Firma</td></tr>
+        }</tbody>
+    </table></div>
+    <div class="hs-aktionen">
+        <Status Text="@(_meldung ?? F("U_Treffer", zeilen.Count))" Art="@(_meldung is null ? "laeuft" : "ok")" />
+        @if (Darf) { <span class="hs-hinweis">@F("U_Ausgewaehlt", _gewaehlt.Count)</span><button class="hs-knopf haupt" disabled="@(_gewaehlt.Count == 0)" @onclick="() => { _angaben = new(); _dialogFehler = null; }">@T("U_ErledigtMelden")</button> }
+    </div>
+    @if (_angaben is not null)
+    {
+        <Dialog Titel="@T("U_ErledigtMelden")" Schliessen="() => _angaben = null">
+            <ChildContent>
+                <p>@F("U_ErledigtText", _gewaehlt.Count)</p>
+                <div class="hs-felder">@foreach (var f in Feld.Von<Wartung>().Where(f => !f.Angaben.Kosten)) { <FeldEditor @key="f.Name" Feld="f" Satz="_angaben" Werte="_werte!" Praefix="erl" Fehler="@_feldFehler.GetValueOrDefault(f.Name)" Geaendert="e => { if (e.Fehler is null) _feldFehler.Remove(e.Feld); else _feldFehler[e.Feld] = e.Fehler; }" /> }</div>
+                <Status Text="@_dialogFehler" Art="fehler" />
+            </ChildContent>
+            <Fuss><button class="hs-knopf" @onclick="() => _angaben = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" @onclick="Erledigt">@T("U_Speichern")</button></Fuss>
+        </Dialog>
+    }
+}
+@code {
+    private List<Frist> _alle = []; private Werte? _werte; private Fristfilter _filter = new(); private readonly HashSet<(string, int)> _gewaehlt = []; private Wartung? _angaben; private string? _meldung, _dialogFehler; private readonly Dictionary<string, string> _feldFehler = [];
+    private List<Frist> Zeilen => [.. _alle.Where(_filter.Passt)];
+    private bool Darf => _alle.Any(Waehlbar);
+    private bool Waehlbar(Frist f) => Recht.Aendern(f.Satz.GetType());
+    private static (string, int) Kennung(Frist f) => (f.Art, f.Satz.Id);
+    private static string Farbe(Friststufe s) => s switch { Friststufe.Ueberfaellig => "fehler", Friststufe.Unbekannt or Friststufe.Tage30 => "warnung", Friststufe.Tage90 => "laeuft", _ => "ok" };
+    private static string Reiter(Frist f) => f.Satz switch { Heizkoerper => "hls", Brandmelder => "elt", Entnahmestelle => "schutz", _ => "ausstattung" };
+    private string Adresse(string art) => Ausgabeendpunkte.Adresse(ProjektId, art, auswahl: new() { Filter = new[] { ("Gebaeude", _filter.Gebaeude), ("Art", _filter.Art), ("Firma", _filter.Firma), ("Stufe", _filter.Stufe) }.Where(x => !string.IsNullOrEmpty(x.Item2)).ToDictionary(x => x.Item1, x => x.Item2!) });
+
+    protected override async Task LadenAsync()
+    {
+        _werte = await Katalog.WerteAsync();
+        _alle = Fristen.Von(await Dienst.FristbauteileAsync(Ich, ProjektId), DateOnly.FromDateTime(DateTime.Today), _werte);
+        _gewaehlt.IntersectWith(_alle.Select(Kennung));
+    }
+
+    private RenderFragment Auswahl(string titel, string id, string? wert, IEnumerable<(string Wert, string Text)> werte, Action<string?> setzen) => @<div class="hs-feld"><label for="@id">@T(titel)</label>
+        <select id="@id" @onchange="e => { setzen(e.Value as string); _gewaehlt.IntersectWith(Zeilen.Select(Kennung)); _meldung = null; }"><option value="">@T("U_Alle")</option>@foreach (var (w, t) in werte) { <option value="@w" selected="@(w == wert)">@t</option> }</select></div>;
+
+    private async Task Erledigt()
+    {
+        var bauteile = _alle.Where(f => _gewaehlt.Contains(Kennung(f))).Select(f => f.Satz).ToList();
+        if (_feldFehler.Count > 0) return;
+        if (bauteile.Any(b => b is not Entnahmestelle) && string.IsNullOrWhiteSpace(_angaben!.Beschreibung)) { _feldFehler[nameof(Wartung.Beschreibung)] = T("Pruef_Pflicht"); return; }
+        try
+        {
+            await Dienst.FristenErledigtAsync(Ich, bauteile, _angaben!);
+            _angaben = null; _gewaehlt.Clear(); _meldung = F("U_ErledigtFertig", bauteile.Count); await NeuAsync();
+        }
+        catch (Exception ex) { _dialogFehler = Sitzung.Meldung(ex); }
+    }
+}

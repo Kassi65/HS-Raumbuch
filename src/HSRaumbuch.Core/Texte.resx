@@ -654,4 +654,25 @@
   <data name="U_RaeumeAnlegen" xml:space="preserve"><value>Create {0} rooms</value></data>
   <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} rooms created.</value></data>
   <data name="U_FlaechenartHinweis" xml:space="preserve"><value>The target follows the area type of the room type, the actual value that of the room.</value></data>
+  <data name="E_Friststufe_Ueberfaellig" xml:space="preserve"><value>overdue or today</value></data>
+  <data name="E_Friststufe_Unbekannt" xml:space="preserve"><value>date unknown</value></data>
+  <data name="E_Friststufe_Tage30" xml:space="preserve"><value>within 30 days</value></data>
+  <data name="E_Friststufe_Tage90" xml:space="preserve"><value>within 90 days</value></data>
+  <data name="E_Friststufe_Spaeter" xml:space="preserve"><value>later</value></data>
+  <data name="B_Faellig" xml:space="preserve"><value>Due on</value></data>
+  <data name="B_LetzteErledigung" xml:space="preserve"><value>Last done</value></data>
+  <data name="A_Bauteil" xml:space="preserve"><value>Component</value></data>
+  <data name="A_Bauteilart" xml:space="preserve"><value>Component type</value></data>
+  <data name="A_Intervall" xml:space="preserve"><value>Interval</value></data>
+  <data name="G_Wartung" xml:space="preserve"><value>Maintenance</value></data>
+  <data name="F_HeizkoerperId" xml:space="preserve"><value>Radiator</value></data>
+  <data name="F_BrandmelderId" xml:space="preserve"><value>Fire detector</value></data>
+  <data name="Pruef_Zukunft" xml:space="preserve"><value>The date is in the future.</value></data>
+  <data name="U_Alle" xml:space="preserve"><value>All</value></data>
+  <data name="U_WartungHinweis" xml:space="preserve"><value>Components with a maintenance or flushing interval</value></data>
+  <data name="U_WartungLeer" xml:space="preserve"><value>No component has a maintenance or flushing interval. Enter it for equipment, radiators, doors, fire detectors or water outlets; use the lists to set many components at once.</value></data>
+  <data name="U_WartungFaellig" xml:space="preserve"><value>{0} maintenance or flushing tasks are overdue or due today.</value></data>
+  <data name="U_ErledigtMelden" xml:space="preserve"><value>Report as done</value></data>
+  <data name="U_ErledigtText" xml:space="preserve"><value>A maintenance record is added for {0} components; for water outlets, the flushing date is set.</value></data>
+  <data name="U_ErledigtFertig" xml:space="preserve"><value>{0} components reported as done.</value></data>
 </root>

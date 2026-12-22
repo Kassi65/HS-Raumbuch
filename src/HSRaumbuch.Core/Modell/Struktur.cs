@@ -11,6 +11,15 @@ public abstract class Datensatz
 
 public interface IRaumteil { int RaumId { get; set; } }
 public interface IWandteil { int WandId { get; set; } }
+/// <summary>Bauteil mit wiederkehrender Wartung.</summary>
+public interface IWartbar
+{
+    int Id { get; }
+    DateOnly? InBetriebAb { get; }
+    int? WartungsintervallTage { get; }
+    DateOnly? Stilllegung => null;
+    List<Wartung> Wartungen { get; }
+}
 
 [Datensatzart(Fachbereich.Keiner)]
 public class Projekt : Datensatz

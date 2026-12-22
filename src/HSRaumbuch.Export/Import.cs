@@ -27,7 +27,9 @@ public static class Import
             var raeume = d.Raeume.ToDictionary(r => (Gebaeude: r.GebaeudeId, r.Nummer.ToUpperInvariant()));
             var waende = d.Raeume.SelectMany(r => r.Waende.Select(w => (r, w))).ToDictionary(x => (x.r, x.w.Nummer.ToUpperInvariant()), x => x.w);
             var tueren = d.Tueren.ToDictionary(t => (Gebaeude: t.GebaeudeId, t.Nummer.ToUpperInvariant()));
-            var geraete = d.Raeume.SelectMany(r => r.Ausstattungen.Select(a => (r, a))).ToLookup(x => (x.r, x.a.Bezeichnung.ToUpperInvariant()), x => x.a).ToDictionary(g => g.Key, g => g.First());
+            // Wartungen finden ihr Bauteil über Art und Namen im Raum, Türen über ihre Nummer im Gebäude
+            var geraete = d.Raeume.SelectMany(r => r.Ausstattungen.Concat<Datensatz>(r.Brandmelder).Concat(r.Waende.SelectMany(w => w.Heizkoerper)).Select(a => (r, a)))
+                .ToLookup(x => (x.r, x.a.GetType(), Fristen.Name(x.a, d.Werte).ToUpperInvariant()), x => x.a).ToDictionary(g => g.Key, g => g.First());
 
             foreach (var liste in Liste.Fuer(d.Kosten).Where(l => l.Importierbar))
             {
@@ -81,7 +83,7 @@ public static class Import
                         if (!tueren.TryAdd((t0.GebaeudeId, t0.Nummer.ToUpperInvariant()), alt as Tuer ?? t0)) fehler.Add($"{Texte.T("F_Nummer")}: {Texte.T("Pruef_Doppelt")}");
                     }
                     if (satz is Wand w0 && alt is null && fehler.Count == 0 && !waende.TryAdd((w0.Raum!, w0.Nummer.ToUpperInvariant()), w0)) fehler.Add($"{Texte.T("F_Nummer")}: {Texte.T("Pruef_Doppelt")}");
-                    if (satz is Ausstattung g0 && alt is null && fehler.Count == 0) geraete.TryAdd((g0.Raum!, g0.Bezeichnung.ToUpperInvariant()), g0);
+                    if (satz is Ausstattung g0 && alt is null && fehler.Count == 0) geraete.TryAdd((g0.Raum!, typeof(Ausstattung), g0.Bezeichnung.ToUpperInvariant()), g0);
 
                     if (fehler.Count > 0) { ergebnis.Add(new(liste.Titel, zeile, Importart.Fehler, titel, fehler, null)); continue; }
                     if (alt is null) { ergebnis.Add(new(liste.Titel, zeile, Importart.Neu, titel, [], satz)); continue; }
@@ -132,11 +134,19 @@ public static class Import
                     return;
                 }
                 if (satz is Tuer tuer) { tuer.GebaeudeId = g.Id; return; }
+                var bauteilart = text("Bauteilart") is { } ba ? new[] { typeof(Ausstattung), typeof(Heizkoerper), typeof(Tuer), typeof(Brandmelder) }.FirstOrDefault(x => Texte.Sprachen.Any(s => Gleich(Texte.In("Typ_" + x.Name, s), ba))) : typeof(Ausstattung);
+                if (satz is Wartung && bauteilart is null) { fehler.Add(Texte.F("I_VerweisFehlt", text("Bauteilart"))); return; }
+                if (satz is Wartung wt && bauteilart == typeof(Tuer))
+                {
+                    if (tueren.TryGetValue((g.Id, (text("Bauteil") ?? "").ToUpperInvariant()), out var t)) wt.Tuer = t; else fehler.Add(Texte.F("I_VerweisFehlt", text("Bauteil")));
+                    return;
+                }
                 if (!raeume.TryGetValue((g.Id, (text("RaumNummer") ?? "").ToUpperInvariant()), out var raum)) { fehler.Add(Texte.F("I_RaumFehlt", text("RaumNummer"))); return; }
                 if (satz is IRaumteil) { satz.GetType().GetProperty("Raum")!.SetValue(satz, raum); return; }
                 if (satz is Wartung wa)
                 {
-                    if (geraete.TryGetValue((raum, (text("Ausstattung") ?? "").ToUpperInvariant()), out var a)) wa.Ausstattung = a; else fehler.Add(Texte.F("I_VerweisFehlt", text("Ausstattung")));
+                    if (!geraete.TryGetValue((raum, bauteilart!, (text("Bauteil") ?? "").ToUpperInvariant()), out var a)) { fehler.Add(Texte.F("I_VerweisFehlt", text("Bauteil"))); return; }
+                    if (a is Ausstattung x1) wa.Ausstattung = x1; else if (a is Heizkoerper x2) wa.Heizkoerper = x2; else wa.Brandmelder = (Brandmelder)a;
                     return;
                 }
                 if (!waende.TryGetValue((raum, (text("Wand") ?? "").ToUpperInvariant()), out var wand)) { fehler.Add(Texte.F("I_WandFehlt", text("Wand"))); return; }

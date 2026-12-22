@@ -1,0 +1,14 @@
+@* Erledigte Wartungen der Bauteile eines Raums. Erscheint, sobald ein Bauteil ein Intervall oder eine Wartung hat. *@
+@if (Bauteile.Any(b => Immer || b.WartungsintervallTage is not null || b.Wartungen.Count > 0))
+{
+    <Listenkarte Typ="typeof(Wartung)" Titel="@($"{Texte.Mehrzahl(typeof(Wartung))}: {Texte.Mehrzahl(Bauteilart)}")" Zeilen="@(Bauteile.SelectMany(b => b.Wartungen).Select(w => new Zeile(w, null, null)).ToList())" Daten="Daten" Rechte="Rechte.Nur(Bauteilart)"
+                 Neu="@(() => Wartung.Fuer((Datensatz)Bauteile[0]))" Verweise="@(_ => [new Verweis(Bauteilart.Name + "Id", true, [.. Bauteile.Select(b => (b.Id, Fristen.Name((Datensatz)b, Daten.Werte)))])])" Geaendert="_ => Geaendert.InvokeAsync()" />
+}
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<IWartbar> Bauteile { get; set; } = [];
+    [Parameter, EditorRequired] public Type Bauteilart { get; set; } = default!;
+    [Parameter, EditorRequired] public Projektdaten Daten { get; set; } = default!;
+    [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
+    [Parameter] public bool Immer { get; set; }
+    [Parameter] public EventCallback Geaendert { get; set; }
+}

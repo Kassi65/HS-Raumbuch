@@ -53,6 +53,11 @@ public static class Ausgabeendpunkte
                 }
                 var l = Liste.Von(liste ?? "Raum");
                 if (l.Kostenliste && !recht.Kosten) return Results.Forbid();
+                async Task<List<Auswertung>> Wartung()
+                {
+                    var f = new Fristfilter(a.Filter.GetValueOrDefault("Gebaeude"), a.Filter.GetValueOrDefault("Art"), a.Filter.GetValueOrDefault("Firma"), a.Filter.GetValueOrDefault("Stufe"));
+                    return [Fristen.Auswertung(Fristen.Von(await dienst.FristbauteileAsync(n, projekt), DateOnly.FromDateTime(DateTime.Today), d.Werte).Where(f.Passt))];
+                }
                 (byte[] Inhalt, string Typ, string Name)? e = art.ToLowerInvariant() switch
                 {
                     "liste.xlsx" => (Excel.Liste(d, l, a), Xlsx, l.Titel),
@@ -63,6 +68,8 @@ public static class Ausgabeendpunkte
                     "massen.xlsx" => (Excel.Auswertungen(d, Massenauszug.Von(d)), Xlsx, Texte.T("A_Massen")),
                     "bedarf.pdf" => (Pdf.Auswertungen(d, Texte.T("U_Bedarf"), Bedarfsrechnung.Auswertungen(d.Projekt)), "application/pdf", Texte.T("U_Bedarf")),
                     "bedarf.xlsx" => (Excel.Auswertungen(d, Bedarfsrechnung.Auswertungen(d.Projekt)), Xlsx, Texte.T("U_Bedarf")),
+                    "wartung.pdf" => (Pdf.Auswertungen(d, Texte.T("Typen_Wartung"), await Wartung(), quer: true), "application/pdf", Texte.T("Typen_Wartung")),
+                    "wartung.xlsx" => (Excel.Auswertungen(d, await Wartung()), Xlsx, Texte.T("Typen_Wartung")),
                     "sicherheit.pdf" => (Pdf.Sicherheit(d), "application/pdf", Texte.T("A_Sicherheit")),
                     "merkmale.xlsx" => (Excel.Merkmalliste(d), Xlsx, Texte.T("A_Merkmalliste")),
                     "vorlage.xlsx" => (Excel.Vorlage(d, false), Xlsx, Texte.T("U_Vorlage")),

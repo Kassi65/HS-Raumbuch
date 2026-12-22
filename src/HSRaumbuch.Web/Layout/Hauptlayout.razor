@@ -24,6 +24,7 @@
     {
         <a href="/projekt/@p" class="@Aktiv("")">@T("U_Raumbuch")</a>
         <a href="/projekt/@p/bedarf" class="@Aktiv("/bedarf")">@T("U_Bedarf")</a>
+        <a href="/projekt/@p/wartung" class="@Aktiv("/wartung")">@T("Typen_Wartung")</a>
         <a href="/projekt/@p/listen" class="@Aktiv("/listen")">@T("U_Fachlisten")</a>
         <a href="/projekt/@p/ausgabe" class="@Aktiv("/ausgabe")">@T("U_Berichte")</a>
         <a href="/projekt/@p/import" class="@Aktiv("/import")">@T("U_Import")</a>
@@ -56,7 +57,7 @@
         var t = new Uri(Weg.Uri).AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
         _projekt = t is ["projekt", var id, ..] && int.TryParse(id, out var i) ? i : null; _teil = t.Length > 2 ? "/" + t[2] : "";
     }
-    private static readonly string[] Teilseiten = ["/bedarf", "/listen", "/ausgabe", "/import"];
+    private static readonly string[] Teilseiten = ["/bedarf", "/wartung", "/listen", "/ausgabe", "/import"];
     private string? Aktiv(string teil) => (teil.Length > 0 ? _teil == teil : !Teilseiten.Contains(_teil)) ? "active" : null;
     private void Ort(object? s, LocationChangedEventArgs e) => InvokeAsync(() => { Lesen(); _grenze?.Recover(); StateHasChanged(); });
     private void Neu() => InvokeAsync(() => Sitzung.InMeinerSprache(() => { _online = Anwesenheit.Alle(); StateHasChanged(); }));

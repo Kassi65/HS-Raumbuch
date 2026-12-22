@@ -23,6 +23,7 @@ else
                         @if (_rechte.Aendern(satz.GetType()) && (satz is not Projekt || _rechte.Admin)) { <button class="hs-knopf klein" @onclick="() => _loeschen = satz">@T("U_Loeschen")</button> }
                     </div>
                 </div>
+                @if (satz is Projekt && _ueberfaellig > 0) { <div class="hinweisband"><a href="/projekt/@ProjektId/wartung">@F("U_WartungFaellig", _ueberfaellig)</a></div> }
                 <Karte><Satzformular @key="@($"{satz.GetType().Name}{satz.Id}")" Satz="satz" Rechte="_rechte" Werte="_daten.Werte" Gespeichert="_ => Neu()">
                 </Satzformular></Karte>
                 @if (satz is Projekt)
@@ -52,7 +53,7 @@ else
     [Parameter] public int? Id { get; set; }
     [SupplyParameterFromQuery] private string? Reiter { get; set; }
     private Projekt? _projekt; private Projektdaten? _daten; private Rechte _rechte = new(false, null, Fachbereich.Keiner); private Datensatz? _loeschen; private string? _fehler; private string _titel = "";
-    private int _geladen; private CancellationTokenSource? _wartet;
+    private int _geladen, _ueberfaellig; private CancellationTokenSource? _wartet;
 
     private Datensatz? Satz => Art switch
     {
@@ -91,6 +92,7 @@ else
             _projekt = await Dienst.ProjektAsync(n, ProjektId);
             foreach (var g in _projekt.Gebaeude) foreach (var r in g.Raeume) { r.Gebaeude = g; r.Geschoss ??= g.Geschosse.FirstOrDefault(e => e.Id == r.GeschossId); r.Bereich ??= g.Bereiche.FirstOrDefault(b => b.Id == r.BereichId); }
             _daten = new(_projekt, [], await Dienst.TuerenAsync(n, ProjektId), await Katalog.WerteAsync(), _rechte.Kosten);
+            _ueberfaellig = Fristen.Von(await Dienst.FristbauteileAsync(n, ProjektId), DateOnly.FromDateTime(DateTime.Today), _daten.Werte).Count(f => f.Stufe == Friststufe.Ueberfaellig);
             _geladen = ProjektId; _fehler = null;
         }
         catch (Exception ex) { _fehler = Sitzung.Meldung(ex); }

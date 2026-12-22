@@ -654,4 +654,25 @@
   <data name="U_RaeumeAnlegen" xml:space="preserve"><value>Crear {0} salas</value></data>
   <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} salas creadas.</value></data>
   <data name="U_FlaechenartHinweis" xml:space="preserve"><value>Lo previsto sigue la clase de superficie del tipo de sala; lo real, la de la sala.</value></data>
+  <data name="E_Friststufe_Ueberfaellig" xml:space="preserve"><value>vencido u hoy</value></data>
+  <data name="E_Friststufe_Unbekannt" xml:space="preserve"><value>fecha desconocida</value></data>
+  <data name="E_Friststufe_Tage30" xml:space="preserve"><value>en 30 días</value></data>
+  <data name="E_Friststufe_Tage90" xml:space="preserve"><value>en 90 días</value></data>
+  <data name="E_Friststufe_Spaeter" xml:space="preserve"><value>más adelante</value></data>
+  <data name="B_Faellig" xml:space="preserve"><value>Vence el</value></data>
+  <data name="B_LetzteErledigung" xml:space="preserve"><value>Última realización</value></data>
+  <data name="A_Bauteil" xml:space="preserve"><value>Elemento</value></data>
+  <data name="A_Bauteilart" xml:space="preserve"><value>Tipo de elemento</value></data>
+  <data name="A_Intervall" xml:space="preserve"><value>Intervalo</value></data>
+  <data name="G_Wartung" xml:space="preserve"><value>Mantenimiento</value></data>
+  <data name="F_HeizkoerperId" xml:space="preserve"><value>Radiador</value></data>
+  <data name="F_BrandmelderId" xml:space="preserve"><value>Detector de incendios</value></data>
+  <data name="Pruef_Zukunft" xml:space="preserve"><value>La fecha está en el futuro.</value></data>
+  <data name="U_Alle" xml:space="preserve"><value>Todos</value></data>
+  <data name="U_WartungHinweis" xml:space="preserve"><value>Elementos con intervalo de mantenimiento o de enjuague</value></data>
+  <data name="U_WartungLeer" xml:space="preserve"><value>Ningún elemento tiene intervalo de mantenimiento o de enjuague. Indíquelo en equipamiento, radiadores, puertas, detectores de incendios o puntos de toma; en las listas puede hacerlo para muchos elementos a la vez.</value></data>
+  <data name="U_WartungFaellig" xml:space="preserve"><value>{0} mantenimientos o enjuagues están vencidos o vencen hoy.</value></data>
+  <data name="U_ErledigtMelden" xml:space="preserve"><value>Marcar como realizado</value></data>
+  <data name="U_ErledigtText" xml:space="preserve"><value>Se registra un mantenimiento para {0} elementos; en los puntos de toma, la fecha del enjuague.</value></data>
+  <data name="U_ErledigtFertig" xml:space="preserve"><value>{0} elementos marcados como realizados.</value></data>
 </root>

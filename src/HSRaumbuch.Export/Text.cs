@@ -71,7 +71,7 @@ public static class Textausgabe
             Liste("Gebaeude", d.Projekt.Gebaeude, g =>
             {
                 Liste("Geschosse", g.Geschosse); Liste("Bereiche", g.Bereiche);
-                Liste("Tueren", d.Tueren.Where(t => t.GebaeudeId == g.Id));
+                Liste("Tueren", d.Tueren.Where(t => t.GebaeudeId == g.Id), t => Liste("Wartungen", t.Wartungen));
                 Liste("Raeume", d.Raeume.Where(r => r.GebaeudeId == g.Id), r =>
                 {
                     w.WriteNumber("GeschossId", r.GeschossId);
@@ -80,9 +80,9 @@ public static class Textausgabe
                     Liste("Waende", r.Waende, x =>
                     {
                         Liste("Fenster", x.Fenster); Liste("Tuerseiten", x.Tuerseiten, y => w.WriteNumber("TuerId", y.TuerId));
-                        Liste("Heizkoerper", x.Heizkoerper); Liste("Sanitaerobjekte", x.Sanitaerobjekte); Liste("Medienanschluesse", x.Medienanschluesse);
+                        Liste("Heizkoerper", x.Heizkoerper, h => Liste("Wartungen", h.Wartungen)); Liste("Sanitaerobjekte", x.Sanitaerobjekte); Liste("Medienanschluesse", x.Medienanschluesse);
                     });
-                    Liste("Leuchten", r.Leuchten); Liste("Elektroanschluesse", r.Elektroanschluesse); Liste("Datenanschluesse", r.Datenanschluesse); Liste("Brandmelder", r.Brandmelder);
+                    Liste("Leuchten", r.Leuchten); Liste("Elektroanschluesse", r.Elektroanschluesse); Liste("Datenanschluesse", r.Datenanschluesse); Liste("Brandmelder", r.Brandmelder, b => Liste("Wartungen", b.Wartungen));
                     Liste("Entwaesserungen", r.Entwaesserungen); Liste("Entnahmestellen", r.Entnahmestellen);
                     Liste("Ausstattungen", r.Ausstattungen, a => Liste("Wartungen", a.Wartungen));
                 });
