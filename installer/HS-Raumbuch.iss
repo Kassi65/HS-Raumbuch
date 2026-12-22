@@ -192,7 +192,8 @@ begin
   if not Schritt('icacls 2', 'icacls.exe', '"' + Daten + '" /reset /T /C /Q') then Exit;
   if not Schritt('icacls 3', 'icacls.exe', '"' + Daten + '" /inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F "NT SERVICE\{#Dienst}:(OI)(CI)M" /Q') then Exit;
 
-  Aufruf('netsh.exe', 'advfirewall firewall delete rule name="{#AppName}"');
+  { Nur die eigene Regel: Gleichnamige für andere Programmordner, etwa von der Windows-Rückfrage, bleiben }
+  Aufruf('netsh.exe', 'advfirewall firewall delete rule name="{#AppName}" program="' + ExpandConstant('{app}\{#AppExe}') + '"');
   if WizardIsTaskSelected('firewall') then
     Schritt('netsh', 'netsh.exe', 'advfirewall firewall add rule name="{#AppName}" dir=in action=allow protocol=TCP profile=domain,private program="' + ExpandConstant('{app}\{#AppExe}') + '"');
 
@@ -214,7 +215,7 @@ begin
   begin
     Anhalten;
     Aufruf('sc.exe', 'delete {#Dienst}');
-    Aufruf('netsh.exe', 'advfirewall firewall delete rule name="{#AppName}"');
+    Aufruf('netsh.exe', 'advfirewall firewall delete rule name="{#AppName}" program="' + ExpandConstant('{app}\{#AppExe}') + '"');
   end;
   if (CurUninstallStep = usPostUninstall) and not UninstallSilent then
     MsgBox(FmtMessage(CustomMessage('DatenBleiben'), [ExpandConstant('{commonappdata}\HubeSoft\{#AppName}')]), mbInformation, MB_OK);
