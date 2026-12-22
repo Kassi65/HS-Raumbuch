@@ -100,6 +100,39 @@ public sealed class DienstTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Kostenrecht_VerdecktUndSchuetztKostenangaben()
+    {
+        await _dienst.RolleSetzenAsync(_admin, "h", _projekt, Rolle.Planung, Fachbereich.Alle);
+        async Task<Wartung> W(Nutzer n) => (await _dienst.RaeumeAsync(n, _projekt)).SelectMany(r => r.Ausstattungen).SelectMany(a => a.Wartungen).Single();
+        Assert.Equal(180, (await W(_admin)).Kosten);
+        var w = await W(_hls);
+        Assert.Null(w.Kosten); Assert.Null((await W(_leser)).Kosten);
+        w.Firma = "Neu"; await _dienst.SpeichernAsync(_hls, w);                    // verdeckter Wert bleibt erhalten
+        Assert.Null(w.Kosten);
+        var a = await W(_admin); Assert.Equal(("Neu", 180m), (a.Firma, a.Kosten));
+        w.Kosten = 5; await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_hls, w));
+        w.Kosten = null;
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SammelaendernAsync(_hls, typeof(Wartung), [w.Id], "Kosten", 180m));
+        a.Kosten = 200; await _dienst.SpeichernAsync(_admin, a);
+        var k = await Assert.ThrowsAsync<KonfliktException>(() => _dienst.SpeichernAsync(_hls, w));
+        Assert.Null(((Wartung)k.Aktuell).Kosten);
+        Assert.DoesNotContain(await _dienst.ProtokollAsync(_hls, _projekt, null), p => p.Feld == "Kosten");
+        Assert.Contains(await _dienst.ProtokollAsync(_admin, _projekt, null), p => p.Feld == "Kosten");
+        await _dienst.RolleSetzenAsync(_admin, "h", _projekt, Rolle.Planung, Fachbereich.Alle, kosten: true);
+        w = await W(_hls); Assert.Equal(200, w.Kosten);
+        w.Kosten = 210; await _dienst.SpeichernAsync(_hls, w);
+    }
+
+    [Fact]
+    public async Task Bauleitung_DarfPlanungsdatenNichtAendern()
+    {
+        await _dienst.RolleSetzenAsync(_admin, "f", _projekt, Rolle.Bauleitung, Fachbereich.Alle);
+        var r = await Raum("0.1.3"); r.TempWinter = 22;
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_fremd, r));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_fremd, new Leuchte { RaumId = r.Id, Art = "Downlight" }));
+    }
+
+    [Fact]
     public async Task GesperrterNutzer_VerliertSofortDenZugriff()
     {
         await using (var db = _fabrik.CreateDbContext()) await db.Users.Where(u => u.Id == "h").ExecuteUpdateAsync(s => s.SetProperty(u => u.Aktiv, false));

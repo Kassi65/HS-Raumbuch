@@ -90,7 +90,7 @@ else
             _rechte = await Dienst.RechteAsync(n, ProjektId);
             _projekt = await Dienst.ProjektAsync(n, ProjektId);
             foreach (var g in _projekt.Gebaeude) foreach (var r in g.Raeume) { r.Gebaeude = g; r.Geschoss ??= g.Geschosse.FirstOrDefault(e => e.Id == r.GeschossId); r.Bereich ??= g.Bereiche.FirstOrDefault(b => b.Id == r.BereichId); }
-            _daten = new(_projekt, [], await Dienst.TuerenAsync(n, ProjektId), await Katalog.WerteAsync());
+            _daten = new(_projekt, [], await Dienst.TuerenAsync(n, ProjektId), await Katalog.WerteAsync(), _rechte.Kosten);
             _geladen = ProjektId; _fehler = null;
         }
         catch (Exception ex) { _fehler = Sitzung.Meldung(ex); }

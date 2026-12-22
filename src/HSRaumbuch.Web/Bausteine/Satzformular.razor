@@ -6,7 +6,7 @@
     @if (_arbeit is not null)
     {
         @if (Kopierquellen is not null && (ErsteGruppen.Any(g => !GesperrtGruppe(g)))) { <div class="knoepfe" style="margin-bottom:10px"><button type="button" class="hs-knopf klein" @onclick="KopierenOeffnen">@T("U_WerteUebernehmen")</button>@Werkzeuge</div> }
-        @foreach (var g in Feld.Von(_arbeit.GetType()).GroupBy(f => f.Gruppe).Where(g => Gruppen is null || Gruppen.Contains(g.Key)))
+        @foreach (var g in Feld.Von(_arbeit.GetType()).Where(f => Rechte.Kosten || !f.Angaben.Kosten).GroupBy(f => f.Gruppe).Where(g => Gruppen is null || Gruppen.Contains(g.Key)))
         {
             <fieldset class="gruppe">
                 <legend>@Texte.Gruppe(g.Key)</legend>

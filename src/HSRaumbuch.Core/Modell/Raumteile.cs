@@ -111,7 +111,7 @@ public class Wartung : Datensatz
     [Feld("Stamm", Pflicht = true, Laenge = 255)] public string Beschreibung { get; set; } = "";
     [Feld("Stamm")] public string? Firma { get; set; }
     [Feld("Stamm")] public string? Verantwortlich { get; set; }
-    [Feld("Stamm", Einheit = "€", Min = 0, Max = 100000000)] public decimal? Kosten { get; set; }
+    [Feld("Stamm", Einheit = "€", Min = 0, Max = 100000000, Kosten = true)] public decimal? Kosten { get; set; }
 }
 
 [Datensatzart(Fachbereich.Alle)]

@@ -31,8 +31,16 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         var u = await db.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == n.Id && x.Aktiv);
         if (u is null) return new(false, null, Fachbereich.Keiner);
         var r = await db.Projektrollen.AsNoTracking().FirstOrDefaultAsync(x => x.BenutzerId == n.Id && x.ProjektId == projektId);
-        return new(u.IstAdmin, r?.Rolle, r?.Fachbereiche ?? Fachbereich.Keiner);
+        return new(u.IstAdmin, r?.Rolle, r?.Fachbereiche ?? Fachbereich.Keiner, r?.Kosten ?? false);
     }
+
+    /// <summary>Leert Kostenangaben, bevor ein Satz ohne Kostenrecht den Dienst verlässt.</summary>
+    private static void Verdecken(Rechte r, IEnumerable<Datensatz> saetze)
+    {
+        if (r.Kosten) return;
+        foreach (var s in saetze) foreach (var f in Feld.Von(s.GetType())) if (f.Angaben.Kosten) f.Schreiben(s, null);
+    }
+    private static void Verdecken(Rechte r, IEnumerable<Raum> raeume) { if (!r.Kosten) foreach (var x in raeume) Verdecken(r, x.Ausstattungen.SelectMany(a => a.Wartungen)); }
 
     private static async Task<Rechte> LesenPruefen(RaumbuchKontext db, Nutzer n, int projektId)
     {
@@ -99,9 +107,9 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
     {
         await using var db = await fabrik.CreateDbContextAsync();
         var projekt = await db.Raeume.Where(r => r.Id == raumId).Select(r => (int?)r.Gebaeude!.ProjektId).FirstOrDefaultAsync() ?? throw new NichtGefundenException();
-        await LesenPruefen(db, n, projekt);
+        var recht = await LesenPruefen(db, n, projekt);
         var raum = await Vollstaendig(db.Raeume.Where(r => r.Id == raumId)).FirstOrDefaultAsync() ?? throw new NichtGefundenException();
-        Ordnen(raum);
+        Ordnen(raum); Verdecken(recht, [raum]);
         return raum;
     }
 
@@ -109,11 +117,12 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
     public async Task<List<Raum>> RaeumeAsync(Nutzer n, int projektId, IReadOnlyCollection<int>? nur = null)
     {
         await using var db = await fabrik.CreateDbContextAsync();
-        await LesenPruefen(db, n, projektId);
+        var recht = await LesenPruefen(db, n, projektId);
         var q = db.Raeume.Where(r => r.Gebaeude!.ProjektId == projektId);
         if (nur is not null) q = q.Where(r => nur.Contains(r.Id));
         var liste = await Vollstaendig(q).ToListAsync();
         foreach (var r in liste) Ordnen(r);
+        Verdecken(recht, liste);
         return [.. liste.OrderBy(r => r.Gebaeude!.Kurz, Nummern.Natuerlich).ThenBy(r => r.Nummer, Nummern.Natuerlich)];
     }
 
@@ -129,10 +138,14 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
     public async Task<List<Protokolleintrag>> ProtokollAsync(Nutzer n, int projektId, int? raumId, int anzahl = 300)
     {
         await using var db = await fabrik.CreateDbContextAsync();
-        await LesenPruefen(db, n, projektId);
-        return await db.Protokoll.AsNoTracking().Where(p => p.ProjektId == projektId && (raumId == null || p.RaumId == raumId))
-            .OrderByDescending(p => p.Id).Take(anzahl).ToListAsync();
+        var recht = await LesenPruefen(db, n, projektId);
+        var q = db.Protokoll.AsNoTracking().Where(p => p.ProjektId == projektId && (raumId == null || p.RaumId == raumId));
+        if (!recht.Kosten) foreach (var (art, feld) in Kostenfelder) q = q.Where(p => p.Art != art || p.Feld != feld);
+        return await q.OrderByDescending(p => p.Id).Take(anzahl).ToListAsync();
     }
+
+    private static readonly (string Art, string Feld)[] Kostenfelder = [.. typeof(Datensatz).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Datensatz)))
+        .SelectMany(t => Feld.Von(t).Where(f => f.Angaben.Kosten).Select(f => (t.Name, f.Name)))];
 
     public async Task<Anhang> AnhangAsync(Nutzer n, int id)
     {
@@ -186,22 +199,31 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         if (fehler.Count > 0) throw new PruefException(fehler) { Satz = satz };
 
         var typ = satz.GetType();
-        Datensatz ziel; var neu = satz.Id == 0;
+        Datensatz ziel; var neu = satz.Id == 0; Rechte recht;
         var aenderungen = new List<(string Feld, object? Alt, object? Neu)>();
         if (neu)
         {
             ziel = (Datensatz)Activator.CreateInstance(typ)!;
-            await RechtPruefen(db, n, satz, null);
+            recht = await RechtPruefen(db, n, satz, null);
         }
         else
         {
             ziel = (Datensatz?)await db.FindAsync(typ, satz.Id) ?? throw new NichtGefundenException();
             await db.Entry(ziel).ReloadAsync();
             if (db.Entry(ziel).State == EntityState.Detached) throw new NichtGefundenException();
-            if (ziel.Version != satz.Version) throw new KonfliktException(Klon(ziel));
+            recht = await Rechte(db, n, (await Ort(db, ziel)).Projekt);
+            if (ziel.Version != satz.Version) throw Konflikt(recht, ziel);
+        }
+        // Ohne Kostenrecht kommen Kostenfelder leer an: gespeicherte Werte bleiben, gesetzte werden abgelehnt
+        var spalten = Spalten(typ).ToList();
+        if (!recht.Kosten)
+        {
+            var kosten = Feld.Von(typ).Where(f => f.Angaben.Kosten).ToList();
+            if (kosten.Any(f => f.Lesen(satz) is { } w && !Equals(w, f.Lesen(ziel)))) throw new KeinZugriffException();
+            spalten.RemoveAll(p => kosten.Any(f => f.Name == p.Name));
         }
 
-        foreach (var p in Spalten(typ))
+        foreach (var p in spalten)
         {
             var (alt, wert) = (p.GetValue(ziel), p.GetValue(satz));
             if (!neu && !Equals(alt, wert)) aenderungen.Add((p.Name, alt, wert));
@@ -213,7 +235,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             await RechtPruefen(db, n, satz, aenderungen.Select(a => a.Feld).ToList());
         }
         await BezuegePruefen(db, satz);
-        foreach (var p in Spalten(typ)) p.SetValue(ziel, p.GetValue(satz));
+        foreach (var p in spalten) p.SetValue(ziel, p.GetValue(satz));
         if (neu && satz is Anhang { Inhalt: { } inhalt }) ((Anhang)ziel).Inhalt = new() { Daten = inhalt.Daten };
 
         ziel.Version++; ziel.GeaendertUtc = DateTime.UtcNow; ziel.GeaendertVon = n.Name;
@@ -289,8 +311,8 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         await using var db = await fabrik.CreateDbContextAsync();
         await using var tx = await db.Database.BeginTransactionAsync();
         var satz = (Datensatz?)await db.FindAsync(typ, id) ?? throw new NichtGefundenException();
-        await RechtPruefen(db, n, satz, null);
-        if (satz.Version != version) throw new KonfliktException(Klon(satz));
+        var recht = await RechtPruefen(db, n, satz, null);
+        if (satz.Version != version) throw Konflikt(recht, satz);
         // Geschosse und Bereiche mit Räumen bleiben: Räume dürfen nicht nebenbei verschwinden
         if (satz is Geschoss && await db.Raeume.AnyAsync(r => r.GeschossId == id) || satz is Bereich && await db.Raeume.AnyAsync(r => r.BereichId == id))
             throw new PruefException([new("", "Pruef_NochRaeume")]);
@@ -321,6 +343,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             foreach (var id in ids)
             {
                 var s = (Datensatz?)await db.FindAsync(typ, id) ?? throw new NichtGefundenException();
+                if (f.Angaben.Kosten && !(await Rechte(db, n, (await Ort(db, s)).Projekt)).KostenAendern) throw new KeinZugriffException();
                 var k = Klon(s); f.Schreiben(k, wert);
                 if (!Equals(f.Lesen(s), f.Lesen(k))) saetze.Add(k);
             }
@@ -373,7 +396,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         return [.. (await db.Users.AsNoTracking().OrderBy(u => u.UserName).ToListAsync()).Select(u => (u, rollen[u.Id].ToList()))];
     }
 
-    public async Task RolleSetzenAsync(Nutzer n, string benutzerId, int projektId, Rolle? rolle, Fachbereich fach)
+    public async Task RolleSetzenAsync(Nutzer n, string benutzerId, int projektId, Rolle? rolle, Fachbereich fach, bool kosten = false)
     {
         await using var db = await fabrik.CreateDbContextAsync();
         if (!await IstAdmin(db, n)) throw new KeinZugriffException();
@@ -382,7 +405,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         else
         {
             if (r is null) db.Add(r = new() { BenutzerId = benutzerId, ProjektId = projektId });
-            r.Rolle = rolle.Value; r.Fachbereiche = fach;
+            r.Rolle = rolle.Value; r.Fachbereiche = fach; r.Kosten = kosten;
         }
         await db.SaveChangesAsync();
     }
@@ -466,6 +489,8 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         return k;
     }
 
+    private static KonfliktException Konflikt(Rechte r, Datensatz stand) { var k = Klon(stand); Verdecken(r, [k]); return new(k); }
+
     private static void VerweiseUebernehmen(Datensatz s)
     {
         if (s is IRaumteil rt && s.GetType().GetProperty("Raum")?.GetValue(s) is Raum { Id: > 0 } r) rt.RaumId = r.Id;
@@ -495,14 +520,14 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         };
     }
 
-    private static async Task RechtPruefen(RaumbuchKontext db, Nutzer n, Datensatz s, List<string>? felder)
+    private static async Task<Rechte> RechtPruefen(RaumbuchKontext db, Nutzer n, Datensatz s, List<string>? felder)
     {
-        if (s is Projekt { Id: 0 }) { if (!await IstAdmin(db, n)) throw new KeinZugriffException(); return; }
+        if (s is Projekt { Id: 0 }) return await IstAdmin(db, n) ? new(true, null, Fachbereich.Alle) : throw new KeinZugriffException();
         var r = await Rechte(db, n, (await Ort(db, s)).Projekt);
         var ok = s is Raum && felder is not null
             ? felder.All(f => r.Aendern(Feld.Von<Raum>().FirstOrDefault(x => x.Name == f) is { } x ? Raum.FachDerGruppe(x.Gruppe) : Fachbereich.Architektur))
             : r.Aendern(s.GetType());
-        if (!ok) throw new KeinZugriffException();
+        return ok ? r : throw new KeinZugriffException();
     }
 
     /// <summary>Verweise müssen im selben Gebäude bzw. Projekt liegen, Nummern eindeutig sein.</summary>

@@ -26,6 +26,8 @@ public sealed class FeldAttribute(string gruppe) : Attribute
     public bool Mehrzeilig { get; init; }
     /// <summary>Nicht kopierbar sind Nummern und Werte, die an den einzelnen Raum gebunden sind.</summary>
     public bool Kopierbar { get; init; } = true;
+    /// <summary>Preis oder Kostenangabe: nur mit dem Kostenrecht sichtbar. Die Eigenschaft muss „leer“ zulassen.</summary>
+    public bool Kosten { get; init; }
 }
 
 [AttributeUsage(AttributeTargets.Class)]

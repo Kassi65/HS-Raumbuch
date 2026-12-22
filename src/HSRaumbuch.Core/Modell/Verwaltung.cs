@@ -34,7 +34,8 @@ public class VdiHeizkoerper
     public decimal? Anstrichflaeche { get; set; }
 }
 
-public enum Rolle { Lesen, Planung, Verwaltung }
+/// <summary>Als Zahl gespeichert: neue Rollen nur hinten anfügen.</summary>
+public enum Rolle { Lesen, Planung, Verwaltung, Bauleitung }
 
 public class Projektrolle
 {
@@ -43,6 +44,8 @@ public class Projektrolle
     public int ProjektId { get; set; }
     public Rolle Rolle { get; set; }
     public Fachbereich Fachbereiche { get; set; } = Fachbereich.Alle;
+    /// <summary>Darf Preise und Kosten sehen. Die Verwaltung darf es immer.</summary>
+    public bool Kosten { get; set; }
 }
 
 public enum Aktion { Angelegt, Geaendert, Geloescht }

@@ -3,7 +3,7 @@ using HubeSoft.Raumbuch.Modell;
 namespace HubeSoft.Raumbuch.Fachlogik;
 
 /// <summary>Alles, was Listen und Ausgaben eines Projekts brauchen.</summary>
-public sealed record Projektdaten(Projekt Projekt, IReadOnlyList<Raum> Raeume, IReadOnlyList<Tuer> Tueren, Werte Werte)
+public sealed record Projektdaten(Projekt Projekt, IReadOnlyList<Raum> Raeume, IReadOnlyList<Tuer> Tueren, Werte Werte, bool Kosten = false)
 {
     public Abzugsregel Abzug => Abzugsregel.Von(Projekt);
 }
@@ -45,6 +45,22 @@ public sealed class Liste
     public IReadOnlyList<Spalte> Spalten { get; }
     public IEnumerable<Spalte> Standard => _standard.Select(s => Spalten.First(x => x.Schluessel == s));
     public bool HatWand { get; }
+    /// <summary>Daten des Projekts statt einzelner Räume (z. B. Bedarf, Preise). Solche Listen haben keine Raumspalten.</summary>
+    public bool Projektliste { get; private init; }
+    /// <summary>Nur mit Kostenrecht.</summary>
+    public bool Kostenliste { get; private init; }
+    /// <summary>In der Excel-Vorlage enthalten.</summary>
+    public bool Importierbar { get; private init; } = true;
+
+    /// <summary>Liste ohne Raumbezug: Zuordnungsspalten werden angegeben statt abgeleitet.</summary>
+    private Liste(Type typ, Func<Projekt, IEnumerable<Datensatz>> saetze, Spalte[] zuordnung, string[] standard, params Spalte[] berechnet)
+    {
+        Typ = typ; _zeilen = d => saetze(d.Projekt).Select(s => new Zeile(s, null, null)); Projektliste = true;
+        Spalten = [.. zuordnung, .. Fachspalten(typ), .. berechnet];
+        _standard = standard;
+    }
+
+    private static IEnumerable<Spalte> Fachspalten(Type typ) => Feld.Von(typ).Select(f => new Spalte(f.Name, () => Texte.Feld(typ, f.Name), (z, _) => f.Lesen(z.Satz), f));
 
     private Liste(Type typ, Func<Projektdaten, IEnumerable<Zeile>> zeilen, string[] standard, params Spalte[] berechnet)
     {
@@ -68,17 +84,21 @@ public sealed class Liste
             if (typ == typeof(Tuerseite)) s.Add(new("Tuer", () => Texte.T("Typ_Tuer"), (z, _) => ((Tuerseite)z.Satz).Tuer?.Nummer));
             if (typ == typeof(Wartung)) s.Add(new("Ausstattung", () => Texte.T("Typ_Ausstattung"), (z, _) => ((Wartung)z.Satz).Ausstattung?.Bezeichnung));
         }
-        foreach (var f in Feld.Von(typ)) s.Add(new(f.Name, () => Texte.Feld(typ, f.Name), (z, _) => f.Lesen(z.Satz), f));
+        s.AddRange(Fachspalten(typ));
         s.AddRange(berechnet);
         Spalten = s; _standard = [.. ort, .. standard];
     }
 
     public IEnumerable<Zeile> Zeilen(Projektdaten d) => _zeilen(d);
 
-    public IReadOnlyList<Spalte> GewaehlteSpalten(Listenauswahl a)
+    /// <summary>Spalten, die der Nutzer sehen darf.</summary>
+    public IEnumerable<Spalte> SpaltenFuer(bool kosten) => Spalten.Where(s => kosten || s.Feld?.Angaben.Kosten != true);
+
+    public IReadOnlyList<Spalte> GewaehlteSpalten(Listenauswahl a, bool kosten)
     {
-        var g = a.Spalten.Select(n => Spalten.FirstOrDefault(s => s.Schluessel == n)).OfType<Spalte>().Distinct().ToList();
-        return g.Count > 0 ? g : [.. Standard];
+        var da = SpaltenFuer(kosten).ToHashSet();
+        var g = a.Spalten.Select(n => da.FirstOrDefault(s => s.Schluessel == n)).OfType<Spalte>().Distinct().ToList();
+        return g.Count > 0 ? g : [.. Standard.Where(da.Contains)];
     }
 
     public List<Zeile> Zeilen(Projektdaten d, Listenauswahl a)
@@ -89,7 +109,7 @@ public sealed class Liste
                 q = q.Where(z => sp.Text(z, d).Contains(text.Trim(), StringComparison.CurrentCultureIgnoreCase));
         if (!string.IsNullOrWhiteSpace(a.Suche))
         {
-            var sichtbar = GewaehlteSpalten(a);
+            var sichtbar = GewaehlteSpalten(a, d.Kosten);
             q = q.Where(z => sichtbar.Any(s => s.Text(z, d).Contains(a.Suche.Trim(), StringComparison.CurrentCultureIgnoreCase)));
         }
         if (Spalten.FirstOrDefault(s => s.Schluessel == a.Sortierung) is { } sort)
@@ -138,6 +158,8 @@ public sealed class Liste
         R(r => r.Ausstattungen, ["Bezeichnung", "Anzahl", "Hersteller", "Typ", "Inventarnummer", "B_NaechsteWartung"], B("NaechsteWartung", (z, _) => Berechnung.NaechsteWartung((Ausstattung)z.Satz), null)),
         R(r => r.Ausstattungen.SelectMany(a => a.Wartungen), ["Ausstattung", "Datum", "Beschreibung", "Firma", "Kosten"])
     ];
+
+    public static IEnumerable<Liste> Fuer(bool kosten) => Alle.Where(l => kosten || !l.Kostenliste);
 
     public static Liste Von(string name) => Alle.FirstOrDefault(l => l.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? Alle[0];
 }

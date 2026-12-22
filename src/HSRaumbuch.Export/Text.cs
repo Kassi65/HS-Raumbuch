@@ -16,7 +16,7 @@ public static class Textausgabe
     /// </summary>
     public static byte[] Csv(Projektdaten d, Liste liste, Listenauswahl auswahl)
     {
-        var spalten = liste.GewaehlteSpalten(auswahl);
+        var spalten = liste.GewaehlteSpalten(auswahl, d.Kosten);
         var k = CultureInfo.CurrentCulture;
         var trenner = k.NumberFormat.NumberDecimalSeparator == "," ? ";" : ",";
         var b = new StringBuilder();
@@ -45,7 +45,7 @@ public static class Textausgabe
             void Satz(object satz)
             {
                 if (satz is Datensatz x) w.WriteNumber("Id", x.Id);
-                foreach (var f in Feld.Von(satz.GetType()))
+                foreach (var f in Feld.Von(satz.GetType()).Where(f => d.Kosten || !f.Angaben.Kosten))
                     switch (f.Lesen(satz))
                     {
                         case null: w.WriteNull(f.Name); break;

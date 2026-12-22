@@ -41,7 +41,7 @@
             using var s = new MemoryStream();
             await using (var q = e.File.OpenReadStream(Hoechstens)) await q.CopyToAsync(s);
             s.Position = 0;
-            var d = new Projektdaten(await Dienst.ProjektAsync(n, ProjektId), await Dienst.RaeumeAsync(n, ProjektId), await Dienst.TuerenAsync(n, ProjektId), await Katalog.WerteAsync());
+            var d = new Projektdaten(await Dienst.ProjektAsync(n, ProjektId), await Dienst.RaeumeAsync(n, ProjektId), await Dienst.TuerenAsync(n, ProjektId), await Katalog.WerteAsync(), (await Dienst.RechteAsync(n, ProjektId)).Kosten);
             _zeilen = await Task.Run(() => Import.Lesen(s, d, Raumbuchdienst.Klon));
             (_meldung, _art) = Zahl(Importart.Fehler) > 0 ? (T("U_ImportFehlerHinweis"), "fehler") : (T("U_ImportBereit"), "ok");
         }

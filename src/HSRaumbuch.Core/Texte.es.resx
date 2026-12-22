@@ -627,4 +627,8 @@
   <data name="H_8_Text" xml:space="preserve"><value>Antes de cada importación verá qué es nuevo, qué cambia y qué filas tienen errores. Se aplica todo o nada.</value></data>
   <data name="H_9_Titel" xml:space="preserve"><value>Derechos</value></data>
   <data name="H_9_Text" xml:space="preserve"><value>Cada proyecto tiene los roles Lectura, Planificación (por especialidades) y Administración. Los administradores gestionan usuarios y catálogos y crean proyectos.</value></data>
+  <data name="E_Rolle_Bauleitung" xml:space="preserve"><value>Dirección de obra</value></data>
+  <data name="U_Kosten" xml:space="preserve"><value>Costes</value></data>
+  <data name="U_KostenSehen" xml:space="preserve"><value>Puede ver precios y costes</value></data>
+  <data name="U_RollenText" xml:space="preserve"><value>Lectura: solo ver. Planificación: modificar los datos de las especialidades seleccionadas. Dirección de obra: avance, defectos y recepción, sin datos de planificación. Administración: todo el proyecto. Aparte de la administración, solo ven precios y costes quienes tienen marcada la casilla «Costes»; en ese caso la planificación puede modificarlos.</value></data>
 </root>

@@ -60,7 +60,7 @@
     [Parameter] public EventCallback<Datensatz?> Geaendert { get; set; }
     private Datensatz? _satz, _loeschen; private Satzformular? _form; private IReadOnlyList<Spalte> _spalten = [];
 
-    protected override void OnInitialized() => _spalten = Spalten(Typ);
+    protected override void OnInitialized() => _spalten = [.. Spalten(Typ).Where(s => Rechte.Kosten || s.Feld?.Angaben.Kosten != true)];
     public void Oeffnen(Datensatz s) { _satz = s; StateHasChanged(); }
 
     /// <summary>Spalten der Fachliste ohne die Ortsangaben, die hier schon feststehen.</summary>

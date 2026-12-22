@@ -1074,6 +1074,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int>("Fachbereiche")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Kosten")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ProjektId")
                         .HasColumnType("INTEGER");
 

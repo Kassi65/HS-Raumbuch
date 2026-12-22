@@ -14,7 +14,7 @@
         <tbody>@foreach (var (b, rollen) in _liste)
         {
             <tr @key="b.Id"><td>@b.UserName</td><td>@b.Anzeigename</td><td>@T(b.IstAdmin ? "A_Ja" : "A_Nein")</td><td>@T(b.Aktiv ? "A_Ja" : "A_Nein")</td>
-                <td class="umbruch">@if (b.IstAdmin) { @T("U_AlleRechte") } else { @foreach (var r in rollen) { <div>@(_projekte.FirstOrDefault(p => p.Id == r.ProjektId)?.Name): @Texte.Wert(r.Rolle)@(r.Rolle == Rolle.Planung ? $" ({Faecher(r.Fachbereiche)})" : "")</div> } }</td>
+                <td class="umbruch">@if (b.IstAdmin) { @T("U_AlleRechte") } else { @foreach (var r in rollen) { <div>@(_projekte.FirstOrDefault(p => p.Id == r.ProjektId)?.Name): @Texte.Wert(r.Rolle)@(r.Rolle == Rolle.Planung ? $" ({Faecher(r.Fachbereiche)})" : "")@(r.Kosten && r.Rolle != Rolle.Verwaltung ? $" · {T("U_Kosten")}" : "")</div> } }</td>
                 <td class="tat"><button class="hs-knopf" aria-label="@($"{T("U_Bearbeiten")}: {b.UserName}")" @onclick="() => Oeffnen(b, rollen)">@T("U_Bearbeiten")</button></td></tr>
         }</tbody>
     </table></div>
@@ -34,15 +34,17 @@
             @if (!_admin && _id is not null)
             {
                 <h3 style="margin:16px 0 8px">@T("U_Projektrechte")</h3>
-                <div class="hs-tabelle-rahmen" style="max-height:36vh"><table class="hs-tabelle"><thead><tr><th>@T("Typ_Projekt")</th><th>@T("U_Rolle")</th><th>@T("U_Fachbereiche")</th></tr></thead><tbody>
+                <div class="hs-tabelle-rahmen" style="max-height:36vh"><table class="hs-tabelle"><thead><tr><th>@T("Typ_Projekt")</th><th>@T("U_Rolle")</th><th>@T("U_Fachbereiche")</th><th>@T("U_Kosten")</th></tr></thead><tbody>
                     @foreach (var p in _projekte)
                     {
                         var r = _rollen[p.Id];
                         <tr @key="p.Id"><td>@p.Name</td>
                             <td><select aria-label="@($"{T("U_Rolle")}: {p.Name}")" @onchange="e => r.Rolle = Enum.TryParse<Rolle>(e.Value as string, out var x) ? x : null"><option value="">@T("U_KeinZugang")</option>@foreach (var x in Enum.GetValues<Rolle>()) { <option value="@x" selected="@(r.Rolle == x)">@Texte.Wert(x)</option> }</select></td>
-                            <td>@if (r.Rolle == Rolle.Planung) { <div class="haken-liste">@foreach (var f in _faecher) { <label><input type="checkbox" checked="@r.Fach.HasFlag(f)" @onchange="e => r.Fach = e.Value is true ? r.Fach | f : r.Fach & ~f" /> @Texte.Wert(f)</label> }</div> }</td></tr>
+                            <td>@if (r.Rolle == Rolle.Planung) { <div class="haken-liste">@foreach (var f in _faecher) { <label><input type="checkbox" checked="@r.Fach.HasFlag(f)" @onchange="e => r.Fach = e.Value is true ? r.Fach | f : r.Fach & ~f" /> @Texte.Wert(f)</label> }</div> }</td>
+                            <td>@if (r.Rolle == Rolle.Verwaltung) { @T("A_Ja") } else if (r.Rolle is not null) { <input type="checkbox" aria-label="@($"{T("U_KostenSehen")}: {p.Name}")" title="@T("U_KostenSehen")" checked="@r.Kosten" @onchange="e => r.Kosten = e.Value is true" /> }</td></tr>
                     }
                 </tbody></table></div>
+                <p class="hs-hinweis">@T("U_RollenText")</p>
             }
             @if (_id is null) { <p class="hs-hinweis">@T("U_RechteDanach")</p> }
             <Status Text="@_dialogFehler" Art="fehler" />
@@ -54,7 +56,7 @@
     </Dialog>
 }
 @code {
-    private sealed class Zuordnung { public Rolle? Rolle { get; set; } public Fachbereich Fach { get; set; } = Fachbereich.Alle; }
+    private sealed class Zuordnung { public Rolle? Rolle { get; set; } public Fachbereich Fach { get; set; } = Fachbereich.Alle; public bool Kosten { get; set; } }
     private static readonly Fachbereich[] _faecher = [Fachbereich.Architektur, Fachbereich.HLS, Fachbereich.ELT, Fachbereich.Labor];
     private List<(Benutzer Benutzer, List<Projektrolle> Rollen)> _liste = []; private List<Projekt> _projekte = []; private Dictionary<int, Zuordnung> _rollen = [];
     private string? _fehler, _dialogFehler, _meldung, _id, _passwort; private string _name = "", _anzeige = "", _art = "ok"; private bool _offen, _admin, _aktiv, _sicher; private DateTime _letzte;
@@ -69,7 +71,7 @@
     private void Oeffnen(Benutzer? b, List<Projektrolle> rollen)
     {
         (_id, _name, _anzeige, _admin, _aktiv, _passwort, _dialogFehler, _sicher, _offen) = (b?.Id, b?.UserName ?? "", b?.Anzeigename ?? "", b?.IstAdmin ?? false, b?.Aktiv ?? true, b is null ? Konten.Neu() : null, null, false, true);
-        _rollen = _projekte.ToDictionary(p => p.Id, p => rollen.FirstOrDefault(r => r.ProjektId == p.Id) is { } r ? new Zuordnung { Rolle = r.Rolle, Fach = r.Fachbereiche } : new());
+        _rollen = _projekte.ToDictionary(p => p.Id, p => rollen.FirstOrDefault(r => r.ProjektId == p.Id) is { } r ? new Zuordnung { Rolle = r.Rolle, Fach = r.Fachbereiche, Kosten = r.Kosten } : new());
     }
     private async Task Speichern()
     {
@@ -77,7 +79,7 @@
         {
             var n = await Sitzung.NutzerAsync();
             if ((_dialogFehler = await Verwaltung.SpeichernAsync(n, _id, _name, _anzeige, _admin, _aktiv, _passwort)) is not null) return;
-            if (_id is not null) foreach (var (p, r) in _rollen) await Dienst.RolleSetzenAsync(n, _id, p, _admin ? null : r.Rolle, r.Fach);
+            if (_id is not null) foreach (var (p, r) in _rollen) await Dienst.RolleSetzenAsync(n, _id, p, _admin ? null : r.Rolle, r.Fach, r.Kosten);
             var neu = _id is null; _offen = false; await Laden();
             if (neu && !_admin && _liste.FirstOrDefault(x => string.Equals(x.Benutzer.UserName, _name.Trim(), StringComparison.OrdinalIgnoreCase)) is { Benutzer: not null } x) Oeffnen(x.Benutzer, x.Rollen); // gleich weiter zu den Projektrechten
         }

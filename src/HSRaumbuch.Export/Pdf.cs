@@ -20,7 +20,7 @@ public static class Pdf
     public static byte[] Liste(Projektdaten d, Liste liste, Listenauswahl auswahl)
     {
         var doc = Neu(d, liste.Titel, quer: true);
-        var spalten = liste.GewaehlteSpalten(auswahl);
+        var spalten = liste.GewaehlteSpalten(auswahl, d.Kosten);
         var zeilen = liste.Zeilen(d, auswahl);
         Tabelle(doc.LastSection, spalten.Select(s => s.TitelMitEinheit).ToList(), zeilen.Select(z => spalten.Select(s => s.Text(z, d)).ToArray()), spalten.Select(s => s.IstZahl).ToArray(), 267);
         return Bytes(doc);
@@ -78,11 +78,11 @@ public static class Pdf
             Paare(s, Texte.T("A_Berechnet"), Fachlogik.Liste.Von(nameof(Raum)).Spalten.Where(x => x.Berechnet).Select(x => (x.Titel, x.Text(zeile, d), x.Einheit)).Where(x => x.Item2 is not ("" or "0" or "0,00" or "0.00")).Select(x => (x.Titel, Mit(x.Item2, x.Einheit))));
 
             var nur = d with { Raeume = [r], Tueren = [.. r.Waende.SelectMany(w => w.Tuerseiten).Select(x => x.Tuer).OfType<Tuer>().DistinctBy(t => t.Id)] };
-            foreach (var l in Fachlogik.Liste.Alle.Where(l => l.Typ != typeof(Raum)))
+            foreach (var l in Fachlogik.Liste.Alle.Where(l => l.Typ != typeof(Raum) && !l.Projektliste))
             {
                 var zeilen = l.Zeilen(nur).ToList();
                 if (zeilen.Count == 0) continue;
-                var sp = l.Standard.Where(x => x.Schluessel is not ("Gebaeude" or "RaumNummer" or "RaumBezeichnung" or "Raeume")).ToList();
+                var sp = l.GewaehlteSpalten(new(), d.Kosten).Where(x => x.Schluessel is not ("Gebaeude" or "RaumNummer" or "RaumBezeichnung" or "Raeume")).ToList();
                 s.AddParagraph(l.Titel, "Heading2");
                 Tabelle(s, sp.Select(x => x.TitelMitEinheit).ToList(), zeilen.Select(z => sp.Select(x => x.Text(z, nur)).ToArray()), sp.Select(x => x.IstZahl).ToArray(), 180);
             }

@@ -627,4 +627,8 @@
   <data name="H_8_Text" xml:space="preserve"><value>Avant chaque import, vous voyez ce qui est nouveau, ce qui change et les lignes en erreur. Tout est repris, ou rien.</value></data>
   <data name="H_9_Titel" xml:space="preserve"><value>Droits</value></data>
   <data name="H_9_Text" xml:space="preserve"><value>Chaque projet connaît les rôles Lecture, Planification (par discipline) et Administration. Les administrateurs gèrent les utilisateurs et les catalogues et créent les projets.</value></data>
+  <data name="E_Rolle_Bauleitung" xml:space="preserve"><value>Direction de travaux</value></data>
+  <data name="U_Kosten" xml:space="preserve"><value>Coûts</value></data>
+  <data name="U_KostenSehen" xml:space="preserve"><value>Peut voir les prix et les coûts</value></data>
+  <data name="U_RollenText" xml:space="preserve"><value>Lecture : consultation seule. Planification : modifier les données des spécialités choisies. Direction de travaux : avancement, réserves et réception, sans données de planification. Administration : tout le projet. Hormis l’administration, seules les personnes ayant la case « Coûts » cochée voient les prix et les coûts ; la planification peut alors les modifier.</value></data>
 </root>

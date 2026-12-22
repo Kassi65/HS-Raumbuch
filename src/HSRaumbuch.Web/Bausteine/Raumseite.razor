@@ -127,7 +127,7 @@ else
         try
         {
             _raum = await Dienst.RaumAsync(_ich!, RaumId); _geschoss = _raum.GeschossId;
-            _daten = new(Projekt, [], await Dienst.TuerenAsync(_ich!, Projekt.Id), Werte); _stand++;
+            _daten = new(Projekt, [], await Dienst.TuerenAsync(_ich!, Projekt.Id), Werte, Rechte.Kosten); _stand++;
         }
         catch (Exception ex) { _fehler = Sitzung.Meldung(ex); _raum = null; }
     }

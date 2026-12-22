@@ -42,7 +42,8 @@ public static class Ausgabeendpunkte
             try { a = string.IsNullOrEmpty(auswahl) ? new() : JsonSerializer.Deserialize<Listenauswahl>(auswahl) ?? new(); } catch (JsonException) { return Results.BadRequest(); }
             try
             {
-                var d = new Projektdaten(await dienst.ProjektAsync(n, projekt), await dienst.RaeumeAsync(n, projekt, nur), await dienst.TuerenAsync(n, projekt), await katalog.WerteAsync());
+                var recht = await dienst.RechteAsync(n, projekt);
+                var d = new Projektdaten(await dienst.ProjektAsync(n, projekt), await dienst.RaeumeAsync(n, projekt, nur), await dienst.TuerenAsync(n, projekt), await katalog.WerteAsync(), recht.Kosten);
                 if (bereich is { Length: > 1 } && int.TryParse(bereich.AsSpan(1), out var bid))
                 {
                     // „g12“ = Gebäude, „e7“ = Geschoss; Türen gehören dazu, wenn eine Seite im Bereich liegt
@@ -51,6 +52,7 @@ public static class Ausgabeendpunkte
                     d = d with { Tueren = [.. d.Tueren.Where(t => bereich[0] == 'g' ? t.GebaeudeId == bid : t.Seiten.Any(s => ids.Contains(s.Wand?.RaumId ?? 0)))] };
                 }
                 var l = Liste.Von(liste ?? "Raum");
+                if (l.Kostenliste && !recht.Kosten) return Results.Forbid();
                 (byte[] Inhalt, string Typ, string Name)? e = art.ToLowerInvariant() switch
                 {
                     "liste.xlsx" => (Excel.Liste(d, l, a), Xlsx, l.Titel),

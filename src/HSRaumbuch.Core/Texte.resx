@@ -627,4 +627,8 @@
   <data name="H_8_Text" xml:space="preserve"><value>Before each import you see what is new, what changes and which rows contain errors. Either everything is applied or nothing.</value></data>
   <data name="H_9_Titel" xml:space="preserve"><value>Rights</value></data>
   <data name="H_9_Text" xml:space="preserve"><value>Each project has the roles Read, Planning (for individual disciplines) and Administration. Administrators manage users and catalogues and create projects.</value></data>
+  <data name="E_Rolle_Bauleitung" xml:space="preserve"><value>Site management</value></data>
+  <data name="U_Kosten" xml:space="preserve"><value>Costs</value></data>
+  <data name="U_KostenSehen" xml:space="preserve"><value>May see prices and costs</value></data>
+  <data name="U_RollenText" xml:space="preserve"><value>Read: view only. Planning: change data of the selected disciplines. Site management: progress, defects and acceptance, no planning data. Administration: everything in the project. Apart from administration, only people with the “Costs” tick see prices and costs; planning may then change them.</value></data>
 </root>

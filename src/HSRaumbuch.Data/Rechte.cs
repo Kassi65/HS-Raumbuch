@@ -6,8 +6,11 @@ namespace HubeSoft.Raumbuch.Daten;
 /// <summary>Angemeldeter Nutzer. Rechte werden bei jeder Aktion neu aus der Datenbank gelesen, ein Entzug wirkt sofort.</summary>
 public sealed record Nutzer(string Id, string Name);
 
-public sealed record Rechte(bool Admin, Rolle? Rolle, Fachbereich Fach)
+public sealed record Rechte(bool Admin, Rolle? Rolle, Fachbereich Fach, bool Kostenhaken = false)
 {
+    /// <summary>Preise und Kosten sehen.</summary>
+    public bool Kosten => Verwalten || Rolle is not null && Kostenhaken;
+    public bool KostenAendern => Verwalten || Rolle == Modell.Rolle.Planung && Kostenhaken;
     public bool Lesen => Admin || Rolle is not null;
     public bool Verwalten => Admin || Rolle == Modell.Rolle.Verwaltung;
     /// <summary>Keiner = nur Verwaltung. Bei mehreren Fachbereichen genügt einer.</summary>

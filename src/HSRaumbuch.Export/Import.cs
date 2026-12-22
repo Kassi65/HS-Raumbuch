@@ -29,7 +29,7 @@ public static class Import
             var tueren = d.Tueren.ToDictionary(t => (Gebaeude: t.GebaeudeId, t.Nummer.ToUpperInvariant()));
             var geraete = d.Raeume.SelectMany(r => r.Ausstattungen.Select(a => (r, a))).ToLookup(x => (x.r, x.a.Bezeichnung.ToUpperInvariant()), x => x.a).ToDictionary(g => g.Key, g => g.First());
 
-            foreach (var liste in Liste.Alle)
+            foreach (var liste in Liste.Fuer(d.Kosten).Where(l => l.Importierbar))
             {
                 var ws = wb.Worksheets.FirstOrDefault(w => w.Cell(1, 1).GetString() == "#" + liste.Name);
                 if (ws is null) continue;
@@ -55,7 +55,7 @@ public static class Import
                     else satz = (Datensatz)Activator.CreateInstance(liste.Typ)!;
 
                     Zuordnen(satz, alt is null, Text, spalten.ContainsKey, fehler);
-                    foreach (var f in Feld.Von(liste.Typ))
+                    foreach (var f in Feld.Von(liste.Typ).Where(f => d.Kosten || !f.Angaben.Kosten))
                     {
                         if (!spalten.TryGetValue(f.Name, out var c)) continue;
                         var zelle = ws.Cell(zeile, c);

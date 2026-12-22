@@ -627,4 +627,8 @@
   <data name="H_8_Text" xml:space="preserve"><value>Vor jedem Import siehst du, was neu ist, was sich ändert und welche Zeilen fehlerhaft sind. Übernommen wird alles oder nichts.</value></data>
   <data name="H_9_Titel" xml:space="preserve"><value>Rechte</value></data>
   <data name="H_9_Text" xml:space="preserve"><value>Je Projekt gibt es die Rollen Lesen, Planung (für einzelne Fachbereiche) und Verwaltung. Administratoren pflegen Benutzer und Kataloge und legen Projekte an.</value></data>
+  <data name="E_Rolle_Bauleitung" xml:space="preserve"><value>Bauleitung</value></data>
+  <data name="U_Kosten" xml:space="preserve"><value>Kosten</value></data>
+  <data name="U_KostenSehen" xml:space="preserve"><value>Darf Preise und Kosten sehen</value></data>
+  <data name="U_RollenText" xml:space="preserve"><value>Lesen: nur ansehen. Planung: Daten der gewählten Fachbereiche ändern. Bauleitung: Stand, Mängel und Abnahme, keine Planungsdaten. Verwaltung: alles im Projekt. Preise und Kosten sieht außer der Verwaltung nur, wer den Haken „Kosten“ hat; ändern darf sie dann die Planung.</value></data>
 </root>

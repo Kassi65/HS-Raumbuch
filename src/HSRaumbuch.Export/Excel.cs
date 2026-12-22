@@ -12,7 +12,7 @@ public static class Excel
     public static byte[] Liste(Projektdaten d, Liste liste, Listenauswahl auswahl)
     {
         using var wb = Neu(d);
-        var spalten = liste.GewaehlteSpalten(auswahl);
+        var spalten = liste.GewaehlteSpalten(auswahl, d.Kosten);
         var ws = wb.AddWorksheet(Blattname(liste.Titel));
         Tabelle(ws, 1, spalten, liste.Zeilen(d, auswahl), d);
         ws.SheetView.FreezeRows(1);
@@ -41,10 +41,10 @@ public static class Excel
             return bereiche[name] = werte.Range(1, spalte, Math.Max(1, zeile - 1), spalte);
         }
 
-        foreach (var liste in Fachlogik.Liste.Alle)
+        foreach (var liste in Fachlogik.Liste.Fuer(d.Kosten).Where(l => l.Importierbar))
         {
             var ws = wb.AddWorksheet(Blattname(liste.Titel));
-            var spalten = Importspalten(liste).ToList();
+            var spalten = Importspalten(liste, d.Kosten).ToList();
             ws.Cell(1, 1).SetValue("#" + liste.Name); ws.Cell(1, 2).SetValue("Version");
             ws.Cell(Kopfzeile, 1).SetValue("Id"); ws.Cell(Kopfzeile, 2).SetValue("Version");
             for (var i = 0; i < spalten.Count; i++) ws.Cell(1, i + 3).SetValue(spalten[i].Schluessel);
@@ -65,7 +65,7 @@ public static class Excel
     }
 
     /// <summary>Spalten der Vorlage: Zuordnung (Gebäude, Raum …) und Fachfelder, keine berechneten Werte.</summary>
-    internal static IEnumerable<Spalte> Importspalten(Liste l) => l.Spalten.Where(s => !s.Berechnet && s.Schluessel is not "RaumBezeichnung");
+    internal static IEnumerable<Spalte> Importspalten(Liste l, bool kosten) => l.SpaltenFuer(kosten).Where(s => !s.Berechnet && s.Schluessel is not "RaumBezeichnung");
 
     /// <summary>
     /// Raumbuch als Merkmalliste: je Raum gegliedert nach Identifikation, Anforderungen, Bauteilen, Technik und Ausstattung.
