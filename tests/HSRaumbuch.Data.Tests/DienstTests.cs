@@ -1,4 +1,5 @@
 using HubeSoft.Raumbuch.Daten;
+using HubeSoft.Raumbuch.Fachlogik;
 using HubeSoft.Raumbuch.Modell;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -121,6 +122,29 @@ public sealed class DienstTests : IAsyncLifetime
         await _dienst.RolleSetzenAsync(_admin, "h", _projekt, Rolle.Planung, Fachbereich.Alle, kosten: true);
         w = await W(_hls); Assert.Equal(200, w.Kosten);
         w.Kosten = 210; await _dienst.SpeichernAsync(_hls, w);
+    }
+
+    [Fact]
+    public async Task Bedarf_IstEindeutigUndErzeugtRaeumeGanzOderGarNicht()
+    {
+        var p = await _dienst.ProjektAsync(_admin, _projekt); var t = p.Raumtypen.Single(x => x.Name == "Büro Standard"); var g = p.Gebaeude[0]; var eg = g.Geschosse.Single(x => x.Kurz == "EG");
+        var z = Bedarfsrechnung.Von(p).Single(x => x.Typ?.Id == t.Id);
+        Assert.Equal((12, 9, 3, 180m), (z.SollAnzahl, z.IstAnzahl, z.Fehlend, z.SollFlaeche!.Value));
+        Assert.Equal("Pruef_Doppelt", (await Assert.ThrowsAsync<PruefException>(() => _dienst.SpeichernAsync(_admin, new Bedarf { ProjektId = _projekt, RaumtypId = t.Id }))).Meldungen[0].Schluessel);
+
+        var alt = g.Raeume.Select(r => r.Nummer).ToList();
+        var neu = Bedarfsrechnung.Erzeugen(t, z.JeRaum, g.Id, eg.Id, null, "0.1", 3, alt);
+        Assert.Equal(["0.1.12", "0.1.13", "0.1.14"], neu.Select(r => r.Nummer)); // vorhanden bis 0.1.11
+        await _dienst.SpeichernAsync(_admin, new Raum { GebaeudeId = g.Id, GeschossId = eg.Id, Nummer = "0.1.13", Bezeichnung = "schneller" });
+        await Assert.ThrowsAsync<PruefException>(() => _dienst.AlleSpeichernAsync(_admin, neu));
+        Assert.DoesNotContain((await _dienst.ProjektAsync(_admin, _projekt)).Gebaeude[0].Raeume, r => r.Nummer == "0.1.12");
+        await _dienst.AlleSpeichernAsync(_admin, Bedarfsrechnung.Erzeugen(t, z.JeRaum, g.Id, eg.Id, null, "0.1", 3, [.. alt, "0.1.13"]));
+        Assert.Equal(0, Bedarfsrechnung.Von(await _dienst.ProjektAsync(_admin, _projekt)).Single(x => x.Typ?.Id == t.Id).Fehlend);
+        var r14 = await Raum("0.1.14"); Assert.Equal((15m, 2500, 20m, Flaechenart.NUF2, true), (r14.Flaeche, r14.HoeheMm, r14.TempWinter, r14.Flaechenart, r14.Barrierefrei));
+
+        Assert.Equal(1, (await _dienst.LoeschvorschauAsync(_admin, typeof(Raumtyp), t.Id))["Bedarf"]);
+        await _dienst.LoeschenAsync(_admin, typeof(Raumtyp), t.Id, t.Version);
+        Assert.Single((await _dienst.ProjektAsync(_admin, _projekt)).Bedarfe);
     }
 
     [Fact]

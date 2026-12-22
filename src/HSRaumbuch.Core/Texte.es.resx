@@ -631,4 +631,27 @@
   <data name="U_Kosten" xml:space="preserve"><value>Costes</value></data>
   <data name="U_KostenSehen" xml:space="preserve"><value>Puede ver precios y costes</value></data>
   <data name="U_RollenText" xml:space="preserve"><value>Lectura: solo ver. Planificación: modificar los datos de las especialidades seleccionadas. Dirección de obra: avance, defectos y recepción, sin datos de planificación. Administración: todo el proyecto. Aparte de la administración, solo ven precios y costes quienes tienen marcada la casilla «Costes»; en ese caso la planificación puede modificarlos.</value></data>
+  <data name="Typ_Bedarf" xml:space="preserve"><value>Requisito</value></data>
+  <data name="Typen_Bedarf" xml:space="preserve"><value>Requisitos</value></data>
+  <data name="F_SollFlaeche" xml:space="preserve"><value>Superficie prevista por sala</value></data>
+  <data name="A_Differenz" xml:space="preserve"><value>Diferencia</value></data>
+  <data name="A_OhneRaumtyp" xml:space="preserve"><value>sin tipo de sala</value></data>
+  <data name="A_JeFlaechenart" xml:space="preserve"><value>Superficies según DIN 277</value></data>
+  <data name="U_Bedarf" xml:space="preserve"><value>Requisitos</value></data>
+  <data name="U_BedarfLeer" xml:space="preserve"><value>Todavía no hay requisitos. Indique cuántas salas de cada tipo se necesitan.</value></data>
+  <data name="U_ErstRaumtyp" xml:space="preserve"><value>Cree primero tipos de sala en la página del proyecto.</value></data>
+  <data name="U_BedarfHinweis" xml:space="preserve"><value>Se cuentan las salas con tipo de sala asignado.</value></data>
+  <data name="U_Zustand" xml:space="preserve"><value>Estado</value></data>
+  <data name="U_AlleGebaeude" xml:space="preserve"><value>todos</value></data>
+  <data name="U_BedarfFehlt" xml:space="preserve"><value>faltan {0}</value></data>
+  <data name="U_BedarfMehr" xml:space="preserve"><value>{0} más de lo previsto</value></data>
+  <data name="U_BedarfGedeckt" xml:space="preserve"><value>cubierto</value></data>
+  <data name="U_RaeumeErzeugen" xml:space="preserve"><value>Crear salas</value></data>
+  <data name="U_Nummernanfang" xml:space="preserve"><value>Comienzo del número de sala</value></data>
+  <data name="U_NummernanfangFehlt" xml:space="preserve"><value>Indique el comienzo del número de sala (p. ej., 1.2) y la cantidad.</value></data>
+  <data name="U_SollflaecheUebernehmen" xml:space="preserve"><value>Superficie prevista de {0} m² como valor inicial</value></data>
+  <data name="U_ErzeugenText" xml:space="preserve"><value>Las salas toman del tipo de sala el uso, la clase de superficie, la altura, las temperaturas, la renovación de aire y el aislamiento acústico. Se crean todas las salas o ninguna.</value></data>
+  <data name="U_RaeumeAnlegen" xml:space="preserve"><value>Crear {0} salas</value></data>
+  <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} salas creadas.</value></data>
+  <data name="U_FlaechenartHinweis" xml:space="preserve"><value>Lo previsto sigue la clase de superficie del tipo de sala; lo real, la de la sala.</value></data>
 </root>

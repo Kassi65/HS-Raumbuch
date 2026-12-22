@@ -67,6 +67,7 @@ public static class Textausgabe
             w.WriteString("Format", "HS-Raumbuch"); w.WriteNumber("Formatversion", 1);
             w.WriteStartObject("Projekt"); Satz(d.Projekt); w.WriteEndObject();
             Liste("Raumtypen", d.Projekt.Raumtypen);
+            Liste("Bedarfe", d.Projekt.Bedarfe, b => { w.WriteNumber("RaumtypId", b.RaumtypId); if (b.GebaeudeId is { } g) w.WriteNumber("GebaeudeId", g); });
             Liste("Gebaeude", d.Projekt.Gebaeude, g =>
             {
                 Liste("Geschosse", g.Geschosse); Liste("Bereiche", g.Bereiche);

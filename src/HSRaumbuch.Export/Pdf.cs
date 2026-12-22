@@ -26,14 +26,14 @@ public static class Pdf
         return Bytes(doc);
     }
 
-    public static byte[] Massen(Projektdaten d)
+    public static byte[] Auswertungen(Projektdaten d, string titel, IEnumerable<Auswertung> auswertungen, bool quer = false)
     {
-        var doc = Neu(d, Texte.T("A_Massen"), quer: false);
-        foreach (var t in Massenauszug.Von(d))
+        var doc = Neu(d, titel, quer);
+        foreach (var t in auswertungen)
         {
             doc.LastSection.AddParagraph(t.Titel, "Heading2");
             var zahl = Enumerable.Range(0, t.Spalten.Count).Select(i => t.Zeilen.Any(z => z[i] is int or decimal)).ToArray();
-            Tabelle(doc.LastSection, t.Spalten, t.Zeilen.Select(z => z.Select(w => d.Werte.Text(w)).ToArray()), zahl, 180);
+            Tabelle(doc.LastSection, t.Spalten, t.Zeilen.Select(z => z.Select(w => d.Werte.Text(w)).ToArray()), zahl, quer ? 267 : 180);
         }
         return Bytes(doc);
     }

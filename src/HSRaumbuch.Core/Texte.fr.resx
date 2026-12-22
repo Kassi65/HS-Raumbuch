@@ -631,4 +631,27 @@
   <data name="U_Kosten" xml:space="preserve"><value>Coûts</value></data>
   <data name="U_KostenSehen" xml:space="preserve"><value>Peut voir les prix et les coûts</value></data>
   <data name="U_RollenText" xml:space="preserve"><value>Lecture : consultation seule. Planification : modifier les données des spécialités choisies. Direction de travaux : avancement, réserves et réception, sans données de planification. Administration : tout le projet. Hormis l’administration, seules les personnes ayant la case « Coûts » cochée voient les prix et les coûts ; la planification peut alors les modifier.</value></data>
+  <data name="Typ_Bedarf" xml:space="preserve"><value>Besoin</value></data>
+  <data name="Typen_Bedarf" xml:space="preserve"><value>Besoins</value></data>
+  <data name="F_SollFlaeche" xml:space="preserve"><value>Surface visée par local</value></data>
+  <data name="A_Differenz" xml:space="preserve"><value>Écart</value></data>
+  <data name="A_OhneRaumtyp" xml:space="preserve"><value>sans type de local</value></data>
+  <data name="A_JeFlaechenart" xml:space="preserve"><value>Surfaces selon DIN 277</value></data>
+  <data name="U_Bedarf" xml:space="preserve"><value>Besoins</value></data>
+  <data name="U_BedarfLeer" xml:space="preserve"><value>Aucun besoin saisi. Indiquez combien de locaux de chaque type sont nécessaires.</value></data>
+  <data name="U_ErstRaumtyp" xml:space="preserve"><value>Créez d’abord des types de local sur la page du projet.</value></data>
+  <data name="U_BedarfHinweis" xml:space="preserve"><value>Sont comptés les locaux auxquels un type est attribué.</value></data>
+  <data name="U_Zustand" xml:space="preserve"><value>État</value></data>
+  <data name="U_AlleGebaeude" xml:space="preserve"><value>tous</value></data>
+  <data name="U_BedarfFehlt" xml:space="preserve"><value>{0} manquants</value></data>
+  <data name="U_BedarfMehr" xml:space="preserve"><value>{0} de plus que prévu</value></data>
+  <data name="U_BedarfGedeckt" xml:space="preserve"><value>couvert</value></data>
+  <data name="U_RaeumeErzeugen" xml:space="preserve"><value>Créer des locaux</value></data>
+  <data name="U_Nummernanfang" xml:space="preserve"><value>Début du numéro de local</value></data>
+  <data name="U_NummernanfangFehlt" xml:space="preserve"><value>Veuillez indiquer le début du numéro de local (p. ex. 1.2) et le nombre.</value></data>
+  <data name="U_SollflaecheUebernehmen" xml:space="preserve"><value>Surface visée de {0} m² comme valeur initiale</value></data>
+  <data name="U_ErzeugenText" xml:space="preserve"><value>Les locaux reprennent du type l’usage, la catégorie de surface, la hauteur, les températures, le renouvellement d’air et l’isolation acoustique. Tous les locaux sont créés, ou aucun.</value></data>
+  <data name="U_RaeumeAnlegen" xml:space="preserve"><value>Créer {0} locaux</value></data>
+  <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} locaux créés.</value></data>
+  <data name="U_FlaechenartHinweis" xml:space="preserve"><value>La cible suit la catégorie de surface du type de local, le réel celle du local.</value></data>
 </root>

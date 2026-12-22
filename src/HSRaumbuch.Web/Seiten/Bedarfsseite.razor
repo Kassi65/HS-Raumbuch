@@ -1,0 +1,87 @@
+@page "/projekt/{ProjektId:int}/bedarf"
+@inherits Projektbasis
+<PageTitle>@T("U_Bedarf") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Bedarf")</h1>@if (_projekt is not null) { <span class="hs-hinweis">@Bezeichner.Von(_projekt, _daten!.Werte)</span> <div class="werkzeuge"><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "bedarf.pdf")" download>PDF</a><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "bedarf.xlsx")" download>Excel</a></div> }</div>
+@if (Fehler is not null) { <Karte Titel="@Fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
+else if (!Bereit) { <p>@T("U_Laedt")</p> }
+else
+{
+    <Listenkarte Typ="typeof(Bedarf)" Zeilen="@(_projekt!.Bedarfe.Select(b => new Zeile(b, null, null)).ToList())" Daten="_daten!" Rechte="Recht" Duplizieren="false" Leertext="@T(_projekt.Raumtypen.Count == 0 ? "U_ErstRaumtyp" : "U_BedarfLeer")"
+                 Neu="@(_projekt.Raumtypen.Count == 0 ? null : () => new Bedarf { ProjektId = ProjektId })" Verweise="_ => Verweise" Geaendert="_ => NeuAsync()" />
+    <Karte Titel="@T("U_SollIst")" Hinweis="@T("U_BedarfHinweis")">
+        @if (_zeilen.Count == 0) { <p class="leer">@T("A_KeineEintraege")</p> }
+        else
+        {
+            <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_SollIst")"><table class="hs-tabelle">
+                <thead><tr><th>@T("Typ_Raumtyp")</th><th>@T("Typ_Gebaeude")</th><th class="zahl">@T("A_Soll")</th><th class="zahl">@T("A_Ist")</th><th>@T("U_Zustand")</th><th class="zahl">@T("A_Soll") [m²]</th><th class="zahl">@T("A_Ist") [m²]</th><th class="zahl">@T("A_Differenz") [m²]</th><th><span class="hs-nur-vorlesen">@T("U_Aktionen")</span></th></tr></thead>
+                <tbody>
+                    @foreach (var z in _zeilen)
+                    {
+                        <tr><td>@(z.Typ?.Name ?? T("A_OhneRaumtyp"))</td><td>@(z.Gebaeude?.Kurz ?? (z.Bedarf is null ? "" : T("U_AlleGebaeude")))</td><td class="zahl">@z.SollAnzahl.ToString("N0")</td><td class="zahl">@z.IstAnzahl.ToString("N0")</td>
+                            <td>@if (z.Typ is not null) { <span class="hs-status @(z.Fehlend > 0 ? "warnung" : z.IstAnzahl > z.SollAnzahl ? "laeuft" : "ok")">@(z.Fehlend > 0 ? F("U_BedarfFehlt", z.Fehlend) : z.IstAnzahl > z.SollAnzahl ? F("U_BedarfMehr", z.IstAnzahl - z.SollAnzahl) : T("U_BedarfGedeckt"))</span> }</td>
+                            <td class="zahl">@(z.SollFlaeche?.ToString("N2") ?? T("U_OhneAngabe"))</td><td class="zahl">@z.IstFlaeche.ToString("N2")</td><td class="zahl">@((z.IstFlaeche - z.SollFlaeche)?.ToString("+#,##0.00;-#,##0.00;0") ?? "–")</td>
+                            <td class="tat">@if (z.Typ is not null && Recht.Aendern(typeof(Raum)) && _projekt.Gebaeude.Any(g => g.Geschosse.Count > 0)) { <button class="hs-knopf" aria-label="@($"{T("U_RaeumeErzeugen")}: {z.Typ.Name}")" @onclick="() => Oeffnen(z)">@T("U_RaeumeErzeugen")</button> }</td></tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+    </Karte>
+    <Karte Titel="@T("A_JeFlaechenart")">
+        <Auswertungstabelle Daten="_auswertungen[1]" Werte="_daten!.Werte" />
+        <p class="hs-hinweis">@T("U_FlaechenartHinweis")</p>
+    </Karte>
+}
+@if (_ziel is { Typ: { } typ })
+{
+    var geb = _projekt!.Gebaeude.First(g => g.Geschosse.Any(e => e.Id == _geschoss)); var nummern = Vorschau.Select(r => r.Nummer).ToList();
+    <Dialog Titel="@($"{T("U_RaeumeErzeugen")}: {typ.Name}")" Schliessen="() => _ziel = null">
+        <ChildContent>
+            <div class="hs-felder">
+                <div class="hs-feld"><label for="eg">@T("Typ_Geschoss") *</label><select id="eg" @onchange="e => { _geschoss = int.Parse((string)e.Value!); _bereich = null; Praefix(); }">
+                    @foreach (var g in _projekt.Gebaeude.Where(g => _ziel.Gebaeude is null || g.Id == _ziel.Gebaeude.Id)) { @foreach (var e in g.Geschosse) { <option value="@e.Id" selected="@(e.Id == _geschoss)">@g.Kurz · @e.Kurz @e.Name</option> } }</select></div>
+                <div class="hs-feld"><label for="eb">@T("Typ_Bereich")</label><select id="eb" @onchange="e => _bereich = int.TryParse(e.Value as string, out var i) ? i : null"><option value=""></option>@foreach (var b in geb.Bereiche) { <option value="@b.Id" selected="@(b.Id == _bereich)">@b.Kurz @b.Name</option> }</select></div>
+                <div class="hs-feld"><label for="ep">@T("U_Nummernanfang") *</label><input id="ep" @bind="_praefix" maxlength="25" autocomplete="off" /></div>
+                <div class="hs-feld"><label for="ea">@T("F_Anzahl") *</label><input id="ea" type="number" min="1" max="500" @bind="_anzahl" /></div>
+                @if (_ziel.JeRaum is { } je) { <div class="hs-feld haken"><input type="checkbox" id="ef" @bind="_mitFlaeche" /><label for="ef">@F("U_SollflaecheUebernehmen", je.ToString("N2"))</label></div> }
+            </div>
+            <p style="margin-top:14px">@if (nummern.Count > 0) { <strong>@T("U_Vorschau"):</strong> @(nummern.Count <= 12 ? string.Join(", ", nummern) : string.Join(", ", nummern.Take(10)) + " … " + nummern[^1]) } else { @T("U_NummernanfangFehlt") }</p>
+            <p class="hs-hinweis">@T("U_ErzeugenText")</p>
+            <Status Text="@_meldung" Art="@_art" />
+        </ChildContent>
+        <Fuss><button class="hs-knopf" @onclick="() => _ziel = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@(_laeuft || nummern.Count == 0)" @onclick="Erzeugen">@F("U_RaeumeAnlegen", nummern.Count)</button></Fuss>
+    </Dialog>
+}
+@if (_fertig is not null) { <div class="hs-aktionen"><Status Text="@_fertig" Art="ok" /></div> }
+@code {
+    private Projekt? _projekt; private Projektdaten? _daten; private List<Bedarfszeile> _zeilen = []; private List<Auswertung> _auswertungen = [];
+    private Bedarfszeile? _ziel; private int _geschoss, _anzahl = 1; private int? _bereich; private string _praefix = ""; private bool _mitFlaeche = true, _laeuft; private string? _meldung, _fertig; private string _art = "fehler";
+    private IReadOnlyList<Verweis> Verweise => [new("RaumtypId", true, [.. _projekt!.Raumtypen.Select(t => (t.Id, t.Name))]), new("GebaeudeId", false, [.. _projekt.Gebaeude.Select(g => (g.Id, $"{g.Kurz} {g.Name}"))])];
+
+    protected override async Task LadenAsync()
+    {
+        _projekt = await Dienst.ProjektAsync(Ich, ProjektId);
+        _daten = new(_projekt, [], [], await Katalog.WerteAsync(), Recht.Kosten);
+        _zeilen = Bedarfsrechnung.Von(_projekt); _auswertungen = Bedarfsrechnung.Auswertungen(_projekt);
+    }
+
+    private Gebaeude GebaeudeHier => _projekt!.Gebaeude.First(g => g.Geschosse.Any(e => e.Id == _geschoss));
+    private void Oeffnen(Bedarfszeile z)
+    {
+        (_ziel, _meldung, _fertig, _bereich, _mitFlaeche, _anzahl) = (z, null, null, null, true, Math.Clamp(z.Fehlend, 1, 500));
+        _geschoss = (z.Gebaeude ?? _projekt!.Gebaeude.First(g => g.Geschosse.Count > 0)).Geschosse.FirstOrDefault()?.Id ?? 0;
+        if (_geschoss == 0) { _ziel = null; _fertig = null; return; }
+        Praefix();
+    }
+    /// <summary>Vorschlag: Anfang der letzten Raumnummer dieses Geschosses.</summary>
+    private void Praefix() => _praefix = GebaeudeHier.Raeume.LastOrDefault(r => r.GeschossId == _geschoss)?.Nummer is { } n && n.LastIndexOf('.') is > 0 and var p ? n[..p] : "";
+    private List<Raum> Vorschau => _praefix.Trim().TrimEnd('.') is { Length: > 0 } p && _anzahl is >= 1 and <= 500
+        ? Bedarfsrechnung.Erzeugen(_ziel!.Typ!, _mitFlaeche ? _ziel.JeRaum : null, GebaeudeHier.Id, _geschoss, _bereich, p, _anzahl, GebaeudeHier.Raeume.Select(r => r.Nummer)) : [];
+
+    private async Task Erzeugen()
+    {
+        _laeuft = true; (_meldung, _art) = (T("U_Speichert"), "laeuft"); StateHasChanged();
+        try { var neu = Vorschau; await Dienst.AlleSpeichernAsync(Ich, neu); _ziel = null; _fertig = F("U_RaeumeErzeugt", neu.Count); await NeuAsync(); }
+        catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex) + " " + T("U_NichtsGespeichert"), "fehler"); }
+        finally { _laeuft = false; }
+    }
+}

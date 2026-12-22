@@ -28,6 +28,23 @@ public class Projekt : Datensatz
     [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
     public List<Gebaeude> Gebaeude { get; set; } = [];
     public List<Raumtyp> Raumtypen { get; set; } = [];
+    public List<Bedarf> Bedarfe { get; set; } = [];
+}
+
+/// <summary>Bedarfsprogramm: gewünschte Räume eines Typs, wahlweise je Gebäude.</summary>
+[Datensatzart(Fachbereich.Architektur)]
+public class Bedarf : Datensatz
+{
+    public int ProjektId { get; set; }
+    public Projekt? Projekt { get; set; }
+    public int RaumtypId { get; set; }
+    public Raumtyp? Raumtyp { get; set; }
+    public int? GebaeudeId { get; set; }
+    public Gebaeude? Gebaeude { get; set; }
+    [Feld("Stamm", Min = 1, Max = 10000)] public int Anzahl { get; set; } = 1;
+    /// <summary>Je Raum; leer = Mindestfläche des Raumtyps.</summary>
+    [Feld("Stamm", Einheit = "m²", Min = 0, Max = 100000)] public decimal? SollFlaeche { get; set; }
+    [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
 }
 
 [Datensatzart(Fachbereich.Keiner)]
@@ -77,6 +94,7 @@ public class Raumtyp : Datensatz
     public Projekt? Projekt { get; set; }
     [Feld("Stamm", Pflicht = true)] public string Name { get; set; } = "";
     [Feld("Stamm", Katalog = "Nutzungsart")] public string? Nutzungsart { get; set; }
+    [Feld("Stamm")] public Flaechenart? Flaechenart { get; set; }
     [Feld("Soll", Einheit = "m²", Min = 0, Max = 100000)] public decimal? MinFlaeche { get; set; }
     [Feld("Soll", Einheit = "mm", Min = 0, Max = 100000)] public int? MinHoeheMm { get; set; }
     [Feld("Soll", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? MinTempWinter { get; set; }

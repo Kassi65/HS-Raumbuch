@@ -69,7 +69,7 @@ public static class Import
                     }
                     fehler.AddRange(Pruefung.Pruefen(satz).Select(p => $"{Texte.Feld(liste.Typ, p.Feld)}: {Texte.F(p.Schluessel, p.Werte)}"));
 
-                    var titel = Titel(satz);
+                    var titel = Titel(satz) is { Length: > 0 } tt ? tt : Text("Raumtyp") ?? "";
                     if (satz is Raum r && fehler.Count == 0)
                     {
                         if (alt is Raum a) raeume.Remove((a.GebaeudeId, a.Nummer.ToUpperInvariant()));
@@ -101,6 +101,13 @@ public static class Import
             {
                 if (!neu && satz is not Raum) return; // Bestehende Bauteile bleiben an ihrem Ort
                 Gebaeude? g;
+                if (satz is Bedarf be)
+                {
+                    be.ProjektId = d.Projekt.Id;
+                    if (d.Projekt.Raumtypen.FirstOrDefault(x => Gleich(x.Name, text("Raumtyp"))) is { } typ) be.RaumtypId = typ.Id; else fehler.Add(Texte.F("I_VerweisFehlt", text("Raumtyp")));
+                    if (text("Gebaeude") is { } gt) { if (d.Projekt.Gebaeude.FirstOrDefault(x => Gleich(x.Kurz, gt) || Gleich(x.Name, gt)) is { } gb) be.GebaeudeId = gb.Id; else fehler.Add(Texte.F("I_GebaeudeFehlt", gt)); }
+                    return;
+                }
                 if (satz is Raum { Id: > 0 } da) g = d.Projekt.Gebaeude.First(x => x.Id == da.GebaeudeId);
                 else
                 {

@@ -1,0 +1,14 @@
+@* Zeigt eine Auswertung aus dem Kern, wie sie auch in Excel und PDF steht. *@
+@if (Daten.Zeilen.Count == 0) { <p class="leer">@T("A_KeineEintraege")</p> }
+else
+{
+    var zahl = Enumerable.Range(0, Daten.Spalten.Count).Select(i => Daten.Zeilen.Any(z => z[i] is int or decimal)).ToArray();
+    <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@Daten.Titel"><table class="hs-tabelle">
+        <thead><tr>@for (var i = 0; i < Daten.Spalten.Count; i++) { <th class="@(zahl[i] ? "zahl" : null)">@Daten.Spalten[i]</th> }</tr></thead>
+        <tbody>@foreach (var z in Daten.Zeilen) { <tr>@for (var i = 0; i < z.Length; i++) { <td class="@(zahl[i] ? "zahl" : "umbruch")">@Werte.Text(z[i])</td> }</tr> }</tbody>
+    </table></div>
+}
+@code {
+    [Parameter, EditorRequired] public Auswertung Daten { get; set; } = default!;
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+}

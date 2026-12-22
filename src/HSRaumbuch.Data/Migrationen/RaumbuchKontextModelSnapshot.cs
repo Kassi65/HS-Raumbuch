@@ -215,6 +215,53 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.ToTable("Ausstattungen");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Bedarf", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Anzahl")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Bemerkung")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("GeaendertUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GeaendertVon")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("GebaeudeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ProjektId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RaumtypId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("SollFlaeche")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GebaeudeId");
+
+                    b.HasIndex("ProjektId");
+
+                    b.HasIndex("RaumtypId");
+
+                    b.ToTable("Bedarfe");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Bereich", b =>
                 {
                     b.Property<int>("Id")
@@ -1420,6 +1467,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("Flaechenart")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("GeaendertUtc")
                         .HasColumnType("TEXT");
 
@@ -2137,6 +2187,32 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Raum");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Bedarf", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Gebaeude", "Gebaeude")
+                        .WithMany()
+                        .HasForeignKey("GebaeudeId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Projekt", "Projekt")
+                        .WithMany("Bedarfe")
+                        .HasForeignKey("ProjektId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Raumtyp", "Raumtyp")
+                        .WithMany()
+                        .HasForeignKey("RaumtypId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Gebaeude");
+
+                    b.Navigation("Projekt");
+
+                    b.Navigation("Raumtyp");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Bereich", b =>
                 {
                     b.HasOne("HubeSoft.Raumbuch.Modell.Gebaeude", "Gebaeude")
@@ -2474,6 +2550,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Projekt", b =>
                 {
+                    b.Navigation("Bedarfe");
+
                     b.Navigation("Gebaeude");
 
                     b.Navigation("Raumtypen");

@@ -631,4 +631,27 @@
   <data name="U_Kosten" xml:space="preserve"><value>Costs</value></data>
   <data name="U_KostenSehen" xml:space="preserve"><value>May see prices and costs</value></data>
   <data name="U_RollenText" xml:space="preserve"><value>Read: view only. Planning: change data of the selected disciplines. Site management: progress, defects and acceptance, no planning data. Administration: everything in the project. Apart from administration, only people with the “Costs” tick see prices and costs; planning may then change them.</value></data>
+  <data name="Typ_Bedarf" xml:space="preserve"><value>Requirement</value></data>
+  <data name="Typen_Bedarf" xml:space="preserve"><value>Requirements</value></data>
+  <data name="F_SollFlaeche" xml:space="preserve"><value>Target area per room</value></data>
+  <data name="A_Differenz" xml:space="preserve"><value>Difference</value></data>
+  <data name="A_OhneRaumtyp" xml:space="preserve"><value>without room type</value></data>
+  <data name="A_JeFlaechenart" xml:space="preserve"><value>Areas according to DIN 277</value></data>
+  <data name="U_Bedarf" xml:space="preserve"><value>Requirements</value></data>
+  <data name="U_BedarfLeer" xml:space="preserve"><value>No requirements yet. Specify how many rooms of each type are needed.</value></data>
+  <data name="U_ErstRaumtyp" xml:space="preserve"><value>First create room types on the project page.</value></data>
+  <data name="U_BedarfHinweis" xml:space="preserve"><value>Rooms with an assigned room type are counted.</value></data>
+  <data name="U_Zustand" xml:space="preserve"><value>Status</value></data>
+  <data name="U_AlleGebaeude" xml:space="preserve"><value>all</value></data>
+  <data name="U_BedarfFehlt" xml:space="preserve"><value>{0} missing</value></data>
+  <data name="U_BedarfMehr" xml:space="preserve"><value>{0} more than planned</value></data>
+  <data name="U_BedarfGedeckt" xml:space="preserve"><value>covered</value></data>
+  <data name="U_RaeumeErzeugen" xml:space="preserve"><value>Create rooms</value></data>
+  <data name="U_Nummernanfang" xml:space="preserve"><value>Start of room number</value></data>
+  <data name="U_NummernanfangFehlt" xml:space="preserve"><value>Please enter the start of the room number (e.g. 1.2) and the quantity.</value></data>
+  <data name="U_SollflaecheUebernehmen" xml:space="preserve"><value>Target area {0} m² as initial value</value></data>
+  <data name="U_ErzeugenText" xml:space="preserve"><value>The rooms take usage, area type, height, temperatures, air change and sound insulation from the room type. Either all rooms are created or none.</value></data>
+  <data name="U_RaeumeAnlegen" xml:space="preserve"><value>Create {0} rooms</value></data>
+  <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} rooms created.</value></data>
+  <data name="U_FlaechenartHinweis" xml:space="preserve"><value>The target follows the area type of the room type, the actual value that of the room.</value></data>
 </root>

@@ -65,7 +65,7 @@
 
     /// <summary>Spalten der Fachliste ohne die Ortsangaben, die hier schon feststehen.</summary>
     private static IReadOnlyList<Spalte> Spalten(Type typ) => Liste.Alle.FirstOrDefault(l => l.Typ == typ) is { } l
-        ? [.. l.Standard.Where(s => s.Schluessel is not ("Gebaeude" or "Geschoss" or "Bereich" or "RaumNummer" or "RaumBezeichnung"))]
+        ? [.. l.Standard.Where(s => l.Projektliste || s.Schluessel is not ("Gebaeude" or "Geschoss" or "Bereich" or "RaumNummer" or "RaumBezeichnung"))]
         : [.. Feld.Von(typ).Where(f => !f.Angaben.Mehrzeilig).Take(6).Select(f => new Spalte(f.Name, () => Texte.Feld(typ, f.Name), (z, _) => f.Lesen(z.Satz), f))];
 
     private string Name(Datensatz s) => Bezeichner.Von(s, Daten.Werte);

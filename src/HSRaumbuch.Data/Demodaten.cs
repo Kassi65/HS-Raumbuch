@@ -14,10 +14,11 @@ public static class Demodaten
         Geschoss G(string k, string n, int h) => new() { GebaeudeId = geb.Id, Kurz = k, Name = n, HoehenlageMm = h };
         var (ug, eg, og) = (G("UG", "Untergeschoss", -3200), G("EG", "Erdgeschoss", 0), G("OG1", "1. Obergeschoss", 3500));
         var (nord, sued) = (new Bereich { GebaeudeId = geb.Id, Kurz = "1", Name = "Nordflügel" }, new Bereich { GebaeudeId = geb.Id, Kurz = "2", Name = "Südflügel" });
-        var buero = new Raumtyp { ProjektId = projekt.Id, Name = "Büro Standard", Nutzungsart = "Büro", MinFlaeche = 12, MinHoeheMm = 2500, MinTempWinter = 20, MaxTempSommer = 26,
+        var buero = new Raumtyp { ProjektId = projekt.Id, Name = "Büro Standard", Nutzungsart = "Büro", Flaechenart = Flaechenart.NUF2, MinFlaeche = 12, MinHoeheMm = 2500, MinTempWinter = 20, MaxTempSommer = 26,
             MinLuftwechsel = 2, MinSchalldaemmung = 42, MinBeleuchtung = 500, MinSteckdosen = 6, MinDatenanschluesse = 2, MussBarrierefrei = true };
-        var labor = new Raumtyp { ProjektId = projekt.Id, Name = "Labor", Nutzungsart = "Labor", MinFlaeche = 25, MinHoeheMm = 3000, MinTempWinter = 21, MaxTempSommer = 25, MinLuftwechsel = 8, MinBeleuchtung = 500, MinSteckdosen = 16, MinDatenanschluesse = 4 };
+        var labor = new Raumtyp { ProjektId = projekt.Id, Name = "Labor", Nutzungsart = "Labor", Flaechenart = Flaechenart.NUF3, MinFlaeche = 25, MinHoeheMm = 3000, MinTempWinter = 21, MaxTempSommer = 25, MinLuftwechsel = 8, MinBeleuchtung = 500, MinSteckdosen = 16, MinDatenanschluesse = 4 };
         await dienst.AlleSpeichernAsync(admin, [ug, eg, og, nord, sued, buero, labor]);
+        await dienst.AlleSpeichernAsync(admin, [new Bedarf { ProjektId = projekt.Id, RaumtypId = buero.Id, Anzahl = 12, SollFlaeche = 15 }, new Bedarf { ProjektId = projekt.Id, RaumtypId = labor.Id, GebaeudeId = geb.Id, Anzahl = 1, SollFlaeche = 40 }]);
 
         var alle = new List<Datensatz>();
         var tueren = new List<(string Nr, Wand A, Wand B, int Breite, string? Schutz)>();

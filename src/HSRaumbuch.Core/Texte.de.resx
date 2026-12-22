@@ -631,4 +631,27 @@
   <data name="U_Kosten" xml:space="preserve"><value>Kosten</value></data>
   <data name="U_KostenSehen" xml:space="preserve"><value>Darf Preise und Kosten sehen</value></data>
   <data name="U_RollenText" xml:space="preserve"><value>Lesen: nur ansehen. Planung: Daten der gewählten Fachbereiche ändern. Bauleitung: Stand, Mängel und Abnahme, keine Planungsdaten. Verwaltung: alles im Projekt. Preise und Kosten sieht außer der Verwaltung nur, wer den Haken „Kosten“ hat; ändern darf sie dann die Planung.</value></data>
+  <data name="Typ_Bedarf" xml:space="preserve"><value>Bedarf</value></data>
+  <data name="Typen_Bedarf" xml:space="preserve"><value>Bedarf</value></data>
+  <data name="F_SollFlaeche" xml:space="preserve"><value>Sollfläche je Raum</value></data>
+  <data name="A_Differenz" xml:space="preserve"><value>Differenz</value></data>
+  <data name="A_OhneRaumtyp" xml:space="preserve"><value>ohne Raumtyp</value></data>
+  <data name="A_JeFlaechenart" xml:space="preserve"><value>Flächen nach DIN 277</value></data>
+  <data name="U_Bedarf" xml:space="preserve"><value>Bedarf</value></data>
+  <data name="U_BedarfLeer" xml:space="preserve"><value>Noch kein Bedarf erfasst. Lege fest, wie viele Räume je Raumtyp gebraucht werden.</value></data>
+  <data name="U_ErstRaumtyp" xml:space="preserve"><value>Lege zuerst auf der Projektseite Raumtypen an.</value></data>
+  <data name="U_BedarfHinweis" xml:space="preserve"><value>Gezählt werden Räume mit zugeordnetem Raumtyp.</value></data>
+  <data name="U_Zustand" xml:space="preserve"><value>Zustand</value></data>
+  <data name="U_AlleGebaeude" xml:space="preserve"><value>alle</value></data>
+  <data name="U_BedarfFehlt" xml:space="preserve"><value>{0} fehlen</value></data>
+  <data name="U_BedarfMehr" xml:space="preserve"><value>{0} mehr als geplant</value></data>
+  <data name="U_BedarfGedeckt" xml:space="preserve"><value>gedeckt</value></data>
+  <data name="U_RaeumeErzeugen" xml:space="preserve"><value>Räume erzeugen</value></data>
+  <data name="U_Nummernanfang" xml:space="preserve"><value>Anfang der Raumnummer</value></data>
+  <data name="U_NummernanfangFehlt" xml:space="preserve"><value>Bitte Anfang der Raumnummer (z. B. 1.2) und Anzahl angeben.</value></data>
+  <data name="U_SollflaecheUebernehmen" xml:space="preserve"><value>Sollfläche {0} m² als Startwert</value></data>
+  <data name="U_ErzeugenText" xml:space="preserve"><value>Die Räume erhalten Nutzungsart, Flächenart, Höhe, Temperaturen, Luftwechsel und Schalldämmung aus dem Raumtyp. Es werden alle Räume angelegt oder keiner.</value></data>
+  <data name="U_RaeumeAnlegen" xml:space="preserve"><value>{0} Räume anlegen</value></data>
+  <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} Räume angelegt.</value></data>
+  <data name="U_FlaechenartHinweis" xml:space="preserve"><value>Das Soll folgt der Flächenart am Raumtyp, das Ist der Flächenart am Raum.</value></data>
 </root>

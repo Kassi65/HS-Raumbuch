@@ -25,6 +25,7 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
     public DbSet<Geschoss> Geschosse => Set<Geschoss>();
     public DbSet<Bereich> Bereiche => Set<Bereich>();
     public DbSet<Raumtyp> Raumtypen => Set<Raumtyp>();
+    public DbSet<Bedarf> Bedarfe => Set<Bedarf>();
     public DbSet<Raum> Raeume => Set<Raum>();
     public DbSet<Wand> Waende => Set<Wand>();
     public DbSet<Fenster> Fenster => Set<Fenster>();
@@ -66,6 +67,11 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
             e.HasOne(x => x.Geschoss).WithMany().HasForeignKey(x => x.GeschossId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Bereich).WithMany().HasForeignKey(x => x.BereichId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Raumtyp).WithMany().HasForeignKey(x => x.RaumtypId).OnDelete(DeleteBehavior.SetNull);
+        });
+        m.Entity<Bedarf>(e =>
+        {
+            e.HasOne(x => x.Raumtyp).WithMany().HasForeignKey(x => x.RaumtypId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Gebaeude).WithMany().HasForeignKey(x => x.GebaeudeId).OnDelete(DeleteBehavior.Cascade);
         });
         m.Entity<Wand>().HasIndex(x => new { x.RaumId, x.Nummer }).IsUnique();
         m.Entity<Fenster>().HasIndex(x => new { x.WandId, x.Nummer }).IsUnique();

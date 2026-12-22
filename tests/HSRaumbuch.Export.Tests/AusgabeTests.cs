@@ -109,9 +109,10 @@ public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
             var a = new Listenauswahl();
             Assert.NotEmpty(Excel.Liste(d, l, a)); Assert.StartsWith("%PDF", Encoding.ASCII.GetString(Pdf.Liste(d, l, a), 0, 4)); Assert.NotEmpty(Textausgabe.Csv(d, l, a));
         }
-        Ablegen($"raumblatt-{sprache}.pdf", Pdf.Raumblatt(d)); Ablegen($"massen-{sprache}.pdf", Pdf.Massen(d)); Ablegen($"sicherheit-{sprache}.pdf", Pdf.Sicherheit(d));
+        Ablegen($"raumblatt-{sprache}.pdf", Pdf.Raumblatt(d)); Ablegen($"massen-{sprache}.pdf", Pdf.Auswertungen(d, "Massen", Massenauszug.Von(d))); Ablegen($"sicherheit-{sprache}.pdf", Pdf.Sicherheit(d));
         Ablegen($"raumliste-{sprache}.pdf", Pdf.Liste(d, Liste.Von("Raum"), new()));
-        Ablegen($"merkmale-{sprache}.xlsx", Excel.Merkmalliste(d)); Ablegen($"massen-{sprache}.xlsx", Excel.Massen(d));
+        Ablegen($"merkmale-{sprache}.xlsx", Excel.Merkmalliste(d)); Ablegen($"massen-{sprache}.xlsx", Excel.Auswertungen(d, Massenauszug.Von(d)));
+        Ablegen($"bedarf-{sprache}.pdf", Pdf.Auswertungen(d, Texte.T("U_Bedarf"), Bedarfsrechnung.Auswertungen(d.Projekt)));
     }
 
     [Fact]

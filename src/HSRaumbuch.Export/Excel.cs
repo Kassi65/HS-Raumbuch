@@ -90,10 +90,11 @@ public static class Excel
         return Bytes(wb);
     }
 
-    public static byte[] Massen(Projektdaten d)
+    /// <summary>Je Auswertung ein Blatt.</summary>
+    public static byte[] Auswertungen(Projektdaten d, IEnumerable<Auswertung> auswertungen)
     {
         using var wb = Neu(d);
-        foreach (var t in Massenauszug.Von(d))
+        foreach (var t in auswertungen)
         {
             var ws = wb.AddWorksheet(Blattname(t.Titel));
             for (var i = 0; i < t.Spalten.Count; i++) ws.Cell(1, i + 1).SetValue(t.Spalten[i]);

@@ -64,13 +64,15 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
     {
         await using var db = await fabrik.CreateDbContextAsync();
         await LesenPruefen(db, n, projektId);
-        var p = await db.Projekte.AsNoTracking().AsSplitQuery().Include(x => x.Raumtypen)
+        var p = await db.Projekte.AsNoTracking().AsSplitQuery().Include(x => x.Raumtypen).Include(x => x.Bedarfe)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Geschosse)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Bereiche)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Raeume)
             .FirstOrDefaultAsync(x => x.Id == projektId) ?? throw new NichtGefundenException();
         p.Gebaeude = [.. p.Gebaeude.OrderBy(g => g.Kurz, Nummern.Natuerlich)];
         p.Raumtypen = [.. p.Raumtypen.OrderBy(t => t.Name, Nummern.Natuerlich)];
+        foreach (var b in p.Bedarfe) { b.Raumtyp = p.Raumtypen.First(t => t.Id == b.RaumtypId); b.Gebaeude = p.Gebaeude.FirstOrDefault(g => g.Id == b.GebaeudeId); }
+        p.Bedarfe = [.. p.Bedarfe.OrderBy(b => b.Raumtyp!.Name, Nummern.Natuerlich).ThenBy(b => b.Gebaeude?.Kurz, Nummern.Natuerlich)];
         foreach (var g in p.Gebaeude)
         {
             g.Geschosse = [.. g.Geschosse.OrderBy(x => x.HoehenlageMm).ThenBy(x => x.Kurz, Nummern.Natuerlich)];
@@ -242,7 +244,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         if (neu) db.Add(ziel);
         await db.SaveChangesAsync();
 
-        var ort = await Ort(db, ziel);
+        var ort = await Ort(db, ziel); await FuerTitel(db, ziel);
         void Eintrag(Aktion a, string? feld, object? alt, object? wert) => db.Protokoll.Add(new()
         {
             ZeitUtc = ziel.GeaendertUtc, Benutzer = n.Name, ProjektId = ort.Projekt, RaumId = ort.Raum, Art = typ.Name, DatensatzId = ziel.Id,
@@ -275,6 +277,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             _ => null
         };
         if (satz is Projekt pr) await Zaehlen(db.Gebaeude.Where(g => g.ProjektId == pr.Id));
+        if (satz is Projekt or Gebaeude or Raumtyp) await Zaehlen(db.Bedarfe.Where(b => satz is Projekt ? b.ProjektId == id : satz is Gebaeude ? b.GebaeudeId == id : b.RaumtypId == id));
         if (satz is Projekt or Gebaeude)
             await Zaehlen(satz is Projekt ? db.Tueren.Where(t => t.Gebaeude!.ProjektId == satz.Id) : db.Tueren.Where(t => t.GebaeudeId == satz.Id));
         if (raeume is not null)
@@ -316,7 +319,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         // Geschosse und Bereiche mit Räumen bleiben: Räume dürfen nicht nebenbei verschwinden
         if (satz is Geschoss && await db.Raeume.AnyAsync(r => r.GeschossId == id) || satz is Bereich && await db.Raeume.AnyAsync(r => r.BereichId == id))
             throw new PruefException([new("", "Pruef_NochRaeume")]);
-        var ort = await Ort(db, satz);
+        var ort = await Ort(db, satz); await FuerTitel(db, satz);
         db.Protokoll.Add(new()
         {
             ZeitUtc = DateTime.UtcNow, Benutzer = n.Name, ProjektId = ort.Projekt, RaumId = ort.Raum, Art = typ.Name, DatensatzId = id, Titel = Titel(satz), Aktion = Aktion.Geloescht
@@ -509,6 +512,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             Projekt p => (p.Id, null),
             Gebaeude g => (g.ProjektId, null),
             Raumtyp t => (t.ProjektId, null),
+            Bedarf b => (b.ProjektId, null),
             Geschoss g => (await Geb(g.GebaeudeId), null),
             Bereich b => (await Geb(b.GebaeudeId), null),
             Tuer t => (await Geb(t.GebaeudeId), null),
@@ -542,6 +546,11 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
             case Geschoss g when await db.Geschosse.AnyAsync(x => x.GebaeudeId == g.GebaeudeId && x.Kurz == g.Kurz && x.Id != g.Id): Doppelt("Kurz"); break;
             case Bereich g when await db.Bereiche.AnyAsync(x => x.GebaeudeId == g.GebaeudeId && x.Kurz == g.Kurz && x.Id != g.Id): Doppelt("Kurz"); break;
             case Raumtyp t when await db.Raumtypen.AnyAsync(x => x.ProjektId == t.ProjektId && x.Name == t.Name && x.Id != t.Id): Doppelt("Name"); break;
+            case Bedarf bd:
+                if (!await db.Raumtypen.AnyAsync(x => x.Id == bd.RaumtypId && x.ProjektId == bd.ProjektId)) Ungueltig("RaumtypId");
+                if (bd.GebaeudeId is { } bg && !await db.Gebaeude.AnyAsync(x => x.Id == bg && x.ProjektId == bd.ProjektId)) Ungueltig("GebaeudeId");
+                if (await db.Bedarfe.AnyAsync(x => x.ProjektId == bd.ProjektId && x.RaumtypId == bd.RaumtypId && x.GebaeudeId == bd.GebaeudeId && x.Id != bd.Id)) Doppelt("RaumtypId");
+                break;
             case Tuer t when await db.Tueren.AnyAsync(x => x.GebaeudeId == t.GebaeudeId && x.Nummer == t.Nummer && x.Id != t.Id): Doppelt("Nummer"); break;
             case Wand w when await db.Waende.AnyAsync(x => x.RaumId == w.RaumId && x.Nummer == w.Nummer && x.Id != w.Id): Doppelt("Nummer"); break;
             case Fenster x:
@@ -563,11 +572,15 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         if (f.Count > 0) throw new PruefException(f) { Satz = s };
     }
 
+    /// <summary>Lädt den Verweis nach, aus dem der Titel im Verlauf entsteht.</summary>
+    private static Task FuerTitel(RaumbuchKontext db, Datensatz s) => s is Bedarf b ? db.Entry(b).Reference(x => x.Raumtyp).LoadAsync() : Task.CompletedTask;
+
     public static string Titel(Datensatz s) => s switch
     {
         Raum r => $"{r.Nummer} {r.Bezeichnung}",
         Projekt p => p.Name,
         Raumtyp t => t.Name,
+        Bedarf b => $"{b.Anzahl} × {b.Raumtyp?.Name}".TrimEnd(' ', '×'),
         Ausstattung a => a.Bezeichnung,
         Anhang a => a.Dateiname,
         Wartung w => w.Beschreibung,

@@ -156,7 +156,9 @@ public sealed class Liste
         R(r => r.Entwaesserungen, ["Art", "Anzahl", "Nennweite", "Material"]),
         R(r => r.Entnahmestellen, ["Art", "Anzahl", "Warmwasser", "SpuelintervallTage", "LetzteSpuelung", "B_NaechsteSpuelung"], B("NaechsteSpuelung", (z, _) => Berechnung.NaechsteSpuelung((Entnahmestelle)z.Satz), null)),
         R(r => r.Ausstattungen, ["Bezeichnung", "Anzahl", "Hersteller", "Typ", "Inventarnummer", "B_NaechsteWartung"], B("NaechsteWartung", (z, _) => Berechnung.NaechsteWartung((Ausstattung)z.Satz), null)),
-        R(r => r.Ausstattungen.SelectMany(a => a.Wartungen), ["Ausstattung", "Datum", "Beschreibung", "Firma", "Kosten"])
+        R(r => r.Ausstattungen.SelectMany(a => a.Wartungen), ["Ausstattung", "Datum", "Beschreibung", "Firma", "Kosten"]),
+        new(typeof(Bedarf), p => p.Bedarfe, [new("Raumtyp", () => Texte.T("Typ_Raumtyp"), (z, _) => ((Bedarf)z.Satz).Raumtyp?.Name), new("Gebaeude", () => Texte.T("Typ_Gebaeude"), (z, _) => ((Bedarf)z.Satz).Gebaeude?.Kurz)],
+            ["Raumtyp", "Gebaeude", "Anzahl", "SollFlaeche", "Bemerkung"])
     ];
 
     public static IEnumerable<Liste> Fuer(bool kosten) => Alle.Where(l => kosten || !l.Kostenliste);
