@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Manuel d’utilisation – HS-Raumbuch</title><script>// HubeSoft-Design für Webprogramme. Quelle: HS-CoopDesign\design-web – in Programmen nicht direkt ändern.
+// Im <head> ohne defer laden, damit die Darstellung vor dem ersten Zeichnen feststeht.
+window.hsDesign = (() => {
+  const dunkel = matchMedia('(prefers-color-scheme: dark)');
+  const lesen = () => { try { return localStorage.getItem('hs-darstellung') || 'system'; } catch { return 'system'; } };
+  const anwenden = () => {
+    const w = lesen();
+    document.documentElement.dataset.theme = w === 'dark' || (w === 'system' && dunkel.matches) ? 'dark' : 'light';
+  };
+  dunkel.addEventListener('change', anwenden);
+  anwenden();
+  // Reiter mit Pfeiltasten, Pos1 und Ende: im Browser statt im Dienst, damit schnelles Drücken nichts verschluckt
+  document.addEventListener('keydown', e => {
+    const jetzt = e.target.closest?.('[role=tab]');
+    if (!jetzt) return;
+    const alle = [...jetzt.closest('[role=tablist]').querySelectorAll('[role=tab]')], i = alle.indexOf(jetzt), n = alle.length;
+    const z = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (z === undefined) return;
+    e.preventDefault(); alle[z].focus(); alle[z].click();
+  });
+  return {
+    darstellung: lesen,
+    setzeDarstellung(w) { try { localStorage.setItem('hs-darstellung', w); } catch { } anwenden(); },
+    // Natives <dialog>: Fokusfang und Esc übernimmt der Browser
+    dialogOeffnen(d) { if (d && !d.open) { d.showModal(); d.querySelector('[data-fokus], input, select, textarea, button')?.focus(); } },
+    dialogSchliessen(d) { if (d?.open) d.close(); }
+  };
+})();
+</script><style>/* HubeSoft-Design für Webprogramme. Quelle: HS-CoopDesign\design-web – in Programmen nicht direkt ändern.
+   Farben entsprechen design\Theme.cs (Palette), Regeln stehen in DESIGN.md, Abschnitt 12. */
+:root {
+  color-scheme: light;
+  --back: rgb(243 243 243); --card: #fff; --card-border: rgb(225 225 225);
+  --text: rgb(26 26 26); --subtle: rgb(96 96 96);
+  --header-start: rgb(0 95 184); --header-end: rgb(0 62 128); --header-text: #fff; --header-sub: rgb(214 230 250);
+  --accent: rgb(0 95 184); --accent-hover: rgb(0 80 160); --accent-pressed: rgb(0 66 135); --accent-text: #fff;
+  --control: rgb(251 251 251); --control-border: rgb(200 200 200); --input-border: rgb(134 134 134); --control-hover: rgb(236 241 248);
+  --disabled: rgb(230 230 230); --input: #fff; --list-header: rgb(247 248 250); --alt-row: rgb(248 249 251);
+  --selection: rgb(218 232 250); --track: rgb(222 222 222); --link: rgb(0 95 184); --focus: rgb(0 95 184);
+  --ok: rgb(0 110 0); --error: rgb(178 34 34); --busy: rgb(0 90 200); --warn: rgb(160 74 0);
+  --shadow: 0 8px 32px rgb(0 0 0 / .28);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --back: rgb(32 32 32); --card: rgb(43 43 43); --card-border: rgb(60 60 60);
+  --text: rgb(240 240 240); --subtle: rgb(180 180 180);
+  --header-start: rgb(16 64 118); --header-end: rgb(10 40 78);
+  --accent: rgb(0 103 192); --accent-hover: rgb(0 88 168); --accent-pressed: rgb(0 74 145);
+  --control: rgb(55 55 55); --control-border: rgb(85 85 85); --input-border: rgb(140 140 140); --control-hover: rgb(68 68 68);
+  --disabled: rgb(50 50 50); --input: rgb(32 32 32); --list-header: rgb(50 50 50); --alt-row: rgb(48 48 48);
+  --selection: rgb(40 54 72); --track: rgb(64 64 64); --link: rgb(110 180 255); --focus: rgb(110 180 255);
+  --ok: rgb(120 210 105); --error: rgb(255 135 125); --busy: rgb(110 180 255); --warn: rgb(255 180 90);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 100%; }
+body { margin: 0; background: var(--back); color: var(--text); font: 1rem/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+h2 { font-size: 1.2rem; } h3 { font-size: 1.05rem; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.hs-kopf :focus-visible { outline-color: #fff; }
+.hs-nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hs-sprung { position: absolute; left: -999px; } .hs-sprung:focus { left: 8px; top: 8px; z-index: 100; background: var(--card); padding: 8px 14px; }
+
+/* Kopfbereich */
+.hs-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 76px; padding: 10px 20px; color: var(--header-text);
+  background: linear-gradient(90deg, var(--header-start), var(--header-end)); }
+.hs-kopf img { width: 44px; height: 44px; }
+.hs-kopf .titel { font-size: 1.45rem; font-weight: 700; line-height: 1.2; color: inherit; text-decoration: none; }
+.hs-kopf .untertitel { color: var(--header-sub); font-size: .95rem; }
+.hs-kopf .rechts { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hs-kopf select, .hs-kopf .hs-knopf { background: rgb(255 255 255 / .14); color: #fff; border-color: rgb(255 255 255 / .55); }
+.hs-kopf select option { color: var(--text); background: var(--card); }
+.hs-kopf .hs-knopf:hover { background: rgb(255 255 255 / .26); }
+.hs-menue { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 12px; background: var(--card); border-bottom: 1px solid var(--card-border); }
+.hs-menue a { padding: 10px 12px; color: var(--text); text-decoration: none; border-bottom: 3px solid transparent; }
+.hs-menue a:hover { background: var(--control-hover); }
+.hs-menue a.active { border-bottom-color: var(--accent); font-weight: 600; }
+/* Langes Menü auf schmalen Bildschirmen: <button class="hs-menue-knopf"> als erstes Kind, Klasse „offen“ am Menü; zu sehen bleibt die aktuelle Seite */
+.hs-menue-knopf { display: none; }
+@media (max-width: 900px) {
+  .hs-menue-knopf { display: block; min-height: 44px; padding: 8px 14px; font: inherit; font-weight: 600; color: var(--text); background: none; border: 0; cursor: pointer; }
+  .hs-menue-knopf ~ a { min-height: 44px; } .hs-menue:not(.offen) .hs-menue-knopf ~ a:not(.active) { display: none; }
+  .hs-menue.offen { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding-bottom: 8px; } .hs-menue.offen .hs-menue-knopf { grid-column: 1 / -1; text-align: left; }
+}
+
+/* Karten */
+.hs-karte { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 16px 16px; margin-bottom: 12px; min-width: 0; }
+.hs-karte > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.hs-karte > header .werkzeuge { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.hs-hinweis { color: var(--subtle); }
+
+/* Knöpfe und Felder */
+.hs-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 4px 12px; font: inherit; color: var(--text);
+  background: var(--control); border: 1px solid var(--control-border); border-radius: 4px; cursor: pointer; text-decoration: none; }
+.hs-knopf:hover { background: var(--control-hover); }
+.hs-knopf.haupt { min-height: 44px; min-width: 210px; font-weight: 700; font-size: 1.06rem; color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+.hs-knopf.haupt:hover { background: var(--accent-hover); } .hs-knopf.haupt:active { background: var(--accent-pressed); }
+.hs-knopf:disabled { background: var(--disabled); color: var(--subtle); border-color: var(--control-border); cursor: default; }
+input, select, textarea { font: inherit; color: var(--text); }
+input:not([type=checkbox], [type=radio], [type=file]), select, textarea { width: 100%; min-height: 34px; padding: 4px 8px; background: var(--input); border: 1px solid var(--input-border); border-radius: 4px; }
+input[type=checkbox], input[type=radio] { width: 20px; height: 20px; accent-color: var(--accent); }
+input:disabled, select:disabled, textarea:disabled { background: var(--disabled); color: var(--subtle); }
+[aria-invalid=true] { border-color: var(--error) !important; box-shadow: 0 0 0 1px var(--error); }
+.hs-felder { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px 16px; align-items: start; }
+.hs-feld { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hs-feld.breit { grid-column: 1 / -1; }
+.hs-feld.haken { flex-direction: row; align-items: center; gap: 8px; min-height: 34px; align-self: end; }
+.hs-feld label { font-size: .95rem; } .hs-feld .einheit { color: var(--subtle); }
+.hs-feld .fehler { color: var(--error); font-size: .9rem; }
+.hs-feld output { min-height: 34px; padding: 5px 0; font-weight: 600; }
+
+/* Tabellen */
+.hs-tabelle-rahmen { overflow: auto; max-height: 70vh; border: 1px solid var(--card-border); border-radius: 4px; }
+.hs-tabelle { width: 100%; border-collapse: collapse; }
+.hs-tabelle th { position: sticky; top: 0; z-index: 1; text-align: left; font-weight: 700; color: var(--subtle); background: var(--list-header); white-space: nowrap; }
+.hs-tabelle th button { all: unset; cursor: pointer; } .hs-tabelle th button:focus-visible { outline: 3px solid var(--focus); }
+.hs-tabelle th, .hs-tabelle td { padding: 6px 12px; border-bottom: 1px solid var(--card-border); }
+.hs-tabelle tbody tr:nth-child(even) { background: var(--alt-row); }
+.hs-tabelle tbody tr:hover, .hs-tabelle tr.gewaehlt { background: var(--selection); }
+.hs-tabelle tr.gewaehlt td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.hs-tabelle .zahl { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Reiter, Status, Fortschritt */
+.hs-reiter { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 12px; border-bottom: 1px solid var(--card-border); }
+.hs-reiter [role=tab] { padding: 9px 13px; font: inherit; color: var(--text); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.hs-reiter [role=tab]:hover { background: var(--control-hover); }
+.hs-reiter [aria-selected=true] { border-bottom-color: var(--accent); font-weight: 700; }
+.hs-status { display: inline-flex; align-items: center; gap: 7px; } .hs-status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.hs-status.ok { color: var(--ok); } .hs-status.fehler { color: var(--error); } .hs-status.laeuft { color: var(--busy); } .hs-status.warnung { color: var(--warn); }
+.hs-aktionen { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 0; background: var(--back); }
+.hs-aktionen .meldung, dialog.hs-dialog .fuss .meldung { margin-right: auto; }
+.hs-karte .hs-aktionen { background: var(--card); padding-bottom: 0; }
+
+/* Dialog */
+dialog.hs-dialog { width: min(920px, 94vw); max-height: 90vh; padding: 18px 20px; color: var(--text); background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; box-shadow: var(--shadow); overflow: auto; }
+dialog.hs-dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog.hs-dialog h2 { margin-bottom: 12px; }
+dialog.hs-dialog .fuss { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+@media (forced-colors: active) {
+  .hs-karte, .hs-knopf, dialog.hs-dialog { border: 1px solid ButtonText; }
+  .hs-knopf.haupt { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+  .hs-reiter [aria-selected=true], .hs-menue a.active { border-bottom-color: Highlight; }
+  .hs-tabelle tr.gewaehlt { outline: 2px solid Highlight; }
+  .hs-status::before { background: CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media print { .hs-kopf, .hs-menue, .hs-aktionen { display: none; } body { background: #fff; } }
+/* Bedienhandbuch (/handbuch und Manual.*.html) */
+html { scroll-behavior: smooth; }
+.hs-kopf .rechts a { color: #fff; padding: 6px 10px; border-radius: 4px; } .hs-kopf .rechts a[aria-current] { background: rgb(255 255 255 / .2); text-decoration: none; font-weight: 600; }
+.buch { display: grid; grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); gap: 14px; align-items: start; max-width: 1360px; margin: 0 auto; padding: 14px 20px; }
+.verzeichnis { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+.verzeichnis summary { font-weight: 700; font-size: 1.1rem; cursor: pointer; } .verzeichnis ul { list-style: none; margin: 6px 0 0; padding: 0; } .verzeichnis ul ul { margin: 0 0 6px; padding-left: 14px; }
+.verzeichnis a { display: block; padding: 3px 6px; color: var(--text); text-decoration: none; border-radius: 4px; } .verzeichnis a:hover { background: var(--control-hover); } .verzeichnis > details > ul > li > a { font-weight: 600; }
+main { padding: 20px 28px 40px; } main > * { max-width: 80ch; } main > p:has(img), main > .hs-tabelle-rahmen { max-width: 1000px; }
+main h1 { font-size: 1.8rem; margin-bottom: 10px; } main h2 { font-size: 1.45rem; margin: 44px 0 10px; padding-top: 14px; border-top: 1px solid var(--card-border); } main h3 { font-size: 1.15rem; margin: 26px 0 6px; } main h4 { margin: 18px 0 4px; }
+main :is(h2, h3) { scroll-margin-top: 10px; } main p, main li { margin: 0 0 8px; } main ul, main ol { margin: 0 0 12px; padding-left: 26px; }
+main img { display: block; max-width: 100%; height: auto; margin: 12px 0 16px; border: 1px solid var(--card-border); border-radius: 6px; }
+main code { font: .92em/1.5 "Cascadia Mono", Consolas, monospace; background: var(--alt-row); border: 1px solid var(--card-border); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+main pre { overflow: auto; padding: 12px 14px; background: var(--alt-row); border: 1px solid var(--card-border); border-radius: 6px; } main pre code { background: none; border: 0; padding: 0; overflow-wrap: normal; }
+main blockquote { margin: 0 0 14px; padding: 10px 14px; background: var(--alt-row); border: 1px solid var(--card-border); border-left: 4px solid var(--warn); border-radius: 4px; } main blockquote p:last-child { margin: 0; }
+main .hs-tabelle-rahmen { margin: 0 0 14px; max-height: none; } main .hs-tabelle th { position: static; } main .hs-tabelle td { vertical-align: top; }
+@media (max-width: 900px) { .buch { grid-template-columns: minmax(0, 1fr); padding: 10px; } .verzeichnis { position: static; max-height: 45vh; } main { padding: 14px 14px 30px; } }
+@media print { .verzeichnis { display: none; } .buch { display: block; padding: 0; } main { border: 0; padding: 0; } main img { max-height: 11cm; width: auto; break-inside: avoid; } main :is(h2, h3) { break-after: avoid; } }
+</style></head>
+<body class="handbuch">
+<a class="hs-sprung" href="#inhalt">Aller au contenu</a>
+<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">Manuel d’utilisation · 1.1.0</div></div><nav class="rechts" aria-label="Langue"><a lang="de" href="Manual.de.html">Deutsch</a><a lang="en" href="Manual.en.html">English</a><a lang="es" href="Manual.es.html">Español</a><a lang="fr" href="Manual.fr.html" aria-current="true">Français</a></nav></header>
+<div class="buch">
+<nav class="hs-karte verzeichnis" aria-label="Sommaire"><details open><summary>Sommaire</summary><ul><li><a href="#installation">Installation</a><ul><li><a href="#voraussetzungen">Configuration requise</a></li><li><a href="#setup">Lancer l’installation</a></li><li><a href="#ersteinrichtung">Premier d&#233;marrage</a></li><li><a href="#ausprobieren">Essayer sans installer</a></li><li><a href="#datenordner">Dossier de donn&#233;es et r&#233;glages</a></li><li><a href="#sicherung">Sauvegarder et restaurer</a></li><li><a href="#aktualisieren">Mettre &#224; jour et d&#233;sinstaller</a></li><li><a href="#befehlszeile">Ligne de commande</a></li></ul></li><li><a href="#zertifikat">Certificat du site web</a><ul><li><a href="#zertifikat-grundlagen">De quoi s’agit-il ?</a></li><li><a href="#zertifikat-selbst">Voie A : installer le certificat g&#233;n&#233;r&#233;</a></li><li><a href="#zertifikat-powershell">Voie B : certificat autosign&#233; avec votre propre nom</a></li><li><a href="#zertifikat-firma">Voie C : autorit&#233; de certification de l’entreprise</a></li><li><a href="#zertifikat-gekauft">Voie D : certificat d’une autorit&#233; publique</a></li><li><a href="#zertifikat-einbinden">Utiliser le certificat</a></li><li><a href="#zertifikat-probleme">En cas de probl&#232;me</a></li></ul></li><li><a href="#grundlagen">Notions de base</a><ul><li><a href="#anmelden">Se connecter</a></li><li><a href="#speichern">Enregistrer et travailler &#224; plusieurs</a></li><li><a href="#tabellen">Tableaux et fen&#234;tres</a></li><li><a href="#rollen">R&#244;les</a></li></ul></li><li><a href="#projekte">Projet et locaux</a><ul><li><a href="#projekt">Projets</a></li><li><a href="#gebaeude">B&#226;timents, niveaux et zones</a></li><li><a href="#raum">Le local</a></li><li><a href="#raum-uebersicht">Onglet Aper&#231;u</a></li><li><a href="#raum-architektur">Onglet Architecture</a></li><li><a href="#raum-waende">Onglet Murs</a></li><li><a href="#raum-fenster">Onglet Fen&#234;tres</a></li><li><a href="#raum-tueren">Onglet Portes</a></li><li><a href="#raum-hls">Onglet CVC</a></li><li><a href="#raum-elt">Onglet &#201;lectricit&#233;/IT</a></li><li><a href="#raum-schutz">Onglet Protection et hygi&#232;ne</a></li><li><a href="#raum-ausstattung">Onglet &#201;quipements</a></li><li><a href="#raum-abnahme">Onglet R&#233;ception</a></li><li><a href="#raum-verlauf">Onglet Historique</a></li></ul></li><li><a href="#bedarf">Besoins</a><ul></ul></li><li><a href="#kosten">Co&#251;ts</a><ul><li><a href="#kosten-sichten">Deux approches des co&#251;ts</a></li><li><a href="#kosten-preise">G&#233;rer les prix</a></li><li><a href="#kosten-ausgaben">Exports</a></li></ul></li><li><a href="#entwicklung">&#201;volution</a><ul></ul></li><li><a href="#baustelle">Chantier</a><ul><li><a href="#baustelle-bauablauf">Avancement</a></li><li><a href="#baustelle-termine">Planning</a></li><li><a href="#baustelle-maengel">R&#233;serves</a></li></ul></li><li><a href="#wartung">Maintenances</a><ul></ul></li><li><a href="#listen">Listes</a><ul></ul></li><li><a href="#ausgabe">Rapports et export</a><ul></ul></li><li><a href="#import">Import</a><ul><li><a href="#import-vorlage">Mod&#232;le Excel</a></li><li><a href="#import-liste">Liste libre (Excel, CSV)</a></li><li><a href="#import-dxf">Plan CAO (DXF)</a></li><li><a href="#import-ifc">Maquette num&#233;rique (IFC)</a></li></ul></li><li><a href="#verwaltung">Administration</a><ul><li><a href="#preise">Prix centraux</a></li><li><a href="#kataloge">Catalogues</a></li><li><a href="#benutzer">Utilisateurs</a></li></ul></li><li><a href="#fragen">Questions fr&#233;quentes</a><ul></ul></li></ul></details></nav>
+<main class="hs-karte" id="inhalt" tabindex="-1"><h1>HS-Raumbuch – Manuel d’utilisation</h1>
+<p>HS-Raumbuch rassemble en un seul endroit toutes les informations sur les locaux d’un projet de construction : du programme à la réception sur le chantier, en passant par l’avant-projet et le projet d’exécution. Tous les intervenants travaillent en même temps, dans le navigateur, avec les mêmes données.</p>
+<p>Le manuel comporte trois parties : <strong>mise en place</strong> (pour la personne qui s’occupe du serveur), <strong>utilisation</strong> (pour tous) et <strong>administration</strong> (pour les administrateurs). Le bouton <strong>?</strong> en haut du programme ouvre le chapitre de la page affichée.</p>
+<h2 id="installation">Installation</h2>
+<h3 id="voraussetzungen">Configuration requise</h3>
+<ul>
+<li><strong>Un ordinateur comme serveur</strong> sous Windows 10, Windows 11 ou Windows Server 2019 ou plus récent (64 bits). Il doit être allumé tant que l’on travaille. Aucun autre logiciel, comme .NET ou une base de données, n’est nécessaire.</li>
+<li><strong>Les postes de travail et les tablettes</strong> n’ont besoin que d’un navigateur récent (Edge, Chrome, Firefox ou Safari) et d’une connexion au serveur.</li>
+<li>L’installation demande des <strong>droits d’administrateur</strong> sur le serveur.</li>
+</ul>
+<blockquote>
+<p>HS-Raumbuch est conçu pour votre propre réseau. N’ouvrez pas le port sur Internet. Pour un accès de l’extérieur, par exemple depuis le chantier, utilisez un VPN.</p>
+</blockquote>
+<h3 id="setup">Lancer l’installation</h3>
+<ol>
+<li>Lancez <code>HS-Raumbuch_Setup.exe</code> sur le serveur. Le programme n’est pas signé numériquement. Si Windows affiche « Windows a protégé votre ordinateur », choisissez <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>.</li>
+<li>Choisissez la langue, puis confirmez la licence et le dossier du programme.</li>
+<li>Laissez cochée la tâche <strong>Autoriser l’accès depuis d’autres ordinateurs du réseau</strong>. Elle crée une règle dans le pare-feu Windows pour les réseaux privés et de domaine. Sur un réseau que Windows considère comme « public », l’accès reste bloqué.</li>
+<li>À la fin, la page <code>https://localhost:5443</code> s’ouvre. Un avertissement de certificat est normal la première fois, voir <a href="#zertifikat">Certificat</a>.</li>
+</ol>
+<p>L’installation crée le service Windows « HS-Raumbuch ». Il démarre avec l’ordinateur, même si personne n’ouvre de session.</p>
+<p>Pour installer sans aucune question :</p>
+<pre><code>HS-Raumbuch_Setup.exe /VERYSILENT /LANG=fr /TASKS=&quot;firewall&quot;
+</code></pre>
+<h3 id="ersteinrichtung">Premier démarrage</h3>
+<ol>
+<li>Ouvrez <code>https://localhost:5443</code> sur le serveur. Pour des raisons de sécurité, cette étape (<strong>Configuration initiale</strong>) n’est possible que directement sur le serveur.</li>
+<li>Indiquez le nom affiché, le nom d’utilisateur et le mot de passe du premier compte administrateur. Le mot de passe doit comporter au moins 10 caractères.</li>
+<li>Créez les comptes des autres personnes sous <strong>Utilisateurs</strong>, voir <a href="#benutzer">Utilisateurs</a>.</li>
+<li>Communiquez l’adresse : <code>https://&lt;nom du serveur&gt;:5443</code>. Windows affiche le nom du serveur sous <strong>Paramètres › Système › Informations système</strong>.</li>
+</ol>
+<h3 id="ausprobieren">Essayer sans installer</h3>
+<p>Décompressez <code>HS-Raumbuch.zip</code> et lancez dans une invite de commandes :</p>
+<pre><code>HS-Raumbuch.exe /data:C:\RaumbuchTest /demo
+</code></pre>
+<p>Un projet d’exemple avec des données inventées est créé. La fenêtre affiche l’adresse, le nom d’utilisateur et le mot de passe. <strong>Ctrl+C</strong> arrête le programme.</p>
+<h3 id="datenordner">Dossier de données et réglages</h3>
+<p>Toutes les données se trouvent dans <code>C:\ProgramData\HubeSoft\HS-Raumbuch</code>. Seuls les administrateurs et le service peuvent ouvrir ce dossier.</p>
+<div class="hs-tabelle-rahmen"><table class="hs-tabelle">
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>raumbuch.db</code></td>
+<td>Base de données. Elle doit se trouver sur un disque local, pas sur un partage réseau.</td>
+</tr>
+<tr>
+<td><code>backup\</code></td>
+<td>sauvegardes quotidiennes</td>
+</tr>
+<tr>
+<td><code>settings.json</code></td>
+<td>réglages, voir ci-dessous</td>
+</tr>
+<tr>
+<td><code>https.pfx</code>, <code>https.cer</code></td>
+<td>certificat généré par le programme, voir <a href="#zertifikat">Certificat</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>settings.json</code> contient :</p>
+<div class="hs-tabelle-rahmen"><table class="hs-tabelle">
+<thead>
+<tr>
+<th>Nom</th>
+<th>Signification</th>
+<th>Valeur initiale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Port</code></td>
+<td>Port du site web. Avec 443, l’adresse n’a pas besoin de numéro. Vérifiez d’abord qu’aucun autre programme ne l’utilise.</td>
+<td>5443</td>
+</tr>
+<tr>
+<td><code>Certificate</code></td>
+<td>votre propre certificat (fichier PFX)</td>
+<td>vide</td>
+</tr>
+<tr>
+<td><code>CertificatePassword</code></td>
+<td>mot de passe de ce fichier</td>
+<td>vide</td>
+</tr>
+<tr>
+<td><code>BackupHour</code></td>
+<td>heure de la sauvegarde quotidienne</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>BackupKeep</code></td>
+<td>nombre de sauvegardes conservées</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>BackupFolder</code></td>
+<td>autre dossier pour les sauvegardes. Le compte <code>NT SERVICE\HS-Raumbuch</code> doit pouvoir y écrire.</td>
+<td>vide</td>
+</tr>
+</tbody>
+</table></div>
+<p>Modifiez le fichier avec un éditeur lancé <strong>en tant qu’administrateur</strong>. Dans les chemins, doublez les barres obliques inverses : <code>&quot;D:\\Sauvegarde&quot;</code>. Les modifications prennent effet après le redémarrage du service :</p>
+<pre><code>net stop HS-Raumbuch
+net start HS-Raumbuch
+</code></pre>
+<p>Si vous changez le port, adaptez aussi les raccourcis du menu Démarrer et du bureau.</p>
+<h3 id="sicherung">Sauvegarder et restaurer</h3>
+<p>Le programme sauvegarde la base de données chaque nuit et avant chaque mise à jour. Pour sauvegarder tout de suite, allez sous <strong>Utilisateurs</strong> et choisissez <strong>Sauvegarder maintenant</strong>.</p>
+<blockquote>
+<p>Au départ, les sauvegardes se trouvent sur le même disque que les données. Copiez-les régulièrement sur un autre appareil ou indiquez un second disque dans <code>BackupFolder</code>.</p>
+</blockquote>
+<p>Pour restaurer une sauvegarde, ouvrez une invite de commandes en tant qu’administrateur :</p>
+<pre><code>cd &quot;C:\Program Files\HubeSoft\HS-Raumbuch&quot;
+net stop HS-Raumbuch
+HS-Raumbuch.exe /restore:&quot;C:\ProgramData\HubeSoft\HS-Raumbuch\backup\FICHIER.db&quot;
+net start HS-Raumbuch
+</code></pre>
+<p>L’état actuel est d’abord sauvegardé.</p>
+<h3 id="aktualisieren">Mettre à jour et désinstaller</h3>
+<p><strong>Mettre à jour :</strong> lancez le nouveau programme d’installation sur le serveur. Il arrête le service, remplace le programme et le redémarre. Les données et réglages sont conservés. Choisissez un moment où personne ne travaille.</p>
+<p><strong>Désinstaller :</strong> sous <strong>Paramètres › Applications</strong>. Le dossier de données reste en place jusqu’à ce que vous le supprimiez.</p>
+<h3 id="befehlszeile">Ligne de commande</h3>
+<div class="hs-tabelle-rahmen"><table class="hs-tabelle">
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/port:5443</code></td>
+<td>port HTTPS</td>
+</tr>
+<tr>
+<td><code>/data:DOSSIER</code></td>
+<td>autre dossier de données</td>
+</tr>
+<tr>
+<td><code>/lang:fr</code></td>
+<td>langue par défaut : <code>de</code>, <code>en</code>, <code>es</code> ou <code>fr</code></td>
+</tr>
+<tr>
+<td><code>/demo</code></td>
+<td>créer le projet d’exemple s’il n’y a encore aucun projet</td>
+</tr>
+<tr>
+<td><code>/backup</code> ou <code>/backup:DOSSIER</code></td>
+<td>sauvegarder la base de données et quitter</td>
+</tr>
+<tr>
+<td><code>/restore:FICHIER</code></td>
+<td>restaurer une sauvegarde, arrêter le service auparavant</td>
+</tr>
+<tr>
+<td><code>/reset-admin</code> ou <code>/reset-admin:NOM</code></td>
+<td>nouveau mot de passe pour un compte administrateur</td>
+</tr>
+<tr>
+<td><code>/version</code>, <code>/help</code></td>
+<td>afficher la version ou l’aide</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="zertifikat">Certificat du site web</h2>
+<h3 id="zertifikat-grundlagen">De quoi s’agit-il ?</h3>
+<p>Le navigateur ne communique avec le serveur que de façon chiffrée (HTTPS). Le certificat prouve que c’est bien votre serveur qui répond. Le navigateur affiche un avertissement tant qu’il ne connaît pas l’émetteur du certificat. La connexion est chiffrée même dans ce cas, mais l’avertissement est gênant et personne ne peut le distinguer d’un vrai danger. Configurez donc le certificat dès le début.</p>
+<div class="hs-tabelle-rahmen"><table class="hs-tabelle">
+<thead>
+<tr>
+<th>Voie</th>
+<th>Convient pour</th>
+<th>Travail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong> – installer le certificat généré</td>
+<td>petits bureaux, peu d’appareils</td>
+<td>une fois par appareil, puis à nouveau après un peu plus de deux ans</td>
+</tr>
+<tr>
+<td><strong>B</strong> – certificat autosigné avec votre propre nom</td>
+<td>comme A, si le serveur doit porter un autre nom</td>
+<td>comme A, plus PowerShell une fois</td>
+</tr>
+<tr>
+<td><strong>C</strong> – autorité de certification de l’entreprise</td>
+<td>entreprises avec un domaine Windows</td>
+<td>uniquement sur le serveur, les postes lui font déjà confiance</td>
+</tr>
+<tr>
+<td><strong>D</strong> – certificat d’une autorité publique</td>
+<td>entreprises ayant leur propre domaine Internet</td>
+<td>uniquement sur le serveur, à renouveler chaque année ou plus souvent</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="zertifikat-selbst">Voie A : installer le certificat généré</h3>
+<p>Au premier démarrage, HS-Raumbuch génère lui-même un certificat. Il est valable pour le nom de l’ordinateur, pour <code>localhost</code> et pour les adresses IP que le serveur possède à ce moment. Il ne reste plus qu’à faire en sorte que les appareils lui fassent confiance.</p>
+<p><strong>1. Obtenir le fichier.</strong> Le plus sûr est de copier <code>https.cer</code> depuis le dossier de données du serveur, par exemple avec une clé USB. Il est plus simple de le télécharger sous <code>https://&lt;nom du serveur&gt;:5443/zertifikat</code>. Dans ce cas, avant de l’installer, comparez l’empreinte (SHA-256) avec celle que les administrateurs voient sous <strong>Utilisateurs</strong>, section <strong>Certificat du site web</strong>. Sous Windows, cette commande l’affiche :</p>
+<pre><code>certutil -hashfile HS-Raumbuch.cer SHA256
+</code></pre>
+<p><strong>2. L’installer sur l’appareil.</strong></p>
+<div class="hs-tabelle-rahmen"><table class="hs-tabelle">
+<thead>
+<tr>
+<th>Appareil</th>
+<th>Marche à suivre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows, un seul ordinateur</td>
+<td>Invite de commandes en tant qu’administrateur : <code>certutil -addstore Root HS-Raumbuch.cer</code>. Fermez ensuite complètement le navigateur et rouvrez-le.</td>
+</tr>
+<tr>
+<td>Windows, nombreux ordinateurs dans un domaine</td>
+<td>Stratégie de groupe : <strong>Configuration ordinateur › Stratégies › Paramètres Windows › Paramètres de sécurité › Stratégies de clé publique › Autorités de certification racines de confiance › Importer</strong></td>
+</tr>
+<tr>
+<td>Firefox</td>
+<td>Les versions récentes reprennent les entrées de Windows et macOS. Sinon, ouvrez <code>about:config</code> et réglez <code>security.enterprise_roots.enabled</code> sur <code>true</code>.</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>Double-cliquez sur le fichier et enregistrez-le dans le trousseau <strong>Système</strong>. Ouvrez ensuite l’entrée et, sous <strong>Se fier</strong>, choisissez <strong>Toujours approuver</strong>.</td>
+</tr>
+<tr>
+<td>iPhone, iPad</td>
+<td>Téléchargez le fichier dans Safari et installez le profil sous <strong>Réglages › Général › VPN et gestion de l’appareil</strong>. Activez-le ensuite sous <strong>Réglages › Général › Informations › Réglages des certificats</strong>. Sans cette seconde étape, l’avertissement demeure.</td>
+</tr>
+<tr>
+<td>Android</td>
+<td>Cherchez « certificat CA » dans les paramètres et installez le fichier. Le chemin varie selon le fabricant. Android signale ensuite que le réseau est peut-être surveillé. C’est habituel pour les certificats que l’on installe soi-même.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>3. Vérifier.</strong> Ouvrez <code>https://&lt;nom du serveur&gt;:5443</code>. L’avertissement a disparu. Utilisez le nom de l’ordinateur, et non un autre nom absent du certificat.</p>
+<blockquote>
+<p>N’installez que le fichier de votre propre serveur. Une personne qui vous ferait installer un certificat étranger pourrait lire vos connexions. La clé secrète qui a servi à émettre ce certificat est aussitôt détruite. Personne ne peut l’utiliser pour émettre d’autres certificats.</p>
+</blockquote>
+<p><strong>Besoin d’un nouveau certificat ?</strong> Si le serveur a changé de nom ou d’adresse, arrêtez le service, supprimez <code>https.pfx</code> et redémarrez-le. Environ 30 jours avant l’expiration (après un peu plus de deux ans), un nouveau certificat est généré au démarrage du service. Dans les deux cas, installez à nouveau <code>https.cer</code> sur les appareils.</p>
+<h3 id="zertifikat-powershell">Voie B : certificat autosigné avec votre propre nom</h3>
+<p>Si le serveur doit être accessible, par exemple, sous <code>raumbuch.entreprise.local</code>, ce nom doit figurer dans le certificat. Créez d’abord dans le DNS de votre réseau une entrée qui pointe vers le serveur. Ouvrez ensuite Windows PowerShell sur le serveur et adaptez les trois premières lignes :</p>
+<pre><code class="language-powershell">$noms = 'raumbuch.entreprise.local', 'SERVER01'
+$emetteur = 'Entreprise Raumbuch CA'
+$dossier = &quot;$env:USERPROFILE\Desktop&quot;
+
+$ca = New-SelfSignedCertificate -Type Custom -Subject &quot;CN=$emetteur&quot; -KeyUsage CertSign, CRLSign -KeyLength 3072 -HashAlgorithm SHA256 -NotAfter (Get-Date).AddYears(5) -TextExtension '2.5.29.19={critical}{text}ca=true&amp;pathlength=0' -CertStoreLocation Cert:\CurrentUser\My
+$web = New-SelfSignedCertificate -Subject &quot;CN=$($noms[0])&quot; -DnsName $noms -Signer $ca -KeyLength 3072 -HashAlgorithm SHA256 -NotAfter (Get-Date).AddDays(820) -CertStoreLocation Cert:\CurrentUser\My
+$motdepasse = Read-Host 'Mot de passe du fichier PFX' -AsSecureString
+Export-PfxCertificate -Cert $web -FilePath &quot;$dossier\raumbuch.pfx&quot; -Password $motdepasse -ChainOption EndEntityCertOnly
+Export-Certificate -Cert $ca -FilePath &quot;$dossier\raumbuch-ca.cer&quot;
+</code></pre>
+<ul>
+<li><code>raumbuch.pfx</code> se configure sur le serveur, voir <a href="#zertifikat-einbinden">Utiliser le certificat</a>.</li>
+<li><code>raumbuch-ca.cer</code> s’installe sur les appareils, comme pour la voie A.</li>
+</ul>
+<p>À l’expiration du certificat, émettez-en un nouveau avec l’émetteur que vous possédez encore. Remplacez pour cela la ligne commençant par <code>$ca =</code> par <code>$ca = Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq &quot;CN=$emetteur&quot;</code>. Les appareils n’ont alors besoin d’aucune modification. L’émetteur et sa clé se trouvent sur le serveur, dans <code>certmgr.msc</code>, sous <strong>Personnel</strong>. Protégez bien ce compte Windows : quiconque possède la clé peut émettre des certificats auxquels vos appareils font confiance.</p>
+<h3 id="zertifikat-firma">Voie C : autorité de certification de l’entreprise</h3>
+<p>Si votre entreprise utilise les services de certificats Active Directory, demandez-y un certificat de serveur web. Il lui faut l’usage « Authentification du serveur », tous les noms du serveur comme « autres noms de l’objet » (DNS) et une clé exportable. Exportez-le au format PFX avec l’option <strong>Inclure tous les certificats dans le chemin d’accès de certification, si possible</strong>. Configurez-le ensuite comme décrit plus bas. Les ordinateurs du domaine font déjà confiance à cette autorité, les tablettes privées en général non.</p>
+<h3 id="zertifikat-gekauft">Voie D : certificat d’une autorité publique</h3>
+<p>Les autorités publiques n’émettent de certificats que pour les noms qui vous appartiennent sur Internet, par exemple <code>raumbuch.monentreprise.fr</code>. Il n’en existe pas pour <code>SERVER01</code>, <code>raumbuch.entreprise.local</code> ou des adresses IP internes.</p>
+<ol>
+<li>Créez le nom dans le DNS et faites-le pointer vers l’adresse <strong>interne</strong> du serveur. Le serveur n’a pas besoin d’être accessible depuis Internet.</li>
+<li>Demandez le certificat à votre fournisseur et prouvez la propriété du domaine par une entrée DNS. Des autorités gratuites comme Let’s Encrypt le proposent aussi.</li>
+<li>Vous recevez soit un fichier PFX, soit plusieurs fichiers texte (<code>.crt</code>, <code>.key</code>, <code>.pem</code>). Réunissez les fichiers texte avec OpenSSL, fourni par exemple avec « Git pour Windows » :</li>
+</ol>
+<pre><code>openssl pkcs12 -export -inkey server.key -in server.crt -certfile chaine.crt -out raumbuch.pfx
+</code></pre>
+<p><code>chaine.crt</code> contient les certificats intermédiaires du fournisseur. Ne les omettez pas, sinon certains appareils afficheront toujours un avertissement.</p>
+<h3 id="zertifikat-einbinden">Utiliser le certificat</h3>
+<p>Cela vaut pour les voies B, C et D :</p>
+<ol>
+<li>Copiez le fichier PFX dans le dossier de données <code>C:\ProgramData\HubeSoft\HS-Raumbuch</code>. Le service peut l’y lire, les autres utilisateurs non.</li>
+<li>Indiquez le fichier et le mot de passe dans <code>settings.json</code>. Un nom de fichier sans chemin se rapporte au dossier de données.</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;Port&quot;: 5443,
+  &quot;Certificate&quot;: &quot;raumbuch.pfx&quot;,
+  &quot;CertificatePassword&quot;: &quot;votre mot de passe&quot;
+}
+</code></pre>
+<ol start="3">
+<li>Redémarrez le service : <code>net stop HS-Raumbuch</code>, puis <code>net start HS-Raumbuch</code>.</li>
+<li>Sous <strong>Utilisateurs</strong>, section <strong>Certificat du site web</strong>, vérifiez que le nom et la date d’expiration sont corrects.</li>
+</ol>
+<p>Pour le <strong>renouveler</strong>, remplacez le fichier PFX et redémarrez le service. HS-Raumbuch ne renouvelle pas vos propres certificats. Notez la date d’expiration ; 30 jours avant, un avis apparaît sous <strong>Utilisateurs</strong>.</p>
+<h3 id="zertifikat-probleme">En cas de problème</h3>
+<div class="hs-tabelle-rahmen"><table class="hs-tabelle">
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause et solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Le service ne démarre pas</td>
+<td>Ouvrez l’Observateur d’événements Windows, <strong>Journaux Windows › Application</strong>, source « HS-Raumbuch ». La raison y figure : mot de passe erroné, fichier manquant, droits de lecture insuffisants ou fichier sans clé privée.</td>
+</tr>
+<tr>
+<td><code>NET::ERR_CERT_AUTHORITY_INVALID</code></td>
+<td>L’appareil ne connaît pas l’émetteur. Installez le certificat (voie A) et redémarrez le navigateur.</td>
+</tr>
+<tr>
+<td><code>NET::ERR_CERT_COMMON_NAME_INVALID</code></td>
+<td>Le nom dans la barre d’adresse ne figure pas dans le certificat. Utilisez le bon nom ou créez un certificat adapté.</td>
+</tr>
+<tr>
+<td><code>NET::ERR_CERT_DATE_INVALID</code></td>
+<td>Le certificat a expiré ou l’horloge de l’appareil est fausse.</td>
+</tr>
+<tr>
+<td>Avertissement uniquement sur la tablette</td>
+<td>iPhone, iPad : activez le réglage de confiance. Android : installez-le comme certificat CA. Avec la voie D, il manque le plus souvent le certificat intermédiaire.</td>
+</tr>
+<tr>
+<td>Page inaccessible</td>
+<td>Le certificat n’est pas en cause. Vérifiez le service, le pare-feu, le profil réseau (« privé » au lieu de « public ») et le nom. N’oubliez pas <code>https://</code> au début.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="grundlagen">Notions de base</h2>
+<h3 id="anmelden">Se connecter</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/anmelden.png" alt="Page de connexion avec nom d’utilisateur et mot de passe" /></p>
+<p>Saisissez le nom d’utilisateur et le mot de passe. Après cinq essais erronés, le compte est bloqué pendant 15 minutes. Pour changer votre mot de passe, cliquez sur votre nom en haut à droite. À côté, vous choisissez la langue et l’apparence (clair, sombre, comme le système). Ces deux réglages ne valent que pour vous, dans ce navigateur.</p>
+<p>Sous <strong>en ligne</strong>, vous voyez qui est connecté et quel local chacun a ouvert.</p>
+<h3 id="speichern">Enregistrer et travailler à plusieurs</h3>
+<ul>
+<li><strong>Enregistrer</strong> devient actif dès que vous avez modifié quelque chose. Si vous quittez une page avec des saisies non enregistrées, le programme vous interroge d’abord.</li>
+<li>Quand une autre personne enregistre, vous voyez aussitôt le nouvel état.</li>
+<li>Si deux personnes ont modifié la même fiche en même temps, la fenêtre <strong>Modification simultanée</strong> affiche les deux versions. Vous choisissez pour chaque champ celle qui compte. Rien n’est écrasé à votre insu.</li>
+<li>Chaque modification figure dans l’historique : qui, quand, avant, après.</li>
+</ul>
+<h3 id="tabellen">Tableaux et fenêtres</h3>
+<p>Dans tous les tableaux, le bouton <strong>+</strong> crée une entrée. <strong>Modifier</strong> ouvre le formulaire, le symbole à deux feuilles copie une entrée, la croix la supprime après confirmation. La confirmation indique tout ce qui sera supprimé avec elle. Les champs marqués d’un astérisque sont obligatoires.</p>
+<p>Tout peut se faire au clavier : tabulation vers le champ suivant, flèches entre les onglets, Échap pour fermer les fenêtres.</p>
+<h3 id="rollen">Rôles</h3>
+<p>Ce que vous voyez et pouvez modifier dépend de votre rôle dans le projet :</p>
+<div class="hs-tabelle-rahmen"><table class="hs-tabelle">
+<thead>
+<tr>
+<th>Rôle</th>
+<th>Peut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lecture</strong></td>
+<td>tout consulter et exporter, sans rien modifier</td>
+</tr>
+<tr>
+<td><strong>Planification</strong></td>
+<td>modifier les données de ses spécialités : architecture, CVC et plomberie, électricité/IT, laboratoire/équipement</td>
+</tr>
+<tr>
+<td><strong>Direction de travaux</strong></td>
+<td>gérer l’avancement, les listes de contrôle, les réserves et les réceptions, mais pas les données de conception</td>
+</tr>
+<tr>
+<td><strong>Administration</strong></td>
+<td>tout dans le projet</td>
+</tr>
+</tbody>
+</table></div>
+<p>Seules les personnes ayant la case <strong>Peut voir les prix et les coûts</strong> et l’administration du projet voient les prix et les coûts.</p>
+<h2 id="projekte">Projet et locaux</h2>
+<h3 id="projekt">Projets</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/projekt.png" alt="Page du projet avec l’arborescence à gauche et les données à droite" /></p>
+<p>La page d’accueil affiche tous les projets pour lesquels vous avez des droits. Les administrateurs en créent de nouveaux avec <strong>Créer un projet</strong>.</p>
+<p>Dans un projet, l’arborescence se trouve à gauche : bâtiments, niveaux, zones et locaux. <strong>Rechercher un local</strong> trouve un local par numéro ou par nom. À droite, vous modifiez ce qui est sélectionné dans l’arborescence. Sur la page du projet elle-même, il s’agit de :</p>
+<ul>
+<li><strong>Adresse et maître d’ouvrage.</strong></li>
+<li><strong>Règles de déduction pour les métrés :</strong> les ouvertures de fenêtres et de portes ne sont déduites de la surface des murs qu’à partir de la taille indiquée, les interruptions de la plinthe qu’à partir de la longueur indiquée.</li>
+<li><strong>Coûts :</strong> TVA, ajustement des prix et imprévus en pour cent.</li>
+<li><strong>Types de local :</strong> modèles avec des exigences, par exemple « bureau standard » avec température, éclairement et nombre de prises. Ils servent de base à la comparaison entre prévu et réel, aux besoins et au cadre des coûts.</li>
+</ul>
+<p><strong>Ordre conseillé pour un nouveau projet :</strong> créer les bâtiments et les niveaux, définir les types de locaux, saisir les besoins, générer ou importer les locaux, puis les études techniques.</p>
+<h3 id="gebaeude">Bâtiments, niveaux et zones</h3>
+<p>Sélectionnez un bâtiment dans l’arborescence pour modifier ses niveaux, zones et portes. L’altitude détermine l’ordre des niveaux. Les zones sont libres, par exemple des ailes ou des services. Sélectionnez un niveau pour voir ses locaux et en créer de nouveaux. Le prochain numéro libre est proposé.</p>
+<p>Les bâtiments et les niveaux ne peuvent être supprimés que lorsqu’aucun local ne leur est plus attribué.</p>
+<h3 id="raum">Le local</h3>
+<p>Chaque local a des onglets pour les spécialités. En haut à droite, vous exportez la <strong>Fiche de local</strong> en PDF ou copiez le local avec <strong>Dupliquer</strong>. Les données, murs, fenêtres et équipements sont copiés, mais pas les portes, les pièces jointes, les réserves ni les valeurs individuelles comme la surface ou les besoins de chaleur.</p>
+<p><strong>Reprendre des valeurs</strong>, dans les onglets de spécialité, reprend des données d’un autre local. Vous choisissez les groupes de champs et voyez à l’avance ce qui change.</p>
+<h3 id="raum-uebersicht">Onglet Aperçu</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/raum-uebersicht.png" alt="Aperçu d’un local avec valeurs calculées et comparaison" /></p>
+<ul>
+<li><strong>Valeurs calculées :</strong> volume, débits d’air, surfaces de murs et périmètre. Le programme les recalcule toujours ; vous ne pouvez pas les écraser.</li>
+<li><strong>Comparaison cible/réel :</strong> écarts par rapport aux exigences du type de local.</li>
+<li><strong>Pièces jointes :</strong> plans, photos et fiches techniques du local.</li>
+</ul>
+<h3 id="raum-architektur">Onglet Architecture</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/raum-architektur.png" alt="Onglet Architecture avec données du local, sol et plafond" /></p>
+<p>On y trouve le numéro, le nom, le type de local, l’usage, le type de surface selon DIN 277, la surface et la hauteur, ainsi que la composition du sol et du plafond avec leur couleur. Les compositions proviennent des <a href="#kataloge">catalogues</a>. Les métrés et les prix en dépendent ensuite aussi.</p>
+<h3 id="raum-waende">Onglet Murs</h3>
+<p>Créez d’abord les murs : fenêtres, portes, radiateurs et appareils sanitaires appartiennent toujours à un mur. Cochez <strong>Mur extérieur</strong> le cas échéant. Le groupe de coûts en dépend.</p>
+<h3 id="raum-fenster">Onglet Fenêtres</h3>
+<p>Dimensions, vitrage, protection contre l’effraction et <strong>Protection solaire</strong> de chaque fenêtre.</p>
+<h3 id="raum-tueren">Onglet Portes</h3>
+<p>Une porte n’existe qu’une fois, même si elle relie deux locaux. <strong>+ Porte</strong> en crée une nouvelle. <strong>+ Affectation de porte</strong> attribue une porte existante au mur de ce local. Une porte relie au plus deux murs. Chaque attribution comporte le contrôle d’accès, l’ouvre-porte et le côté des paumelles.</p>
+<h3 id="raum-hls">Onglet CVC</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/raum-hls.png" alt="Onglet CVC avec climat intérieur et ventilation" /></p>
+<p>Chauffage, refroidissement et ventilation du local ; en dessous, radiateurs, appareils sanitaires, raccordements techniques et évacuations. Pour la ventilation, <strong>Défini par</strong> détermine la valeur fixe : le taux de renouvellement ou l’air soufflé. Le programme calcule l’autre. Si le soufflage et la reprise diffèrent, un avis apparaît.</p>
+<p>Vous pouvez reprendre des radiateurs à partir des données du fabricant avec <strong>Choisir dans les données VDI 3805</strong> dès qu’un administrateur les a importées.</p>
+<h3 id="raum-elt">Onglet Électricité/IT</h3>
+<p>Luminaires, raccordements électriques et informatiques et détecteurs d’incendie.</p>
+<h3 id="raum-schutz">Onglet Protection et hygiène</h3>
+<p>Protection incendie, acoustique et thermique, accessibilité, hygiène et points de puisage d’eau potable avec intervalle de rinçage.</p>
+<h3 id="raum-ausstattung">Onglet Équipements</h3>
+<p>Mobilier, appareils et équipements de laboratoire avec fabricant et maintenance.</p>
+<h3 id="raum-abnahme">Onglet Réception</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/raum-abnahme.png" alt="Onglet Réception avec corps d’état et liste de contrôle" /></p>
+<p>Cet onglet est fait pour le travail sur place, y compris sur tablette. Il nécessite une connexion au serveur.</p>
+<ol>
+<li><strong>Définir les corps d’état :</strong> définissez une fois les corps d’état concernés par ce local. Ceux des éléments saisis sont proposés.</li>
+<li>Touchez un corps d’état. Le planning, la liste de contrôle et les réserves apparaissent en dessous.</li>
+<li>Répondez aux points de contrôle par <strong>conforme</strong>, <strong>non conforme</strong> ou <strong>sans objet</strong>. Si un point n’est pas conforme, vous pouvez saisir aussitôt une réserve.</li>
+<li><strong>Saisir une réserve :</strong> description, entreprise, délai et photos. Cochez <strong>Majeure</strong> si la réserve empêche la réception.</li>
+<li><strong>Signaler comme exécuté</strong> dès que le travail est terminé.</li>
+<li><strong>Réceptionner</strong> est réservé à la direction de travaux et à l’administration du projet. Il faut que tous les points soient renseignés et qu’aucune réserve majeure ne soit ouverte. Les résultats sont ensuite verrouillés.</li>
+</ol>
+<p>Une fois une réserve levée, les concepteurs ou la direction de travaux la signalent comme corrigée. La direction de travaux la confirme avec <strong>Vérifiée, close</strong>. Une réception peut être annulée en indiquant un motif.</p>
+<p><strong>Liste de contrôle</strong> produit une feuille à remplir sur papier, <strong>Procès-verbal de réception</strong> les résultats avec des zones de signature.</p>
+<h3 id="raum-verlauf">Onglet Historique</h3>
+<p>Toutes les modifications de ce local et de ses éléments, les plus récentes d’abord. Celles de tout le projet se trouvent sous <a href="#entwicklung">Évolution</a>.</p>
+<h2 id="bedarf">Besoins</h2>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/bedarf.png" alt="Besoins avec comparaison entre prévu et réel" /></p>
+<p>Vous définissez ici combien de locaux de chaque type sont nécessaires, si vous le souhaitez par bâtiment et avec une surface cible. La <strong>Comparaison cible/réel</strong> montre combien de locaux existent déjà. Seuls les locaux auxquels un type est attribué sont comptés. Les surfaces selon DIN 277 figurent en dessous.</p>
+<p><strong>Créer des locaux</strong> crée les locaux manquants. Choisissez le niveau, la zone, le début du numéro et la quantité. Vous voyez les numéros avant la création. Les locaux reçoivent les valeurs du type de local. Si un numéro existe déjà, aucun local n’est créé.</p>
+<h2 id="kosten">Coûts</h2>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/kosten.png" alt="Calcul des coûts avec totaux par groupe de coûts" /></p>
+<p>Vous ne voyez cette page que si vous avez le droit de voir les coûts. Tous les prix unitaires sont hors taxes. Les groupes de coûts suivent la structure de la norme allemande DIN 276.</p>
+<h3 id="kosten-sichten">Deux approches des coûts</h3>
+<ul>
+<li><strong>Cadre des coûts</strong> (au début) : surfaces cibles des besoins multipliées par le ratio de coût du type de local.</li>
+<li><strong>Calcul des coûts</strong> (plus tard) : métrés du livre des locaux multipliés par les prix unitaires du projet.</li>
+</ul>
+<p>Elles sont indépendantes et ne sont jamais additionnées.</p>
+<h3 id="kosten-preise">Gérer les prix</h3>
+<ol>
+<li>Dans l’onglet <strong>Prix</strong>, reprenez la liste de prix du bureau avec <strong>Reprendre les prix centraux</strong>. Le projet travaille ensuite avec sa propre copie.</li>
+<li>Complétez les prix manquants. L’onglet <strong>Données manquantes</strong> énumère tous les éléments sans prix ou sans métré. Ils ne sont pas compris dans le total.</li>
+</ol>
+<p>Les champs les plus importants d’un prix :</p>
+<div class="hs-tabelle-rahmen"><table class="hs-tabelle">
+<thead>
+<tr>
+<th>Champ</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>S’applique à</strong></td>
+<td>Composition, type ou genre auquel s’applique le prix. Vide signifie : tous les éléments de ce genre sans prix propre.</td>
+</tr>
+<tr>
+<td><strong>Groupe de coûts</strong></td>
+<td>classement selon DIN 276</td>
+</tr>
+<tr>
+<td><strong>Corps d’état</strong>, <strong>Texte détaillé</strong></td>
+<td>pour l’export <strong>Prestations par corps d’état</strong></td>
+</tr>
+<tr>
+<td><strong>Mode de comptage</strong></td>
+<td>« Par face » pour l’enduit et la peinture. « Élément partagé » pour l’âme d’un mur intérieur : il est saisi dans les deux locaux et compte donc pour moitié dans chacun.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un élément peut avoir plusieurs prix, par exemple le vantail et l’huisserie. Chaque porte compte une fois. Chiffrez le gros œuvre d’un plancher <strong>seulement dans le sol ou seulement dans le plafond</strong>, sinon il compte deux fois.</p>
+<h3 id="kosten-ausgaben">Exports</h3>
+<p>Le PDF et le fichier Excel contiennent les totaux et les métrés détaillés. <strong>Prestations par corps d’état</strong> est un classeur Excel avec métrés et textes par corps d’état et une colonne de prix vide. Il sert de base à l’appel d’offres. Vos prix n’y figurent pas. HS-Raumbuch ne crée pas de fichier GAEB (le format d’échange allemand pour les appels d’offres).</p>
+<h2 id="entwicklung">Évolution</h2>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/entwicklung.png" alt="Évolution avec graphique et états enregistrés" /></p>
+<ul>
+<li><strong>Comparer les états :</strong> avec <strong>Enregistrer l’état</strong>, vous conservez les métrés et les coûts à une étape, par exemple « Avant-projet ». Après les journées de travail avec des modifications, le programme enregistre lui-même un état. Choisissez ensuite deux états pour voir les écarts par groupe de coûts, corps d’état, bâtiment, niveau, local ou poste.</li>
+<li><strong>Modifications :</strong> qui a modifié quoi pendant la période choisie ? Vous pouvez filtrer par personne et par genre.</li>
+</ul>
+<p>Les deux peuvent être exportés vers Excel. Les coûts n’y figurent que si vous avez le droit de les voir.</p>
+<h2 id="baustelle">Chantier</h2>
+<h3 id="baustelle-bauablauf">Avancement</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/baustelle.png" alt="Avancement : locaux et corps d’état avec leur état" /></p>
+<p>Le tableau indique l’état de chaque local et corps d’état : prévu, exécuté ou réceptionné. Un tiret signifie que le corps d’état ne concerne pas le local. Cochez plusieurs locaux pour les traiter ensemble :</p>
+<ul>
+<li><strong>Proposer les corps d’état</strong> crée les corps d’état des éléments saisis.</li>
+<li><strong>Fixer les dates</strong> fixe le début et la fin d’un corps d’état.</li>
+<li><strong>Définir l’état</strong> change l’état. Tout est enregistré, ou rien.</li>
+</ul>
+<h3 id="baustelle-termine">Planning</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/termine.png" alt="Planning en barres par corps d’état" /></p>
+<p>Pour chaque corps d’état, une barre indique la période prévue sur tous les locaux. La partie bleue est exécutée, la ligne pointillée marque aujourd’hui. <strong>en retard</strong> compte les locaux dont la fin prévue est passée et qui ne sont pas exécutés. Le programme ne calcule pas les dépendances entre corps d’état.</p>
+<h3 id="baustelle-maengel">Réserves</h3>
+<p>Toutes les réserves du projet, filtrables par bâtiment, corps d’état, entreprise et statut. L’export PDF contient les photos et convient pour être transmis à une entreprise. Les réserves se saisissent et se modifient dans le local, onglet <a href="#raum-abnahme">Réception</a>.</p>
+<h2 id="wartung">Maintenances</h2>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/wartung.png" alt="Maintenances par échéance" /></p>
+<p>La page présente par échéance tous les éléments ayant un intervalle de maintenance ou de rinçage. L’intervalle se saisit sur l’élément : équipements, radiateurs, portes, détecteurs d’incendie et points de puisage. Si le début manque, la mention <strong>échéance inconnue</strong> apparaît. Cochez les entrées effectuées et choisissez <strong>Signaler comme effectué</strong>. Vous fixez vous-même les intervalles ; le programme n’impose aucun délai légal.</p>
+<h2 id="listen">Listes</h2>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/listen.png" alt="Liste des locaux avec ligne de filtres" /></p>
+<p>Les listes présentent un sujet pour tous les locaux, par exemple toutes les portes ou tous les luminaires.</p>
+<ul>
+<li><strong>Filtrer et trier :</strong> filtrez dans la ligne sous les en-têtes, un clic sur un en-tête trie.</li>
+<li><strong>Colonnes</strong> choisit les caractéristiques affichées.</li>
+<li><strong>Enregistrer la vue</strong> conserve les colonnes et les filtres pour toutes les personnes du projet.</li>
+<li><strong>Modification groupée</strong> donne la même valeur à toutes les entrées cochées. Vous voyez à l’avance combien changent.</li>
+<li><strong>Excel, PDF et CSV</strong> contiennent exactement ce que montre la liste.</li>
+</ul>
+<h2 id="ausgabe">Rapports et export</h2>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/ausgabe.png" alt="Rapports et export" /></p>
+<p>Choisissez d’abord l’étendue : tout le projet, un bâtiment ou un niveau.</p>
+<div class="hs-tabelle-rahmen"><table class="hs-tabelle">
+<thead>
+<tr>
+<th>Export</th>
+<th>Pour quoi faire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fiche de local</strong> (PDF, Word)</td>
+<td>toutes les données par local. Le fichier Word reste modifiable.</td>
+</tr>
+<tr>
+<td><strong>Métrés</strong> (PDF, Excel)</td>
+<td>surfaces par composition, plinthes, groupes de portes, luminaires, bouches d’air</td>
+</tr>
+<tr>
+<td><strong>Systèmes de sécurité</strong> (PDF)</td>
+<td>contrôles d’accès, contacts et classes de résistance</td>
+</tr>
+<tr>
+<td><strong>Liste des caractéristiques</strong> (Excel)</td>
+<td>toutes les caractéristiques les unes sous les autres. La structure s’inspire de VDI 6070 ; la conformité n’est pas garantie.</td>
+</tr>
+<tr>
+<td><strong>Modèle avec données</strong> (Excel)</td>
+<td>à remplir et à réimporter</td>
+</tr>
+<tr>
+<td><strong>BIM (IFC 4)</strong></td>
+<td>locaux, portes et fenêtres avec caractéristiques et métrés pour les logiciels BIM, sans géométrie 3D</td>
+</tr>
+<tr>
+<td><strong>Échange de données</strong> (JSON)</td>
+<td>toutes les données pour d’autres programmes</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="import">Import</h2>
+<p>Chaque import affiche d’abord un aperçu : qu’est-ce qui est nouveau, qu’est-ce qui change, qu’est-ce qui est erroné ? L’enregistrement n’a lieu qu’avec <strong>Appliquer</strong>, et alors tout ou rien. Les locaux absents du fichier ne sont jamais supprimés.</p>
+<h3 id="import-vorlage">Modèle Excel</h3>
+<p>Téléchargez le modèle avec les données existantes, complétez-le dans Excel et réimportez-le. Il contient toutes les listes et valeurs de sélection. Ne modifiez pas la colonne <strong>ID</strong> : les lignes sans ID sont créées comme nouvelles. Si quelqu’un a modifié une fiche entre-temps, l’aperçu le signale comme erreur.</p>
+<h3 id="import-liste">Liste libre (Excel, CSV)</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/import-liste.png" alt="Import d’une liste libre avec colonnes attribuées" /></p>
+<p>Pour les listes de locaux d’autres sources, par exemple le programme du maître d’ouvrage :</p>
+<ol>
+<li>Choisissez le fichier (<code>.xlsx</code> ou <code>.csv</code>). Enregistrez d’abord les anciens fichiers <code>.xls</code> au format <code>.xlsx</code> dans Excel.</li>
+<li>Vérifiez la feuille et la ligne des en-têtes.</li>
+<li>Attribuez les colonnes. Le programme reconnaît lui-même les noms courants. Le numéro de local est obligatoire.</li>
+<li><strong>Créer l’aperçu</strong>, puis appliquer. Vous pouvez ignorer les lignes erronées.</li>
+</ol>
+<p>Le programme convertit les hauteurs en mètres en millimètres. Les bâtiments, niveaux et zones manquants sont créés si vous en avez le droit.</p>
+<h3 id="import-dxf">Plan CAO (DXF)</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/import-dxf.png" alt="Import d’un plan CAO" /></p>
+<ol>
+<li>Dans le logiciel de CAO, dessinez chaque local comme <strong>polyligne fermée</strong> sur un calque séparé. Le numéro et le nom se trouvent à l’intérieur du contour, sous forme de texte ou d’étiquette.</li>
+<li>Enregistrez le plan en <strong>DXF au format texte (ASCII)</strong>. HS-Raumbuch ne peut pas lire les fichiers DWG.</li>
+<li>Choisissez le fichier, puis le calque des contours, l’unité du dessin et le niveau. Vérifiez dans l’aperçu une surface que vous connaissez. Si elle est fausse, l’unité est généralement en cause.</li>
+<li><strong>Créer les murs à partir du contour (locaux sans murs)</strong> crée un mur avec sa longueur pour chaque côté.</li>
+</ol>
+<p>La surface provient du contour, même avec des murs courbes.</p>
+<h3 id="import-ifc">Maquette numérique (IFC)</h3>
+<p>Les bâtiments, niveaux et locaux sont repris avec leur surface et leur hauteur, et le mobilier si vous le souhaitez. Exportez la maquette depuis le logiciel de CAO avec les locaux (<code>IfcSpace</code>) au format <code>.ifc</code> ou <code>.ifczip</code>. S’il existe une nouvelle version de la maquette, réimportez-la simplement. Les locaux sont reconnus par bâtiment et numéro, vos autres données sont conservées. HS-Raumbuch ne peut pas afficher la maquette en 3D.</p>
+<h2 id="verwaltung">Administration</h2>
+<p>Seuls les administrateurs voient ces pages.</p>
+<h3 id="preise">Prix centraux</h3>
+<p>La liste de prix du bureau, modèle pour tous les projets. Les modifications n’ont d’effet dans un projet que lorsque quelqu’un y reprend à nouveau les prix. Les bons prix d’un projet peuvent être renvoyés depuis la page des coûts avec <strong>Reprendre dans la liste centrale</strong>.</p>
+<h3 id="kataloge">Catalogues</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/kataloge.png" alt="Catalogues avec valeurs de sélection en quatre langues" /></p>
+<p>Toutes les listes de sélection du programme : usages, compositions des murs, sols et plafonds, corps d’état, points de contrôle, groupes de coûts, etc. Chaque valeur a des textes en quatre langues. Une valeur ne peut pas être supprimée, car des locaux peuvent l’utiliser. Décochez plutôt <strong>Actif</strong>.</p>
+<p><strong>Données de radiateurs (VDI 3805)</strong> importe les fichiers de fabricants selon VDI 3805, partie 6.</p>
+<h3 id="benutzer">Utilisateurs</h3>
+<p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/benutzer.png" alt="Utilisateurs, sauvegarde et certificat" /></p>
+<ol>
+<li><strong>Créer un compte :</strong> nom d’utilisateur, nom affiché et mot de passe initial. Demandez à la personne de changer le mot de passe après sa première connexion.</li>
+<li>Ouvrez ensuite le compte avec <strong>Modifier</strong> et attribuez pour chaque projet le rôle, les spécialités et le droit de voir les coûts, voir <a href="#rollen">Rôles</a>.</li>
+<li>Lorsqu’une personne quitte l’équipe, décochez <strong>Actif</strong>. L’historique conserve ainsi son nom.</li>
+</ol>
+<p>Si un mot de passe a été oublié, un administrateur en définit un nouveau ici. Si l’unique administrateur a oublié le sien, <code>HS-Raumbuch.exe /reset-admin</code> sur le serveur permet d’en obtenir un autre.</p>
+<p>En dessous figurent la sauvegarde et le certificat avec sa date d’expiration et son empreinte.</p>
+<h2 id="fragen">Questions fréquentes</h2>
+<p><strong>Un champ est grisé.</strong> Il vous manque le droit pour cette spécialité, ou le corps d’état est déjà réceptionné.</p>
+<p><strong>La surface des murs est de 0.</strong> Aucun mur n’a encore été créé, ou la longueur ou la hauteur manque.</p>
+<p><strong>Une porte se trouve dans le mauvais local.</strong> Supprimez l’attribution, pas la porte, et attribuez-la au bon mur.</p>
+<p><strong>Le total des coûts semble trop bas.</strong> Vérifiez l’onglet <strong>Données manquantes</strong>.</p>
+<p><strong>« La connexion au serveur est interrompue ».</strong> Le Wi-Fi a été coupé un instant ou le serveur a redémarré. Le programme se reconnecte tout seul. Les saisies non enregistrées peuvent être perdues.</p>
+<p><strong>Puis-je travailler sans réseau ?</strong> Non. Pour les sous-sols sans réception, imprimez la <strong>Liste de contrôle</strong> vide et saisissez les résultats plus tard.</p>
+</main>
+</div>
+</body>
+</html>

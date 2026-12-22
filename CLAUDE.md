@@ -18,13 +18,17 @@ dotnet run --project src/HSRaumbuch.Web -- /data:D:\Temp\rb /demo               
 dotnet ef migrations add <Name> --project src/HSRaumbuch.Data                    # vorher einmal: dotnet tool restore
 ```
 
-Umgebungsvariablen für die Tests: `HSRB_EXE` prüft ein fertiges Paket statt des Entwicklungsstands, `HSRB_BILDER` legt Bildschirmfotos aller Seiten ab, `HSRB_AUSGABE` die erzeugten Excel-, PDF- und IFC-Dateien, `HSRB_DOKUBILDER=<docs>` erneuert die README-Bilder.
+Umgebungsvariablen für die Tests: `HSRB_EXE` prüft ein fertiges Paket statt des Entwicklungsstands, `HSRB_BILDER` legt Bildschirmfotos aller Seiten ab, `HSRB_AUSGABE` die erzeugten Excel-, PDF- und IFC-Dateien, `HSRB_DOKUBILDER=<docs>` erneuert mit dem Test `Dokubilder` die Bilder für README und Handbuch und mit `HandbuchTests` die Dateien `docs/Manual.*.html`. Letzteres ist nach jeder Änderung an Handbuch, Oberflächentexten, Design oder Version nötig, sonst schlagen Test und `build.ps1` fehl.
 
 ## Architektur
 
 `Core` (Modell, Berechnung, Prüfung, Listen, Texte) ← `Data` (EF Core, Rechte, Protokoll) ← `Export` (Ausgaben, Importe) ← `Web` (Blazor, Anmeldung, Dienst).
 
 **Feldangaben steuern alles.** Das Attribut `[Feld(...)]` an den Modelleigenschaften ist die einzige Quelle für Formulare, Fachlisten, Excel-Vorlage und -Import, PDF, IFC-Merkmale, Rechte, „Werte übernehmen“, Verlauf und Konfliktdialog. Ein neues Feld braucht: Eigenschaft mit `[Feld]`, Texte `F_<Name>` in vier Sprachen, Migration. Eigene Masken nur, wo das nicht reicht.
+
+**Kosten** (`Kostenrechnung.cs`) sind ein eigenes Recht (`Projektrolle.Kosten`), das der Dienst prüft: Preise dürfen ohne dieses Recht auch in Ausgaben, Verlauf und JSON nicht erscheinen. Kostenrahmen und Kostenberechnung werden nie addiert.
+
+**Handbuch:** `Web/Handbuch/<sprache>.md`, online unter `/handbuch`. `{{Schluessel}}` setzt den Oberflächentext ein, `bild:name` ein Bild aus `wwwroot/handbuch/<sprache>/`. Überschriften brauchen `{#kennung}`, in allen Sprachen dieselbe; der Knopf „?“ verweist darauf (`Kapitel` in `Hauptlayout.razor`).
 
 **`Liste.Alle`** (`Core/Fachlogik/Listen.cs`) beschreibt die Fachlisten. Die Reihenfolge ist zugleich die Importreihenfolge (Räume vor Wänden vor Fenstern).
 

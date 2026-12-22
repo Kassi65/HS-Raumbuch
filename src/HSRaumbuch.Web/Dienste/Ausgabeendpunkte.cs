@@ -27,6 +27,9 @@ public static class Ausgabeendpunkte
 
     public static void Zuordnen(WebApplication app)
     {
+        app.MapGet("/handbuch", (string? sprache) => Results.Content(Handbuch.Seite(sprache is not null && Texte.Sprachen.Contains(sprache) ? sprache : Texte.Sprache), "text/html; charset=utf-8")).AllowAnonymous();
+        // Öffentlicher Teil, den der Server ohnehin jedem Browser zeigt
+        app.MapGet("/zertifikat", (Serverzertifikat z) => z.Aussteller is { } a ? Results.File(a.RawData, "application/x-x509-ca-cert", "HS-Raumbuch.cer") : Results.NotFound()).AllowAnonymous();
         app.MapGet("/sprache", (HttpContext c, string? w, string? zurueck) =>
         {
             if (Texte.Sprachen.Contains(w))

@@ -227,7 +227,7 @@ public sealed class AblaufTests(Server server)
             w.Cell(w.Column(w.Row(1).CellsUsed().Single(c => c.GetString() == "Nummer").Address.ColumnNumber).CellsUsed().Single(c => c.GetString() == "0.1.9").Address.RowNumber, w.Row(1).CellsUsed().Single(c => c.GetString() == "Bezeichnung").Address.ColumnNumber).SetValue("Umbenannt");
             wb.Save();
         }
-        await s.SetInputFilesAsync("#xl", datei);
+        await Server.DateiWaehlen(s, datei);
         await Expect(s.Locator("main")).ToContainTextAsync("0 neu · 1 geändert", new() { Timeout = 20000 });
         await Knopf(s, "Übernehmen").ClickAsync();
         await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("1 Datensätze übernommen");
@@ -243,7 +243,7 @@ public sealed class AblaufTests(Server server)
 
         await s.GotoAsync(server.Adresse + "/projekt/1/import"); await s.GetByRole(AriaRole.Tab, new() { Name = "Eigene Liste (Excel, CSV)" }).ClickAsync(); await Expect(s.Locator("main")).ToContainTextAsync("aus beliebigen Tabellen");
         var csv = Path.Combine(ordner, "liste.csv"); await File.WriteAllTextAsync(csv, "Raum-Nr.;Raumname;Größe m2;Farbe\nL-901;Listenraum;12,5;rot\n;Summe;12,5;\n");
-        await s.SetInputFilesAsync("#xl", csv);
+        await Server.DateiWaehlen(s, csv);
         await Expect(s.GetByLabel("Feld im Raumbuch: Raum-Nr.")).ToHaveValueAsync("Nummer"); await Expect(s.GetByLabel("Feld im Raumbuch: Farbe")).ToHaveValueAsync("");
         await Pruefen("1 neu · 0 geändert · 0 unverändert · 1 Fehler"); await Expect(Knopf(s, "Übernehmen")).ToBeDisabledAsync();
         await Bild(s, "import-liste"); await s.GetByLabel("1 fehlerhafte Zeilen auslassen").CheckAsync(); await Knopf(s, "Übernehmen").ClickAsync();
@@ -251,14 +251,14 @@ public sealed class AblaufTests(Server server)
 
         await s.GetByRole(AriaRole.Tab, new() { Name = "CAD-Plan (DXF)" }).ClickAsync(); await Expect(s.Locator("main")).ToContainTextAsync("geschlossenen Polylinien");
         var dxf = Path.Combine(ordner, "plan.dxf"); await File.WriteAllTextAsync(dxf, "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nRAUM\n90\n4\n70\n1\n10\n0\n20\n0\n10\n5\n20\n0\n10\n5\n20\n4\n10\n0\n20\n4\n0\nTEXT\n8\nTXT\n10\n1\n20\n1\n1\nD-901\n0\nTEXT\n8\nTXT\n10\n1\n20\n0.5\n1\nPlanraum\n0\nENDSEC\n0\nEOF\n");
-        await s.SetInputFilesAsync("#xl", dxf); await Expect(s.Locator("#einheit")).ToHaveValueAsync("1000");
+        await Server.DateiWaehlen(s, dxf); await Expect(s.Locator("#einheit")).ToHaveValueAsync("1000");
         await s.Locator("#hoehe").FillAsync("3000"); await s.Keyboard.PressAsync("Tab"); await s.GetByLabel("Wände aus dem Umriss anlegen (Räume ohne Wände)").CheckAsync(); await Pruefen("5 neu · 0 geändert"); await Bild(s, "import-dxf");
         await Knopf(s, "Übernehmen").ClickAsync(); await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("5 Datensätze übernommen");
 
-        await s.GetByRole(AriaRole.Tab, new() { Name = "Gebäudemodell (IFC)" }).ClickAsync(); await Expect(s.Locator("main")).ToContainTextAsync("aus einem Modell"); await s.SetInputFilesAsync("#xl", dxf);
+        await s.GetByRole(AriaRole.Tab, new() { Name = "Gebäudemodell (IFC)" }).ClickAsync(); await Expect(s.Locator("main")).ToContainTextAsync("aus einem Modell"); await Server.DateiWaehlen(s, dxf);
         await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("kein lesbares IFC-Modell");
         var ifc = Path.Combine(ordner, "m.ifc"); await File.WriteAllBytesAsync(ifc, await (await s.APIRequest.GetAsync(server.Adresse + "/ausgabe/1/projekt.ifc")).BodyAsync());
-        await s.SetInputFilesAsync("#xl", ifc); await Pruefen("0 neu ·"); await Expect(s.Locator("main")).ToContainTextAsync("0 Fehler"); await Bild(s, "import-ifc");
+        await Server.DateiWaehlen(s, ifc); await Pruefen("0 neu ·"); await Expect(s.Locator("main")).ToContainTextAsync("0 Fehler"); await Bild(s, "import-ifc");
         Directory.Delete(ordner, true); await s.Context.CloseAsync();
     }
 

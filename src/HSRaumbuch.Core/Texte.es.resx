@@ -624,9 +624,9 @@
   <data name="H_7_Titel" xml:space="preserve"><value>Listados</value></data>
   <data name="H_7_Text" xml:space="preserve"><value>Los listados muestran un tema en todas las salas. Las columnas, los filtros y el orden también se aplican a la salida. Con «Cambio conjunto» las entradas seleccionadas reciben el mismo valor.</value></data>
   <data name="H_8_Titel" xml:space="preserve"><value>Importar</value></data>
-  <data name="H_8_Text" xml:space="preserve"><value>Antes de cada importación verá qué es nuevo, qué cambia y qué filas tienen errores. Se aplica todo o nada.</value></data>
+  <data name="H_8_Text" xml:space="preserve"><value>Puede importar la plantilla de Excel, listas propias (Excel, CSV), planos CAD (DXF) y modelos de edificio (IFC). Antes verá qué es nuevo, qué cambia y qué filas tienen errores. Se guarda todo o nada.</value></data>
   <data name="H_9_Titel" xml:space="preserve"><value>Derechos</value></data>
-  <data name="H_9_Text" xml:space="preserve"><value>Cada proyecto tiene los roles Lectura, Planificación (por especialidades) y Administración. Los administradores gestionan usuarios y catálogos y crean proyectos.</value></data>
+  <data name="H_9_Text" xml:space="preserve"><value>Cada proyecto tiene las funciones Lectura, Planificación, Dirección de obra y Administración. La planificación vale para especialidades concretas; la dirección de obra gestiona estado, defectos y recepciones. Los costes solo los ve quien tiene permiso. Los administradores gestionan usuarios, catálogos y precios centrales y crean proyectos.</value></data>
   <data name="E_Rolle_Bauleitung" xml:space="preserve"><value>Dirección de obra</value></data>
   <data name="U_Kosten" xml:space="preserve"><value>Costes</value></data>
   <data name="U_KostenSehen" xml:space="preserve"><value>Puede ver precios y costes</value></data>
@@ -940,4 +940,24 @@
   <data name="U_FehlerAuslassen" xml:space="preserve"><value>Omitir {0} filas con errores</value></data>
   <data name="U_NichtInQuelle" xml:space="preserve"><value>{0} salas existentes no están en el archivo. No se modifican.</value></data>
   <data name="U_WeitereImportzeilen" xml:space="preserve"><value>{0} filas más no se muestran aquí, pero se importarán.</value></data>
+  <data name="U_Handbuch" xml:space="preserve"><value>Manual de uso</value></data>
+  <data name="U_HandbuchHier" xml:space="preserve"><value>Abrir el manual de esta página</value></data>
+  <data name="U_HandbuchText" xml:space="preserve"><value>Instalación, certificado y todas las pantallas, con imágenes. El botón «?» de arriba abre el capítulo de la página actual.</value></data>
+  <data name="U_HandbuchOeffnen" xml:space="preserve"><value>Abrir el manual</value></data>
+  <data name="U_Inhalt" xml:space="preserve"><value>Contenido</value></data>
+  <data name="U_Menue" xml:space="preserve"><value>Menú</value></data>
+  <data name="U_Zertifikat" xml:space="preserve"><value>Certificado del sitio web</value></data>
+  <data name="U_ZertifikatSelbst" xml:space="preserve"><value>Generado por el programa. Para que los navegadores no avisen, debe instalarse en cada dispositivo. El manual explica cómo.</value></data>
+  <data name="U_ZertifikatEigen" xml:space="preserve"><value>Certificado propio de settings.json.</value></data>
+  <data name="U_ZertifikatName" xml:space="preserve"><value>Emitido para</value></data>
+  <data name="U_GueltigBis" xml:space="preserve"><value>Válido hasta</value></data>
+  <data name="U_Fingerabdruck" xml:space="preserve"><value>Huella digital (SHA-256)</value></data>
+  <data name="U_ZertifikatLaeuftAb" xml:space="preserve"><value>El certificado caduca en menos de 30 días.</value></data>
+  <data name="U_ZertifikatLaden" xml:space="preserve"><value>Descargar certificado</value></data>
+  <data name="C_Zertifikat" xml:space="preserve"><value>No se puede usar el certificado {0}: {1}</value></data>
+  <data name="C_OhneSchluessel" xml:space="preserve"><value>El archivo no contiene ninguna clave privada.</value></data>
+  <data name="H_10_Titel" xml:space="preserve"><value>Requisitos y costes</value></data>
+  <data name="H_10_Text" xml:space="preserve"><value>En «Requisitos» define cuántas salas de cada tipo se necesitan y las crea. «Costes» muestra por separado el marco de costes según los requisitos y el cálculo a partir de mediciones y precios. Los elementos sin precio figuran aparte.</value></data>
+  <data name="H_11_Titel" xml:space="preserve"><value>Obra y mantenimiento</value></data>
+  <data name="H_11_Text" xml:space="preserve"><value>En la pestaña «Recepción» de la sala responde a los puntos de control y registra defectos con fotos. «Obra» muestra estado, plazos y defectos de todas las salas, y «Mantenimientos», los trabajos pendientes.</value></data>
 </root>

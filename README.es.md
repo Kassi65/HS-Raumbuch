@@ -13,16 +13,24 @@ Datos de salas para planificación y operación: un libro de salas central para 
 
 - Proyecto → edificio → planta → zona → sala, con paredes, ventanas, puertas, climatización y sanitarios, electricidad/TI, protección e higiene y equipamiento
 - Varias personas trabajan a la vez. Si dos modifican el mismo registro, un diálogo muestra ambas versiones; nada se sobrescribe sin avisar
-- Cuentas con roles por proyecto: lectura, planificación (por especialidad) y administración. El historial registra cada cambio
+- Cuentas con roles por proyecto: lectura, planificación (por especialidad), dirección de obra y administración. Los costes tienen un permiso propio. El historial registra cada cambio
 - Volúmenes, superficies de pared, rodapiés y renovaciones de aire se calculan siempre, nunca se guardan por duplicado
-- Tipos de sala con requisitos y comparación entre lo previsto y lo real
+- Programa de necesidades: tipos de sala con requisitos, comparación entre lo previsto y lo real, creación de las salas que faltan con un clic
+- Costes estructurados según DIN 276: marco de costes a partir de los requisitos, cálculo a partir de mediciones y precios, lista de mediciones para Excel
+- Guardar y comparar estados del proyecto, cambios de cualquier periodo
+- Obra: estado y plazos por sala y oficio, listas de control, defectos con fotos, acta de recepción
+- Fechas de mantenimiento y purga por vencimiento
 - Listas especializadas con filtros, ordenación, vistas guardadas y cambios en bloque
-- Salida a Excel, PDF, CSV, JSON e IFC 4 (salas con propiedades y cantidades, sin geometría 3D)
-- Importación desde una plantilla de Excel con vista previa y de datos de radiadores según VDI 3805 parte 6
+- Salida a Excel, Word, PDF, CSV, JSON e IFC 4 (salas con propiedades y cantidades, sin geometría 3D)
+- Importación con vista previa: plantilla de Excel, listas de salas propias (Excel, CSV), salas de planos CAD (DXF) y de modelos de edificio (IFC), y datos de radiadores según VDI 3805 parte 6
 - Interfaz e instalador en alemán, inglés, español y francés; apariencia clara, oscura y de contraste; manejo completo con el teclado
 - Los datos permanecen en su propio servidor en una base de datos SQLite, con copia de seguridad diaria
 
 La estructura de la salida se *orienta* a la VDI 6070. No se ha comprobado ni se garantiza la conformidad con la directriz.
+
+## Manual
+
+El manual está integrado: el botón **?** abre el capítulo de la página actual. Explica la instalación, el certificado y todas las pantallas. También está como archivo en [docs/Manual.es.html](docs/Manual.es.html) (descárguelo y ábralo en el navegador) y en la carpeta del programa.
 
 ## Instalación
 
@@ -35,7 +43,7 @@ Requisito: Windows 10/11 o Windows Server 2019 o posterior (64 bits) en **un** e
 
 Tras la instalación, abra <https://localhost:5443> en el servidor y cree la cuenta de administrador. Los demás usan después `https://<nombre del servidor>:5443`.
 
-> **Advertencia de certificado:** El programa crea su propio certificado, que los navegadores no conocen. El [ReadMe](ReadMe.es.txt) explica cómo registrarlo en los puestos o usar uno propio.
+> **Advertencia de certificado:** El programa crea su propio certificado, que los navegadores no conocen. El manual describe cuatro formas de eliminar el aviso, desde instalarlo en los dispositivos hasta un certificado comprado. El [ReadMe](ReadMe.es.txt) contiene una versión breve.
 >
 > **Nota sobre SmartScreen:** El programa y el instalador no están firmados digitalmente. Windows puede mostrar «Windows protegió su PC». Elija *Más información › Ejecutar de todas formas*.
 

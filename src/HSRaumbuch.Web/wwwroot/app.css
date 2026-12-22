@@ -64,3 +64,5 @@ strong.fehler { color: var(--error); } strong.warnung { color: var(--warn); } st
 .fest { white-space: nowrap; }
 .nichtinquelle { margin: 10px 0; } .nichtinquelle summary { cursor: pointer; min-height: 32px; } .nichtinquelle p { max-height: 180px; overflow: auto; }
 .knoepfe .haken { margin-right: 8px; }
+.zertifikat .breit { grid-column: 1 / -1; } .zertifikat .breit dd { font: .95rem/1.5 "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
+.hs-tabelle td.tat { position: sticky; right: 0; background: var(--card); } .hs-tabelle tbody tr:nth-child(even) td.tat { background: var(--alt-row); } .hs-tabelle tbody tr:hover td.tat { background: var(--selection); }

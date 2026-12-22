@@ -1,9 +1,12 @@
-﻿HS-Raumbuch 1.0.0
+﻿HS-Raumbuch 1.1.0
 =================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
 Datos de salas para planificación y operación: un libro de salas central
 para todo el equipo, en el navegador.
+
+El manual completo es Manual.es.html, junto a este archivo. En el programa lo
+abre el botón «?».
 
 Instalación
 -----------
@@ -27,7 +30,8 @@ información» > «Ejecutar de todas formas».
 Advertencia de certificado en el navegador
 ------------------------------------------
 La conexión está cifrada. El propio programa crea el certificado, por eso los
-navegadores no lo conocen y avisan. Hay dos opciones:
+navegadores no lo conocen y avisan. Hay dos opciones. El manual las
+describe paso a paso, también para tabletas y redes de empresa.
 
 - Registrar el certificado: copie https.cer de la carpeta de datos a cada
   puesto y ejecute allí como administrador:
@@ -94,4 +98,10 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.1.0  Novedades: programa de necesidades, costes, comparación de estados del
+       proyecto, obra con plazos, listas de control, defectos y recepción,
+       mantenimiento, función de dirección de obra, salida a Word, lista de
+       mediciones, importación de listas propias, planos DXF y modelos IFC,
+       manual. Los certificados nuevos proceden de un emisor propio; el que
+       ya exista se sigue usando.
 1.0.0  Primera versión en alemán, inglés, español y francés.

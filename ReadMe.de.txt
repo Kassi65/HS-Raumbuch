@@ -1,9 +1,12 @@
-﻿HS-Raumbuch 1.0.0
+﻿HS-Raumbuch 1.1.0
 =================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
-Raumdaten für Planung und Betrieb: ein zentrales Raumbuch für das ganze
-Team, bedient im Browser.
+Raumdaten für Entwurf, Ausführungsplanung und Baustelle: ein zentrales
+Raumbuch für das ganze Team, bedient im Browser.
+
+Das ausführliche Handbuch liegt als Manual.de.html neben dieser Datei. Im
+Programm öffnet es der Knopf „?“.
 
 Installation
 ------------
@@ -26,7 +29,8 @@ melden. Starten über „Weitere Informationen“ > „Trotzdem ausführen“.
 Zertifikatswarnung im Browser
 -----------------------------
 Die Verbindung ist verschlüsselt. Das Zertifikat dafür erzeugt das Programm
-selbst, deshalb kennen Browser es nicht und warnen. Es gibt zwei Wege:
+selbst, deshalb kennen Browser es nicht und warnen. Es gibt zwei Wege. Das
+Handbuch beschreibt sie Schritt für Schritt, auch für Tablets und Firmennetze.
 
 - Zertifikat eintragen: https.cer aus dem Datenordner auf jeden Arbeitsplatz
   kopieren und dort als Administrator ausführen:
@@ -93,4 +97,9 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.1.0  Neu: Bedarfsprogramm, Kosten, Vergleich von Planungsständen, Baustelle
+       mit Terminen, Checklisten, Mängeln und Abnahme, Wartung, Rolle
+       Bauleitung, Word-Ausgabe, LV-Mengenliste, Import eigener Listen, von
+       DXF-Plänen und IFC-Modellen, Handbuch. Neue Zertifikate stammen von
+       einem eigenen Aussteller; ein vorhandenes bleibt in Gebrauch.
 1.0.0  Erste Version in Deutsch, Englisch, Spanisch und Französisch.

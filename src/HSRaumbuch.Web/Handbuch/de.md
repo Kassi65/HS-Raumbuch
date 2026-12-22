@@ -1,0 +1,540 @@
+# HS-Raumbuch – Bedienhandbuch
+
+HS-Raumbuch sammelt alle Angaben zu den Räumen eines Bauvorhabens an einer Stelle: von der Bedarfsplanung über Entwurf und Ausführungsplanung bis zur Abnahme auf der Baustelle. Alle Beteiligten arbeiten gleichzeitig im Browser mit denselben Daten.
+
+Das Handbuch hat drei Teile: **Einrichten** (für die Person, die den Server betreut), **Bedienen** (für alle) und **Verwalten** (für Administratoren). Der Knopf **?** oben im Programm öffnet das Kapitel zur Seite, die du gerade siehst.
+
+## Installation {#installation}
+
+### Voraussetzungen {#voraussetzungen}
+
+- **Ein Rechner als Server** mit Windows 10, Windows 11 oder Windows Server ab 2019 (64 Bit). Er muss laufen, solange gearbeitet wird. Weitere Programme wie .NET oder eine Datenbank sind nicht nötig.
+- **Arbeitsplätze und Tablets** brauchen nur einen aktuellen Browser (Edge, Chrome, Firefox oder Safari) und eine Verbindung zum Server.
+- Für die Installation brauchst du auf dem Server **Administratorrechte**.
+
+> HS-Raumbuch ist für das eigene Netz gedacht. Gib den Port nicht im Internet frei. Für den Zugriff von außen, etwa von der Baustelle, eignet sich ein VPN.
+
+### Installationsprogramm ausführen {#setup}
+
+1. Starte `HS-Raumbuch_Setup.exe` auf dem Server. Das Programm ist nicht digital signiert. Meldet Windows „Der Computer wurde durch Windows geschützt“, wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
+2. Wähle die Sprache und bestätige die Lizenz und den Programmordner.
+3. Lass die Aufgabe **Zugriff von anderen Rechnern im Netz erlauben** angehakt. Sie legt eine Regel in der Windows-Firewall an, und zwar für private Netze und Domänennetze. In einem Netz, das Windows als „öffentlich“ führt, bleibt der Zugriff gesperrt.
+4. Am Ende öffnet sich die Seite `https://localhost:5443`. Die Zertifikatswarnung ist beim ersten Mal normal, siehe [Zertifikat](#zertifikat).
+
+Das Setup richtet den Windows-Dienst „HS-Raumbuch“ ein. Er startet mit dem Rechner, auch ohne dass sich jemand anmeldet.
+
+Ohne Rückfragen installierst du so:
+
+```
+HS-Raumbuch_Setup.exe /VERYSILENT /LANG=de /TASKS="firewall"
+```
+
+### Erster Start {#ersteinrichtung}
+
+1. Öffne auf dem Server `https://localhost:5443`. Diese **{{U_Einrichtung}}** geht aus Sicherheitsgründen nur direkt am Server.
+2. Gib Anzeigename, Benutzername und Passwort für das erste Administratorkonto ein. Das Passwort braucht mindestens 10 Zeichen.
+3. Lege unter **{{U_Benutzer}}** Konten für alle anderen an, siehe [Benutzer](#benutzer).
+4. Gib die Adresse weiter: `https://<Servername>:5443`. Den Servernamen zeigt Windows unter **Einstellungen › System › Info**.
+
+### Ohne Installation ausprobieren {#ausprobieren}
+
+Entpacke `HS-Raumbuch.zip` und starte in einer Eingabeaufforderung:
+
+```
+HS-Raumbuch.exe /data:C:\RaumbuchTest /demo
+```
+
+Es entsteht ein Beispielprojekt mit erfundenen Daten. Adresse, Benutzername und Passwort stehen im Fenster. **Strg+C** beendet das Programm.
+
+### Datenordner und Einstellungen {#datenordner}
+
+Alle Daten liegen in `C:\ProgramData\HubeSoft\HS-Raumbuch`. Nur Administratoren und der Dienst dürfen den Ordner öffnen.
+
+| Datei | Inhalt |
+|---|---|
+| `raumbuch.db` | Datenbank. Sie muss auf einer lokalen Platte liegen, nicht auf einer Netzwerkfreigabe. |
+| `backup\` | tägliche Sicherungen |
+| `settings.json` | Einstellungen, siehe unten |
+| `https.pfx`, `https.cer` | selbst erzeugtes Zertifikat, siehe [Zertifikat](#zertifikat) |
+
+In `settings.json` stehen:
+
+| Name | Bedeutung | Vorgabe |
+|---|---|---|
+| `Port` | Port der Webseite. Mit 443 entfällt die Zahl in der Adresse. Vorher prüfen, ob ihn schon ein anderes Programm belegt. | 5443 |
+| `Certificate` | eigenes Zertifikat (PFX-Datei) | leer |
+| `CertificatePassword` | Passwort dieser Datei | leer |
+| `BackupHour` | Stunde der täglichen Sicherung | 2 |
+| `BackupKeep` | Anzahl der aufbewahrten Sicherungen | 14 |
+| `BackupFolder` | anderer Ordner für Sicherungen. Das Konto `NT SERVICE\HS-Raumbuch` braucht dort Schreibrechte. | leer |
+
+Bearbeite die Datei mit einem Editor, den du **als Administrator** startest. Backslashes in Pfaden werden verdoppelt: `"D:\\Sicherung"`. Änderungen gelten nach einem Neustart des Dienstes:
+
+```
+net stop HS-Raumbuch
+net start HS-Raumbuch
+```
+
+Änderst du den Port, passe auch die Verknüpfungen im Startmenü und auf dem Desktop an.
+
+### Sichern und zurückspielen {#sicherung}
+
+Das Programm sichert die Datenbank jede Nacht und vor jeder Aktualisierung. Sofort sichern kannst du unter **{{U_Benutzer}}** mit **{{U_JetztSichern}}**.
+
+> Die Sicherungen liegen zunächst auf derselben Platte wie die Daten. Kopiere sie regelmäßig auf ein anderes Gerät oder trage bei `BackupFolder` eine zweite Platte ein.
+
+So spielst du eine Sicherung zurück. Starte dazu eine Eingabeaufforderung als Administrator:
+
+```
+cd "C:\Program Files\HubeSoft\HS-Raumbuch"
+net stop HS-Raumbuch
+HS-Raumbuch.exe /restore:"C:\ProgramData\HubeSoft\HS-Raumbuch\backup\DATEI.db"
+net start HS-Raumbuch
+```
+
+Der bisherige Stand wird vorher selbst gesichert.
+
+### Aktualisieren und entfernen {#aktualisieren}
+
+**Aktualisieren:** Starte das neue Installationsprogramm auf dem Server. Es hält den Dienst an, ersetzt das Programm und startet ihn wieder. Daten und Einstellungen bleiben erhalten. Wähle eine Zeit, in der niemand arbeitet.
+
+**Entfernen:** unter **Einstellungen › Apps**. Der Datenordner bleibt bestehen, bis du ihn selbst löschst.
+
+### Befehlszeile {#befehlszeile}
+
+| Parameter | Wirkung |
+|---|---|
+| `/port:5443` | Port für HTTPS |
+| `/data:ORDNER` | anderer Datenordner |
+| `/lang:de` | Vorgabesprache: `de`, `en`, `es` oder `fr` |
+| `/demo` | Beispielprojekt anlegen, wenn es noch kein Projekt gibt |
+| `/backup` oder `/backup:ORDNER` | Datenbank sichern und beenden |
+| `/restore:DATEI` | Sicherung zurückspielen, Dienst vorher anhalten |
+| `/reset-admin` oder `/reset-admin:NAME` | neues Passwort für ein Administratorkonto |
+| `/version`, `/help` | Version oder Hilfe anzeigen |
+
+## Zertifikat für die Webseite {#zertifikat}
+
+### Worum es geht {#zertifikat-grundlagen}
+
+Der Browser spricht mit dem Server nur verschlüsselt (HTTPS). Das Zertifikat belegt dabei, dass wirklich dein Server antwortet. Der Browser warnt, solange er den Aussteller des Zertifikats nicht kennt. Die Verbindung ist auch dann verschlüsselt, aber die Warnung stört, und niemand kann eine echte Gefahr von ihr unterscheiden. Richte das Zertifikat deshalb gleich zu Beginn ein.
+
+| Weg | Geeignet für | Aufwand |
+|---|---|---|
+| **A** – selbst erzeugtes Zertifikat eintragen | kleine Büros, wenige Geräte | einmal je Gerät, nach gut zwei Jahren erneut |
+| **B** – selbst signiertes Zertifikat mit eigenem Namen | wie A, wenn der Server unter einem anderen Namen erreichbar sein soll | wie A, dazu einmal PowerShell |
+| **C** – Zertifizierungsstelle der Firma | Firmen mit Windows-Domäne | nur am Server, die Arbeitsplätze vertrauen ihr schon |
+| **D** – Zertifikat einer öffentlichen Stelle | Firmen mit eigener Internet-Domain | nur am Server, jährlich oder öfter erneuern |
+
+### Weg A: Selbst erzeugtes Zertifikat eintragen {#zertifikat-selbst}
+
+Beim ersten Start erzeugt HS-Raumbuch selbst ein Zertifikat. Es gilt für den Rechnernamen, für `localhost` und für die IP-Adressen, die der Server in diesem Moment hat. Es fehlt nur noch, dass die Geräte ihm vertrauen.
+
+**1. Datei besorgen.** Am sichersten kopierst du `https.cer` aus dem Datenordner des Servers, etwa per USB-Stick. Einfacher ist der Download unter `https://<Servername>:5443/zertifikat`. Vergleiche dann vor dem Eintragen den Fingerabdruck (SHA-256) mit dem, den Administratoren unter **{{U_Benutzer}}** im Abschnitt **{{U_Zertifikat}}** sehen. Unter Windows zeigt ihn dieser Befehl:
+
+```
+certutil -hashfile HS-Raumbuch.cer SHA256
+```
+
+**2. Auf dem Gerät eintragen.**
+
+| Gerät | So geht es |
+|---|---|
+| Windows, einzelner Rechner | Eingabeaufforderung als Administrator: `certutil -addstore Root HS-Raumbuch.cer`. Danach den Browser ganz schließen und neu öffnen. |
+| Windows, viele Rechner in der Domäne | Gruppenrichtlinie: **Computerkonfiguration › Richtlinien › Windows-Einstellungen › Sicherheitseinstellungen › Richtlinien für öffentliche Schlüssel › Vertrauenswürdige Stammzertifizierungsstellen › Importieren** |
+| Firefox | Aktuelle Fassungen übernehmen die Einträge von Windows und macOS. Falls nicht: `about:config` öffnen und `security.enterprise_roots.enabled` auf `true` setzen. |
+| macOS | Datei doppelklicken und im Schlüsselbund **System** ablegen. Dann den Eintrag öffnen und unter **Vertrauen** die Einstellung **Immer vertrauen** wählen. |
+| iPhone, iPad | Datei in Safari laden und das Profil unter **Einstellungen › Allgemein › VPN und Geräteverwaltung** installieren. Danach unter **Einstellungen › Allgemein › Info › Zertifikatsvertrauenseinstellungen** einschalten. Ohne diesen zweiten Schritt bleibt die Warnung. |
+| Android | In den Einstellungen nach „CA-Zertifikat“ suchen und die Datei installieren. Der Weg dorthin heißt je nach Hersteller anders. Android weist danach darauf hin, dass das Netzwerk überwacht werden könnte. Das ist bei selbst eingetragenen Zertifikaten üblich. |
+
+**3. Prüfen.** Öffne `https://<Servername>:5443`. Die Warnung ist verschwunden. Benutze dabei den Rechnernamen, nicht einen anderen Namen, den das Zertifikat nicht enthält.
+
+> Trage nur die Datei deines eigenen Servers ein. Wer dir ein fremdes Zertifikat unterschiebt, könnte deine Verbindungen mitlesen. Der geheime Schlüssel, mit dem dieses Zertifikat ausgestellt wurde, wird sofort verworfen. Niemand kann damit weitere Zertifikate ausstellen.
+
+**Neues Zertifikat nötig?** Hat der Server einen neuen Namen oder eine neue Adresse, halte den Dienst an, lösche `https.pfx` und starte ihn wieder. Rund 30 Tage vor dem Ablauf (nach gut zwei Jahren) entsteht beim Start des Dienstes selbst ein neues. In beiden Fällen trägst du `https.cer` auf den Geräten erneut ein.
+
+### Weg B: Selbst signiertes Zertifikat mit eigenem Namen {#zertifikat-powershell}
+
+Soll der Server zum Beispiel unter `raumbuch.firma.local` erreichbar sein, muss dieser Name im Zertifikat stehen. Lege zuerst im DNS deines Netzes einen Eintrag an, der auf den Server zeigt. Öffne dann auf dem Server die Windows PowerShell und passe die ersten drei Zeilen an:
+
+```powershell
+$namen = 'raumbuch.firma.local', 'SERVER01'
+$aussteller = 'Firma Raumbuch CA'
+$ordner = "$env:USERPROFILE\Desktop"
+
+$ca = New-SelfSignedCertificate -Type Custom -Subject "CN=$aussteller" -KeyUsage CertSign, CRLSign -KeyLength 3072 -HashAlgorithm SHA256 -NotAfter (Get-Date).AddYears(5) -TextExtension '2.5.29.19={critical}{text}ca=true&pathlength=0' -CertStoreLocation Cert:\CurrentUser\My
+$web = New-SelfSignedCertificate -Subject "CN=$($namen[0])" -DnsName $namen -Signer $ca -KeyLength 3072 -HashAlgorithm SHA256 -NotAfter (Get-Date).AddDays(820) -CertStoreLocation Cert:\CurrentUser\My
+$passwort = Read-Host 'Passwort für die PFX-Datei' -AsSecureString
+Export-PfxCertificate -Cert $web -FilePath "$ordner\raumbuch.pfx" -Password $passwort -ChainOption EndEntityCertOnly
+Export-Certificate -Cert $ca -FilePath "$ordner\raumbuch-ca.cer"
+```
+
+- `raumbuch.pfx` bindest du am Server ein, siehe [Zertifikat einbinden](#zertifikat-einbinden).
+- `raumbuch-ca.cer` trägst du auf den Geräten ein, wie bei Weg A.
+
+Läuft das Zertifikat ab, stellst du mit dem noch vorhandenen Aussteller ein neues aus. Ersetze dafür die Zeile mit `$ca =` durch `$ca = Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq "CN=$aussteller"`. Die Geräte brauchen dann keine Änderung. Den Aussteller mit seinem Schlüssel findest du auf dem Server in `certmgr.msc` unter **Eigene Zertifikate**. Schütze dieses Windows-Konto gut: Wer den Schlüssel hat, kann Zertifikate ausstellen, denen deine Geräte vertrauen.
+
+### Weg C: Zertifizierungsstelle der Firma {#zertifikat-firma}
+
+Betreibt deine Firma Active-Directory-Zertifikatdienste, beantrage dort ein Webserver-Zertifikat. Es braucht den Verwendungszweck „Serverauthentifizierung“, alle Namen des Servers als „alternative Antragstellernamen“ (DNS) und einen exportierbaren Schlüssel. Exportiere es als PFX-Datei mit der Option **Wenn möglich, alle Zertifikate im Zertifizierungspfad einbeziehen**. Danach bindest du es ein, siehe unten. Rechner in der Domäne vertrauen der Stelle schon, private Tablets meist nicht.
+
+### Weg D: Zertifikat einer öffentlichen Stelle {#zertifikat-gekauft}
+
+Öffentliche Stellen stellen nur Zertifikate für Namen aus, die dir im Internet gehören, etwa `raumbuch.meinefirma.de`. Für `SERVER01`, `raumbuch.firma.local` oder interne IP-Adressen gibt es keine.
+
+1. Lege im DNS den Namen an und lass ihn auf die **interne** Adresse des Servers zeigen. Der Server muss dafür nicht aus dem Internet erreichbar sein.
+2. Beantrage das Zertifikat bei deinem Anbieter und weise die Domain über einen DNS-Eintrag nach. Auch kostenlose Stellen wie Let’s Encrypt bieten das an.
+3. Du bekommst entweder eine PFX-Datei oder mehrere Textdateien (`.crt`, `.key`, `.pem`). Textdateien fasst du mit OpenSSL zusammen, das zum Beispiel in „Git für Windows“ enthalten ist:
+
+```
+openssl pkcs12 -export -inkey server.key -in server.crt -certfile kette.crt -out raumbuch.pfx
+```
+
+`kette.crt` enthält die Zwischenzertifikate des Anbieters. Lass sie nicht weg, sonst warnen manche Geräte trotzdem.
+
+### Zertifikat einbinden {#zertifikat-einbinden}
+
+Das gilt für die Wege B, C und D:
+
+1. Kopiere die PFX-Datei in den Datenordner `C:\ProgramData\HubeSoft\HS-Raumbuch`. Dort hat der Dienst Leserechte, andere Benutzer nicht.
+2. Trage Datei und Passwort in `settings.json` ein. Ein Dateiname ohne Pfad bezieht sich auf den Datenordner.
+
+```json
+{
+  "Port": 5443,
+  "Certificate": "raumbuch.pfx",
+  "CertificatePassword": "dein Passwort"
+}
+```
+
+3. Starte den Dienst neu: `net stop HS-Raumbuch`, dann `net start HS-Raumbuch`.
+4. Prüfe unter **{{U_Benutzer}}** im Abschnitt **{{U_Zertifikat}}**, ob Name und Ablaufdatum stimmen.
+
+Zum **Erneuern** ersetzt du die PFX-Datei und startest den Dienst neu. HS-Raumbuch verlängert eigene Zertifikate nicht selbst. Notiere dir den Ablauf; 30 Tage vorher erscheint unter **{{U_Benutzer}}** ein Hinweis.
+
+### Wenn es nicht klappt {#zertifikat-probleme}
+
+| Meldung | Ursache und Abhilfe |
+|---|---|
+| Der Dienst startet nicht | Öffne die Windows-Ereignisanzeige, **Windows-Protokolle › Anwendung**, Quelle „HS-Raumbuch“. Dort steht der Grund: falsches Passwort, fehlende Datei, fehlende Leserechte oder eine Datei ohne privaten Schlüssel. |
+| `NET::ERR_CERT_AUTHORITY_INVALID` | Das Gerät kennt den Aussteller nicht. Trage das Zertifikat ein (Weg A) und starte den Browser neu. |
+| `NET::ERR_CERT_COMMON_NAME_INVALID` | Der Name in der Adresszeile steht nicht im Zertifikat. Benutze den richtigen Namen oder erstelle ein passendes Zertifikat. |
+| `NET::ERR_CERT_DATE_INVALID` | Das Zertifikat ist abgelaufen, oder die Uhr des Geräts geht falsch. |
+| Warnung nur auf dem Tablet | iPhone, iPad: Vertrauenseinstellung einschalten. Android: als CA-Zertifikat installieren. Bei Weg D fehlt meist das Zwischenzertifikat. |
+| Seite nicht erreichbar | Das liegt nicht am Zertifikat. Prüfe Dienst, Firewall, Netzprofil („privat“ statt „öffentlich“) und den Namen. Beachte `https://` am Anfang. |
+
+## Grundlagen der Bedienung {#grundlagen}
+
+### Anmelden {#anmelden}
+
+![Anmeldeseite mit Benutzername und Passwort](bild:anmelden)
+
+Gib Benutzername und Passwort ein. Nach fünf falschen Versuchen ist das Konto 15 Minuten gesperrt. Dein Passwort änderst du, indem du oben rechts auf deinen Namen klickst. Sprache und Darstellung (hell, dunkel, wie System) wählst du daneben. Beides gilt nur für dich in diesem Browser.
+
+Unter **online** siehst du, wer gerade angemeldet ist und welchen Raum er geöffnet hat.
+
+### Speichern und gleichzeitig arbeiten {#speichern}
+
+- **{{U_Speichern}}** wird aktiv, sobald du etwas geändert hast. Beim Verlassen einer Seite mit ungespeicherten Eingaben fragt das Programm nach.
+- Speichert jemand anderes, siehst du den neuen Stand sofort.
+- Habt ihr denselben Datensatz gleichzeitig geändert, erscheint der Dialog **{{U_Konflikt}}** mit beiden Fassungen. Du wählst je Feld, was gelten soll. Nichts wird still überschrieben.
+- Jede Änderung steht im Verlauf: wer, wann, vorher, nachher.
+
+### Tabellen und Dialoge {#tabellen}
+
+In allen Tabellen legst du mit dem Knopf **+** einen Eintrag an. **{{U_Bearbeiten}}** öffnet das Formular, das Symbol mit zwei Blättern kopiert einen Eintrag, das Kreuz löscht ihn nach Rückfrage. Die Rückfrage nennt alles, was mit gelöscht wird. Felder mit Stern sind Pflicht.
+
+Alles lässt sich mit der Tastatur bedienen: Tabulator zum nächsten Feld, Pfeiltasten zwischen den Reitern, Esc schließt Dialoge.
+
+### Rollen {#rollen}
+
+Was du siehst und ändern darfst, hängt von deiner Rolle im Projekt ab:
+
+| Rolle | Darf |
+|---|---|
+| **{{E_Rolle_Lesen}}** | alles ansehen und ausgeben, nichts ändern |
+| **{{E_Rolle_Planung}}** | Daten der eigenen Fachbereiche ändern: Architektur, HLS, ELT/IT, Labor/Ausstattung |
+| **{{E_Rolle_Bauleitung}}** | Stand, Checklisten, Mängel und Abnahmen bearbeiten, keine Planungsdaten |
+| **{{E_Rolle_Verwaltung}}** | alles im Projekt |
+
+Preise und Kosten sieht nur, wer den Haken **{{U_KostenSehen}}** hat, und die Verwaltung.
+
+## Projekt und Räume {#projekte}
+
+### Projekte {#projekt}
+
+![Projektseite mit Projektbaum links und Angaben rechts](bild:projekt)
+
+Die Startseite zeigt alle Projekte, für die du Rechte hast. Administratoren legen mit **{{U_ProjektAnlegen}}** neue an.
+
+Im Projekt steht links der Baum: Gebäude, Geschosse, Bereiche und Räume. Mit **{{U_RaumSuchen}}** findest du einen Raum über Nummer oder Bezeichnung. Rechts bearbeitest du, was im Baum gewählt ist. Auf der Projektseite selbst sind das:
+
+- **Anschrift und Bauherr.**
+- **{{G_Abzug}}:** Fenster- und Türöffnungen werden erst ab der eingestellten Größe von der Wandfläche abgezogen, Unterbrechungen erst ab der eingestellten Länge von der Sockelleiste.
+- **{{G_Kosten}}:** Mehrwertsteuer, Preisanpassung und Unvorhergesehenes in Prozent.
+- **{{Typen_Raumtyp}}:** Vorlagen mit Anforderungen, zum Beispiel „Büro Standard“ mit Temperatur, Beleuchtungsstärke und Zahl der Steckdosen. Sie sind die Grundlage für den Soll-Ist-Vergleich, den Bedarf und den Kostenrahmen.
+
+**Empfohlene Reihenfolge für ein neues Projekt:** Gebäude und Geschosse anlegen, Raumtypen festlegen, Bedarf eintragen, Räume erzeugen oder importieren, dann Fachplanung.
+
+### Gebäude, Geschosse und Bereiche {#gebaeude}
+
+Wähle im Baum ein Gebäude, um dessen Geschosse, Bereiche und Türen zu bearbeiten. Die Höhenlage bestimmt die Reihenfolge der Geschosse. Bereiche sind frei wählbar, etwa Gebäudeflügel oder Abteilungen. Wähle ein Geschoss, um seine Räume zu sehen und neue anzulegen. Die nächste freie Raumnummer wird vorgeschlagen.
+
+Gebäude und Geschosse lassen sich erst löschen, wenn keine Räume mehr zugeordnet sind.
+
+### Der Raum {#raum}
+
+Jeder Raum hat Reiter für die Fachbereiche. Oben rechts gibst du das **{{A_Raumblatt}}** als PDF aus oder kopierst den Raum mit **{{U_Duplizieren}}**. Kopiert werden Angaben, Wände, Fenster und Ausstattung, nicht aber Türen, Anhänge, Mängel und Einzelwerte wie Fläche oder Wärmebedarf.
+
+**{{U_WerteUebernehmen}}** in den Fachreitern holt Angaben aus einem anderen Raum. Du wählst die Feldgruppen und siehst vorher, was sich ändert.
+
+### Reiter Übersicht {#raum-uebersicht}
+
+![Übersicht eines Raums mit berechneten Werten und Soll-Ist-Vergleich](bild:raum-uebersicht)
+
+- **{{A_Berechnet}}:** Volumen, Luftmengen, Wandflächen und Umfang. Das Programm rechnet sie immer neu aus, du kannst sie nicht überschreiben.
+- **{{U_SollIst}}:** Abweichungen von den Anforderungen des Raumtyps.
+- **{{Typen_Anhang}}:** Grundrisse, Fotos und Datenblätter zum Raum.
+
+### Reiter Architektur {#raum-architektur}
+
+![Reiter Architektur mit Raumangaben, Boden und Decke](bild:raum-architektur)
+
+Hier stehen Nummer, Bezeichnung, Raumtyp, Nutzungsart, Flächenart nach DIN 277, Fläche und Höhe sowie Boden- und Deckenaufbau mit Farbe. Die Aufbauten kommen aus den [Katalogen](#kataloge). Nach ihnen richten sich später auch die Mengen und Preise.
+
+### Reiter Wände {#raum-waende}
+
+Lege zuerst die Wände an: Fenster, Türen, Heizkörper und Sanitärobjekte gehören immer zu einer Wand. Hake **{{F_Aussenwand}}** an, wo es zutrifft. Davon hängt die Kostengruppe ab.
+
+### Reiter Fenster {#raum-fenster}
+
+Maße, Verglasung, Einbruchschutz und **{{F_Sonnenschutz}}** je Fenster.
+
+### Reiter Türen {#raum-tueren}
+
+Eine Tür gibt es nur einmal, auch wenn sie zwei Räume verbindet. **+ {{Typ_Tuer}}** legt eine neue an. **+ {{Typ_Tuerseite}}** ordnet eine vorhandene Tür der Wand dieses Raums zu. Eine Tür verbindet höchstens zwei Wände. Bei jeder Zuordnung stehen Zugangskontrolle, Türöffner und die Bandseite.
+
+### Reiter HLS {#raum-hls}
+
+![Reiter HLS mit Raumklima und Lüftung](bild:raum-hls)
+
+Heizung, Kühlung und Lüftung des Raums, darunter Heizkörper, Sanitärobjekte, TGA-Anschlüsse und Entwässerung. Bei der Lüftung bestimmst du mit **{{F_Luftvorgabe}}**, was fest ist: der Luftwechsel oder die Zuluft. Den anderen Wert rechnet das Programm aus. Weichen Zuluft und Abluft voneinander ab, erscheint ein Hinweis.
+
+Heizkörper kannst du mit **{{U_AusVdi}}** aus Herstellerdaten übernehmen, sobald ein Administrator diese eingelesen hat.
+
+### Reiter ELT/IT {#raum-elt}
+
+Leuchten, Elektro- und Datenanschlüsse und Brandmelder.
+
+### Reiter Schutz & Hygiene {#raum-schutz}
+
+Brand-, Schall- und Wärmeschutz, Barrierefreiheit, Hygiene und Trinkwasser-Entnahmestellen mit Spülintervall.
+
+### Reiter Ausstattung {#raum-ausstattung}
+
+Möbel, Geräte und Laborausstattung mit Hersteller und Wartung.
+
+### Reiter Abnahme {#raum-abnahme}
+
+![Reiter Abnahme mit Gewerken und Checkliste](bild:raum-abnahme)
+
+Dieser Reiter ist für die Arbeit vor Ort gemacht, auch auf dem Tablet. Es braucht eine Verbindung zum Server.
+
+1. **{{U_GewerkeWaehlen}}:** Lege einmal fest, welche Gewerke diesen Raum betreffen. Vorgeschlagen sind die Gewerke zu den erfassten Bauteilen.
+2. Tippe ein Gewerk an. Darunter erscheinen Termine, Checkliste und Mängel.
+3. Beantworte die Prüfpunkte mit **{{E_Ergebnis_InOrdnung}}**, **{{E_Ergebnis_NichtInOrdnung}}** oder **{{E_Ergebnis_Entfaellt}}**. Bei „nicht in Ordnung“ kannst du gleich einen Mangel aufnehmen.
+4. **{{U_MangelAnlegen}}:** Beschreibung, Firma, Frist und Fotos. Hake **{{F_Wesentlich}}** an, wenn der Mangel die Abnahme verhindert.
+5. **{{U_AusgefuehrtMelden}}**, sobald die Arbeit fertig ist.
+6. **{{U_Abnehmen}}** dürfen nur Bauleitung und Verwaltung. Das geht erst, wenn alle Prüfpunkte beantwortet und keine wesentlichen Mängel mehr offen sind. Danach sind die Ergebnisse gesperrt.
+
+Ist ein Mangel beseitigt, meldet ihn die Planung oder Bauleitung als behoben. Die Bauleitung bestätigt ihn mit **{{U_MangelGeprueft}}**. Eine Abnahme lässt sich mit Begründung zurücknehmen.
+
+**{{A_Checkliste}}** gibt ein Blatt zum Ausfüllen auf Papier aus, **{{A_Abnahmeprotokoll}}** die Ergebnisse mit Unterschriftsfeldern.
+
+### Reiter Verlauf {#raum-verlauf}
+
+Alle Änderungen an diesem Raum und seinen Bauteilen, die neuesten zuerst. Änderungen im ganzen Projekt findest du unter [Entwicklung](#entwicklung).
+
+## Bedarf {#bedarf}
+
+![Bedarf mit Soll-Ist-Vergleich](bild:bedarf)
+
+Hier legst du fest, wie viele Räume welchen Typs gebraucht werden, wenn gewünscht je Gebäude und mit Sollfläche. Der **{{U_SollIst}}** zeigt, wie viele Räume es schon gibt. Gezählt werden nur Räume mit zugeordnetem Raumtyp. Darunter stehen die Flächen nach DIN 277.
+
+**{{U_RaeumeErzeugen}}** legt fehlende Räume an. Wähle Geschoss, Bereich, Anfang der Raumnummer und Anzahl. Vor dem Anlegen siehst du die Nummern. Die Räume erhalten die Vorgaben des Raumtyps. Ist eine Nummer schon vergeben, wird kein Raum angelegt.
+
+## Kosten {#kosten}
+
+![Kostenberechnung mit Summen je Kostengruppe](bild:kosten)
+
+Die Seite siehst du nur mit dem Kostenrecht. Alle Einzelpreise sind netto. Die Kostengruppen sind nach DIN 276 gegliedert.
+
+### Zwei Sichten auf die Kosten {#kosten-sichten}
+
+- **{{A_Kostenrahmen}}** (früh): Sollflächen aus dem Bedarf mal Kostenkennwert des Raumtyps.
+- **{{A_Kostenberechnung}}** (später): Mengen aus dem Raumbuch mal Einheitspreise des Projekts.
+
+Beide stehen für sich und werden nie addiert.
+
+### Preise pflegen {#kosten-preise}
+
+1. Hole auf dem Reiter **{{Typen_Preisposition}}** mit **{{U_ZentraleUebernehmen}}** die Preisliste des Büros. Das Projekt arbeitet danach mit einer eigenen Kopie.
+2. Ergänze fehlende Preise. Der Reiter **{{U_FehlendeAngaben}}** nennt alle Bauteile ohne Preis oder ohne Menge. Sie fehlen in der Summe.
+
+Die wichtigsten Felder eines Preises:
+
+| Feld | Bedeutung |
+|---|---|
+| **{{F_Preisposition_Schluessel}}** | Aufbau, Typ oder Art, für die der Preis gilt. Leer heißt: für alle Bauteile dieser Art ohne eigenen Preis. |
+| **{{F_Kostengruppe}}** | Zuordnung nach DIN 276 |
+| **{{F_Gewerk}}**, **{{F_Langtext}}** | für die Ausgabe **{{A_Lv}}** |
+| **{{F_Zaehlweise}}** | „Je Raumseite“ für Putz und Farbe. „Geteiltes Bauteil“ für den Kern einer Innenwand: Sie ist in beiden Räumen erfasst und zählt deshalb je Raum zur Hälfte. |
+
+Mehrere Preise je Bauteil sind möglich, etwa Türblatt und Zarge. Türen zählen einmal je Tür. Setze den Rohbau einer Geschossdecke **nur beim Boden oder nur bei der Decke** an, sonst zählt er doppelt.
+
+### Ausgaben {#kosten-ausgaben}
+
+PDF und Excel enthalten Summen und Einzelmengen. **{{A_Lv}}** ist eine Excel-Mappe mit Mengen und Texten je Gewerk und leerer Preisspalte. Sie dient als Grundlage für die Ausschreibung. Deine Preise stehen nicht darin. Eine GAEB-Datei erzeugt HS-Raumbuch nicht.
+
+## Entwicklung {#entwicklung}
+
+![Entwicklung mit Verlaufsbild und gespeicherten Ständen](bild:entwicklung)
+
+- **{{U_StaendeVergleichen}}:** Halte mit **{{U_StandFesthalten}}** Mengen und Kosten zu einem Meilenstein fest, zum Beispiel „Entwurf“. Nach Arbeitstagen mit Änderungen speichert das Programm selbst einen Stand. Dann wählst du zwei Stände und siehst die Unterschiede je Kostengruppe, Gewerk, Gebäude, Geschoss, Raum oder Position.
+- **{{U_Aenderungen}}:** Wer hat im gewählten Zeitraum was geändert? Filtern kannst du nach Person und Art.
+
+Beides lässt sich als Excel ausgeben. Kosten sind nur mit Kostenrecht enthalten.
+
+## Baustelle {#baustelle}
+
+### Bauablauf {#baustelle-bauablauf}
+
+![Bauablauf: Räume und Gewerke mit ihrem Stand](bild:baustelle)
+
+Die Tabelle zeigt für jeden Raum und jedes Gewerk den Stand: geplant, ausgeführt oder abgenommen. Ein Strich heißt, dass das Gewerk den Raum nicht betrifft. Hake mehrere Räume an, um sie zusammen zu bearbeiten:
+
+- **{{U_GewerkeVorschlagen}}** legt die Gewerke zu den erfassten Bauteilen an.
+- **{{U_TermineSetzen}}** setzt Beginn und Ende eines Gewerks.
+- **{{U_StandSetzen}}** ändert den Stand. Es wird alles oder nichts gespeichert.
+
+### Termine {#baustelle-termine}
+
+![Termine als Balkenplan je Gewerk](bild:termine)
+
+Je Gewerk zeigt ein Balken den geplanten Zeitraum über alle Räume. Der blaue Anteil ist ausgeführt, die gestrichelte Linie ist heute. **{{U_ImVerzug}}** zählt Räume, deren geplantes Ende vorbei ist und die nicht ausgeführt sind. Abhängigkeiten zwischen Gewerken berechnet das Programm nicht.
+
+### Mängel {#baustelle-maengel}
+
+Alle Mängel des Projekts, filterbar nach Gebäude, Gewerk, Firma und Status. Die Ausgabe als PDF enthält die Fotos und eignet sich zum Weitergeben an eine Firma. Aufgenommen und bearbeitet werden Mängel im Raum auf dem Reiter [Abnahme](#raum-abnahme).
+
+## Wartungen {#wartung}
+
+![Wartungen nach Fälligkeit](bild:wartung)
+
+Die Seite listet alle Bauteile mit Wartungs- oder Spülintervall nach Fälligkeit. Das Intervall trägst du beim Bauteil ein: bei Ausstattung, Heizkörpern, Türen, Brandmeldern und Entnahmestellen. Fehlt der Beginn, steht dort **{{E_Friststufe_Unbekannt}}**. Hake erledigte Einträge an und wähle **{{U_ErledigtMelden}}**. Die Intervalle legst du selbst fest, gesetzliche Fristen gibt das Programm nicht vor.
+
+## Fachlisten {#listen}
+
+![Fachliste der Räume mit Filterzeile](bild:listen)
+
+Fachlisten zeigen ein Thema über alle Räume, etwa alle Türen oder Leuchten.
+
+- **Filtern und sortieren:** in der Zeile unter den Überschriften filtern, Klick auf eine Überschrift sortiert.
+- **{{U_Spalten}}** wählt die gezeigten Merkmale.
+- **{{U_AnsichtSpeichern}}** merkt sich Spalten und Filter für alle im Projekt.
+- **{{U_Sammelaendern}}** gibt allen angehakten Einträgen denselben Wert. Vorher siehst du, wie viele sich ändern.
+- **Excel, PDF und CSV** enthalten genau das, was die Liste zeigt.
+
+## Berichte und Export {#ausgabe}
+
+![Berichte und Export](bild:ausgabe)
+
+Wähle zuerst den Umfang: ganzes Projekt, ein Gebäude oder ein Geschoss.
+
+| Ausgabe | Wofür |
+|---|---|
+| **{{A_Raumblatt}}** (PDF, Word) | alle Angaben je Raum. Die Word-Datei kannst du weiterbearbeiten. |
+| **{{A_Massen}}** (PDF, Excel) | Flächen je Aufbau, Sockelleisten, Türgruppen, Leuchten, Luftauslässe |
+| **{{A_Sicherheit}}** (PDF) | Zugangskontrollen, Kontakte und Widerstandsklassen |
+| **{{A_Merkmalliste}}** (Excel) | alle Merkmale untereinander. Die Gliederung ist an VDI 6070 orientiert, eine Konformität wird nicht zugesagt. |
+| **{{U_Vorlage}}** (Excel) | zum Ausfüllen und Wiedereinlesen |
+| **{{U_Bim}}** | Räume, Türen und Fenster mit Merkmalen und Mengen für BIM-Programme, ohne 3D-Geometrie |
+| **{{U_Austausch}}** (JSON) | alle Daten für andere Programme |
+
+## Import {#import}
+
+Jeder Import zeigt zuerst eine Vorschau: Was ist neu, was ändert sich, was ist fehlerhaft? Gespeichert wird erst mit **{{U_ImportUebernehmen}}**, und zwar alles oder nichts. Räume, die in der Datei fehlen, werden nie gelöscht.
+
+### Excel-Vorlage {#import-vorlage}
+
+Lade die Vorlage mit den vorhandenen Daten herunter, ergänze sie in Excel und lies sie wieder ein. Sie enthält alle Fachlisten und Auswahllisten. Lass die Spalte **ID** unverändert: Zeilen ohne ID werden neu angelegt. Hat inzwischen jemand einen Datensatz geändert, meldet die Vorschau das als Fehler.
+
+### Eigene Liste (Excel, CSV) {#import-liste}
+
+![Import einer eigenen Liste mit zugeordneten Spalten](bild:import-liste)
+
+Für Raumlisten aus anderen Quellen, etwa das Raumprogramm des Bauherrn:
+
+1. Datei wählen (`.xlsx` oder `.csv`). Alte `.xls`-Dateien vorher in Excel als `.xlsx` speichern.
+2. Blatt und Zeile der Überschriften prüfen.
+3. Spalten zuordnen. Übliche Bezeichnungen erkennt das Programm selbst. Die Raumnummer ist Pflicht.
+4. **{{U_VorschauErstellen}}** und dann übernehmen. Zeilen mit Fehlern kannst du auslassen.
+
+Höhen in Metern rechnet das Programm in Millimeter um. Fehlende Gebäude, Geschosse und Bereiche entstehen neu, wenn du das Recht dazu hast.
+
+### CAD-Plan (DXF) {#import-dxf}
+
+![Import eines CAD-Plans](bild:import-dxf)
+
+1. Zeichne im CAD-Programm jeden Raum als **geschlossene Polylinie** auf einem eigenen Layer. Nummer und Name stehen als Text oder Raumstempel innerhalb des Umrisses.
+2. Speichere den Plan als **DXF im Textformat (ASCII)**. DWG-Dateien kann HS-Raumbuch nicht lesen.
+3. Wähle die Datei, dann den Layer der Umrisse, die Zeichnungseinheit und das Geschoss. Kontrolliere in der Vorschau eine bekannte Raumfläche. Stimmt sie nicht, ist meist die Einheit falsch.
+4. Mit **{{U_WaendeAusUmriss}}** entsteht je Kante eine Wand mit ihrer Länge.
+
+Die Fläche kommt aus dem Umriss, auch bei runden Wänden.
+
+### Gebäudemodell (IFC) {#import-ifc}
+
+Übernommen werden Gebäude, Geschosse und Räume mit Fläche und Höhe, auf Wunsch auch die Einrichtung. Exportiere das Modell aus dem CAD-Programm mit Räumen (`IfcSpace`) als `.ifc` oder `.ifczip`. Gibt es einen neuen Modellstand, lies ihn einfach erneut ein. Die Räume werden an Gebäude und Nummer erkannt, deine übrigen Angaben bleiben erhalten. Das Modell in 3D anzeigen kann HS-Raumbuch nicht.
+
+## Verwaltung {#verwaltung}
+
+Diese Seiten sehen nur Administratoren.
+
+### Zentrale Preise {#preise}
+
+Die Preisliste des Büros als Vorlage für alle Projekte. Änderungen wirken in einem Projekt erst, wenn dort jemand die Preise erneut übernimmt. Gute Projektpreise lassen sich auf der Kostenseite mit **{{U_InZentraleUebernehmen}}** zurückgeben.
+
+### Kataloge {#kataloge}
+
+![Kataloge mit Auswahlwerten in vier Sprachen](bild:kataloge)
+
+Alle Auswahllisten des Programms: Nutzungsarten, Wand-, Boden- und Deckenaufbauten, Gewerke, Prüfpunkte, Kostengruppen und mehr. Jeder Wert hat Texte in vier Sprachen. Löschen lässt sich ein Wert nicht, weil Räume ihn verwenden können. Nimm stattdessen den Haken **{{F_Aktiv}}** weg.
+
+**{{U_VdiTitel}}** liest Herstellerdateien nach VDI 3805 Blatt 6 ein.
+
+### Benutzer {#benutzer}
+
+![Benutzer, Datensicherung und Zertifikat](bild:benutzer)
+
+1. **{{U_KontoAnlegen}}:** Benutzername, Anzeigename und Startpasswort. Bitte die Person, das Passwort nach der ersten Anmeldung zu ändern.
+2. Öffne das Konto danach mit **{{U_Bearbeiten}}** und vergib je Projekt Rolle, Fachbereiche und Kostenrecht, siehe [Rollen](#rollen).
+3. Scheidet jemand aus, nimm den Haken **{{F_Aktiv}}** weg. Der Verlauf behält dann den Namen.
+
+Wurde ein Passwort vergessen, setzt ein Administrator hier ein neues. Hat der einzige Administrator sein Passwort vergessen, hilft am Server `HS-Raumbuch.exe /reset-admin`.
+
+Darunter stehen die Datensicherung und das Zertifikat mit Ablaufdatum und Fingerabdruck.
+
+## Häufige Fragen {#fragen}
+
+**Ein Feld ist grau.** Dir fehlt das Recht für diesen Fachbereich, oder das Gewerk ist schon abgenommen.
+
+**Die Wandfläche ist 0.** Es sind noch keine Wände angelegt, oder Länge oder Höhe fehlt.
+
+**Eine Tür steht im falschen Raum.** Lösche die Türzuordnung, nicht die Tür, und ordne sie der richtigen Wand zu.
+
+**Die Kostensumme wirkt zu niedrig.** Prüfe den Reiter **{{U_FehlendeAngaben}}**.
+
+**„Die Verbindung zum Server ist unterbrochen“.** Das WLAN war kurz weg, oder der Server wurde neu gestartet. Das Programm verbindet sich selbst wieder. Nicht gespeicherte Eingaben können dabei verloren gehen.
+
+**Kann ich ohne Netz arbeiten?** Nein. Für Keller ohne Empfang druckst du die leere **{{A_Checkliste}}** aus und trägst die Ergebnisse später nach.

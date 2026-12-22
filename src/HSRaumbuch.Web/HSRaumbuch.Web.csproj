@@ -12,5 +12,11 @@
     <ProjectReference Include="..\HSRaumbuch.Data\HSRaumbuch.Data.csproj" />
     <ProjectReference Include="..\HSRaumbuch.Export\HSRaumbuch.Export.csproj" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Bedienhandbuch: Text je Sprache; Stil und Skript für die Fassung als einzelne Datei -->
+    <EmbeddedResource Include="Handbuch\*.md" LogicalName="Handbuch.%(Filename).md" WithCulture="false" />
+    <EmbeddedResource Include="wwwroot\design\hs-design.*;wwwroot\handbuch\handbuch.css" LogicalName="Handbuch.%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 </Project>

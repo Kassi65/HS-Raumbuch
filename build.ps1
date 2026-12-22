@@ -55,6 +55,12 @@ Get-ChildItem -LiteralPath $paket -File |
 foreach ($datei in 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', 'ReadMe.txt', 'ReadMe.de.txt', 'ReadMe.es.txt', 'ReadMe.fr.txt') {
     Copy-Item -LiteralPath (Join-Path $root $datei) $paket
 }
+# Handbuch als Datei; im Paket liegen die Bilder unter wwwroot\handbuch
+foreach ($sprache in 'de', 'en', 'es', 'fr') {
+    $handbuch = Get-Content -LiteralPath (Join-Path $root "docs\Manual.$sprache.html") -Raw -Encoding UTF8
+    if (-not $handbuch.Contains(" · $version</div>")) { throw "docs\Manual.$sprache.html passt nicht zur Version $version – mit HSRB_DOKUBILDER neu erzeugen (siehe CLAUDE.md)." }
+    [IO.File]::WriteAllText((Join-Path $paket "Manual.$sprache.html"), $handbuch.Replace('../src/HSRaumbuch.Web/wwwroot/', 'wwwroot/'))
+}
 
 $zip = "$paket.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }

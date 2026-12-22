@@ -48,6 +48,13 @@ a { color: var(--link); }
 .hs-menue a { padding: 10px 12px; color: var(--text); text-decoration: none; border-bottom: 3px solid transparent; }
 .hs-menue a:hover { background: var(--control-hover); }
 .hs-menue a.active { border-bottom-color: var(--accent); font-weight: 600; }
+/* Langes Menü auf schmalen Bildschirmen: <button class="hs-menue-knopf"> als erstes Kind, Klasse „offen“ am Menü; zu sehen bleibt die aktuelle Seite */
+.hs-menue-knopf { display: none; }
+@media (max-width: 900px) {
+  .hs-menue-knopf { display: block; min-height: 44px; padding: 8px 14px; font: inherit; font-weight: 600; color: var(--text); background: none; border: 0; cursor: pointer; }
+  .hs-menue-knopf ~ a { min-height: 44px; } .hs-menue:not(.offen) .hs-menue-knopf ~ a:not(.active) { display: none; }
+  .hs-menue.offen { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding-bottom: 8px; } .hs-menue.offen .hs-menue-knopf { grid-column: 1 / -1; text-align: left; }
+}
 
 /* Karten */
 .hs-karte { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 16px 16px; margin-bottom: 12px; min-width: 0; }

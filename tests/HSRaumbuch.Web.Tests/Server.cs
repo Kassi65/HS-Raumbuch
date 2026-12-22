@@ -13,6 +13,10 @@ public sealed class Server : IAsyncLifetime
     private Process _p = null!; private IPlaywright? _pw; private IBrowser? _browser;
     public string Adresse { get; private set; } = "";
     public string Passwort { get; private set; } = "";
+    /// <summary>Blazor meldet ein Dateifeld erst kurz nach dem Zeichnen an; eine frühere Auswahl ginge verloren.</summary>
+    public static async Task DateiWaehlen(IPage s, string datei) { await DateifeldBereit(s); await s.SetInputFilesAsync("#xl", datei); }
+    public static async Task DateiWaehlen(IPage s, FilePayload datei) { await DateifeldBereit(s); await s.SetInputFilesAsync("#xl", datei); }
+    private static Task DateifeldBereit(IPage s) => s.WaitForFunctionAsync("document.querySelector('#xl')?._blazorInputFileNextFileId !== undefined");
     /// <summary>HSRB_EXE prüft statt des Entwicklungsstands ein fertiges Paket.</summary>
     public string Exe { get; } = Environment.GetEnvironmentVariable("HSRB_EXE") is { Length: > 0 } fertig ? fertig : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "HSRaumbuch.Web", "bin", AppContext.BaseDirectory.Contains("Release") ? "Release" : "Debug", "net10.0", "HS-Raumbuch.exe"));
 

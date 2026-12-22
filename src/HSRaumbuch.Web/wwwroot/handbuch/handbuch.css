@@ -1,0 +1,17 @@
+/* Bedienhandbuch (/handbuch und Manual.*.html) */
+html { scroll-behavior: smooth; }
+.hs-kopf .rechts a { color: #fff; padding: 6px 10px; border-radius: 4px; } .hs-kopf .rechts a[aria-current] { background: rgb(255 255 255 / .2); text-decoration: none; font-weight: 600; }
+.buch { display: grid; grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); gap: 14px; align-items: start; max-width: 1360px; margin: 0 auto; padding: 14px 20px; }
+.verzeichnis { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+.verzeichnis summary { font-weight: 700; font-size: 1.1rem; cursor: pointer; } .verzeichnis ul { list-style: none; margin: 6px 0 0; padding: 0; } .verzeichnis ul ul { margin: 0 0 6px; padding-left: 14px; }
+.verzeichnis a { display: block; padding: 3px 6px; color: var(--text); text-decoration: none; border-radius: 4px; } .verzeichnis a:hover { background: var(--control-hover); } .verzeichnis > details > ul > li > a { font-weight: 600; }
+main { padding: 20px 28px 40px; } main > * { max-width: 80ch; } main > p:has(img), main > .hs-tabelle-rahmen { max-width: 1000px; }
+main h1 { font-size: 1.8rem; margin-bottom: 10px; } main h2 { font-size: 1.45rem; margin: 44px 0 10px; padding-top: 14px; border-top: 1px solid var(--card-border); } main h3 { font-size: 1.15rem; margin: 26px 0 6px; } main h4 { margin: 18px 0 4px; }
+main :is(h2, h3) { scroll-margin-top: 10px; } main p, main li { margin: 0 0 8px; } main ul, main ol { margin: 0 0 12px; padding-left: 26px; }
+main img { display: block; max-width: 100%; height: auto; margin: 12px 0 16px; border: 1px solid var(--card-border); border-radius: 6px; }
+main code { font: .92em/1.5 "Cascadia Mono", Consolas, monospace; background: var(--alt-row); border: 1px solid var(--card-border); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+main pre { overflow: auto; padding: 12px 14px; background: var(--alt-row); border: 1px solid var(--card-border); border-radius: 6px; } main pre code { background: none; border: 0; padding: 0; overflow-wrap: normal; }
+main blockquote { margin: 0 0 14px; padding: 10px 14px; background: var(--alt-row); border: 1px solid var(--card-border); border-left: 4px solid var(--warn); border-radius: 4px; } main blockquote p:last-child { margin: 0; }
+main .hs-tabelle-rahmen { margin: 0 0 14px; max-height: none; } main .hs-tabelle th { position: static; } main .hs-tabelle td { vertical-align: top; }
+@media (max-width: 900px) { .buch { grid-template-columns: minmax(0, 1fr); padding: 10px; } .verzeichnis { position: static; max-height: 45vh; } main { padding: 14px 14px 30px; } }
+@media print { .verzeichnis { display: none; } .buch { display: block; padding: 0; } main { border: 0; padding: 0; } main img { max-height: 11cm; width: auto; break-inside: avoid; } main :is(h2, h3) { break-after: avoid; } }

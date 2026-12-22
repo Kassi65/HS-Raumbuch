@@ -1,9 +1,12 @@
-﻿HS-Raumbuch 1.0.0
+﻿HS-Raumbuch 1.1.0
 =================
 HubeSoft – Licence MIT – https://hubesoft.de
 
 Données des locaux pour la conception et l’exploitation : un livre des locaux
 central pour toute l’équipe, dans le navigateur.
+
+Le manuel complet est Manual.fr.html, à côté de ce fichier. Dans le
+programme, le bouton « ? » l’ouvre.
 
 Installation
 ------------
@@ -27,7 +30,9 @@ Choisissez « Informations complémentaires » > « Exécuter quand même ».
 Avertissement de certificat dans le navigateur
 ----------------------------------------------
 La connexion est chiffrée. Le programme crée lui-même le certificat ; les
-navigateurs ne le connaissent donc pas et avertissent. Deux possibilités :
+navigateurs ne le connaissent donc pas et avertissent. Il y a deux
+possibilités. Le manuel les décrit pas à pas, aussi pour les tablettes et les
+réseaux d’entreprise.
 
 - Enregistrer le certificat : copiez https.cer du dossier de données sur
   chaque poste et exécutez-y en tant qu’administrateur :
@@ -96,4 +101,10 @@ Composants inclus : voir THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.1.0  Nouveau : programme des locaux, coûts, comparaison d’états du projet,
+       chantier avec planning, listes de contrôle, réserves et réception,
+       maintenance, rôle de direction de travaux, sortie Word, liste de
+       métrés, import de listes propres, de plans DXF et de maquettes IFC,
+       manuel. Les nouveaux certificats proviennent d’un émetteur propre ;
+       un certificat existant reste utilisé.
 1.0.0  Première version en allemand, anglais, espagnol et français.

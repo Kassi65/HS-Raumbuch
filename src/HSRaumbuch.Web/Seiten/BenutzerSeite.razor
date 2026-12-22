@@ -4,6 +4,7 @@
 @inject Benutzerverwaltung Verwaltung
 @inject Sitzung Sitzung
 @inject Pfade Pfade
+@inject Serverzertifikat Zertifikat
 @inject Sicherungsdienst Sicherung
 <PageTitle>@T("U_Benutzer") – HS-Raumbuch</PageTitle>
 <div class="kopfzeile"><h1 tabindex="-1">@T("U_Benutzer")</h1><div class="werkzeuge"><button class="hs-knopf haupt" @onclick="() => Oeffnen(null, [])">@T("U_KontoAnlegen")</button></div></div>
@@ -20,6 +21,12 @@
     </table></div>
 </Karte>
 <Karte Titel="@T("U_Sicherung")"><p>@F("U_SicherungText", Pfade.Sicherungen, _letzte == default ? "–" : _letzte.ToString("g"))</p><button class="hs-knopf" @onclick="Sichern">@T("U_JetztSichern")</button><Status Text="@_meldung" Art="@_art" /></Karte>
+<Karte Titel="@T("U_Zertifikat")">
+    @if (Zertifikat.LaeuftAb) { <p class="hs-status warnung">@T("U_ZertifikatLaeuftAb")</p> }
+    <p>@T(Zertifikat.Aussteller is null ? "U_ZertifikatEigen" : "U_ZertifikatSelbst") <a href="/handbuch#zertifikat" target="_blank">@T("U_HandbuchOeffnen")</a></p>
+    <dl class="werte zertifikat"><div><dt>@T("U_ZertifikatName")</dt><dd>@Zertifikat.Blatt.GetNameInfo(System.Security.Cryptography.X509Certificates.X509NameType.SimpleName, false)</dd></div><div><dt>@T("U_GueltigBis")</dt><dd>@Zertifikat.Blatt.NotAfter.ToString("d")</dd></div><div class="breit"><dt>@T("U_Fingerabdruck")</dt><dd>@Serverzertifikat.Fingerabdruck(Zertifikat.Aussteller ?? Zertifikat.Blatt)</dd></div></dl>
+    @if (Zertifikat.Aussteller is not null) { <a class="hs-knopf" href="/zertifikat" download style="margin-top:12px">@T("U_ZertifikatLaden")</a> }
+</Karte>
 @if (_offen)
 {
     <Dialog Titel="@(_id is null ? T("U_KontoAnlegen") : _name)" Schliessen="() => _offen = false">

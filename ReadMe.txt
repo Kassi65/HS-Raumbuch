@@ -1,9 +1,12 @@
-﻿HS-Raumbuch 1.0.0
+﻿HS-Raumbuch 1.1.0
 =================
 HubeSoft - MIT License - https://hubesoft.de
 
 Room data for planning and operation: one central room book for the whole
 team, used in the browser.
+
+The full manual is Manual.en.html next to this file. In the program, the "?"
+button opens it.
 
 Installation
 ------------
@@ -26,7 +29,8 @@ anyway".
 Certificate warning in the browser
 ----------------------------------
 The connection is encrypted. The program creates the certificate for this
-itself, so browsers do not know it and show a warning. You have two options:
+itself, so browsers do not know it and show a warning. You have two options.
+The manual describes them step by step, also for tablets and company networks.
 
 - Register the certificate: copy https.cer from the data folder to each
   workplace and run there as administrator:
@@ -90,4 +94,9 @@ Included components: see THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.1.0  New: room programme, costs, comparison of planning states, building
+       site with schedule, checklists, defects and acceptance, maintenance,
+       site management role, Word output, bill of quantities, import of your
+       own lists, DXF drawings and IFC models, manual. New certificates come
+       from their own issuer; an existing one stays in use.
 1.0.0  First version in German, English, Spanish and French.

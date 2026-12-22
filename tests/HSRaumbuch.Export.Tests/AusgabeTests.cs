@@ -96,7 +96,7 @@ public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
     {
         Sprache("de"); var d = await b.Daten(); var k = Kostenrechnung.Berechnen(d);
         Assert.True(k.Summe.Einzelkosten > 10000); Assert.NotEmpty(k.OhnePreis);
-        var x = Excel.Auswertungen(d, Kostenrechnung.Auswertungen(d, true)); Ablegen("kosten-de.xlsx", x);
+        var x = Excel.Auswertungen(d, Kostenrechnung.Auswertungen(d, true)); Ablegen("kosten-de.xlsx", x); Ablegen("lv-de.xlsx", Excel.Leistungsverzeichnis(d, Leistungsverzeichnis.Von(k, d.Werte)));
         using (var wb = new XLWorkbook(new MemoryStream(x)))
         {
             decimal Wert(string blatt, string zeile) => wb.Worksheets.Single(w => w.Name == blatt).RowsUsed().First(r => r.Cell(1).GetString() == zeile).Cell(2).GetValue<decimal>();

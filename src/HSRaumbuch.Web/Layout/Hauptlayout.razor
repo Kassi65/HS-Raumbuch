@@ -15,11 +15,13 @@
             <select title="@T("U_Sprache")" @onchange="e => SpracheSetzen(e.Value as string)">@foreach (var (k, n) in Kontolayout.Sprachen) { <option value="@k" selected="@(k == Texte.Sprache)">@n</option> }</select></label>
         <label><span class="hs-nur-vorlesen">@T("U_Darstellung")</span>
             <select title="@T("U_Darstellung")" value="@_darstellung" @onchange="DarstellungSetzen"><option value="system">@T("U_System")</option><option value="light">@T("U_Hell")</option><option value="dark">@T("U_Dunkel")</option></select></label>
+        <a class="hs-knopf" href="/handbuch#@Kapitel" target="_blank" title="@T("U_HandbuchHier")" aria-label="@T("U_HandbuchHier")">?</a>
         <a class="hs-knopf" href="/passwort">@_name</a>
         <form method="post" action="/abmelden"><AntiforgeryToken /><button class="hs-knopf">@T("U_Abmelden")</button></form>
     </div>
 </header>
-<nav class="hs-menue" aria-label="@T("U_Hauptmenue")">
+<nav class="hs-menue @(_menue ? "offen" : "")" aria-label="@T("U_Hauptmenue")">
+    <button type="button" class="hs-menue-knopf" aria-expanded="@(_menue ? "true" : "false")" @onclick="() => _menue = !_menue">☰ @T("U_Menue")</button>
     <NavLink href="/" Match="NavLinkMatch.All">@T("U_Projekte")</NavLink>
     @if (_projekt is { } p)
     {
@@ -43,6 +45,17 @@
     </ErrorBoundary>
 </main>
 @code {
+    private bool _menue; // nur auf schmalen Bildschirmen eingeklappt
+    /// <summary>Kapitel des Handbuchs zur gezeigten Seite.</summary>
+    private string Kapitel
+    {
+        get
+        {
+            var u = new Uri(Weg.Uri); var t = u.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            var k = t switch { [] => "projekte", ["projekt", _] => "projekt", ["projekt", _, "bereich" or "geschoss" or "gebaeude", ..] => "gebaeude", ["projekt", _, var x, ..] => x, ["hilfe"] => "", [var x, ..] => x };
+            return k == "raum" && System.Web.HttpUtility.ParseQueryString(u.Query)["reiter"] is { Length: > 0 } r ? "raum-" + r : k;
+        }
+    }
     private string _name = "", _darstellung = "system"; private int? _projekt; private string _teil = ""; private List<(string Name, string? Raum)> _online = []; private ErrorBoundary? _grenze;
 
     protected override async Task OnInitializedAsync()
@@ -61,7 +74,7 @@
     private void Lesen()
     {
         var t = new Uri(Weg.Uri).AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        _projekt = t is ["projekt", var id, ..] && int.TryParse(id, out var i) ? i : null; _teil = t.Length > 2 ? "/" + t[2] : "";
+        _menue = false; _projekt = t is ["projekt", var id, ..] && int.TryParse(id, out var i) ? i : null; _teil = t.Length > 2 ? "/" + t[2] : "";
     }
     private static readonly string[] Teilseiten = ["/bedarf", "/kosten", "/entwicklung", "/baustelle", "/wartung", "/listen", "/ausgabe", "/import"];
     private string? Aktiv(string teil) => (teil.Length > 0 ? _teil == teil : !Teilseiten.Contains(_teil)) ? "active" : null;

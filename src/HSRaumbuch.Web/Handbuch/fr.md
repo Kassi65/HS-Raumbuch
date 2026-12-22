@@ -1,0 +1,540 @@
+# HS-Raumbuch – Manuel d’utilisation
+
+HS-Raumbuch rassemble en un seul endroit toutes les informations sur les locaux d’un projet de construction : du programme à la réception sur le chantier, en passant par l’avant-projet et le projet d’exécution. Tous les intervenants travaillent en même temps, dans le navigateur, avec les mêmes données.
+
+Le manuel comporte trois parties : **mise en place** (pour la personne qui s’occupe du serveur), **utilisation** (pour tous) et **administration** (pour les administrateurs). Le bouton **?** en haut du programme ouvre le chapitre de la page affichée.
+
+## Installation {#installation}
+
+### Configuration requise {#voraussetzungen}
+
+- **Un ordinateur comme serveur** sous Windows 10, Windows 11 ou Windows Server 2019 ou plus récent (64 bits). Il doit être allumé tant que l’on travaille. Aucun autre logiciel, comme .NET ou une base de données, n’est nécessaire.
+- **Les postes de travail et les tablettes** n’ont besoin que d’un navigateur récent (Edge, Chrome, Firefox ou Safari) et d’une connexion au serveur.
+- L’installation demande des **droits d’administrateur** sur le serveur.
+
+> HS-Raumbuch est conçu pour votre propre réseau. N’ouvrez pas le port sur Internet. Pour un accès de l’extérieur, par exemple depuis le chantier, utilisez un VPN.
+
+### Lancer l’installation {#setup}
+
+1. Lancez `HS-Raumbuch_Setup.exe` sur le serveur. Le programme n’est pas signé numériquement. Si Windows affiche « Windows a protégé votre ordinateur », choisissez **Informations complémentaires**, puis **Exécuter quand même**.
+2. Choisissez la langue, puis confirmez la licence et le dossier du programme.
+3. Laissez cochée la tâche **Autoriser l’accès depuis d’autres ordinateurs du réseau**. Elle crée une règle dans le pare-feu Windows pour les réseaux privés et de domaine. Sur un réseau que Windows considère comme « public », l’accès reste bloqué.
+4. À la fin, la page `https://localhost:5443` s’ouvre. Un avertissement de certificat est normal la première fois, voir [Certificat](#zertifikat).
+
+L’installation crée le service Windows « HS-Raumbuch ». Il démarre avec l’ordinateur, même si personne n’ouvre de session.
+
+Pour installer sans aucune question :
+
+```
+HS-Raumbuch_Setup.exe /VERYSILENT /LANG=fr /TASKS="firewall"
+```
+
+### Premier démarrage {#ersteinrichtung}
+
+1. Ouvrez `https://localhost:5443` sur le serveur. Pour des raisons de sécurité, cette étape (**{{U_Einrichtung}}**) n’est possible que directement sur le serveur.
+2. Indiquez le nom affiché, le nom d’utilisateur et le mot de passe du premier compte administrateur. Le mot de passe doit comporter au moins 10 caractères.
+3. Créez les comptes des autres personnes sous **{{U_Benutzer}}**, voir [Utilisateurs](#benutzer).
+4. Communiquez l’adresse : `https://<nom du serveur>:5443`. Windows affiche le nom du serveur sous **Paramètres › Système › Informations système**.
+
+### Essayer sans installer {#ausprobieren}
+
+Décompressez `HS-Raumbuch.zip` et lancez dans une invite de commandes :
+
+```
+HS-Raumbuch.exe /data:C:\RaumbuchTest /demo
+```
+
+Un projet d’exemple avec des données inventées est créé. La fenêtre affiche l’adresse, le nom d’utilisateur et le mot de passe. **Ctrl+C** arrête le programme.
+
+### Dossier de données et réglages {#datenordner}
+
+Toutes les données se trouvent dans `C:\ProgramData\HubeSoft\HS-Raumbuch`. Seuls les administrateurs et le service peuvent ouvrir ce dossier.
+
+| Fichier | Contenu |
+|---|---|
+| `raumbuch.db` | Base de données. Elle doit se trouver sur un disque local, pas sur un partage réseau. |
+| `backup\` | sauvegardes quotidiennes |
+| `settings.json` | réglages, voir ci-dessous |
+| `https.pfx`, `https.cer` | certificat généré par le programme, voir [Certificat](#zertifikat) |
+
+`settings.json` contient :
+
+| Nom | Signification | Valeur initiale |
+|---|---|---|
+| `Port` | Port du site web. Avec 443, l’adresse n’a pas besoin de numéro. Vérifiez d’abord qu’aucun autre programme ne l’utilise. | 5443 |
+| `Certificate` | votre propre certificat (fichier PFX) | vide |
+| `CertificatePassword` | mot de passe de ce fichier | vide |
+| `BackupHour` | heure de la sauvegarde quotidienne | 2 |
+| `BackupKeep` | nombre de sauvegardes conservées | 14 |
+| `BackupFolder` | autre dossier pour les sauvegardes. Le compte `NT SERVICE\HS-Raumbuch` doit pouvoir y écrire. | vide |
+
+Modifiez le fichier avec un éditeur lancé **en tant qu’administrateur**. Dans les chemins, doublez les barres obliques inverses : `"D:\\Sauvegarde"`. Les modifications prennent effet après le redémarrage du service :
+
+```
+net stop HS-Raumbuch
+net start HS-Raumbuch
+```
+
+Si vous changez le port, adaptez aussi les raccourcis du menu Démarrer et du bureau.
+
+### Sauvegarder et restaurer {#sicherung}
+
+Le programme sauvegarde la base de données chaque nuit et avant chaque mise à jour. Pour sauvegarder tout de suite, allez sous **{{U_Benutzer}}** et choisissez **{{U_JetztSichern}}**.
+
+> Au départ, les sauvegardes se trouvent sur le même disque que les données. Copiez-les régulièrement sur un autre appareil ou indiquez un second disque dans `BackupFolder`.
+
+Pour restaurer une sauvegarde, ouvrez une invite de commandes en tant qu’administrateur :
+
+```
+cd "C:\Program Files\HubeSoft\HS-Raumbuch"
+net stop HS-Raumbuch
+HS-Raumbuch.exe /restore:"C:\ProgramData\HubeSoft\HS-Raumbuch\backup\FICHIER.db"
+net start HS-Raumbuch
+```
+
+L’état actuel est d’abord sauvegardé.
+
+### Mettre à jour et désinstaller {#aktualisieren}
+
+**Mettre à jour :** lancez le nouveau programme d’installation sur le serveur. Il arrête le service, remplace le programme et le redémarre. Les données et réglages sont conservés. Choisissez un moment où personne ne travaille.
+
+**Désinstaller :** sous **Paramètres › Applications**. Le dossier de données reste en place jusqu’à ce que vous le supprimiez.
+
+### Ligne de commande {#befehlszeile}
+
+| Paramètre | Effet |
+|---|---|
+| `/port:5443` | port HTTPS |
+| `/data:DOSSIER` | autre dossier de données |
+| `/lang:fr` | langue par défaut : `de`, `en`, `es` ou `fr` |
+| `/demo` | créer le projet d’exemple s’il n’y a encore aucun projet |
+| `/backup` ou `/backup:DOSSIER` | sauvegarder la base de données et quitter |
+| `/restore:FICHIER` | restaurer une sauvegarde, arrêter le service auparavant |
+| `/reset-admin` ou `/reset-admin:NOM` | nouveau mot de passe pour un compte administrateur |
+| `/version`, `/help` | afficher la version ou l’aide |
+
+## Certificat du site web {#zertifikat}
+
+### De quoi s’agit-il ? {#zertifikat-grundlagen}
+
+Le navigateur ne communique avec le serveur que de façon chiffrée (HTTPS). Le certificat prouve que c’est bien votre serveur qui répond. Le navigateur affiche un avertissement tant qu’il ne connaît pas l’émetteur du certificat. La connexion est chiffrée même dans ce cas, mais l’avertissement est gênant et personne ne peut le distinguer d’un vrai danger. Configurez donc le certificat dès le début.
+
+| Voie | Convient pour | Travail |
+|---|---|---|
+| **A** – installer le certificat généré | petits bureaux, peu d’appareils | une fois par appareil, puis à nouveau après un peu plus de deux ans |
+| **B** – certificat autosigné avec votre propre nom | comme A, si le serveur doit porter un autre nom | comme A, plus PowerShell une fois |
+| **C** – autorité de certification de l’entreprise | entreprises avec un domaine Windows | uniquement sur le serveur, les postes lui font déjà confiance |
+| **D** – certificat d’une autorité publique | entreprises ayant leur propre domaine Internet | uniquement sur le serveur, à renouveler chaque année ou plus souvent |
+
+### Voie A : installer le certificat généré {#zertifikat-selbst}
+
+Au premier démarrage, HS-Raumbuch génère lui-même un certificat. Il est valable pour le nom de l’ordinateur, pour `localhost` et pour les adresses IP que le serveur possède à ce moment. Il ne reste plus qu’à faire en sorte que les appareils lui fassent confiance.
+
+**1. Obtenir le fichier.** Le plus sûr est de copier `https.cer` depuis le dossier de données du serveur, par exemple avec une clé USB. Il est plus simple de le télécharger sous `https://<nom du serveur>:5443/zertifikat`. Dans ce cas, avant de l’installer, comparez l’empreinte (SHA-256) avec celle que les administrateurs voient sous **{{U_Benutzer}}**, section **{{U_Zertifikat}}**. Sous Windows, cette commande l’affiche :
+
+```
+certutil -hashfile HS-Raumbuch.cer SHA256
+```
+
+**2. L’installer sur l’appareil.**
+
+| Appareil | Marche à suivre |
+|---|---|
+| Windows, un seul ordinateur | Invite de commandes en tant qu’administrateur : `certutil -addstore Root HS-Raumbuch.cer`. Fermez ensuite complètement le navigateur et rouvrez-le. |
+| Windows, nombreux ordinateurs dans un domaine | Stratégie de groupe : **Configuration ordinateur › Stratégies › Paramètres Windows › Paramètres de sécurité › Stratégies de clé publique › Autorités de certification racines de confiance › Importer** |
+| Firefox | Les versions récentes reprennent les entrées de Windows et macOS. Sinon, ouvrez `about:config` et réglez `security.enterprise_roots.enabled` sur `true`. |
+| macOS | Double-cliquez sur le fichier et enregistrez-le dans le trousseau **Système**. Ouvrez ensuite l’entrée et, sous **Se fier**, choisissez **Toujours approuver**. |
+| iPhone, iPad | Téléchargez le fichier dans Safari et installez le profil sous **Réglages › Général › VPN et gestion de l’appareil**. Activez-le ensuite sous **Réglages › Général › Informations › Réglages des certificats**. Sans cette seconde étape, l’avertissement demeure. |
+| Android | Cherchez « certificat CA » dans les paramètres et installez le fichier. Le chemin varie selon le fabricant. Android signale ensuite que le réseau est peut-être surveillé. C’est habituel pour les certificats que l’on installe soi-même. |
+
+**3. Vérifier.** Ouvrez `https://<nom du serveur>:5443`. L’avertissement a disparu. Utilisez le nom de l’ordinateur, et non un autre nom absent du certificat.
+
+> N’installez que le fichier de votre propre serveur. Une personne qui vous ferait installer un certificat étranger pourrait lire vos connexions. La clé secrète qui a servi à émettre ce certificat est aussitôt détruite. Personne ne peut l’utiliser pour émettre d’autres certificats.
+
+**Besoin d’un nouveau certificat ?** Si le serveur a changé de nom ou d’adresse, arrêtez le service, supprimez `https.pfx` et redémarrez-le. Environ 30 jours avant l’expiration (après un peu plus de deux ans), un nouveau certificat est généré au démarrage du service. Dans les deux cas, installez à nouveau `https.cer` sur les appareils.
+
+### Voie B : certificat autosigné avec votre propre nom {#zertifikat-powershell}
+
+Si le serveur doit être accessible, par exemple, sous `raumbuch.entreprise.local`, ce nom doit figurer dans le certificat. Créez d’abord dans le DNS de votre réseau une entrée qui pointe vers le serveur. Ouvrez ensuite Windows PowerShell sur le serveur et adaptez les trois premières lignes :
+
+```powershell
+$noms = 'raumbuch.entreprise.local', 'SERVER01'
+$emetteur = 'Entreprise Raumbuch CA'
+$dossier = "$env:USERPROFILE\Desktop"
+
+$ca = New-SelfSignedCertificate -Type Custom -Subject "CN=$emetteur" -KeyUsage CertSign, CRLSign -KeyLength 3072 -HashAlgorithm SHA256 -NotAfter (Get-Date).AddYears(5) -TextExtension '2.5.29.19={critical}{text}ca=true&pathlength=0' -CertStoreLocation Cert:\CurrentUser\My
+$web = New-SelfSignedCertificate -Subject "CN=$($noms[0])" -DnsName $noms -Signer $ca -KeyLength 3072 -HashAlgorithm SHA256 -NotAfter (Get-Date).AddDays(820) -CertStoreLocation Cert:\CurrentUser\My
+$motdepasse = Read-Host 'Mot de passe du fichier PFX' -AsSecureString
+Export-PfxCertificate -Cert $web -FilePath "$dossier\raumbuch.pfx" -Password $motdepasse -ChainOption EndEntityCertOnly
+Export-Certificate -Cert $ca -FilePath "$dossier\raumbuch-ca.cer"
+```
+
+- `raumbuch.pfx` se configure sur le serveur, voir [Utiliser le certificat](#zertifikat-einbinden).
+- `raumbuch-ca.cer` s’installe sur les appareils, comme pour la voie A.
+
+À l’expiration du certificat, émettez-en un nouveau avec l’émetteur que vous possédez encore. Remplacez pour cela la ligne commençant par `$ca =` par `$ca = Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq "CN=$emetteur"`. Les appareils n’ont alors besoin d’aucune modification. L’émetteur et sa clé se trouvent sur le serveur, dans `certmgr.msc`, sous **Personnel**. Protégez bien ce compte Windows : quiconque possède la clé peut émettre des certificats auxquels vos appareils font confiance.
+
+### Voie C : autorité de certification de l’entreprise {#zertifikat-firma}
+
+Si votre entreprise utilise les services de certificats Active Directory, demandez-y un certificat de serveur web. Il lui faut l’usage « Authentification du serveur », tous les noms du serveur comme « autres noms de l’objet » (DNS) et une clé exportable. Exportez-le au format PFX avec l’option **Inclure tous les certificats dans le chemin d’accès de certification, si possible**. Configurez-le ensuite comme décrit plus bas. Les ordinateurs du domaine font déjà confiance à cette autorité, les tablettes privées en général non.
+
+### Voie D : certificat d’une autorité publique {#zertifikat-gekauft}
+
+Les autorités publiques n’émettent de certificats que pour les noms qui vous appartiennent sur Internet, par exemple `raumbuch.monentreprise.fr`. Il n’en existe pas pour `SERVER01`, `raumbuch.entreprise.local` ou des adresses IP internes.
+
+1. Créez le nom dans le DNS et faites-le pointer vers l’adresse **interne** du serveur. Le serveur n’a pas besoin d’être accessible depuis Internet.
+2. Demandez le certificat à votre fournisseur et prouvez la propriété du domaine par une entrée DNS. Des autorités gratuites comme Let’s Encrypt le proposent aussi.
+3. Vous recevez soit un fichier PFX, soit plusieurs fichiers texte (`.crt`, `.key`, `.pem`). Réunissez les fichiers texte avec OpenSSL, fourni par exemple avec « Git pour Windows » :
+
+```
+openssl pkcs12 -export -inkey server.key -in server.crt -certfile chaine.crt -out raumbuch.pfx
+```
+
+`chaine.crt` contient les certificats intermédiaires du fournisseur. Ne les omettez pas, sinon certains appareils afficheront toujours un avertissement.
+
+### Utiliser le certificat {#zertifikat-einbinden}
+
+Cela vaut pour les voies B, C et D :
+
+1. Copiez le fichier PFX dans le dossier de données `C:\ProgramData\HubeSoft\HS-Raumbuch`. Le service peut l’y lire, les autres utilisateurs non.
+2. Indiquez le fichier et le mot de passe dans `settings.json`. Un nom de fichier sans chemin se rapporte au dossier de données.
+
+```json
+{
+  "Port": 5443,
+  "Certificate": "raumbuch.pfx",
+  "CertificatePassword": "votre mot de passe"
+}
+```
+
+3. Redémarrez le service : `net stop HS-Raumbuch`, puis `net start HS-Raumbuch`.
+4. Sous **{{U_Benutzer}}**, section **{{U_Zertifikat}}**, vérifiez que le nom et la date d’expiration sont corrects.
+
+Pour le **renouveler**, remplacez le fichier PFX et redémarrez le service. HS-Raumbuch ne renouvelle pas vos propres certificats. Notez la date d’expiration ; 30 jours avant, un avis apparaît sous **{{U_Benutzer}}**.
+
+### En cas de problème {#zertifikat-probleme}
+
+| Message | Cause et solution |
+|---|---|
+| Le service ne démarre pas | Ouvrez l’Observateur d’événements Windows, **Journaux Windows › Application**, source « HS-Raumbuch ». La raison y figure : mot de passe erroné, fichier manquant, droits de lecture insuffisants ou fichier sans clé privée. |
+| `NET::ERR_CERT_AUTHORITY_INVALID` | L’appareil ne connaît pas l’émetteur. Installez le certificat (voie A) et redémarrez le navigateur. |
+| `NET::ERR_CERT_COMMON_NAME_INVALID` | Le nom dans la barre d’adresse ne figure pas dans le certificat. Utilisez le bon nom ou créez un certificat adapté. |
+| `NET::ERR_CERT_DATE_INVALID` | Le certificat a expiré ou l’horloge de l’appareil est fausse. |
+| Avertissement uniquement sur la tablette | iPhone, iPad : activez le réglage de confiance. Android : installez-le comme certificat CA. Avec la voie D, il manque le plus souvent le certificat intermédiaire. |
+| Page inaccessible | Le certificat n’est pas en cause. Vérifiez le service, le pare-feu, le profil réseau (« privé » au lieu de « public ») et le nom. N’oubliez pas `https://` au début. |
+
+## Notions de base {#grundlagen}
+
+### Se connecter {#anmelden}
+
+![Page de connexion avec nom d’utilisateur et mot de passe](bild:anmelden)
+
+Saisissez le nom d’utilisateur et le mot de passe. Après cinq essais erronés, le compte est bloqué pendant 15 minutes. Pour changer votre mot de passe, cliquez sur votre nom en haut à droite. À côté, vous choisissez la langue et l’apparence (clair, sombre, comme le système). Ces deux réglages ne valent que pour vous, dans ce navigateur.
+
+Sous **en ligne**, vous voyez qui est connecté et quel local chacun a ouvert.
+
+### Enregistrer et travailler à plusieurs {#speichern}
+
+- **{{U_Speichern}}** devient actif dès que vous avez modifié quelque chose. Si vous quittez une page avec des saisies non enregistrées, le programme vous interroge d’abord.
+- Quand une autre personne enregistre, vous voyez aussitôt le nouvel état.
+- Si deux personnes ont modifié la même fiche en même temps, la fenêtre **{{U_Konflikt}}** affiche les deux versions. Vous choisissez pour chaque champ celle qui compte. Rien n’est écrasé à votre insu.
+- Chaque modification figure dans l’historique : qui, quand, avant, après.
+
+### Tableaux et fenêtres {#tabellen}
+
+Dans tous les tableaux, le bouton **+** crée une entrée. **{{U_Bearbeiten}}** ouvre le formulaire, le symbole à deux feuilles copie une entrée, la croix la supprime après confirmation. La confirmation indique tout ce qui sera supprimé avec elle. Les champs marqués d’un astérisque sont obligatoires.
+
+Tout peut se faire au clavier : tabulation vers le champ suivant, flèches entre les onglets, Échap pour fermer les fenêtres.
+
+### Rôles {#rollen}
+
+Ce que vous voyez et pouvez modifier dépend de votre rôle dans le projet :
+
+| Rôle | Peut |
+|---|---|
+| **{{E_Rolle_Lesen}}** | tout consulter et exporter, sans rien modifier |
+| **{{E_Rolle_Planung}}** | modifier les données de ses spécialités : architecture, CVC et plomberie, électricité/IT, laboratoire/équipement |
+| **{{E_Rolle_Bauleitung}}** | gérer l’avancement, les listes de contrôle, les réserves et les réceptions, mais pas les données de conception |
+| **{{E_Rolle_Verwaltung}}** | tout dans le projet |
+
+Seules les personnes ayant la case **{{U_KostenSehen}}** et l’administration du projet voient les prix et les coûts.
+
+## Projet et locaux {#projekte}
+
+### Projets {#projekt}
+
+![Page du projet avec l’arborescence à gauche et les données à droite](bild:projekt)
+
+La page d’accueil affiche tous les projets pour lesquels vous avez des droits. Les administrateurs en créent de nouveaux avec **{{U_ProjektAnlegen}}**.
+
+Dans un projet, l’arborescence se trouve à gauche : bâtiments, niveaux, zones et locaux. **{{U_RaumSuchen}}** trouve un local par numéro ou par nom. À droite, vous modifiez ce qui est sélectionné dans l’arborescence. Sur la page du projet elle-même, il s’agit de :
+
+- **Adresse et maître d’ouvrage.**
+- **{{G_Abzug}} :** les ouvertures de fenêtres et de portes ne sont déduites de la surface des murs qu’à partir de la taille indiquée, les interruptions de la plinthe qu’à partir de la longueur indiquée.
+- **{{G_Kosten}} :** TVA, ajustement des prix et imprévus en pour cent.
+- **{{Typen_Raumtyp}} :** modèles avec des exigences, par exemple « bureau standard » avec température, éclairement et nombre de prises. Ils servent de base à la comparaison entre prévu et réel, aux besoins et au cadre des coûts.
+
+**Ordre conseillé pour un nouveau projet :** créer les bâtiments et les niveaux, définir les types de locaux, saisir les besoins, générer ou importer les locaux, puis les études techniques.
+
+### Bâtiments, niveaux et zones {#gebaeude}
+
+Sélectionnez un bâtiment dans l’arborescence pour modifier ses niveaux, zones et portes. L’altitude détermine l’ordre des niveaux. Les zones sont libres, par exemple des ailes ou des services. Sélectionnez un niveau pour voir ses locaux et en créer de nouveaux. Le prochain numéro libre est proposé.
+
+Les bâtiments et les niveaux ne peuvent être supprimés que lorsqu’aucun local ne leur est plus attribué.
+
+### Le local {#raum}
+
+Chaque local a des onglets pour les spécialités. En haut à droite, vous exportez la **{{A_Raumblatt}}** en PDF ou copiez le local avec **{{U_Duplizieren}}**. Les données, murs, fenêtres et équipements sont copiés, mais pas les portes, les pièces jointes, les réserves ni les valeurs individuelles comme la surface ou les besoins de chaleur.
+
+**{{U_WerteUebernehmen}}**, dans les onglets de spécialité, reprend des données d’un autre local. Vous choisissez les groupes de champs et voyez à l’avance ce qui change.
+
+### Onglet Aperçu {#raum-uebersicht}
+
+![Aperçu d’un local avec valeurs calculées et comparaison](bild:raum-uebersicht)
+
+- **{{A_Berechnet}} :** volume, débits d’air, surfaces de murs et périmètre. Le programme les recalcule toujours ; vous ne pouvez pas les écraser.
+- **{{U_SollIst}} :** écarts par rapport aux exigences du type de local.
+- **{{Typen_Anhang}} :** plans, photos et fiches techniques du local.
+
+### Onglet Architecture {#raum-architektur}
+
+![Onglet Architecture avec données du local, sol et plafond](bild:raum-architektur)
+
+On y trouve le numéro, le nom, le type de local, l’usage, le type de surface selon DIN 277, la surface et la hauteur, ainsi que la composition du sol et du plafond avec leur couleur. Les compositions proviennent des [catalogues](#kataloge). Les métrés et les prix en dépendent ensuite aussi.
+
+### Onglet Murs {#raum-waende}
+
+Créez d’abord les murs : fenêtres, portes, radiateurs et appareils sanitaires appartiennent toujours à un mur. Cochez **{{F_Aussenwand}}** le cas échéant. Le groupe de coûts en dépend.
+
+### Onglet Fenêtres {#raum-fenster}
+
+Dimensions, vitrage, protection contre l’effraction et **{{F_Sonnenschutz}}** de chaque fenêtre.
+
+### Onglet Portes {#raum-tueren}
+
+Une porte n’existe qu’une fois, même si elle relie deux locaux. **+ {{Typ_Tuer}}** en crée une nouvelle. **+ {{Typ_Tuerseite}}** attribue une porte existante au mur de ce local. Une porte relie au plus deux murs. Chaque attribution comporte le contrôle d’accès, l’ouvre-porte et le côté des paumelles.
+
+### Onglet CVC {#raum-hls}
+
+![Onglet CVC avec climat intérieur et ventilation](bild:raum-hls)
+
+Chauffage, refroidissement et ventilation du local ; en dessous, radiateurs, appareils sanitaires, raccordements techniques et évacuations. Pour la ventilation, **{{F_Luftvorgabe}}** détermine la valeur fixe : le taux de renouvellement ou l’air soufflé. Le programme calcule l’autre. Si le soufflage et la reprise diffèrent, un avis apparaît.
+
+Vous pouvez reprendre des radiateurs à partir des données du fabricant avec **{{U_AusVdi}}** dès qu’un administrateur les a importées.
+
+### Onglet Électricité/IT {#raum-elt}
+
+Luminaires, raccordements électriques et informatiques et détecteurs d’incendie.
+
+### Onglet Protection et hygiène {#raum-schutz}
+
+Protection incendie, acoustique et thermique, accessibilité, hygiène et points de puisage d’eau potable avec intervalle de rinçage.
+
+### Onglet Équipements {#raum-ausstattung}
+
+Mobilier, appareils et équipements de laboratoire avec fabricant et maintenance.
+
+### Onglet Réception {#raum-abnahme}
+
+![Onglet Réception avec corps d’état et liste de contrôle](bild:raum-abnahme)
+
+Cet onglet est fait pour le travail sur place, y compris sur tablette. Il nécessite une connexion au serveur.
+
+1. **{{U_GewerkeWaehlen}} :** définissez une fois les corps d’état concernés par ce local. Ceux des éléments saisis sont proposés.
+2. Touchez un corps d’état. Le planning, la liste de contrôle et les réserves apparaissent en dessous.
+3. Répondez aux points de contrôle par **{{E_Ergebnis_InOrdnung}}**, **{{E_Ergebnis_NichtInOrdnung}}** ou **{{E_Ergebnis_Entfaellt}}**. Si un point n’est pas conforme, vous pouvez saisir aussitôt une réserve.
+4. **{{U_MangelAnlegen}} :** description, entreprise, délai et photos. Cochez **{{F_Wesentlich}}** si la réserve empêche la réception.
+5. **{{U_AusgefuehrtMelden}}** dès que le travail est terminé.
+6. **{{U_Abnehmen}}** est réservé à la direction de travaux et à l’administration du projet. Il faut que tous les points soient renseignés et qu’aucune réserve majeure ne soit ouverte. Les résultats sont ensuite verrouillés.
+
+Une fois une réserve levée, les concepteurs ou la direction de travaux la signalent comme corrigée. La direction de travaux la confirme avec **{{U_MangelGeprueft}}**. Une réception peut être annulée en indiquant un motif.
+
+**{{A_Checkliste}}** produit une feuille à remplir sur papier, **{{A_Abnahmeprotokoll}}** les résultats avec des zones de signature.
+
+### Onglet Historique {#raum-verlauf}
+
+Toutes les modifications de ce local et de ses éléments, les plus récentes d’abord. Celles de tout le projet se trouvent sous [Évolution](#entwicklung).
+
+## Besoins {#bedarf}
+
+![Besoins avec comparaison entre prévu et réel](bild:bedarf)
+
+Vous définissez ici combien de locaux de chaque type sont nécessaires, si vous le souhaitez par bâtiment et avec une surface cible. La **{{U_SollIst}}** montre combien de locaux existent déjà. Seuls les locaux auxquels un type est attribué sont comptés. Les surfaces selon DIN 277 figurent en dessous.
+
+**{{U_RaeumeErzeugen}}** crée les locaux manquants. Choisissez le niveau, la zone, le début du numéro et la quantité. Vous voyez les numéros avant la création. Les locaux reçoivent les valeurs du type de local. Si un numéro existe déjà, aucun local n’est créé.
+
+## Coûts {#kosten}
+
+![Calcul des coûts avec totaux par groupe de coûts](bild:kosten)
+
+Vous ne voyez cette page que si vous avez le droit de voir les coûts. Tous les prix unitaires sont hors taxes. Les groupes de coûts suivent la structure de la norme allemande DIN 276.
+
+### Deux approches des coûts {#kosten-sichten}
+
+- **{{A_Kostenrahmen}}** (au début) : surfaces cibles des besoins multipliées par le ratio de coût du type de local.
+- **{{A_Kostenberechnung}}** (plus tard) : métrés du livre des locaux multipliés par les prix unitaires du projet.
+
+Elles sont indépendantes et ne sont jamais additionnées.
+
+### Gérer les prix {#kosten-preise}
+
+1. Dans l’onglet **{{Typen_Preisposition}}**, reprenez la liste de prix du bureau avec **{{U_ZentraleUebernehmen}}**. Le projet travaille ensuite avec sa propre copie.
+2. Complétez les prix manquants. L’onglet **{{U_FehlendeAngaben}}** énumère tous les éléments sans prix ou sans métré. Ils ne sont pas compris dans le total.
+
+Les champs les plus importants d’un prix :
+
+| Champ | Signification |
+|---|---|
+| **{{F_Preisposition_Schluessel}}** | Composition, type ou genre auquel s’applique le prix. Vide signifie : tous les éléments de ce genre sans prix propre. |
+| **{{F_Kostengruppe}}** | classement selon DIN 276 |
+| **{{F_Gewerk}}**, **{{F_Langtext}}** | pour l’export **{{A_Lv}}** |
+| **{{F_Zaehlweise}}** | « Par face » pour l’enduit et la peinture. « Élément partagé » pour l’âme d’un mur intérieur : il est saisi dans les deux locaux et compte donc pour moitié dans chacun. |
+
+Un élément peut avoir plusieurs prix, par exemple le vantail et l’huisserie. Chaque porte compte une fois. Chiffrez le gros œuvre d’un plancher **seulement dans le sol ou seulement dans le plafond**, sinon il compte deux fois.
+
+### Exports {#kosten-ausgaben}
+
+Le PDF et le fichier Excel contiennent les totaux et les métrés détaillés. **{{A_Lv}}** est un classeur Excel avec métrés et textes par corps d’état et une colonne de prix vide. Il sert de base à l’appel d’offres. Vos prix n’y figurent pas. HS-Raumbuch ne crée pas de fichier GAEB (le format d’échange allemand pour les appels d’offres).
+
+## Évolution {#entwicklung}
+
+![Évolution avec graphique et états enregistrés](bild:entwicklung)
+
+- **{{U_StaendeVergleichen}} :** avec **{{U_StandFesthalten}}**, vous conservez les métrés et les coûts à une étape, par exemple « Avant-projet ». Après les journées de travail avec des modifications, le programme enregistre lui-même un état. Choisissez ensuite deux états pour voir les écarts par groupe de coûts, corps d’état, bâtiment, niveau, local ou poste.
+- **{{U_Aenderungen}} :** qui a modifié quoi pendant la période choisie ? Vous pouvez filtrer par personne et par genre.
+
+Les deux peuvent être exportés vers Excel. Les coûts n’y figurent que si vous avez le droit de les voir.
+
+## Chantier {#baustelle}
+
+### Avancement {#baustelle-bauablauf}
+
+![Avancement : locaux et corps d’état avec leur état](bild:baustelle)
+
+Le tableau indique l’état de chaque local et corps d’état : prévu, exécuté ou réceptionné. Un tiret signifie que le corps d’état ne concerne pas le local. Cochez plusieurs locaux pour les traiter ensemble :
+
+- **{{U_GewerkeVorschlagen}}** crée les corps d’état des éléments saisis.
+- **{{U_TermineSetzen}}** fixe le début et la fin d’un corps d’état.
+- **{{U_StandSetzen}}** change l’état. Tout est enregistré, ou rien.
+
+### Planning {#baustelle-termine}
+
+![Planning en barres par corps d’état](bild:termine)
+
+Pour chaque corps d’état, une barre indique la période prévue sur tous les locaux. La partie bleue est exécutée, la ligne pointillée marque aujourd’hui. **{{U_ImVerzug}}** compte les locaux dont la fin prévue est passée et qui ne sont pas exécutés. Le programme ne calcule pas les dépendances entre corps d’état.
+
+### Réserves {#baustelle-maengel}
+
+Toutes les réserves du projet, filtrables par bâtiment, corps d’état, entreprise et statut. L’export PDF contient les photos et convient pour être transmis à une entreprise. Les réserves se saisissent et se modifient dans le local, onglet [Réception](#raum-abnahme).
+
+## Maintenances {#wartung}
+
+![Maintenances par échéance](bild:wartung)
+
+La page présente par échéance tous les éléments ayant un intervalle de maintenance ou de rinçage. L’intervalle se saisit sur l’élément : équipements, radiateurs, portes, détecteurs d’incendie et points de puisage. Si le début manque, la mention **{{E_Friststufe_Unbekannt}}** apparaît. Cochez les entrées effectuées et choisissez **{{U_ErledigtMelden}}**. Vous fixez vous-même les intervalles ; le programme n’impose aucun délai légal.
+
+## Listes {#listen}
+
+![Liste des locaux avec ligne de filtres](bild:listen)
+
+Les listes présentent un sujet pour tous les locaux, par exemple toutes les portes ou tous les luminaires.
+
+- **Filtrer et trier :** filtrez dans la ligne sous les en-têtes, un clic sur un en-tête trie.
+- **{{U_Spalten}}** choisit les caractéristiques affichées.
+- **{{U_AnsichtSpeichern}}** conserve les colonnes et les filtres pour toutes les personnes du projet.
+- **{{U_Sammelaendern}}** donne la même valeur à toutes les entrées cochées. Vous voyez à l’avance combien changent.
+- **Excel, PDF et CSV** contiennent exactement ce que montre la liste.
+
+## Rapports et export {#ausgabe}
+
+![Rapports et export](bild:ausgabe)
+
+Choisissez d’abord l’étendue : tout le projet, un bâtiment ou un niveau.
+
+| Export | Pour quoi faire |
+|---|---|
+| **{{A_Raumblatt}}** (PDF, Word) | toutes les données par local. Le fichier Word reste modifiable. |
+| **{{A_Massen}}** (PDF, Excel) | surfaces par composition, plinthes, groupes de portes, luminaires, bouches d’air |
+| **{{A_Sicherheit}}** (PDF) | contrôles d’accès, contacts et classes de résistance |
+| **{{A_Merkmalliste}}** (Excel) | toutes les caractéristiques les unes sous les autres. La structure s’inspire de VDI 6070 ; la conformité n’est pas garantie. |
+| **{{U_Vorlage}}** (Excel) | à remplir et à réimporter |
+| **{{U_Bim}}** | locaux, portes et fenêtres avec caractéristiques et métrés pour les logiciels BIM, sans géométrie 3D |
+| **{{U_Austausch}}** (JSON) | toutes les données pour d’autres programmes |
+
+## Import {#import}
+
+Chaque import affiche d’abord un aperçu : qu’est-ce qui est nouveau, qu’est-ce qui change, qu’est-ce qui est erroné ? L’enregistrement n’a lieu qu’avec **{{U_ImportUebernehmen}}**, et alors tout ou rien. Les locaux absents du fichier ne sont jamais supprimés.
+
+### Modèle Excel {#import-vorlage}
+
+Téléchargez le modèle avec les données existantes, complétez-le dans Excel et réimportez-le. Il contient toutes les listes et valeurs de sélection. Ne modifiez pas la colonne **ID** : les lignes sans ID sont créées comme nouvelles. Si quelqu’un a modifié une fiche entre-temps, l’aperçu le signale comme erreur.
+
+### Liste libre (Excel, CSV) {#import-liste}
+
+![Import d’une liste libre avec colonnes attribuées](bild:import-liste)
+
+Pour les listes de locaux d’autres sources, par exemple le programme du maître d’ouvrage :
+
+1. Choisissez le fichier (`.xlsx` ou `.csv`). Enregistrez d’abord les anciens fichiers `.xls` au format `.xlsx` dans Excel.
+2. Vérifiez la feuille et la ligne des en-têtes.
+3. Attribuez les colonnes. Le programme reconnaît lui-même les noms courants. Le numéro de local est obligatoire.
+4. **{{U_VorschauErstellen}}**, puis appliquer. Vous pouvez ignorer les lignes erronées.
+
+Le programme convertit les hauteurs en mètres en millimètres. Les bâtiments, niveaux et zones manquants sont créés si vous en avez le droit.
+
+### Plan CAO (DXF) {#import-dxf}
+
+![Import d’un plan CAO](bild:import-dxf)
+
+1. Dans le logiciel de CAO, dessinez chaque local comme **polyligne fermée** sur un calque séparé. Le numéro et le nom se trouvent à l’intérieur du contour, sous forme de texte ou d’étiquette.
+2. Enregistrez le plan en **DXF au format texte (ASCII)**. HS-Raumbuch ne peut pas lire les fichiers DWG.
+3. Choisissez le fichier, puis le calque des contours, l’unité du dessin et le niveau. Vérifiez dans l’aperçu une surface que vous connaissez. Si elle est fausse, l’unité est généralement en cause.
+4. **{{U_WaendeAusUmriss}}** crée un mur avec sa longueur pour chaque côté.
+
+La surface provient du contour, même avec des murs courbes.
+
+### Maquette numérique (IFC) {#import-ifc}
+
+Les bâtiments, niveaux et locaux sont repris avec leur surface et leur hauteur, et le mobilier si vous le souhaitez. Exportez la maquette depuis le logiciel de CAO avec les locaux (`IfcSpace`) au format `.ifc` ou `.ifczip`. S’il existe une nouvelle version de la maquette, réimportez-la simplement. Les locaux sont reconnus par bâtiment et numéro, vos autres données sont conservées. HS-Raumbuch ne peut pas afficher la maquette en 3D.
+
+## Administration {#verwaltung}
+
+Seuls les administrateurs voient ces pages.
+
+### Prix centraux {#preise}
+
+La liste de prix du bureau, modèle pour tous les projets. Les modifications n’ont d’effet dans un projet que lorsque quelqu’un y reprend à nouveau les prix. Les bons prix d’un projet peuvent être renvoyés depuis la page des coûts avec **{{U_InZentraleUebernehmen}}**.
+
+### Catalogues {#kataloge}
+
+![Catalogues avec valeurs de sélection en quatre langues](bild:kataloge)
+
+Toutes les listes de sélection du programme : usages, compositions des murs, sols et plafonds, corps d’état, points de contrôle, groupes de coûts, etc. Chaque valeur a des textes en quatre langues. Une valeur ne peut pas être supprimée, car des locaux peuvent l’utiliser. Décochez plutôt **{{F_Aktiv}}**.
+
+**{{U_VdiTitel}}** importe les fichiers de fabricants selon VDI 3805, partie 6.
+
+### Utilisateurs {#benutzer}
+
+![Utilisateurs, sauvegarde et certificat](bild:benutzer)
+
+1. **{{U_KontoAnlegen}} :** nom d’utilisateur, nom affiché et mot de passe initial. Demandez à la personne de changer le mot de passe après sa première connexion.
+2. Ouvrez ensuite le compte avec **{{U_Bearbeiten}}** et attribuez pour chaque projet le rôle, les spécialités et le droit de voir les coûts, voir [Rôles](#rollen).
+3. Lorsqu’une personne quitte l’équipe, décochez **{{F_Aktiv}}**. L’historique conserve ainsi son nom.
+
+Si un mot de passe a été oublié, un administrateur en définit un nouveau ici. Si l’unique administrateur a oublié le sien, `HS-Raumbuch.exe /reset-admin` sur le serveur permet d’en obtenir un autre.
+
+En dessous figurent la sauvegarde et le certificat avec sa date d’expiration et son empreinte.
+
+## Questions fréquentes {#fragen}
+
+**Un champ est grisé.** Il vous manque le droit pour cette spécialité, ou le corps d’état est déjà réceptionné.
+
+**La surface des murs est de 0.** Aucun mur n’a encore été créé, ou la longueur ou la hauteur manque.
+
+**Une porte se trouve dans le mauvais local.** Supprimez l’attribution, pas la porte, et attribuez-la au bon mur.
+
+**Le total des coûts semble trop bas.** Vérifiez l’onglet **{{U_FehlendeAngaben}}**.
+
+**« La connexion au serveur est interrompue ».** Le Wi-Fi a été coupé un instant ou le serveur a redémarré. Le programme se reconnecte tout seul. Les saisies non enregistrées peuvent être perdues.
+
+**Puis-je travailler sans réseau ?** Non. Pour les sous-sols sans réception, imprimez la **{{A_Checkliste}}** vide et saisissez les résultats plus tard.

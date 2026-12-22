@@ -57,10 +57,12 @@ builder.WebHost.UseKestrel(k =>
 {
     k.AddServerHeader = false;
     k.Limits.MaxRequestBodySize = 1_000_000; // Dateien kommen in Teilen über die Blazor-Verbindung
-    k.ListenAnyIP(einstellungen.Port, l => l.UseHttps(Zertifikat.Laden(einstellungen, ordner)));
+    var z = k.ApplicationServices.GetRequiredService<Serverzertifikat>();
+    k.ListenAnyIP(einstellungen.Port, l => l.UseHttps(o => (o.ServerCertificate, o.ServerCertificateChain) = (z.Blatt, z.Kette)));
 });
 
 var d = builder.Services;
+d.AddSingleton(_ => Zertifikat.Laden(einstellungen, ordner));
 d.AddSingleton(einstellungen).AddSingleton(pfade).AddSingleton<Aenderungsmelder>().AddSingleton<Anwesenheit>().AddSingleton<Raumbuchdienst>().AddSingleton<Katalogspeicher>().AddSingleton<Benutzerverwaltung>().AddScoped<Sitzung>();
 d.AddSingleton<Sicherungsdienst>().AddHostedService(s => s.GetRequiredService<Sicherungsdienst>());
 d.AddDbContextFactory<RaumbuchKontext>(o => o.UseSqlite(RaumbuchKontext.Verbindung(pfade.Datenbank)));
@@ -106,8 +108,9 @@ try
     var konten = bereich.ServiceProvider.GetRequiredService<UserManager<Benutzer>>();
     if (aufruf.Hat("reset-admin")) return await Konten.ZuruecksetzenAsync(konten, aufruf.Wert("reset-admin"));
     if (aufruf.Hat("demo")) await Konten.DemoAsync(konten, app.Services.GetRequiredService<Raumbuchdienst>(), db);
+    app.Services.GetRequiredService<Serverzertifikat>(); // jetzt laden, damit Fehler verständlich gemeldet werden
 }
-catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException) { Melden(Texte.F("C_Fehler", ex.Message)); return 1; }
+catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException or System.Security.Cryptography.CryptographicException) { Melden(Texte.F("C_Fehler", ex.Message)); return 1; }
 
 app.UseExceptionHandler("/fehler", createScopeForErrors: true);
 app.Use(async (c, weiter) =>

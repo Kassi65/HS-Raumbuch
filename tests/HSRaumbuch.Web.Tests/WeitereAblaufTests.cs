@@ -146,22 +146,64 @@ public sealed class WeitereAblaufTests(Server server)
     }
 }
 
-/// <summary>Bildschirmfotos für die README-Dateien: HSRB_DOKUBILDER=&lt;Ordner docs&gt; setzen.</summary>
+/// <summary>Bildschirmfotos für README-Dateien und Handbuch: HSRB_DOKUBILDER=&lt;Ordner docs&gt; setzen.</summary>
 [Collection("Server")]
 public sealed class Dokubilder(Server server)
 {
+    private static readonly (string Name, string Seite)[] Handbuchbilder = [("projekt", "/projekt/1"), ("raum-uebersicht", "/projekt/1/raum/2?reiter=uebersicht"), ("raum-architektur", "/projekt/1/raum/2?reiter=architektur"), ("raum-hls", "/projekt/1/raum/2?reiter=hls"),
+        ("raum-abnahme", "/projekt/1/raum/3?reiter=abnahme"), ("bedarf", "/projekt/1/bedarf"), ("kosten", "/projekt/1/kosten"), ("entwicklung", "/projekt/1/entwicklung"), ("baustelle", "/projekt/1/baustelle"), ("termine", "/projekt/1/baustelle?reiter=termine"),
+        ("wartung", "/projekt/1/wartung"), ("listen", "/projekt/1/listen/Raum"), ("ausgabe", "/projekt/1/ausgabe"), ("kataloge", "/kataloge")];
+
     [Fact]
     public async Task Aufnehmen()
     {
         if (Environment.GetEnvironmentVariable("HSRB_DOKUBILDER") is not { Length: > 0 } ordner) return;
-        foreach (var sprache in new[] { "de", "en", "es", "fr" })
+        await server.Browser();
+        await Task.WhenAll(new[] { "de", "en", "es", "fr" }.Select(async sprache =>
         {
             var hell = await server.Anmelden(sprache, breite: 1280, hoehe: 800);
             await hell.GotoAsync(server.Adresse + "/projekt/1/raum/2?reiter=architektur"); await hell.WaitForSelectorAsync("[role=tabpanel] input");
-            await hell.ScreenshotAsync(new() { Path = Path.Combine(ordner, $"screenshot-{sprache}-hell.png") }); await hell.Context.CloseAsync();
+            await hell.ScreenshotAsync(new() { Path = Path.Combine(ordner, $"screenshot-{sprache}-hell.png") });
+            await Handbuchseiten(hell, sprache); await hell.Context.CloseAsync();
             var dunkel = await server.Anmelden(sprache, farben: ColorScheme.Dark, breite: 1280, hoehe: 800);
             await dunkel.GotoAsync(server.Adresse + "/projekt/1/listen/Raum"); await dunkel.WaitForSelectorAsync("tbody a");
             await dunkel.ScreenshotAsync(new() { Path = Path.Combine(ordner, $"screenshot-{sprache}-dunkel.png") }); await dunkel.Context.CloseAsync();
-        }
+        }));
+    }
+
+    private async Task Handbuchseiten(IPage s, string sprache)
+    {
+        var ziel = Directory.CreateDirectory(Path.Combine(HandbuchTests.Wurzel, "src", "HSRaumbuch.Web", "wwwroot", "handbuch", sprache)).FullName;
+        async Task Bild(string name) { await s.WaitForTimeoutAsync(400); await s.ScreenshotAsync(new() { Path = Path.Combine(ziel, name + ".png") }); }
+        static FilePayload Datei(string name, string inhalt) => new() { Name = name, MimeType = "text/plain", Buffer = System.Text.Encoding.UTF8.GetBytes(inhalt) };
+        async Task Vorschau(string name) { await s.Locator(".hs-karte .hs-knopf.haupt").ClickAsync(); await s.WaitForSelectorAsync(".hs-aktionen .hs-knopf.haupt"); await Bild(name); }
+        foreach (var (name, seite) in Handbuchbilder) { await s.GotoAsync(server.Adresse + seite); await s.WaitForSelectorAsync(seite.Contains("/raum/") ? "[role=tabpanel]" : "main .hs-karte, main table"); await Bild(name); }
+
+        await s.GotoAsync(server.Adresse + "/projekt/1/import?reiter=liste"); await s.WaitForSelectorAsync("#xl");
+        await Server.DateiWaehlen(s, Datei("raeume.csv", sprache switch
+        {
+            "de" => "Raum-Nr.;Raumname;Fläche m2;Lichte Höhe (m);Etage;Farbe\n0.1.2;Büro 1;18,5;2,80;EG;grau\n0.3.1;Teeküche;12,4;2,80;EG;weiß\n0.3.2;Lager;9,0;2,80;EG;weiß\n",
+            "en" => "Room no.;Room name;Net area m2;Height (m);Floor;Colour\n0.1.2;Office 1;18.5;2.80;EG;grey\n0.3.1;Kitchenette;12.4;2.80;EG;white\n0.3.2;Storage;9.0;2.80;EG;white\n",
+            "es" => "Número;Nombre;Superficie m2;Altura (m);Planta;Color\n0.1.2;Oficina 1;18,5;2,80;EG;gris\n0.3.1;Cocina;12,4;2,80;EG;blanco\n0.3.2;Almacén;9,0;2,80;EG;blanco\n",
+            _ => "Numéro;Nom;Surface m2;Hauteur (m);Niveau;Couleur\n0.1.2;Bureau 1;18,5;2,80;EG;gris\n0.3.1;Cuisine;12,4;2,80;EG;blanc\n0.3.2;Dépôt;9,0;2,80;EG;blanc\n"
+        }));
+        await s.WaitForSelectorAsync("#kopf"); await Vorschau("import-liste");
+
+        await s.GotoAsync(server.Adresse + "/projekt/1/import?reiter=dxf"); await s.WaitForSelectorAsync("#xl");
+        static string Raum(double x, double b, string nr, string name) => FormattableString.Invariant($"0\nLWPOLYLINE\n8\nA-ROOM\n90\n4\n70\n1\n10\n{x}\n20\n0\n10\n{x + b}\n20\n0\n10\n{x + b}\n20\n5\n10\n{x}\n20\n5\n0\nTEXT\n8\nA-TEXT\n10\n{x + 1}\n20\n3\n1\n{nr}\n0\nTEXT\n8\nA-TEXT\n10\n{x + 1}\n20\n2\n1\n{name}\n");
+        await Server.DateiWaehlen(s, Datei("EG.dxf", "0\nSECTION\n2\nENTITIES\n" + Raum(0, 3.6, "0.4.1", "Archiv") + Raum(3.7, 4.2, "0.4.2", "Studio") + "0\nENDSEC\n0\nEOF\n"));
+        await s.WaitForSelectorAsync("#umriss"); await s.Locator("#hoehe").FillAsync("2800"); await s.Locator("main .haken input").Last.CheckAsync(); await Vorschau("import-dxf");
+
+        // Ordner, Rechnername und Fingerabdruck dieses Rechners gehören nicht ins Handbuch
+        await s.GotoAsync(server.Adresse + "/benutzer"); await s.WaitForSelectorAsync(".zertifikat");
+        await s.EvaluateAsync("""
+            () => { for (const p of document.querySelectorAll('main p')) if (p.textContent.includes(':\\')) p.textContent = p.textContent.replace(/[A-Z]:\\\S+/, 'C:\\ProgramData\\HubeSoft\\HS-Raumbuch\\backup.');
+                    const d = document.querySelectorAll('.zertifikat dd'); d[0].textContent = 'SERVER01'; d[2].textContent = '3F:A1:…:9C'; }
+            """);
+        await Bild("benutzer");
+
+        var k = await (await server.Browser()).NewContextAsync(new() { IgnoreHTTPSErrors = true, Locale = sprache, ViewportSize = new() { Width = 1280, Height = 800 } });
+        await k.AddCookiesAsync([new() { Name = ".AspNetCore.Culture", Value = Uri.EscapeDataString($"c={sprache}|uic={sprache}"), Url = server.Adresse, Secure = true }]);
+        var a = await k.NewPageAsync(); await a.GotoAsync(server.Adresse + "/anmelden"); await a.WaitForSelectorAsync("#name"); await a.ScreenshotAsync(new() { Path = Path.Combine(ziel, "anmelden.png") }); await k.CloseAsync();
     }
 }

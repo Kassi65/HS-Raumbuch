@@ -624,9 +624,9 @@
   <data name="H_7_Titel" xml:space="preserve"><value>Listes</value></data>
   <data name="H_7_Text" xml:space="preserve"><value>Les listes montrent un thème pour tous les locaux. Colonnes, filtres et tri s’appliquent aussi à la sortie. « Modification groupée » donne la même valeur aux entrées sélectionnées.</value></data>
   <data name="H_8_Titel" xml:space="preserve"><value>Import</value></data>
-  <data name="H_8_Text" xml:space="preserve"><value>Avant chaque import, vous voyez ce qui est nouveau, ce qui change et les lignes en erreur. Tout est repris, ou rien.</value></data>
+  <data name="H_8_Text" xml:space="preserve"><value>Vous pouvez importer le modèle Excel, vos propres listes (Excel, CSV), des plans CAO (DXF) et des maquettes numériques (IFC). Vous voyez d’abord ce qui est nouveau, ce qui change et les lignes en erreur. Tout est enregistré, ou rien.</value></data>
   <data name="H_9_Titel" xml:space="preserve"><value>Droits</value></data>
-  <data name="H_9_Text" xml:space="preserve"><value>Chaque projet connaît les rôles Lecture, Planification (par discipline) et Administration. Les administrateurs gèrent les utilisateurs et les catalogues et créent les projets.</value></data>
+  <data name="H_9_Text" xml:space="preserve"><value>Chaque projet connaît les rôles Lecture, Planification, Direction de travaux et Administration. La planification vaut pour certaines disciplines ; la direction de travaux gère l’avancement, les réserves et les réceptions. Seules les personnes autorisées voient les coûts. Les administrateurs gèrent les utilisateurs, les catalogues et les prix centraux et créent les projets.</value></data>
   <data name="E_Rolle_Bauleitung" xml:space="preserve"><value>Direction de travaux</value></data>
   <data name="U_Kosten" xml:space="preserve"><value>Coûts</value></data>
   <data name="U_KostenSehen" xml:space="preserve"><value>Peut voir les prix et les coûts</value></data>
@@ -940,4 +940,24 @@
   <data name="U_FehlerAuslassen" xml:space="preserve"><value>Ignorer {0} lignes erronées</value></data>
   <data name="U_NichtInQuelle" xml:space="preserve"><value>{0} locaux existants ne figurent pas dans le fichier. Ils restent inchangés.</value></data>
   <data name="U_WeitereImportzeilen" xml:space="preserve"><value>{0} autres lignes ne sont pas affichées ici, mais seront reprises.</value></data>
+  <data name="U_Handbuch" xml:space="preserve"><value>Manuel d’utilisation</value></data>
+  <data name="U_HandbuchHier" xml:space="preserve"><value>Ouvrir le manuel pour cette page</value></data>
+  <data name="U_HandbuchText" xml:space="preserve"><value>Installation, certificat et tous les écrans, avec des images. Le bouton « ? » en haut ouvre le chapitre de la page affichée.</value></data>
+  <data name="U_HandbuchOeffnen" xml:space="preserve"><value>Ouvrir le manuel</value></data>
+  <data name="U_Inhalt" xml:space="preserve"><value>Sommaire</value></data>
+  <data name="U_Menue" xml:space="preserve"><value>Menu</value></data>
+  <data name="U_Zertifikat" xml:space="preserve"><value>Certificat du site web</value></data>
+  <data name="U_ZertifikatSelbst" xml:space="preserve"><value>Généré par le programme. Pour éviter les avertissements des navigateurs, il doit être installé sur chaque appareil. Le manuel explique comment.</value></data>
+  <data name="U_ZertifikatEigen" xml:space="preserve"><value>Votre propre certificat indiqué dans settings.json.</value></data>
+  <data name="U_ZertifikatName" xml:space="preserve"><value>Délivré à</value></data>
+  <data name="U_GueltigBis" xml:space="preserve"><value>Valable jusqu’au</value></data>
+  <data name="U_Fingerabdruck" xml:space="preserve"><value>Empreinte (SHA-256)</value></data>
+  <data name="U_ZertifikatLaeuftAb" xml:space="preserve"><value>Le certificat expire dans moins de 30 jours.</value></data>
+  <data name="U_ZertifikatLaden" xml:space="preserve"><value>Télécharger le certificat</value></data>
+  <data name="C_Zertifikat" xml:space="preserve"><value>Certificat {0} inutilisable : {1}</value></data>
+  <data name="C_OhneSchluessel" xml:space="preserve"><value>Le fichier ne contient pas de clé privée.</value></data>
+  <data name="H_10_Titel" xml:space="preserve"><value>Besoins et coûts</value></data>
+  <data name="H_10_Text" xml:space="preserve"><value>Sous « Besoins », vous définissez combien de locaux de chaque type sont nécessaires et vous les créez. « Coûts » présente séparément le cadre des coûts issu des besoins et le calcul à partir des métrés et des prix. Les éléments sans prix sont énumérés à part.</value></data>
+  <data name="H_11_Titel" xml:space="preserve"><value>Chantier et maintenance</value></data>
+  <data name="H_11_Text" xml:space="preserve"><value>Dans l’onglet « Réception » du local, vous renseignez les points de contrôle et saisissez les réserves avec photos. « Chantier » montre l’avancement, le planning et les réserves de tous les locaux, « Maintenances » les travaux à effectuer.</value></data>
 </root>
