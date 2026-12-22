@@ -12,5 +12,6 @@ _lokal/
 *.db-wal
 *.pfx
 *.cer
-# Herstellerdaten und Normentwürfe (Rechte Dritter)
-vb6/Raumbuch/VDI3805/
+# VB6-Altsystem: enthält Rechte Dritter, nie veröffentlichen
+vb6/
+docs/Altsystem.md

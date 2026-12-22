@@ -5,7 +5,7 @@ HubeSoft – Licence MIT – https://hubesoft.de
 Données des locaux pour la conception et l’exploitation : un livre des locaux
 central pour toute l’équipe, dans le navigateur.
 
-Le manuel complet est Manual.fr.html, à côté de ce fichier. Dans le
+Le manuel complet est Manual.fr.pdf, à côté de ce fichier. Dans le
 programme, le bouton « ? » l’ouvre.
 
 Installation

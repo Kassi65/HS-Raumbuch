@@ -165,7 +165,14 @@ main pre { overflow: auto; padding: 12px 14px; background: var(--alt-row); borde
 main blockquote { margin: 0 0 14px; padding: 10px 14px; background: var(--alt-row); border: 1px solid var(--card-border); border-left: 4px solid var(--warn); border-radius: 4px; } main blockquote p:last-child { margin: 0; }
 main .hs-tabelle-rahmen { margin: 0 0 14px; max-height: none; } main .hs-tabelle th { position: static; } main .hs-tabelle td { vertical-align: top; }
 @media (max-width: 900px) { .buch { grid-template-columns: minmax(0, 1fr); padding: 10px; } .verzeichnis { position: static; max-height: 45vh; } main { padding: 14px 14px 30px; } }
-@media print { .verzeichnis { display: none; } .buch { display: block; padding: 0; } main { border: 0; padding: 0; } main img { max-height: 11cm; width: auto; break-inside: avoid; } main :is(h2, h3) { break-after: avoid; } }
+/* Druck und PDF: Inhaltsverzeichnis zweispaltig auf der ersten Seite, Hauptkapitel beginnen auf einer neuen */
+@media print {
+  body { font-size: 10pt; background: #fff; } .hs-sprung, .hs-kopf .rechts { display: none; } .hs-kopf { display: flex !important; position: static; padding: 6mm 8mm; border-radius: 2mm; } .hs-kopf .titel { font-size: 20pt; } .hs-kopf .untertitel { font-size: 12pt; } .buch { display: block; padding: 0; max-width: none; } .hs-karte { border: 0; padding: 0; box-shadow: none; }
+  .verzeichnis { position: static; max-height: none; overflow: visible; margin-top: 8mm; } .verzeichnis > details > ul { columns: 2; column-gap: 10mm; } .verzeichnis > details > ul > li { break-inside: avoid; } .verzeichnis summary { list-style: none; } .verzeichnis a { padding: 1px 0; }
+  main { break-before: page; } main > * { max-width: none; } main h2 { break-before: page; margin-top: 0; padding-top: 0; border: 0; } main h1 + p + p + h2 { break-before: auto; margin-top: 8mm; }
+  main :is(h2, h3) { break-after: avoid; } main :is(tr, blockquote, pre, li) { break-inside: avoid; } main pre { white-space: pre-wrap; overflow-wrap: anywhere; } main .hs-tabelle-rahmen { overflow: visible; }
+  main img { max-height: 105mm; width: auto; break-inside: avoid; }
+}
 </style></head>
 <body class="handbuch">
 <a class="hs-sprung" href="#inhalt">Aller au contenu</a>

@@ -5,7 +5,7 @@ HubeSoft – Licencia MIT – https://hubesoft.de
 Datos de salas para planificación y operación: un libro de salas central
 para todo el equipo, en el navegador.
 
-El manual completo es Manual.es.html, junto a este archivo. En el programa lo
+El manual completo es Manual.es.pdf, junto a este archivo. En el programa lo
 abre el botón «?».
 
 Instalación

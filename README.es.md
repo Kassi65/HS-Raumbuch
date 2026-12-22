@@ -2,35 +2,85 @@
 
 # HS-Raumbuch
 
-Datos de salas para planificación y operación: un libro de salas central para todo el equipo, en el navegador.
+HS-Raumbuch es un libro de salas gratuito y de código abierto para proyectos de construcción. Todos los datos de las salas están en un solo lugar y todo el equipo trabaja en ellos a la vez en el navegador: desde el primer programa de necesidades hasta la recepción en obra.
 
 <p>
   <img src="docs/screenshot-es-hell.png" alt="Sala con pestañas por especialidad en apariencia clara" width="49%">
   <img src="docs/screenshot-es-dunkel.png" alt="Lista de salas en apariencia oscura" width="49%">
 </p>
 
+## Para qué sirve
+
+El programa se centra en el **proyecto básico, el proyecto de ejecución y la obra**. Está pensado para estudios de arquitectura e ingeniería, especialistas, direcciones de obra y promotores que hasta ahora mantienen los datos de las salas en muchas listas de Excel.
+
+- **Proyecto básico:** definir los requisitos, crear salas, controlar superficies y marco de costes
+- **Proyecto de ejecución:** describir acabados, puertas, ventanas e instalaciones de cada sala, calcular mediciones y costes
+- **Obra:** seguir estado y plazos, registrar defectos, recepcionar oficios
+
+También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo de gestión de inmuebles.
+
+## Puntos fuertes
+
+- **Una sola fuente para todos.** Cada dato se introduce una vez. Las mediciones, los costes y los informes se obtienen de él y siempre coinciden.
+- **Trabajo en equipo de verdad.** Los cambios de otros aparecen al instante. Si dos personas cambian lo mismo, usted elige qué vale; nada se sobrescribe sin avisar.
+- **Sus datos se quedan en su casa.** El programa funciona en un ordenador Windows propio de la red, sin nube, sin suscripción y sin límite de usuarios.
+- **Instalación rápida.** Basta un instalador. No hacen falta servidor de bases de datos, IIS ni .NET; los puestos solo necesitan un navegador.
+- **Todo queda registrado.** El historial muestra quién cambió qué y cuándo, con el valor anterior y el nuevo.
+- **Cuatro idiomas y accesible.** Alemán, inglés, español y francés; cada persona usa su idioma en el mismo proyecto. Manejo completo con el teclado y apariencia clara, oscura y de contraste.
+
 ## Funciones
 
-- Proyecto → edificio → planta → zona → sala, con paredes, ventanas, puertas, climatización y sanitarios, electricidad/TI, protección e higiene y equipamiento
-- Varias personas trabajan a la vez. Si dos modifican el mismo registro, un diálogo muestra ambas versiones; nada se sobrescribe sin avisar
-- Cuentas con roles por proyecto: lectura, planificación (por especialidad), dirección de obra y administración. Los costes tienen un permiso propio. El historial registra cada cambio
-- Volúmenes, superficies de pared, rodapiés y renovaciones de aire se calculan siempre, nunca se guardan por duplicado
-- Programa de necesidades: tipos de sala con requisitos, comparación entre lo previsto y lo real, creación de las salas que faltan con un clic
-- Costes estructurados según DIN 276: marco de costes a partir de los requisitos, cálculo a partir de mediciones y precios, lista de mediciones para Excel
-- Guardar y comparar estados del proyecto, cambios de cualquier periodo
-- Obra: estado y plazos por sala y oficio, listas de control, defectos con fotos, acta de recepción
-- Fechas de mantenimiento y purga por vencimiento
-- Listas especializadas con filtros, ordenación, vistas guardadas y cambios en bloque
-- Salida a Excel, Word, PDF, CSV, JSON e IFC 4 (salas con propiedades y cantidades, sin geometría 3D)
-- Importación con vista previa: plantilla de Excel, listas de salas propias (Excel, CSV), salas de planos CAD (DXF) y de modelos de edificio (IFC), y datos de radiadores según VDI 3805 parte 6
-- Interfaz e instalador en alemán, inglés, español y francés; apariencia clara, oscura y de contraste; manejo completo con el teclado
-- Los datos permanecen en su propio servidor en una base de datos SQLite, con copia de seguridad diaria
+**Salas y elementos**
+- Proyecto → edificio → planta → zona → sala, con búsqueda y árbol de salas
+- Arquitectura, paredes, ventanas con protección solar, puertas con control de acceso, composición de suelos y techos con colores
+- Calefacción, refrigeración, ventilación, radiadores, aparatos sanitarios, conexiones de instalaciones, desagües
+- Luminarias, conexiones eléctricas y de datos, detectores de incendio
+- Protección contra incendios, acústica y térmica, accesibilidad, higiene, agua potable
+- Muebles, aparatos y equipamiento de laboratorio
+- Volúmenes, superficies de pared, rodapiés y caudales de aire siempre calculados
+- Duplicar salas, tomar valores de otras salas, adjuntar planos y fotos
 
-La estructura de la salida se *orienta* a la VDI 6070. No se ha comprobado ni se garantiza la conformidad con la directriz.
+**Requisitos y costes**
+- Tipos de sala con requisitos, comparación entre previsto y real, creación de las salas que faltan con un clic
+- Superficies según la norma alemana DIN 277
+- Marco de costes a partir de los requisitos y cálculo a partir de mediciones y precios, estructurados según DIN 276
+- Lista de precios central y precios propios de cada proyecto, lista de precios que faltan
+- Mediciones por oficio para Excel como base de licitaciones
+
+**Evolución del proyecto**
+- Guardar y comparar estados del proyecto, con gráfico y diferencias de mediciones y costes
+- Todos los cambios de cualquier periodo, filtrados por persona y clase
+
+**Obra**
+- Estado por sala y oficio, plazos en diagrama de barras, aviso de retrasos
+- Listas de control, defectos con fotos, plazos y empresas, también en tableta
+- Recepción con acta y espacio para firmas, lista de control también para imprimir
+
+**Mantenimiento**
+- Fechas de mantenimiento y purga por vencimiento, varias marcadas como realizadas a la vez
+
+**Listados, importación y exportación**
+- Listados de todas las salas con filtros, orden, vistas guardadas y cambio conjunto
+- Importación con vista previa: plantilla de Excel, listas propias (Excel, CSV), planos CAD (DXF), modelos de edificio (IFC), datos de radiadores según VDI 3805 parte 6
+- Exportación: fichas de sala (PDF, Word), mediciones, listas de características, seguridad, Excel, CSV, JSON e IFC 4
+
+**Administración y seguridad**
+- Funciones por proyecto: lectura, planificación (por especialidad), dirección de obra y administración; permiso propio para los costes
+- Catálogos adaptables en cuatro idiomas
+- Conexión cifrada con certificado generado o propio
+- Copia de seguridad diaria y antes de cada actualización
+
+## Límites
+
+- Guarde antes los archivos DWG como DXF y los `.xls` antiguos como `.xlsx`
+- Sin vista 3D; el archivo IFC contiene salas, puertas y ventanas con características y mediciones, pero sin geometría
+- Sin archivos GAEB (formato alemán para licitaciones)
+- Se necesita conexión con el servidor para trabajar
+- La estructura se *orienta* a VDI 6070, DIN 276 y DIN 277. No se ha comprobado ni se garantiza la conformidad.
 
 ## Manual
 
-El manual está integrado: el botón **?** abre el capítulo de la página actual. Explica la instalación, el certificado y todas las pantallas. También está como archivo en [docs/Manual.es.html](docs/Manual.es.html) (descárguelo y ábralo en el navegador) y en la carpeta del programa.
+El manual explica la instalación, el certificado y todas las pantallas: **[Manual.es.pdf](docs/Manual.es.pdf)**. También está integrado en el programa: el botón **?** abre el capítulo de la página actual.
 
 ## Instalación
 

@@ -36,11 +36,22 @@ public sealed partial class HandbuchTests
     }
 
     [Theory, InlineData("de"), InlineData("en"), InlineData("es"), InlineData("fr")]
-    public void Dateifassung_IstAktuell(string sprache)
+    public async Task Dateifassung_IstAktuell(string sprache)
     {
         var datei = Path.Combine(Wurzel, "docs", $"Manual.{sprache}.html"); var soll = Handbuch.Seite(sprache, Bildpfad, alsDatei: true).ReplaceLineEndings("\n");
-        if (Environment.GetEnvironmentVariable("HSRB_DOKUBILDER") is { Length: > 0 }) File.WriteAllText(datei, soll);
+        if (Environment.GetEnvironmentVariable("HSRB_DOKUBILDER") is { Length: > 0 }) { File.WriteAllText(datei, soll); await AlsPdf(datei); }
         Assert.True(File.Exists(datei) && File.ReadAllText(datei).ReplaceLineEndings("\n") == soll, "docs\\Manual.*.html ist veraltet: Test mit HSRB_DOKUBILDER ausführen");
+        Assert.True(File.Exists(Path.ChangeExtension(datei, ".pdf")), "docs\\Manual.*.pdf fehlt");
+    }
+
+    /// <summary>Druckt die HTML-Fassung mit Lesezeichen und Seitenzahlen als PDF daneben.</summary>
+    private static async Task AlsPdf(string html)
+    {
+        using var pw = await Playwright.CreateAsync(); await using var b = await pw.Chromium.LaunchAsync(new() { Channel = "msedge", Headless = true });
+        var s = await b.NewPageAsync(new() { ColorScheme = ColorScheme.Light }); await s.GotoAsync(new Uri(html).AbsoluteUri);
+        await s.EvaluateAsync("Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode(); }))");
+        await s.PdfAsync(new() { Path = Path.ChangeExtension(html, ".pdf"), Format = "A4", PrintBackground = true, Outline = true, Tagged = true, Margin = new() { Top = "16mm", Bottom = "18mm", Left = "18mm", Right = "18mm" },
+            DisplayHeaderFooter = true, HeaderTemplate = "<span></span>", FooterTemplate = "<div style='width:100%;margin:0 18mm;font:8pt Segoe UI,sans-serif;color:#555;display:flex;justify-content:space-between'><span class='title'></span><span class='pageNumber'></span></div>" });
     }
 }
 

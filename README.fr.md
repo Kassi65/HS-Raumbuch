@@ -2,35 +2,85 @@
 
 # HS-Raumbuch
 
-Données des locaux pour la conception et l’exploitation : un livre des locaux central pour toute l’équipe, dans le navigateur.
+HS-Raumbuch est un livre des locaux gratuit et open source pour les projets de construction. Toutes les informations sur les locaux se trouvent en un seul endroit, et toute l’équipe y travaille en même temps dans le navigateur : du premier programme à la réception sur le chantier.
 
 <p>
   <img src="docs/screenshot-fr-hell.png" alt="Local avec onglets par discipline, apparence claire" width="49%">
   <img src="docs/screenshot-fr-dunkel.png" alt="Liste des locaux, apparence sombre" width="49%">
 </p>
 
+## À quoi il sert
+
+Le programme se concentre sur **l’avant-projet, le projet d’exécution et le chantier**. Il s’adresse aux agences d’architecture, bureaux d’études, directions de travaux et maîtres d’ouvrage qui gèrent aujourd’hui les données des locaux dans de nombreuses listes Excel.
+
+- **Avant-projet :** définir les besoins, créer les locaux, suivre les surfaces et le cadre des coûts
+- **Projet d’exécution :** décrire finitions, portes, fenêtres et équipements techniques de chaque local, calculer métrés et coûts
+- **Chantier :** suivre l’avancement et le planning, saisir les réserves, réceptionner les corps d’état
+
+Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un système complet de gestion de patrimoine.
+
+## Points forts
+
+- **Une seule source pour tous.** Chaque donnée n’est saisie qu’une fois. Métrés, coûts et rapports en découlent et concordent toujours.
+- **Un vrai travail d’équipe.** Les modifications des autres apparaissent aussitôt. Si deux personnes modifient la même chose, vous choisissez ce qui compte ; rien n’est écrasé en silence.
+- **Vos données restent chez vous.** Le programme fonctionne sur votre propre ordinateur Windows du réseau, sans cloud, sans abonnement et sans limite du nombre d’utilisateurs.
+- **Vite installé.** Un seul programme d’installation suffit. Ni serveur de base de données, ni IIS, ni .NET ; les postes n’ont besoin que d’un navigateur.
+- **Traçable.** L’historique montre qui a modifié quoi et quand, avec l’ancienne et la nouvelle valeur.
+- **Quatre langues, accessible.** Allemand, anglais, espagnol et français ; chacun utilise sa langue dans le même projet. Entièrement utilisable au clavier, apparence claire, sombre et contrastée.
+
 ## Fonctions
 
-- Projet → bâtiment → étage → zone → local, avec murs, fenêtres, portes, CVC et sanitaire, électricité/informatique, protection et hygiène, équipements
-- Plusieurs personnes travaillent en même temps. Si deux modifient le même enregistrement, une fenêtre montre les deux versions ; rien n’est écrasé en silence
-- Comptes avec rôles par projet : lecture, planification (par discipline), direction de travaux, administration. Les coûts ont un droit distinct. L’historique consigne chaque modification
-- Volumes, surfaces de murs, plinthes et renouvellements d’air sont toujours calculés, jamais enregistrés en double
-- Programme des locaux : types de locaux avec exigences, comparaison prévu/réel, création des locaux manquants en un clic
-- Coûts structurés selon DIN 276 : cadre des coûts issu des besoins, calcul à partir des métrés et des prix, liste de métrés pour Excel
-- Conserver et comparer des états du projet, modifications sur une période quelconque
-- Chantier : avancement et planning par local et corps d’état, listes de contrôle, réserves avec photos, procès-verbal de réception
-- Dates de maintenance et de rinçage par échéance
-- Listes par discipline avec filtres, tri, vues enregistrées et modification groupée
-- Sortie vers Excel, Word, PDF, CSV, JSON et IFC 4 (locaux avec propriétés et quantités, sans géométrie 3D)
-- Import avec aperçu : modèle Excel, vos propres listes de locaux (Excel, CSV), locaux de plans CAO (DXF) et de maquettes numériques (IFC), et données de radiateurs selon VDI 3805 partie 6
-- Interface et programme d’installation en allemand, anglais, espagnol et français ; apparence claire, sombre et contrastée ; entièrement utilisable au clavier
-- Les données restent sur votre propre serveur dans une base SQLite, avec sauvegarde quotidienne
+**Locaux et éléments**
+- Projet → bâtiment → niveau → zone → local, avec recherche et arborescence
+- Architecture, murs, fenêtres avec protection solaire, portes avec contrôle d’accès, composition des sols et plafonds avec couleurs
+- Chauffage, refroidissement, ventilation, radiateurs, appareils sanitaires, raccordements techniques, évacuations
+- Luminaires, raccordements électriques et informatiques, détecteurs d’incendie
+- Protection incendie, acoustique et thermique, accessibilité, hygiène, eau potable
+- Mobilier, appareils et équipements de laboratoire
+- Volumes, surfaces de murs, plinthes et débits d’air toujours calculés
+- Dupliquer des locaux, reprendre des valeurs d’autres locaux, joindre plans et photos
 
-La structure de la sortie *s’inspire* de la VDI 6070. La conformité à la directive n’a pas été vérifiée et n’est pas garantie.
+**Besoins et coûts**
+- Types de locaux avec exigences, comparaison prévu/réel, création des locaux manquants en un clic
+- Surfaces selon la norme allemande DIN 277
+- Cadre des coûts issu des besoins et calcul à partir des métrés et des prix, structurés selon DIN 276
+- Liste de prix centrale et prix propres à chaque projet, liste des prix manquants
+- Métrés par corps d’état pour Excel, base des appels d’offres
+
+**Évolution du projet**
+- Conserver et comparer des états du projet, avec graphique et écarts de métrés et de coûts
+- Toutes les modifications d’une période quelconque, filtrées par personne et par genre
+
+**Chantier**
+- Avancement par local et corps d’état, planning en barres, retards signalés
+- Listes de contrôle, réserves avec photos, délais et entreprises, aussi sur tablette
+- Réception avec procès-verbal et zones de signature, liste de contrôle aussi à imprimer
+
+**Maintenance**
+- Dates de maintenance et de rinçage par échéance, plusieurs déclarées effectuées à la fois
+
+**Listes, import et export**
+- Listes sur tous les locaux avec filtres, tri, vues enregistrées et modification groupée
+- Import avec aperçu : modèle Excel, vos propres listes (Excel, CSV), plans CAO (DXF), maquettes numériques (IFC), données de radiateurs selon VDI 3805 partie 6
+- Export : fiches de local (PDF, Word), métrés, listes de caractéristiques, sécurité, Excel, CSV, JSON et IFC 4
+
+**Administration et sécurité**
+- Rôles par projet : lecture, planification (par discipline), direction de travaux, administration ; droit distinct pour les coûts
+- Catalogues adaptables en quatre langues
+- Connexion chiffrée avec un certificat généré ou le vôtre
+- Sauvegarde quotidienne et avant chaque mise à jour
+
+## Limites
+
+- Enregistrez d’abord les fichiers DWG en DXF et les anciens `.xls` en `.xlsx`
+- Pas de vue 3D ; le fichier IFC contient les locaux, portes et fenêtres avec caractéristiques et métrés, mais sans géométrie
+- Pas de fichiers GAEB (format allemand pour les appels d’offres)
+- Une connexion au serveur est nécessaire pour travailler
+- La structure *s’inspire* de VDI 6070, DIN 276 et DIN 277. La conformité n’a pas été vérifiée et n’est pas garantie.
 
 ## Manuel
 
-Le manuel est intégré : le bouton **?** ouvre le chapitre de la page affichée. Il explique l’installation, le certificat et tous les écrans. Il existe aussi sous forme de fichier : [docs/Manual.fr.html](docs/Manual.fr.html) (à télécharger puis à ouvrir dans le navigateur), et dans le dossier du programme.
+Le manuel explique l’installation, le certificat et tous les écrans : **[Manual.fr.pdf](docs/Manual.fr.pdf)**. Il est aussi intégré au programme : le bouton **?** ouvre le chapitre de la page affichée.
 
 ## Installation
 

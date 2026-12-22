@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Überblick
 
-HS-Raumbuch verwaltet Raumdaten für die Bauplanung als Mehrbenutzer-Webanwendung: C#, .NET 10, Blazor (Interactive Server), EF Core mit SQLite, als Windows-Dienst im Firmennetz. Die VB6-Altanwendung von 2003 liegt nur zum Nachschlagen in `vb6/Raumbuch/`, ihr Aufbau und Datenmodell stehen in `docs/Altsystem.md`.
+HS-Raumbuch verwaltet Raumdaten für die Bauplanung als Mehrbenutzer-Webanwendung: C#, .NET 10, Blazor (Interactive Server), EF Core mit SQLite, als Windows-Dienst im Firmennetz. Der Quellcode der VB6-Altanwendung gehört **nicht** ins Repository: `vb6/` und `docs/Altsystem.md` gibt es nur lokal, sie sind von Git ausgeschlossen und dürfen nie veröffentlicht werden.
 
 ## Befehle
 
@@ -18,7 +18,7 @@ dotnet run --project src/HSRaumbuch.Web -- /data:D:\Temp\rb /demo               
 dotnet ef migrations add <Name> --project src/HSRaumbuch.Data                    # vorher einmal: dotnet tool restore
 ```
 
-Umgebungsvariablen für die Tests: `HSRB_EXE` prüft ein fertiges Paket statt des Entwicklungsstands, `HSRB_BILDER` legt Bildschirmfotos aller Seiten ab, `HSRB_AUSGABE` die erzeugten Excel-, PDF- und IFC-Dateien, `HSRB_DOKUBILDER=<docs>` erneuert mit dem Test `Dokubilder` die Bilder für README und Handbuch und mit `HandbuchTests` die Dateien `docs/Manual.*.html`. Letzteres ist nach jeder Änderung an Handbuch, Oberflächentexten, Design oder Version nötig, sonst schlagen Test und `build.ps1` fehl.
+Umgebungsvariablen für die Tests: `HSRB_EXE` prüft ein fertiges Paket statt des Entwicklungsstands, `HSRB_BILDER` legt Bildschirmfotos aller Seiten ab, `HSRB_AUSGABE` die erzeugten Excel-, PDF- und IFC-Dateien, `HSRB_DOKUBILDER=<docs>` erneuert mit dem Test `Dokubilder` die Bilder für README und Handbuch und mit `HandbuchTests` die Dateien `docs/Manual.*.html` und `.pdf`. Letzteres ist nach jeder Änderung an Handbuch, Oberflächentexten, Design oder Version nötig, sonst schlagen Test und `build.ps1` fehl.
 
 ## Architektur
 
@@ -50,5 +50,5 @@ Umgebungsvariablen für die Tests: `HSRB_EXE` prüft ein fertiges Paket statt de
 - Der Datenordner (`%ProgramData%\HubeSoft\HS-Raumbuch`) enthält Kennwort-Prüfwerte und den Zertifikatsschlüssel. Das Setup beschränkt ihn auf Administratoren und das Dienstkonto.
 - Die `AppId` in `installer/HS-Raumbuch.iss` nie ändern. Die Version steht nur in `src/Directory.Build.props`; `build.ps1` verlangt sie auch in allen vier `ReadMe*.txt`.
 - Die Ausgabe ist an VDI 6070 nur orientiert. Keine Konformität behaupten; der Normtext liegt nicht vor.
-- `vb6/Raumbuch/VDI3805/` enthält Herstellerdaten und Normentwürfe und ist von Git ausgeschlossen. Beispieldaten in Tests und Demoprojekt sind frei erfunden, das soll so bleiben.
-- VB6-Quellen sind Windows-1252 mit CRLF. Gebaut werden können sie hier nicht (keine VB6-IDE, Datenbanken entfernt).
+- Beispieldaten in Tests und Demoprojekt sind frei erfunden, das soll so bleiben.
+- Das GitHub-Repository `Kassi65/HS-Raumbuch` ist öffentlich (MIT). Commit-Adresse ist die anonyme von GitHub.

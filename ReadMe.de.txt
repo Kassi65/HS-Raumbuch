@@ -5,7 +5,7 @@ HubeSoft – MIT-Lizenz – https://hubesoft.de
 Raumdaten für Entwurf, Ausführungsplanung und Baustelle: ein zentrales
 Raumbuch für das ganze Team, bedient im Browser.
 
-Das ausführliche Handbuch liegt als Manual.de.html neben dieser Datei. Im
+Das ausführliche Handbuch liegt als Manual.de.pdf neben dieser Datei. Im
 Programm öffnet es der Knopf „?“.
 
 Installation

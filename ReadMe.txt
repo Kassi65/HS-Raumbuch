@@ -5,7 +5,7 @@ HubeSoft - MIT License - https://hubesoft.de
 Room data for planning and operation: one central room book for the whole
 team, used in the browser.
 
-The full manual is Manual.en.html next to this file. In the program, the "?"
+The full manual is Manual.en.pdf next to this file. In the program, the "?"
 button opens it.
 
 Installation

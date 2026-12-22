@@ -4,5 +4,4 @@
 *.iss text eol=crlf
 ReadMe*.txt text eol=crlf
 LICENSE.txt text eol=crlf
-# Altquellen: Windows-1252, unverändert lassen
-vb6/** -text
+*.pdf binary
