@@ -6,6 +6,7 @@ namespace HubeSoft.Raumbuch.Fachlogik;
 public sealed record Kostenzeile(Preisposition Position, string Kostengruppe, Mengenposten Posten, decimal Menge)
 {
     public decimal Betrag { get; } = Math.Round(Menge * Position.Einheitspreis, 2, MidpointRounding.AwayFromZero);
+    public string? Gewerk => Position.Gewerk ?? Leistungsverzeichnis.Gewerk(Posten.Art, Posten.Schluessel);
 }
 
 public sealed record FehlenderPreis(Preisart Art, string? Schluessel, int Bauteile, decimal? M2, decimal? M, int? Stueck);

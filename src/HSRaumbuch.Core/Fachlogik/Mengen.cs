@@ -20,7 +20,7 @@ public static class Mengen
         Preisart.Wand => [Einheit.M2, Einheit.M],
         Preisart.Boden or Preisart.Decke or Preisart.Raumflaeche => [Einheit.M2],
         Preisart.Sockel => [Einheit.M],
-        Preisart.Fenster or Preisart.Tuer => [Einheit.Stueck, Einheit.M2],
+        Preisart.Fenster or Preisart.Tuer or Preisart.Sonnenschutz => [Einheit.Stueck, Einheit.M2],
         Preisart.Entwaesserung => [Einheit.Stueck, Einheit.M],
         _ => [Einheit.Stueck]
     };
@@ -30,7 +30,7 @@ public static class Mengen
     {
         Preisart.Wand => "Wandaufbau", Preisart.Boden => "Bodenaufbau", Preisart.Decke => "Deckenaufbau", Preisart.Tuer => "Tuertyp", Preisart.Sanitaerobjekt => "Sanitaerobjekt",
         Preisart.Medienanschluss => "Medium", Preisart.Leuchte => "Leuchtentyp", Preisart.Elektroanschluss => "Elektroanschluss", Preisart.Datenanschluss => "Datenanschluss",
-        Preisart.Brandmelder => "Brandmelder", Preisart.Entwaesserung => "Entwaesserung", Preisart.Entnahmestelle => "Entnahmestelle", Preisart.Raumflaeche => "Nutzungsart", _ => null
+        Preisart.Brandmelder => "Brandmelder", Preisart.Entwaesserung => "Entwaesserung", Preisart.Entnahmestelle => "Entnahmestelle", Preisart.Raumflaeche => "Nutzungsart", Preisart.Sonnenschutz => "Sonnenschutz", _ => null
     };
 
     public static IEnumerable<Mengenposten> Von(Projektdaten d)
@@ -51,6 +51,7 @@ public static class Mengen
             {
                 yield return P(Preisart.Wand, w.Aufbau, $"{Texte.Art(typeof(Wand))} {w.Nummer}", Berechnung.WandflaecheNetto(w, d.Abzug), w.LaengeMm / 1000m, aussen: w.Aussenwand);
                 foreach (var f in w.Fenster) yield return P(Preisart.Fenster, f.Fensterart, $"{Texte.Art(typeof(Fenster))} {f.Nummer}", Berechnung.Fensterflaeche(f), stueck: 1, aussen: w.Aussenwand);
+                foreach (var f in w.Fenster) if (f.Sonnenschutz is not null) yield return P(Preisart.Sonnenschutz, f.Sonnenschutz, $"{Texte.T("F_Sonnenschutz")} {f.Nummer}", Berechnung.Fensterflaeche(f), stueck: 1, aussen: w.Aussenwand);
                 foreach (var h in w.Heizkoerper) yield return P(Preisart.Heizkoerper, h.Modell, Fristen.Name(h, d.Werte), stueck: 1);
                 foreach (var x in w.Sanitaerobjekte) yield return P(Preisart.Sanitaerobjekt, x.Art, Kat("Sanitaerobjekt", x.Art), stueck: x.Anzahl);
                 foreach (var x in w.Medienanschluesse) yield return P(Preisart.Medienanschluss, x.Art, Kat("Medium", x.Art), stueck: x.Anzahl);

@@ -1,0 +1,154 @@
+@page "/projekt/{ProjektId:int}/entwicklung"
+@inherits Projektbasis
+<PageTitle>@T("U_Entwicklung") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Entwicklung")</h1>
+    @if (Bereit && Fehler is null) { <div class="werkzeuge"><a class="hs-knopf klein" href="@Adresse()" download>Excel</a></div> }
+</div>
+@if (Fehler is not null) { <Karte Titel="@Fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
+else if (!Bereit) { <p>@T("U_Laedt")</p> }
+else
+{
+    <div class="hs-reiter" role="tablist" aria-label="@T("U_Entwicklung")">
+        @foreach (var (k, t) in new[] { ("vergleich", "U_StaendeVergleichen"), ("aenderungen", "U_Aenderungen") }) { <button role="tab" id="reiter-@k" aria-selected="@(k == Hier ? "true" : "false")" aria-controls="reiterinhalt" tabindex="@(k == Hier ? 0 : -1)" @onclick="@(() => Weg.NavigateTo($"/projekt/{ProjektId}/entwicklung?reiter={k}"))">@T(t)</button> }
+    </div>
+    <div role="tabpanel" id="reiterinhalt" aria-labelledby="reiter-@Hier">
+        @if (Hier == "vergleich")
+        {
+            <Karte Titel="@T("U_Verlaufsbild")">
+                <Werkzeuge><label><span class="hs-nur-vorlesen">@T("U_Kennwert")</span><select id="messwert" title="@T("U_Kennwert")" @bind="_mass">@if (Recht.Kosten) { <option value="kosten">@T("A_Netto") [€]</option> }<option value="flaeche">@T("F_Flaeche") [m²]</option><option value="raeume">@T("Typen_Raum")</option></select></label></Werkzeuge>
+                <ChildContent><Linienbild Titel="@T("U_Verlaufsbild")" Punkte="Punkte" Einheit="@(_mass switch { "kosten" => "€", "flaeche" => "m²", _ => T("Typen_Raum") })" /></ChildContent>
+            </Karte>
+            <Karte Titel="@T("U_Staende")" Hinweis="@T("U_StaendeText")">
+                <Werkzeuge>@if (Recht.StandSpeichern) { <button class="hs-knopf klein" @onclick="() => { _name = string.Empty; _dialogFehler = null; }">@T("U_StandFesthalten")</button> }</Werkzeuge>
+                <ChildContent>
+                    @if (_staende.Count == 0) { <p class="leer">@T("U_KeineStaende")</p> }
+                    else
+                    {
+                        <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_Staende")" style="max-height:32vh"><table class="hs-tabelle">
+                            <thead><tr><th>@T("F_Name")</th><th>@T("U_Zeit")</th><th>@T("U_Wer")</th><th class="zahl">@T("Typen_Raum")</th><th class="zahl">@T("F_Flaeche") [m²]</th>@if (Recht.Kosten) { <th class="zahl">@T("A_Netto") [€]</th> }<th></th></tr></thead>
+                            <tbody>@foreach (var s in _staende.AsEnumerable().Reverse())
+                            {
+                                <tr @key="s.Id"><td>@Name(s)</td><td class="fest">@s.ZeitUtc.ToLocalTime().ToString("g")</td><td>@s.Benutzer</td><td class="zahl">@s.Raeume.ToString("N0")</td><td class="zahl">@s.Flaeche.ToString("N2")</td>@if (Recht.Kosten) { <td class="zahl">@s.Netto?.ToString("N2")</td> }
+                                    <td class="tat">@if (Recht.Verwalten) { <button class="hs-knopf" aria-label="@($"{T("U_Loeschen")}: {Name(s)}")" @onclick="() => _loeschen = s">✕</button> }</td></tr>
+                            }</tbody>
+                        </table></div>
+                    }
+                    <Status Text="@_meldung" Art="@_art" />
+                </ChildContent>
+            </Karte>
+            @if (_a is not null)
+            {
+                <div class="leiste">
+                    @Standwahl("U_Ausgangsstand", "von", _von, w => _von = w) @Standwahl("U_Vergleichsstand", "bis", _bis, w => _bis = w)
+                    <label class="haken"><input type="checkbox" @bind="_nurGeaendert" /> @T("U_NurUnterschiede")</label>
+                </div>
+                @if (Recht.Kosten)
+                {
+                    var l = Entwicklung.Kosten(_da!, _db!, _sicht, _werte!); var zeigen = l.Where(u => !_nurGeaendert || u.Art != Entwicklungsart.Gleich).ToList(); var groesste = zeigen.Count > 0 ? zeigen.Max(u => Math.Abs(u.Differenz)) : 0;
+                    <Karte Titel="@($"{T("A_Einzelkosten")}: {Vorzeichen(l.Sum(u => u.Differenz), "N2")} €")" Hinweis="@($"{l.Sum(u => u.Vorher ?? 0):N2} → {l.Sum(u => u.Nachher ?? 0):N2} €")">
+                        <Werkzeuge><label><span class="hs-nur-vorlesen">@T("U_Gliederung")</span><select id="sicht" title="@T("U_Gliederung")" @bind="_sicht">@foreach (var s in Enum.GetValues<Standsicht>()) { <option value="@s">@Texte.Wert(s)</option> }</select></label></Werkzeuge>
+                        <ChildContent>@Tabelle(zeigen, _sicht == Standsicht.Raum ? T("Typ_Gebaeude") : null, Texte.Wert(_sicht), false, groesste)</ChildContent>
+                    </Karte>
+                }
+                var m = Entwicklung.Mengen(_da!, _db!, _jeRaum, _werte!).Where(u => !_nurGeaendert || u.Art != Entwicklungsart.Gleich).ToList();
+                <Karte Titel="@T("U_MengenVergleich")" Hinweis="@F("U_Treffer", m.Count)">
+                    <Werkzeuge><label class="haken"><input type="checkbox" @bind="_jeRaum" /> @T("U_JeRaum")</label></Werkzeuge>
+                    <ChildContent>@Tabelle([.. m.Take(1000)], _jeRaum ? T("Typ_Raum") : null, T("A_Bauteil"), true, 0)@if (m.Count > 1000) { <p class="hs-hinweis">@F("U_WeitereZeilen", m.Count - 1000)</p> }</ChildContent>
+                </Karte>
+            }
+        }
+        else
+        {
+            <div class="leiste">
+                <div class="hs-feld"><label for="ab">@T("U_Von")</label><input type="date" id="ab" value="@Tag(_ab)" @onchange="@(async e => { _ab = Tag(e.Value); await ProtokollAsync(); })" /></div>
+                <div class="hs-feld"><label for="zu">@T("U_Bis")</label><input type="date" id="zu" value="@Tag(_zu)" @onchange="@(async e => { _zu = Tag(e.Value); await ProtokollAsync(); })" /></div>
+                @Auswahl("U_Wer", "wer", _wer, _protokoll.Select(p => p.Benutzer).Distinct().Order().Select(x => (x, x)), w => _wer = w)
+                @Auswahl("F_Art", "art", _was, _protokoll.Select(p => p.Art).Distinct().Select(x => (x, T("Typ_" + x))).OrderBy(x => x.Item2), w => _was = w)
+            </div>
+            <Verlauf Eintraege="Gefiltert" Werte="_werte!" Raeume="_raeume" ProjektId="ProjektId" />
+            @if (_protokoll.Count >= Hoechstens) { <p class="hs-status warnung">@F("U_ProtokollGekuerzt", Hoechstens)</p> }
+        }
+    </div>
+    @if (_name is not null)
+    {
+        <Dialog Titel="@T("U_StandFesthalten")" Schliessen="() => _name = null">
+            <ChildContent><p>@T("U_StandFesthaltenText")</p><div class="hs-feld"><label for="sn">@T("F_Name") *</label><input id="sn" maxlength="120" @bind="_name" @bind:event="oninput" /></div><Status Text="@_dialogFehler" Art="fehler" /></ChildContent>
+            <Fuss><button class="hs-knopf" @onclick="() => _name = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@(_laeuft || string.IsNullOrWhiteSpace(_name))" @onclick="Speichern">@T("U_Speichern")</button></Fuss>
+        </Dialog>
+    }
+    @if (_loeschen is { } w0)
+    {
+        <Dialog Titel="@T("U_Loeschen")" Schliessen="() => _loeschen = null">
+            <ChildContent><p>@F("U_StandLoeschenText", Name(w0))</p></ChildContent>
+            <Fuss><button class="hs-knopf" @onclick="() => _loeschen = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@_laeuft" @onclick="Loeschen">@T("U_Loeschen")</button></Fuss>
+        </Dialog>
+    }
+}
+@code {
+    private const int Hoechstens = 2000;
+    [SupplyParameterFromQuery] private string? Reiter { get; set; }
+    private string Hier => Reiter == "aenderungen" ? Reiter : "vergleich";
+    private Werte? _werte; private List<Projektstand> _staende = []; private Projektstand? _aktuell, _a, _b, _loeschen; private Standdaten? _da, _db; private Dictionary<int, string> _raeume = [];
+    private int? _von, _bis = 0; private string _mass = "kosten"; private Standsicht _sicht; private bool _nurGeaendert = true, _jeRaum, _laeuft; private string? _name, _dialogFehler, _meldung; private string _art = "ok";
+    private DateOnly? _ab = DateOnly.FromDateTime(DateTime.Today.AddDays(-30)), _zu; private string? _wer, _was; private List<Protokolleintrag> _protokoll = [];
+    private List<Protokolleintrag> Gefiltert => [.. _protokoll.Where(p => (string.IsNullOrEmpty(_wer) || p.Benutzer == _wer) && (string.IsNullOrEmpty(_was) || p.Art == _was))];
+    private static string Name(Projektstand s) => s.Id == 0 ? T("U_AktuellerStand") : s.Name ?? T("U_Automatisch");
+    private static string Vorzeichen(decimal d, string format) => (d > 0 ? "+" : "") + d.ToString(format);
+    private List<Linienbild.Punkt> Punkte => [.. _staende.Append(_aktuell!).Select(s => new Linienbild.Punkt(s.ZeitUtc.ToLocalTime(), Name(s), _mass switch { "kosten" => s.Netto ?? 0, "flaeche" => s.Flaeche, _ => s.Raeume }))];
+
+    protected override async Task LadenAsync()
+    {
+        _werte = await Katalog.WerteAsync(); _staende = await Dienst.StaendeAsync(Ich, ProjektId); _aktuell = await Dienst.StandAsync(Ich, ProjektId, null);
+        _raeume = (await Dienst.ProjektAsync(Ich, ProjektId)).Gebaeude.SelectMany(g => g.Raeume).ToDictionary(r => r.Id, r => $"{r.Nummer} {r.Bezeichnung}");
+        if (!Recht.Kosten && _mass == "kosten") _mass = "flaeche";
+        if (_staende.All(s => s.Id != _von)) _von = _staende.LastOrDefault()?.Id;
+        if (_bis != 0 && _staende.All(s => s.Id != _bis)) _bis = 0;
+        await StaendeLaden(); await ProtokollAsync();
+    }
+    private async Task StaendeLaden()
+    {
+        (_a, _da) = (null, null); if (_von is null) return;
+        async Task<Projektstand> Von(int id) => id == 0 ? _aktuell! : await Dienst.StandAsync(Ich, ProjektId, id);
+        var (a, b) = (await Von(_von.Value), await Von(_bis ?? 0));
+        (_da, _db, _b, _a) = (Standdaten.Entpacken(a.Inhalt!.Daten), Standdaten.Entpacken(b.Inhalt!.Daten), b, a);
+    }
+    private async Task ProtokollAsync() => _protokoll = await Dienst.ProtokollAsync(Ich, ProjektId, null, Hoechstens, _ab, _zu);
+
+    private string Adresse() => Hier == "vergleich"
+        ? Ausgabeendpunkte.Adresse(ProjektId, "entwicklung.xlsx", auswahl: new() { Filter = new() { ["Von"] = $"{_von}", ["Bis"] = $"{_bis}" } })
+        : Ausgabeendpunkte.Adresse(ProjektId, "aenderungen.xlsx", auswahl: new() { Filter = new() { ["Von"] = Tag(_ab) ?? "", ["Bis"] = Tag(_zu) ?? "", ["Wer"] = _wer ?? "", ["Art"] = _was ?? "" } });
+
+    private RenderFragment Tabelle(IReadOnlyList<Unterschied> l, string? ort, string titel, bool einheit, decimal groesste) => @<text>@if (l.Count == 0) { <p class="hs-status ok">@T("U_KeineUnterschiede")</p> }
+    else
+    {
+        <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@titel" style="max-height:50vh"><table class="hs-tabelle">
+            <thead><tr>@if (ort is not null) { <th>@ort</th> }<th>@titel</th>@if (einheit) { <th>@T("F_Einheit")</th> }<th class="zahl">@Name(_a!)</th><th class="zahl">@Name(_b!)</th><th class="zahl">@T("A_Differenz")</th>@if (groesste > 0) { <th aria-hidden="true"></th> }<th>@T("A_Veraenderung")</th></tr></thead>
+            <tbody>@foreach (var u in l)
+            {
+                <tr>@if (ort is not null) { <td>@u.Ort</td> }<td class="umbruch">@u.Titel</td>@if (einheit) { <td>@(u.Einheit is { } e ? Texte.Wert(e) : "")</td> }<td class="zahl">@u.Vorher?.ToString("N2")</td><td class="zahl">@u.Nachher?.ToString("N2")</td><td class="zahl"><strong>@Vorzeichen(u.Differenz, "N2")</strong></td>
+                    @if (groesste > 0) { <td class="balken" aria-hidden="true"><span class="@(u.Differenz < 0 ? "weniger" : "mehr")" style="width:@Breite(u.Differenz, groesste)%"></span></td> }<td>@Texte.Wert(u.Art)</td></tr>
+            }</tbody>
+        </table></div>
+    }</text>;
+    private static string Breite(decimal d, decimal groesste) => (Math.Abs(d) / groesste * 50).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    private RenderFragment Standwahl(string titel, string id, int? wert, Action<int> setzen) => @<div class="hs-feld"><label for="@id">@T(titel)</label>
+        <select id="@id" @onchange="@(async e => { setzen(int.Parse((string)e.Value!)); await StaendeLaden(); })">@foreach (var s in _staende.Append(_aktuell!).Reverse()) { <option value="@s.Id" selected="@(s.Id == wert)">@Name(s)@(s.Id == 0 ? "" : $" ({s.ZeitUtc.ToLocalTime():d})")</option> }</select></div>;
+    private RenderFragment Auswahl(string titel, string id, string? wert, IEnumerable<(string Wert, string Text)> werte, Action<string?> setzen) => @<div class="hs-feld"><label for="@id">@T(titel)</label>
+        <select id="@id" @onchange="e => setzen(e.Value as string)"><option value="">@T("U_Alle")</option>@foreach (var (w, t) in werte) { <option value="@w" selected="@(w == wert)">@t</option> }</select></div>;
+
+    private async Task Speichern()
+    {
+        _laeuft = true;
+        try { await Dienst.StandSpeichernAsync(Ich, ProjektId, _name!); (_name, _meldung, _art) = (null, T("U_StandFestgehalten"), "ok"); await NeuAsync(); }
+        catch (Exception ex) { _dialogFehler = Sitzung.Meldung(ex); }
+        finally { _laeuft = false; }
+    }
+    private async Task Loeschen()
+    {
+        _laeuft = true;
+        try { await Dienst.StandLoeschenAsync(Ich, ProjektId, _loeschen!.Id); (_meldung, _art) = (T("U_StandGeloescht"), "ok"); await NeuAsync(); }
+        catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex), "fehler"); }
+        finally { (_laeuft, _loeschen) = (false, null); }
+    }
+}

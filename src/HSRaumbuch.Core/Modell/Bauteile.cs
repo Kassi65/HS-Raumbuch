@@ -34,6 +34,7 @@ public class Fenster : Datensatz, IWandteil
     [Feld("Stamm")] public string? Fensterart { get; set; }
     [Feld("Stamm")] public string? Oeffnungsart { get; set; }
     [Feld("Stamm")] public string? Oberlicht { get; set; }
+    [Feld("Stamm", Katalog = "Sonnenschutz")] public string? Sonnenschutz { get; set; }
     [Feld("Glas")] public string? Glastyp { get; set; }
     [Feld("Glas", Einheit = "mm", Min = 0, Max = 500, Nachkomma = 1)] public decimal? GlasdickeMm { get; set; }
     [Feld("Glas", Einheit = "W/(m²·K)", Min = 0, Max = 20, Nachkomma = 3)] public decimal? UWert { get; set; }

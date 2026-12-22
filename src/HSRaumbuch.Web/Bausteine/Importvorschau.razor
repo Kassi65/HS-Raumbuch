@@ -1,0 +1,46 @@
+@* Vorschau und Übernahme eines Imports: alles oder nichts, fehlerhafte Zeilen höchstens auf ausdrücklichen Wunsch auslassen. *@
+@using HubeSoft.Raumbuch.Ausgabe
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@if (Zeilen is { } alle)
+{
+    <Karte Titel="@T("U_Vorschau")" Hinweis="@F("U_ImportZahlen", Zahl(Importart.Neu), Zahl(Importart.Geaendert), Zahl(Importart.Unveraendert), Zahl(Importart.Fehler))">
+        @if (alle.All(z => z.Art == Importart.Unveraendert)) { <p class="leer">@T("U_KeineUnterschiede")</p> }
+        else
+        {
+            var zeigen = alle.Where(z => z.Art != Importart.Unveraendert).OrderByDescending(z => z.Art == Importart.Fehler).ToList();
+            <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_Vorschau")" style="max-height:60vh"><table class="hs-tabelle">
+                <thead><tr><th>@T("U_Aktion")</th><th>@T("U_Blatt")</th><th class="zahl">@T("U_Zeile")</th><th>@T("A_Element")</th><th>@T("U_Einzelheiten")</th></tr></thead>
+                <tbody>@foreach (var z in zeigen.Take(1000)) { <tr><td><span class="hs-status @(z.Art == Importart.Fehler ? "fehler" : z.Art == Importart.Neu ? "ok" : "laeuft")">@T("U_Import" + z.Art)</span></td><td>@z.Blatt</td><td class="zahl">@z.Zeile</td><td>@z.Titel</td><td class="umbruch">@foreach (var e in z.Einzelheiten) { <div>@e</div> }</td></tr> }</tbody>
+            </table></div>
+            @if (zeigen.Count > 1000) { <p class="hs-hinweis">@F("U_WeitereImportzeilen", zeigen.Count - 1000)</p> }
+        }
+        @if (NichtInQuelle is { Count: > 0 } fehlt) { <details class="nichtinquelle"><summary>@F("U_NichtInQuelle", fehlt.Count)</summary><p>@string.Join(" · ", fehlt)</p></details> }
+        @if (Auslassen && Zahl(Importart.Fehler) > 0) { <label class="haken"><input type="checkbox" @bind="_auslassen" /> @F("U_FehlerAuslassen", Zahl(Importart.Fehler))</label> }
+    </Karte>
+}
+<div class="hs-aktionen"><Status Text="@(_meldung ?? Meldung)" Art="@(_meldung is null ? Art : _art)" />@if (Zeilen is not null) { <button class="hs-knopf haupt" disabled="@(_laeuft || Zahl(Importart.Fehler) > 0 && !_auslassen || Zahl(Importart.Neu) + Zahl(Importart.Geaendert) == 0)" @onclick="Uebernehmen">@T("U_ImportUebernehmen")</button> }</div>
+@code {
+    [Parameter] public List<Importzeile>? Zeilen { get; set; }
+    [Parameter] public List<string>? NichtInQuelle { get; set; }
+    [Parameter] public string? Meldung { get; set; }
+    [Parameter] public string Art { get; set; } = "ok";
+    /// <summary>Fremde Quellen enthalten oft unbrauchbare Zeilen; dann darf der Rest trotzdem übernommen werden.</summary>
+    [Parameter] public bool Auslassen { get; set; }
+    [Parameter] public EventCallback<string> Fertig { get; set; }
+    private List<Importzeile>? _von; private string? _meldung; private string _art = "ok"; private bool _laeuft, _auslassen;
+    private int Zahl(Importart a) => Zeilen?.Count(z => z.Art == a) ?? 0; // Die Karte kann noch zeichnen, wenn die Vorschau schon verworfen ist
+    protected override void OnParametersSet() { if (Zeilen is not null && !ReferenceEquals(_von, Zeilen)) (_meldung, _auslassen) = (null, false); _von = Zeilen; }
+    private async Task Uebernehmen()
+    {
+        (_laeuft, _meldung, _art) = (true, T("U_Speichert"), "laeuft"); StateHasChanged();
+        try
+        {
+            var saetze = Zeilen!.Where(z => z.Satz is not null).Select(z => z.Satz!).ToList();
+            await Dienst.AlleSpeichernAsync(await Sitzung.NutzerAsync(), saetze);
+            _meldung = null; await Fertig.InvokeAsync(F("U_ImportFertig", saetze.Count)); // die Seite lädt neu und zeigt die Meldung
+        }
+        catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex) + " " + T("U_NichtsGespeichert"), "fehler"); }
+        finally { _laeuft = false; }
+    }
+}

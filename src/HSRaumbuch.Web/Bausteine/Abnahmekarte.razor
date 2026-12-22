@@ -32,6 +32,11 @@
         <p class="standzeile"><span class="hs-status @Farbe(wahl.Stand)">@Texte.Wert(wahl.Stand)</span>
             @if (wahl.AusgefuehrtAm is { } a) { <span>@T("F_AusgefuehrtAm") @a.ToString("d") (@wahl.AusgefuehrtVon)</span> }
             @if (wahl.AbgenommenAm is { } b) { <span>@T("F_AbgenommenAm") @b.ToString("d") (@wahl.AbgenommenVon)</span> }</p>
+        <div class="leiste">
+            <div class="hs-feld"><label for="soll1">@T("F_SollBeginn")</label><input type="date" id="soll1" value="@Tag(wahl.SollBeginn)" readonly="@(!darf || fest)" @onchange="e => Termin(wahl, s => s.SollBeginn = Tag(e.Value))" /></div>
+            <div class="hs-feld"><label for="soll2">@T("F_SollEnde")</label><input type="date" id="soll2" value="@Tag(wahl.SollEnde)" readonly="@(!darf || fest)" @onchange="e => Termin(wahl, s => s.SollEnde = Tag(e.Value))" /></div>
+            @if (Baustelle.Verzug(wahl, DateOnly.FromDateTime(DateTime.Today))) { <span class="hs-status fehler">@T("U_ImVerzug")</span> }
+        </div>
         @if (punkte.Count == 0) { <p class="leer">@T("U_KeinePruefpunkte")</p> }
         @foreach (var p in punkte)
         {
@@ -121,6 +126,7 @@
     private void MangelZu(Pruefzeile p, Pruefergebnis e) => _maengel?.Neu(string.IsNullOrEmpty(e.Bemerkung) ? p.Text : $"{p.Text}: {e.Bemerkung}");
     private async Task Bemerken(Pruefergebnis p, string? text) { var k = (Pruefergebnis)Raumbuchdienst.Klon(p); k.Bemerkung = text; _meldung = await Tun(n => Dienst.SpeichernAsync(n, k)); }
     private async Task Setzen(Raumstand s, Baustand stand) { var k = (Raumstand)Raumbuchdienst.Klon(s); k.Stand = stand; _meldung = await Tun(n => Dienst.SpeichernAsync(n, k)); }
+    private async Task Termin(Raumstand s, Action<Raumstand> setzen) { var k = (Raumstand)Raumbuchdienst.Klon(s); setzen(k); _meldung = await Tun(n => Dienst.SpeichernAsync(n, k)); }
     private void Oeffnen(Raumstand s, Baustand stand)
     {
         var k = (Raumstand)Raumbuchdienst.Klon(s); k.Stand = stand; (_dialogFehler, k.Ruecknahmegrund) = (null, stand == Baustand.Abgenommen ? k.Ruecknahmegrund : null);

@@ -709,6 +709,10 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("Riegelkontakte")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Sonnenschutz")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
                     b.Property<long?>("UWert")
                         .HasColumnType("INTEGER");
 
@@ -1178,9 +1182,17 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Gewerk")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Kostengruppe")
                         .IsRequired()
                         .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Langtext")
+                        .HasMaxLength(8000)
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly?>("Preisstand")
@@ -1303,6 +1315,62 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsUnique();
 
                     b.ToTable("Projektrollen");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Projektstand", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Benutzer")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("Brutto")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Einzelkosten")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Flaeche")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("Netto")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ProjektId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Raeume")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ZeitUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjektId", "ZeitUtc");
+
+                    b.ToTable("Projektstaende");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.ProjektstandInhalt", b =>
+                {
+                    b.Property<int>("ProjektstandId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte[]>("Daten")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.HasKey("ProjektstandId");
+
+                    b.ToTable("ProjektstandInhalt");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Protokolleintrag", b =>
@@ -2720,6 +2788,24 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Projektstand", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Projekt", null)
+                        .WithMany()
+                        .HasForeignKey("ProjektId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.ProjektstandInhalt", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Projektstand", null)
+                        .WithOne("Inhalt")
+                        .HasForeignKey("HubeSoft.Raumbuch.Modell.ProjektstandInhalt", "ProjektstandId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Pruefergebnis", b =>
                 {
                     b.HasOne("HubeSoft.Raumbuch.Modell.Raum", "Raum")
@@ -2965,6 +3051,11 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Preise");
 
                     b.Navigation("Raumtypen");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Projektstand", b =>
+                {
+                    b.Navigation("Inhalt");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raum", b =>

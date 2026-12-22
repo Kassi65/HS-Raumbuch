@@ -263,6 +263,15 @@ Entnahmestelle	Auslaufventil	Auslaufventil	Draw-off tap	Grifo de servicio	Robine
 Entnahmestelle	Trinkwasserspender	Trinkwasserspender	Drinking fountain	Fuente de agua potable	Fontaine à eau
 Entnahmestelle	Notdusche	Notdusche	Safety shower	Ducha de emergencia	Douche de sécurité
 Entnahmestelle	Laborarmatur	Laborarmatur	Laboratory tap	Grifo de laboratorio	Robinet de laboratoire
+Sonnenschutz	Rollladen	Rollladen	Roller shutter	Persiana enrollable	Volet roulant
+Sonnenschutz	Rollladen elektrisch	Rollladen, elektrisch	Roller shutter, electric	Persiana enrollable, eléctrica	Volet roulant, électrique
+Sonnenschutz	Raffstore	Raffstore (Außenjalousie)	External venetian blind	Persiana veneciana exterior	Brise-soleil orientable
+Sonnenschutz	Raffstore elektrisch	Raffstore, elektrisch	External venetian blind, electric	Persiana veneciana exterior, eléctrica	Brise-soleil orientable, électrique
+Sonnenschutz	Markise	Markise	Awning	Toldo	Store banne
+Sonnenschutz	Fensterladen	Fensterladen	Shutter	Contraventana	Volet battant
+Sonnenschutz	Innenjalousie	Innenjalousie	Internal venetian blind	Persiana veneciana interior	Store vénitien intérieur
+Sonnenschutz	Blendschutzrollo	Blendschutzrollo	Glare control blind	Estor antideslumbrante	Store anti-éblouissement
+Sonnenschutz	Verdunkelung	Verdunkelung	Blackout blind	Estor opaco	Store occultant
 Kostengruppe	300	300 Bauwerk – Baukonstruktionen	300 Structure – construction works	300 Obra – elementos constructivos	300 Ouvrage – constructions
 Kostengruppe	310	310 Baugrube, Erdbau	310 Excavation, earthworks	310 Excavación y movimiento de tierras	310 Fouilles, terrassement
 Kostengruppe	320	320 Gründung, Unterbau	320 Foundations, substructure	320 Cimentación, subestructura	320 Fondations, infrastructure

@@ -397,7 +397,7 @@
   <data name="I_IdFehlt" xml:space="preserve"><value>The record with ID {0} does not belong to this project.</value></data>
   <data name="I_Geaendert" xml:space="preserve"><value>The record has changed since the export. Please export again.</value></data>
   <data name="I_VdiUngueltig" xml:space="preserve"><value>The file is not a readable VDI 3805 radiator data set.</value></data>
-  <data name="I_DateiUngueltig" xml:space="preserve"><value>The file cannot be read. Please choose an Excel file (.xlsx).</value></data>
+  <data name="I_DateiUngueltig" xml:space="preserve"><value>The file cannot be read. Please choose an Excel file (.xlsx) or, for your own lists, a CSV file.</value></data>
   <data name="A_Merkmalliste" xml:space="preserve"><value>Property list</value></data>
   <data name="A_Abschnitt" xml:space="preserve"><value>Section</value></data>
   <data name="A_Element" xml:space="preserve"><value>Element</value></data>
@@ -842,4 +842,102 @@
   <data name="U_WennBetroffen" xml:space="preserve"><value>Only enter trades that occur in the room. Without an entry, the trade does not count there.</value></data>
   <data name="F_SollBeginn" xml:space="preserve"><value>Planned start</value></data>
   <data name="F_SollEnde" xml:space="preserve"><value>Planned end</value></data>
+  <data name="F_Sonnenschutz" xml:space="preserve"><value>Solar shading</value></data>
+  <data name="F_Langtext" xml:space="preserve"><value>Full description</value></data>
+  <data name="E_Preisart_Sonnenschutz" xml:space="preserve"><value>Solar shading</value></data>
+  <data name="E_Standsicht_Kostengruppe" xml:space="preserve"><value>Cost group</value></data>
+  <data name="E_Standsicht_Gewerk" xml:space="preserve"><value>Trade</value></data>
+  <data name="E_Standsicht_Gebaeude" xml:space="preserve"><value>Building</value></data>
+  <data name="E_Standsicht_Geschoss" xml:space="preserve"><value>Storey</value></data>
+  <data name="E_Standsicht_Raum" xml:space="preserve"><value>Room</value></data>
+  <data name="E_Standsicht_Position" xml:space="preserve"><value>Item</value></data>
+  <data name="E_Entwicklungsart_Neu" xml:space="preserve"><value>new</value></data>
+  <data name="E_Entwicklungsart_Entfallen" xml:space="preserve"><value>removed</value></data>
+  <data name="E_Entwicklungsart_Geaendert" xml:space="preserve"><value>changed</value></data>
+  <data name="E_Entwicklungsart_Gleich" xml:space="preserve"><value>unchanged</value></data>
+  <data name="A_OhneZuordnung" xml:space="preserve"><value>not assigned</value></data>
+  <data name="A_Veraenderung" xml:space="preserve"><value>Change</value></data>
+  <data name="A_Lv" xml:space="preserve"><value>Work items by trade</value></data>
+  <data name="A_Oz" xml:space="preserve"><value>Item no.</value></data>
+  <data name="A_Leistung" xml:space="preserve"><value>Description</value></data>
+  <data name="A_Gesamtpreis" xml:space="preserve"><value>Total price</value></data>
+  <data name="U_LvText" xml:space="preserve"><value>Quantities and texts by trade with an empty price column, as a basis for tendering. Your own prices are not included.</value></data>
+  <data name="U_Entwicklung" xml:space="preserve"><value>Development</value></data>
+  <data name="U_StaendeVergleichen" xml:space="preserve"><value>Compare snapshots</value></data>
+  <data name="U_Aenderungen" xml:space="preserve"><value>Changes</value></data>
+  <data name="U_Verlaufsbild" xml:space="preserve"><value>Snapshots over time</value></data>
+  <data name="U_Kennwert" xml:space="preserve"><value>Measure</value></data>
+  <data name="U_BildLeer" xml:space="preserve"><value>The chart appears once a snapshot has been saved.</value></data>
+  <data name="U_Staende" xml:space="preserve"><value>Saved snapshots</value></data>
+  <data name="U_StaendeText" xml:space="preserve"><value>Quantities and costs at one point in time. After each working day with changes the program saves a snapshot itself.</value></data>
+  <data name="U_StandFesthalten" xml:space="preserve"><value>Save snapshot …</value></data>
+  <data name="U_StandFesthaltenText" xml:space="preserve"><value>Saves today’s quantities and costs under a name, for example “Design” or “Cost estimate 03/2026”.</value></data>
+  <data name="U_StandFestgehalten" xml:space="preserve"><value>Snapshot saved.</value></data>
+  <data name="U_StandGeloescht" xml:space="preserve"><value>Snapshot deleted.</value></data>
+  <data name="U_StandLoeschenText" xml:space="preserve"><value>Delete “{0}”? Room data stays unchanged; only this snapshot is removed.</value></data>
+  <data name="U_KeineStaende" xml:space="preserve"><value>No snapshot saved yet.</value></data>
+  <data name="U_AktuellerStand" xml:space="preserve"><value>Current</value></data>
+  <data name="U_Automatisch" xml:space="preserve"><value>automatic</value></data>
+  <data name="U_Ausgangsstand" xml:space="preserve"><value>Starting point</value></data>
+  <data name="U_Vergleichsstand" xml:space="preserve"><value>Compared with</value></data>
+  <data name="U_NurUnterschiede" xml:space="preserve"><value>Show differences only</value></data>
+  <data name="U_MengenVergleich" xml:space="preserve"><value>Quantities and counts</value></data>
+  <data name="U_JeRaum" xml:space="preserve"><value>by room</value></data>
+  <data name="U_Von" xml:space="preserve"><value>From</value></data>
+  <data name="U_Bis" xml:space="preserve"><value>To</value></data>
+  <data name="U_ProtokollGekuerzt" xml:space="preserve"><value>Only the latest {0} changes are shown. Please narrow the period or use the Excel export.</value></data>
+  <data name="U_GeloeschterRaum" xml:space="preserve"><value>deleted room</value></data>
+  <data name="U_Termine" xml:space="preserve"><value>Schedule</value></data>
+  <data name="U_TermineSetzen" xml:space="preserve"><value>Set dates …</value></data>
+  <data name="U_TermineHinweis" xml:space="preserve"><value>Applies to the selected trade in these rooms. Accepted ones stay unchanged; empty fields clear the date.</value></data>
+  <data name="U_TermineGesetzt" xml:space="preserve"><value>Dates changed in {0} rooms.</value></data>
+  <data name="U_TermineText" xml:space="preserve"><value>Bar: planned period across all rooms, blue the completed share. Dashed: today. Set dates on the “Construction status” tab for several rooms or in the room under “Acceptance”.</value></data>
+  <data name="U_ImVerzug" xml:space="preserve"><value>behind schedule</value></data>
+  <data name="U_OhneTermin" xml:space="preserve"><value>without date</value></data>
+  <data name="U_Fertig" xml:space="preserve"><value>completed</value></data>
+  <data name="U_MaengelUeberfaellig" xml:space="preserve"><value>Overdue defects</value></data>
+  <data name="K_Sonnenschutz" xml:space="preserve"><value>Solar shading</value></data>
+  <data name="I_Dwg" xml:space="preserve"><value>This is a DWG file. Please save the drawing as DXF in your CAD program and choose that file.</value></data>
+  <data name="I_DxfBinaer" xml:space="preserve"><value>This is a binary DXF file. Please save the drawing as a text (ASCII) DXF.</value></data>
+  <data name="I_DxfUngueltig" xml:space="preserve"><value>The file is not a readable DXF drawing.</value></data>
+  <data name="I_IfcUngueltig" xml:space="preserve"><value>The file is not a readable IFC model (.ifc or .ifczip).</value></data>
+  <data name="I_DarfNichtAnlegen" xml:space="preserve"><value>“{0}” does not exist in the project and you are not allowed to create it.</value></data>
+  <data name="I_NichtUebernommen" xml:space="preserve"><value>not imported</value></data>
+  <data name="U_Word" xml:space="preserve"><value>Word</value></data>
+  <data name="U_FremdeListe" xml:space="preserve"><value>Any list (Excel, CSV)</value></data>
+  <data name="U_DxfPlan" xml:space="preserve"><value>CAD drawing (DXF)</value></data>
+  <data name="U_IfcModell" xml:space="preserve"><value>Building model (IFC)</value></data>
+  <data name="U_FremdeListeText" xml:space="preserve"><value>Imports rooms from any table, such as a room schedule. You assign the columns and see what will change before saving.</value></data>
+  <data name="U_DxfText" xml:space="preserve"><value>Imports rooms from closed polylines. Number and name come from the texts or room tags inside, the area from the outline.</value></data>
+  <data name="U_IfcText" xml:space="preserve"><value>Imports buildings, storeys and rooms from a model. When the model is updated, simply choose the file again: rooms are matched by building and number.</value></data>
+  <data name="U_DateiWaehlen" xml:space="preserve"><value>Choose file</value></data>
+  <data name="U_SpaltenZuordnen" xml:space="preserve"><value>Assign columns</value></data>
+  <data name="U_SpaltenText" xml:space="preserve"><value>Recognised columns are already assigned. Columns without an assignment are not imported.</value></data>
+  <data name="U_KopfInZeile" xml:space="preserve"><value>Headings in row</value></data>
+  <data name="U_SpalteDerDatei" xml:space="preserve"><value>Column in file</value></data>
+  <data name="U_Beispiel" xml:space="preserve"><value>Examples</value></data>
+  <data name="U_FeldImRaumbuch" xml:space="preserve"><value>Room book field</value></data>
+  <data name="U_VorschauErstellen" xml:space="preserve"><value>Create preview</value></data>
+  <data name="U_NummerZuordnen" xml:space="preserve"><value>Please assign a column to the room number.</value></data>
+  <data name="U_PlanAuswerten" xml:space="preserve"><value>Evaluate drawing</value></data>
+  <data name="U_PlanInhalt" xml:space="preserve"><value>Found: {0} closed outlines, {1} texts.</value></data>
+  <data name="U_KeineUmrisse" xml:space="preserve"><value>The drawing contains no closed polylines. Please draw room outlines as closed polylines in your CAD program.</value></data>
+  <data name="U_Umrisslayer" xml:space="preserve"><value>Layer of room outlines</value></data>
+  <data name="U_UmrisseMitText" xml:space="preserve"><value>{0} outlines, {1} with text</value></data>
+  <data name="U_Nummernlayer" xml:space="preserve"><value>Layer of room numbers</value></data>
+  <data name="U_Namenslayer" xml:space="preserve"><value>Layer of room names</value></data>
+  <data name="U_SelbstErkennen" xml:space="preserve"><value>detect automatically</value></data>
+  <data name="U_Zeichnungseinheit" xml:space="preserve"><value>Drawing unit</value></data>
+  <data name="U_HoeheNeueRaeume" xml:space="preserve"><value>Height of new rooms [mm]</value></data>
+  <data name="U_WaendeAusUmriss" xml:space="preserve"><value>Create walls from the outline (rooms without walls)</value></data>
+  <data name="U_GeschossAnlegen" xml:space="preserve"><value>Please create a building and a storey under “Project” first.</value></data>
+  <data name="U_ModellAuswerten" xml:space="preserve"><value>Evaluate model</value></data>
+  <data name="U_ModellInhalt" xml:space="preserve"><value>Found: {0} rooms, {1} buildings, {2} storeys.</value></data>
+  <data name="U_AusstattungUebernehmen" xml:space="preserve"><value>Import furnishings ({0} items)</value></data>
+  <data name="U_KeineRaeumeImModell" xml:space="preserve"><value>The model contains no rooms (IfcSpace). Please include rooms when exporting from your CAD program.</value></data>
+  <data name="U_BestehendeAktualisieren" xml:space="preserve"><value>Update existing rooms</value></data>
+  <data name="U_UebernahmeFehlerHinweis" xml:space="preserve"><value>Some rows cannot be imported. You can correct the file or skip these rows. Nothing has been saved yet.</value></data>
+  <data name="U_FehlerAuslassen" xml:space="preserve"><value>Skip {0} rows with errors</value></data>
+  <data name="U_NichtInQuelle" xml:space="preserve"><value>{0} existing rooms are not in the file. They remain unchanged.</value></data>
+  <data name="U_WeitereImportzeilen" xml:space="preserve"><value>{0} more rows are not shown here but will be imported.</value></data>
 </root>

@@ -5,6 +5,9 @@ namespace HubeSoft.Raumbuch.Fachlogik;
 /// <summary>Eine Zeile der Checkliste: gespeichertes Ergebnis oder noch offener Punkt der Vorlage.</summary>
 public sealed record Pruefzeile(string Schluessel, string Text, Pruefergebnis? Ergebnis);
 
+/// <summary>Zeitraum und Fortschritt eines Gewerks. Ausgeführt zählt abgenommene Räume mit.</summary>
+public sealed record Terminzeile(string Gewerk, DateOnly? Beginn, DateOnly? Ende, int Raeume, int Ausgefuehrt, int Abgenommen, int OhneTermin, int Verzug);
+
 /// <summary>Filter der Mängelliste, gleich für Anzeige und Ausgabe. Leer = alle.</summary>
 public sealed record Mangelfilter(string? Gebaeude = null, string? Gewerk = null, string? Firma = null, string? Status = null, string? Raum = null)
 {
@@ -49,6 +52,24 @@ public static class Baustelle
         l.AddRange(da.Values.Where(e => vorlage.All(v => v.Schluessel != e.Pruefpunkt)).OrderBy(e => e.Id).Select(e => new Pruefzeile(e.Pruefpunkt, e.Text(Texte.Sprache), e)));
         return l;
     }
+
+    /// <summary>Der geplante Zeitraum ist abgelaufen, die Ausführung aber noch nicht gemeldet.</summary>
+    public static bool Verzug(Raumstand s, DateOnly heute) => s.Stand == Baustand.Geplant && s.SollEnde < heute;
+
+    /// <summary>Je Gewerk der Zeitraum über alle Räume und der Fortschritt, geordnet nach Beginn.</summary>
+    public static List<Terminzeile> Termine(IReadOnlyList<Raum> raeume, Werte werte, DateOnly heute) => [.. Vorkommend(raeume, werte).Select(g =>
+        {
+            var l = raeume.SelectMany(r => r.Staende).Where(s => s.Gewerk == g).ToList();
+            return new Terminzeile(g, l.Min(s => s.SollBeginn ?? s.SollEnde), l.Max(s => s.SollEnde ?? s.SollBeginn), l.Count, l.Count(s => s.Stand != Baustand.Geplant), l.Count(s => s.Stand == Baustand.Abgenommen), l.Count(s => s.SollBeginn is null && s.SollEnde is null), l.Count(s => Verzug(s, heute)));
+        }).OrderBy(z => z.Beginn is null).ThenBy(z => z.Beginn)];
+
+    public static List<Auswertung> Terminliste(Projektdaten d, DateOnly heute) =>
+    [
+        new(Texte.T("U_Termine"), [Texte.T("F_Gewerk"), Texte.T("F_SollBeginn"), Texte.T("F_SollEnde"), Texte.T("Typen_Raum"), Texte.T("E_Baustand_Ausgefuehrt"), Texte.T("E_Baustand_Abgenommen"), Texte.T("U_OhneTermin"), Texte.T("U_ImVerzug")],
+            [.. Termine(d.Raeume, d.Werte, heute).Select(z => new object?[] { d.Werte.KatalogText("Gewerk", z.Gewerk), z.Beginn, z.Ende, z.Raeume, z.Ausgefuehrt, z.Abgenommen, z.OhneTermin, z.Verzug })]),
+        new(Texte.T("Typen_Raum"), [Texte.T("Typ_Gebaeude"), Texte.T("Typ_Geschoss"), Texte.T("Typ_Raum"), Texte.T("F_Bezeichnung"), Texte.T("F_Gewerk"), Texte.T("F_SollBeginn"), Texte.T("F_SollEnde"), Texte.T("F_Stand"), Texte.T("U_ImVerzug")],
+            [.. d.Raeume.SelectMany(r => r.Staende.Select(s => new object?[] { r.Gebaeude?.Kurz, r.Geschoss?.Kurz, r.Nummer, r.Bezeichnung, d.Werte.KatalogText("Gewerk", s.Gewerk), s.SollBeginn, s.SollEnde, Texte.Wert(s.Stand), Verzug(s, heute) }))])
+    ];
 
     public static bool Verhindert(Mangel m) => m.Wesentlich && m.Status != Mangelstatus.Geprueft;
     public static bool Ueberfaellig(Mangel m, DateOnly heute) => m.Status == Mangelstatus.Offen && m.Frist < heute;

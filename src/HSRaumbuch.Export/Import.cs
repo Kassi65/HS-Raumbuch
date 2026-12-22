@@ -162,23 +162,26 @@ public static class Import
     private static string Titel(Datensatz s) => string.Join(" ", new[] { "Nummer", "Art", "Bezeichnung", "Modell", "Beschreibung" }.Select(n => s.GetType().GetProperty(n)?.GetValue(s) as string).Where(x => !string.IsNullOrEmpty(x)).Take(2));
 
     /// <summary>Auswahlwerte gelten als Schlüssel oder als Text in jeder der vier Sprachen.</summary>
-    private static bool Wert(Feld f, IXLCell z, Werte werte, out object? wert)
+    private static bool Wert(Feld f, IXLCell z, Werte werte, out object? wert) { wert = null; return !z.Value.IsError && Wert(f, Inhalt(z), werte, out wert); }
+
+    /// <summary>Zellinhalt als string, double, DateTime oder bool; leere und fehlerhafte Zellen sind null.</summary>
+    internal static object? Inhalt(IXLCell z) => z.IsEmpty() || z.Value.IsBlank || z.Value.IsError ? null : z.Value.IsNumber ? z.GetDouble() : z.Value.IsDateTime ? z.GetDateTime() : z.Value.IsBoolean ? z.GetBoolean() : z.GetString();
+
+    internal static bool Wert(Feld f, object? zelle, Werte werte, out object? wert)
     {
         wert = null;
-        if (z.IsEmpty() || z.Value.IsBlank) return true;
-        if (z.Value.IsError) return false;
-        if (f.IstZahl && z.Value.IsNumber)
+        if (zelle is null) return true;
+        if (f.IstZahl && zelle is double n)
         {
-            var n = z.GetDouble();
             if (double.IsNaN(n) || Math.Abs(n) > 1e12) return false;
             var m = Math.Round((decimal)n, 3, MidpointRounding.AwayFromZero);
             if (f.Typ == typeof(decimal)) { wert = m; return true; }
             if (m != Math.Truncate(m) || Math.Abs(m) > int.MaxValue) return false;
             wert = (int)m; return true;
         }
-        if (f.Typ == typeof(DateOnly) && z.Value.IsDateTime) { wert = DateOnly.FromDateTime(z.GetDateTime()); return true; }
-        if (f.Typ == typeof(bool) && z.Value.IsBoolean) { wert = z.GetBoolean(); return true; }
-        var text = z.Value.IsNumber ? z.GetDouble().ToString(CultureInfo.CurrentCulture) : z.GetString().Trim();
+        if (f.Typ == typeof(DateOnly) && zelle is DateTime dt) { wert = DateOnly.FromDateTime(dt); return true; }
+        if (f.Typ == typeof(bool) && zelle is bool bw) { wert = bw; return true; }
+        var text = Convert.ToString(zelle, CultureInfo.CurrentCulture)!.Trim();
         if (text.Length == 0) return true;
         bool EinText(string schluessel) => Texte.Sprachen.Any(s => Gleich(Texte.In(schluessel, s), text));
         if (f.Typ == typeof(bool))

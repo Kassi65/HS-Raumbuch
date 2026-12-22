@@ -52,12 +52,39 @@ public static class Ausgabeendpunkte
                     d = d with { Tueren = [.. d.Tueren.Where(t => bereich[0] == 'g' ? t.GebaeudeId == bid : t.Seiten.Any(s => ids.Contains(s.Wand?.RaumId ?? 0)))] };
                 }
                 var l = Liste.Von(liste ?? "Raum");
-                if ((l.Kostenliste && art.StartsWith("liste.", StringComparison.OrdinalIgnoreCase) || art.StartsWith("kosten.", StringComparison.OrdinalIgnoreCase)) && !recht.Kosten) return Results.Forbid();
+                if ((l.Kostenliste && art.StartsWith("liste.", StringComparison.OrdinalIgnoreCase) || art.StartsWith("kosten.", StringComparison.OrdinalIgnoreCase) || art.StartsWith("lv.", StringComparison.OrdinalIgnoreCase)) && !recht.Kosten) return Results.Forbid();
                 var mf = new Mangelfilter(a.Filter.GetValueOrDefault("Gebaeude"), a.Filter.GetValueOrDefault("Gewerk"), a.Filter.GetValueOrDefault("Firma"), a.Filter.GetValueOrDefault("Status"), a.Filter.GetValueOrDefault("Raum"));
                 async Task<List<Auswertung>> Wartung()
                 {
                     var f = new Fristfilter(a.Filter.GetValueOrDefault("Gebaeude"), a.Filter.GetValueOrDefault("Art"), a.Filter.GetValueOrDefault("Firma"), a.Filter.GetValueOrDefault("Stufe"));
                     return [Fristen.Auswertung(Fristen.Von(await dienst.FristbauteileAsync(n, projekt), DateOnly.FromDateTime(DateTime.Today), d.Werte).Where(f.Passt))];
+                }
+                async Task<List<Auswertung>> Staende()
+                {
+                    int? Id(string s) => int.TryParse(a.Filter.GetValueOrDefault(s), out var i) && i > 0 ? i : null;
+                    var (x, y) = (await dienst.StandAsync(n, projekt, Id("Von")), await dienst.StandAsync(n, projekt, Id("Bis")));
+                    var (da, db) = (Standdaten.Entpacken(x.Inhalt!.Daten), Standdaten.Entpacken(y.Inhalt!.Daten));
+                    string Name(Projektstand s) => s.Id == 0 ? Texte.T("U_AktuellerStand") : $"{s.Name ?? Texte.T("U_Automatisch")} ({s.ZeitUtc.ToLocalTime():d})";
+                    var l = new List<Auswertung> { new(Texte.T("U_Uebersicht"), [Texte.T("U_Kennwert"), Name(x), Name(y), Texte.T("A_Differenz")], [[Texte.T("Typen_Raum"), x.Raeume, y.Raeume, y.Raeume - x.Raeume], [Texte.T("F_Flaeche") + " [m²]", x.Flaeche, y.Flaeche, y.Flaeche - x.Flaeche]]) };
+                    if (recht.Kosten)
+                    {
+                        foreach (var (t, p, q) in new[] { ("A_Einzelkosten", x.Einzelkosten, y.Einzelkosten), ("A_Netto", x.Netto, y.Netto), ("A_Brutto", x.Brutto, y.Brutto) }) l[0].Zeilen.Add([Texte.T(t) + " [€]", p, q, q - p]);
+                        l.AddRange(Enum.GetValues<Standsicht>().Select(s => Entwicklung.Tabelle(Texte.Wert(s), Entwicklung.Kosten(da, db, s, d.Werte), false, Texte.Wert(s), Name(x), Name(y), false)));
+                    }
+                    l.Add(Entwicklung.Tabelle(Texte.T("U_MengenVergleich"), Entwicklung.Mengen(da, db, false, d.Werte), false, Texte.T("A_Bauteil"), Name(x), Name(y), true));
+                    l.Add(Entwicklung.Tabelle($"{Texte.T("U_MengenVergleich")} ({Texte.T("U_JeRaum")})", Entwicklung.Mengen(da, db, true, d.Werte), true, Texte.T("A_Bauteil"), Name(x), Name(y), true));
+                    return l;
+                }
+                async Task<List<Auswertung>> Aenderungen()
+                {
+                    string? wer = a.Filter.GetValueOrDefault("Wer"), was = a.Filter.GetValueOrDefault("Art"); var namen = d.Raeume.ToDictionary(r => r.Id, r => $"{r.Nummer} {r.Bezeichnung}");
+                    var l = await dienst.ProtokollAsync(n, projekt, null, 100000, Kurz.Tag(a.Filter.GetValueOrDefault("Von")), Kurz.Tag(a.Filter.GetValueOrDefault("Bis")));
+                    return [new(Texte.T("U_Aenderungen"), [Texte.T("U_Zeit"), Texte.T("U_Wer"), Texte.T("Typ_Raum"), Texte.T("A_Element"), Texte.T("F_Bezeichnung"), Texte.T("U_Aktion"), Texte.T("A_Merkmal"), Texte.T("U_Vorher"), Texte.T("U_Nachher")],
+                        [.. l.Where(p => (string.IsNullOrEmpty(wer) || p.Benutzer == wer) && (string.IsNullOrEmpty(was) || p.Art == was)).Select(p =>
+                        {
+                            var typ = typeof(Raum).Assembly.GetType("HubeSoft.Raumbuch.Modell." + p.Art); var f = typ is null || p.Feld is null ? null : Feld.Von(typ).FirstOrDefault(x => x.Name == p.Feld);
+                            return new object?[] { p.ZeitUtc.ToLocalTime().ToString("g"), p.Benutzer, p.RaumId is { } r ? namen.GetValueOrDefault(r) ?? Texte.T("U_GeloeschterRaum") : null, Texte.T("Typ_" + p.Art), p.Titel, Texte.Wert(p.Aktion), p.Feld is null ? null : Texte.Feld(typ ?? typeof(Raum), p.Feld), Bausteine.Verlauf.Wert(d.Werte, f, p.Alt), Bausteine.Verlauf.Wert(d.Werte, f, p.Neu) };
+                        })])];
                 }
                 (byte[] Inhalt, string Typ, string Name)? e = art.ToLowerInvariant() switch
                 {
@@ -65,6 +92,7 @@ public static class Ausgabeendpunkte
                     "liste.pdf" => (Pdf.Liste(d, l, a), "application/pdf", l.Titel),
                     "liste.csv" => (Textausgabe.Csv(d, l, a), "text/csv; charset=utf-8", l.Titel),
                     "raumblatt.pdf" => (Pdf.Raumblatt(d), "application/pdf", d.Raeume.Count == 1 ? $"{Texte.T("A_Raumblatt")} {d.Raeume[0].Nummer}" : Texte.T("A_Raumblatt")),
+                    "raumblatt.docx" => (Word.Raumblatt(d), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", d.Raeume.Count == 1 ? $"{Texte.T("A_Raumblatt")} {d.Raeume[0].Nummer}" : Texte.T("A_Raumblatt")),
                     "massen.pdf" => (Pdf.Auswertungen(d, Texte.T("A_Massen"), Massenauszug.Von(d)), "application/pdf", Texte.T("A_Massen")),
                     "massen.xlsx" => (Excel.Auswertungen(d, Massenauszug.Von(d)), Xlsx, Texte.T("A_Massen")),
                     "bedarf.pdf" => (Pdf.Auswertungen(d, Texte.T("U_Bedarf"), Bedarfsrechnung.Auswertungen(d.Projekt)), "application/pdf", Texte.T("U_Bedarf")),
@@ -73,6 +101,10 @@ public static class Ausgabeendpunkte
                     "wartung.xlsx" => (Excel.Auswertungen(d, await Wartung()), Xlsx, Texte.T("Typen_Wartung")),
                     "kosten.pdf" => (Pdf.Auswertungen(d, Texte.T("U_Kosten"), Kostenrechnung.Auswertungen(d, false)), "application/pdf", Texte.T("U_Kosten")),
                     "kosten.xlsx" => (Excel.Auswertungen(d, Kostenrechnung.Auswertungen(d, true)), Xlsx, Texte.T("U_Kosten")),
+                    "lv.xlsx" => (Excel.Leistungsverzeichnis(d, Leistungsverzeichnis.Von(Kostenrechnung.Berechnen(d), d.Werte)), Xlsx, Texte.T("A_Lv")),
+                    "entwicklung.xlsx" => (Excel.Auswertungen(d, await Staende()), Xlsx, Texte.T("U_Entwicklung")),
+                    "aenderungen.xlsx" => (Excel.Auswertungen(d, await Aenderungen()), Xlsx, Texte.T("U_Aenderungen")),
+                    "termine.xlsx" => (Excel.Auswertungen(d, Baustelle.Terminliste(d, DateOnly.FromDateTime(DateTime.Today))), Xlsx, Texte.T("U_Termine")),
                     "abnahme.pdf" => (Pdf.Abnahme(d, mf.Gewerk), "application/pdf", Texte.T("A_Abnahmeprotokoll")),
                     "checkliste.pdf" => (Pdf.Abnahme(d, mf.Gewerk, leer: true), "application/pdf", Texte.T("A_Checkliste")),
                     "maengel.pdf" => (Pdf.Maengel(d, mf, await dienst.MangelfotosAsync(n, projekt, [.. Baustelle.Maengel(d, mf).Select(x => x.Mangel.Id)])), "application/pdf", Texte.T("Typen_Mangel")),

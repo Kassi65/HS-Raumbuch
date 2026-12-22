@@ -1,7 +1,7 @@
 @page "/projekt/{ProjektId:int}/kosten"
 @inherits Projektbasis
 <PageTitle>@T("U_Kosten") – HS-Raumbuch</PageTitle>
-<div class="kopfzeile"><h1 tabindex="-1">@T("U_Kosten")</h1><span class="hs-hinweis">@T("U_KostenHinweis")</span>@if (Bereit && Fehler is null) { <div class="werkzeuge"><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "kosten.pdf")" download>PDF</a><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "kosten.xlsx")" download>Excel</a></div> }</div>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Kosten")</h1><span class="hs-hinweis">@T("U_KostenHinweis")</span>@if (Bereit && Fehler is null) { <div class="werkzeuge"><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "lv.xlsx")" title="@T("U_LvText")" download>@T("A_Lv") (Excel)</a><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "kosten.pdf")" download>PDF</a><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "kosten.xlsx")" download>Excel</a></div> }</div>
 @if (Fehler is not null) { <Karte Titel="@Fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
 else if (!Bereit) { <p>@T("U_Laedt")</p> }
 else

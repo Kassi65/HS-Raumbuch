@@ -87,7 +87,15 @@ public static class Demodaten
             alle.Add(new Tuerseite { Tuer = t, Wand = a, Nutzungsrelevant = true });
             alle.Add(new Tuerseite { Tuer = t, Wand = b, Bandseite = true, Zugangskontrolle = nr == "T 1.1" ? "Kartenleser" : "keine" });
         }
+        // Drei Planungsstände, damit der Vergleich etwas zeigt: erst schmale Fenster, dann breitere, zuletzt mit Sonnenschutz
+        var breit = alle.OfType<Fenster>().Where(f => f.BreiteMm == 1800).ToList(); foreach (var f in breit) f.BreiteMm = 1200;
         await dienst.AlleSpeichernAsync(admin, alle);
+        await dienst.StandSpeichernAsync(admin, projekt.Id, "Vorentwurf", DateTime.UtcNow.AddDays(-160));
+        foreach (var f in breit) f.BreiteMm = 1800;
+        await dienst.AlleSpeichernAsync(admin, breit);
+        await dienst.StandSpeichernAsync(admin, projekt.Id, "Entwurf", DateTime.UtcNow.AddDays(-90));
+        var sonne = alle.OfType<Fenster>().Where(f => f.Wand!.Raum!.Nummer.StartsWith("0.", StringComparison.Ordinal)).ToList(); foreach (var f in sonne) f.Sonnenschutz = "Raffstore elektrisch";
+        await dienst.AlleSpeichernAsync(admin, sonne);
         await BaustelleAsync(dienst, admin, projekt.Id);
         return projekt.Id;
     }
@@ -97,7 +105,13 @@ public static class Demodaten
     {
         var raeume = (await dienst.RaeumeAsync(admin, projekt)).Where(r => r.Nummer.StartsWith("0.", StringComparison.Ordinal)).ToList();
         var punkte = (await dienst.KatalogAsync()).Where(k => k.Art == "Pruefpunkt").ToLookup(k => k.Gewerk);
-        var staende = raeume.SelectMany(r => Baustelle.Vorschlag(r).Select(g => new Raumstand { RaumId = r.Id, Gewerk = g })).ToList();
+        // Termine laufen relativ zu heute; „Heizung“ liegt absichtlich im Verzug
+        var heute = DateOnly.FromDateTime(DateTime.Today); var plan = new Dictionary<string, (int Ab, int Tage)>
+        {
+            [Baustelle.Mauerwerk] = (-84, 18), [Baustelle.Fensterbau] = (-10, 16), [Baustelle.Trockenbau] = (-62, 20), [Baustelle.Heizung] = (-40, 34), [Baustelle.Lueftung] = (-14, 21), [Baustelle.Sanitaer] = (-7, 21), [Baustelle.Estrich] = (-30, 10),
+            [Baustelle.Elektro] = (-12, 28), [Baustelle.It] = (14, 14), [Baustelle.Decken] = (10, 14), [Baustelle.Maler] = (21, 14), [Baustelle.Bodenbelag] = (32, 12), [Baustelle.Tueren] = (40, 8), [Baustelle.Brandmeldetechnik] = (24, 10)
+        };
+        var staende = raeume.SelectMany(r => Baustelle.Vorschlag(r).Select(g => plan.TryGetValue(g, out var t) ? new Raumstand { RaumId = r.Id, Gewerk = g, SollBeginn = heute.AddDays(t.Ab), SollEnde = heute.AddDays(t.Ab + t.Tage) } : new() { RaumId = r.Id, Gewerk = g })).ToList();
         await dienst.AlleSpeichernAsync(admin, [.. staende]);
         var tag = new DateOnly(2026, 2, 2); var l = new List<Datensatz>();
         foreach (var s in staende)
@@ -122,20 +136,21 @@ public static class Demodaten
     {
         const string hinweis = "Beispielpreis, frei erfunden";
         var l = new List<Datensatz>();
-        void P(Preisart art, string? schluessel, string bezeichnung, string kg, decimal preis, Einheit einheit = Einheit.Stueck, Zaehlweise zaehl = Zaehlweise.JeRaumseite)
+        void P(Preisart art, string? schluessel, string bezeichnung, string kg, decimal preis, Einheit einheit = Einheit.Stueck, Zaehlweise zaehl = Zaehlweise.JeRaumseite, string? gewerk = null, string? lang = null)
         {
-            foreach (var p in new int?[] { null, projekt }) l.Add(new Preisposition { ProjektId = p, Bauteilart = art, Schluessel = schluessel, Bezeichnung = bezeichnung, Kostengruppe = kg, Einheitspreis = preis, Einheit = einheit, Zaehlweise = zaehl, Preisstand = new DateOnly(2026, 1, 1), Bemerkung = hinweis });
+            foreach (var p in new int?[] { null, projekt }) l.Add(new Preisposition { ProjektId = p, Bauteilart = art, Schluessel = schluessel, Bezeichnung = bezeichnung, Kostengruppe = kg, Einheitspreis = preis, Einheit = einheit, Zaehlweise = zaehl, Preisstand = new DateOnly(2026, 1, 1), Bemerkung = hinweis, Gewerk = gewerk, Langtext = lang });
         }
         P(Preisart.Wand, "WA M 53", "Mauerwerk 24 cm", "341", 96, Einheit.M2, Zaehlweise.GeteiltesBauteil);
-        P(Preisart.Wand, "WA M 53", "Putz und Anstrich", "345", 31.5m, Einheit.M2);
+        P(Preisart.Wand, "WA M 53", "Putz und Anstrich", "345", 31.5m, Einheit.M2, gewerk: Baustelle.Maler, lang: "Innenputz einlagig, Oberfläche geglättet, einschließlich Eckschutz.\nZweimaliger Anstrich mit Dispersionsfarbe, Farbton nach Raumbuch.");
         P(Preisart.Wand, "WA T 33", "Ständerwand beplankt", "342", 74, Einheit.M2, Zaehlweise.GeteiltesBauteil);
-        P(Preisart.Wand, "WA T 33", "Spachteln und Anstrich", "345", 14.8m, Einheit.M2);
+        P(Preisart.Wand, "WA T 33", "Spachteln und Anstrich", "345", 14.8m, Einheit.M2, gewerk: Baustelle.Maler);
         P(Preisart.Boden, "BA B 024", "Estrich und Teppich", "353", 78, Einheit.M2);
         P(Preisart.Boden, "BA B 021", "Estrich und Belag", "353", 92, Einheit.M2);
         P(Preisart.Boden, null, "Bodenaufbau allgemein", "353", 65, Einheit.M2);
         P(Preisart.Decke, null, "Deckenbekleidung", "354", 48, Einheit.M2);
         P(Preisart.Sockel, null, "Sockelleiste", "353", 11.2m, Einheit.M);
         P(Preisart.Fenster, null, "Fenster Holz-Aluminium", "334", 780, Einheit.M2);
+        P(Preisart.Sonnenschutz, "Raffstore elektrisch", "Raffstore mit Motor", "338", 640);
         P(Preisart.Tuer, "Normal", "Türblatt mit Beschlag", "344", 420); P(Preisart.Tuer, "Normal", "Stahlzarge", "344", 260);
         P(Preisart.Tuer, "Brandschutz", "Brandschutztür T 30 komplett", "344", 1450);
         P(Preisart.Heizkoerper, null, "Heizkörper mit Ventil", "423", 520);

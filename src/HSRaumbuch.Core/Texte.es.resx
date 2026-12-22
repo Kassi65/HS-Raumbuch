@@ -397,7 +397,7 @@
   <data name="I_IdFehlt" xml:space="preserve"><value>El registro con ID {0} no pertenece a este proyecto.</value></data>
   <data name="I_Geaendert" xml:space="preserve"><value>El registro ha cambiado desde la exportación. Exporte de nuevo.</value></data>
   <data name="I_VdiUngueltig" xml:space="preserve"><value>El archivo no es un conjunto de datos VDI 3805 legible para radiadores.</value></data>
-  <data name="I_DateiUngueltig" xml:space="preserve"><value>No se puede leer el archivo. Seleccione un archivo de Excel (.xlsx).</value></data>
+  <data name="I_DateiUngueltig" xml:space="preserve"><value>No se puede leer el archivo. Seleccione un archivo de Excel (.xlsx) o, para listas propias, un archivo CSV.</value></data>
   <data name="A_Merkmalliste" xml:space="preserve"><value>Lista de características</value></data>
   <data name="A_Abschnitt" xml:space="preserve"><value>Sección</value></data>
   <data name="A_Element" xml:space="preserve"><value>Elemento</value></data>
@@ -842,4 +842,102 @@
   <data name="U_WennBetroffen" xml:space="preserve"><value>Indique solo los oficios presentes en la sala. Sin entrada, el oficio no cuenta allí.</value></data>
   <data name="F_SollBeginn" xml:space="preserve"><value>Inicio previsto</value></data>
   <data name="F_SollEnde" xml:space="preserve"><value>Fin prevista</value></data>
+  <data name="F_Sonnenschutz" xml:space="preserve"><value>Protección solar</value></data>
+  <data name="F_Langtext" xml:space="preserve"><value>Descripción completa</value></data>
+  <data name="E_Preisart_Sonnenschutz" xml:space="preserve"><value>Protección solar</value></data>
+  <data name="E_Standsicht_Kostengruppe" xml:space="preserve"><value>Grupo de costes</value></data>
+  <data name="E_Standsicht_Gewerk" xml:space="preserve"><value>Oficio</value></data>
+  <data name="E_Standsicht_Gebaeude" xml:space="preserve"><value>Edificio</value></data>
+  <data name="E_Standsicht_Geschoss" xml:space="preserve"><value>Planta</value></data>
+  <data name="E_Standsicht_Raum" xml:space="preserve"><value>Sala</value></data>
+  <data name="E_Standsicht_Position" xml:space="preserve"><value>Partida</value></data>
+  <data name="E_Entwicklungsart_Neu" xml:space="preserve"><value>nuevo</value></data>
+  <data name="E_Entwicklungsart_Entfallen" xml:space="preserve"><value>eliminado</value></data>
+  <data name="E_Entwicklungsart_Geaendert" xml:space="preserve"><value>modificado</value></data>
+  <data name="E_Entwicklungsart_Gleich" xml:space="preserve"><value>igual</value></data>
+  <data name="A_OhneZuordnung" xml:space="preserve"><value>sin asignar</value></data>
+  <data name="A_Veraenderung" xml:space="preserve"><value>Variación</value></data>
+  <data name="A_Lv" xml:space="preserve"><value>Partidas por oficio</value></data>
+  <data name="A_Oz" xml:space="preserve"><value>N.º</value></data>
+  <data name="A_Leistung" xml:space="preserve"><value>Descripción</value></data>
+  <data name="A_Gesamtpreis" xml:space="preserve"><value>Importe total</value></data>
+  <data name="U_LvText" xml:space="preserve"><value>Cantidades y textos por oficio con la columna de precios vacía, como base para la licitación. No contiene sus precios.</value></data>
+  <data name="U_Entwicklung" xml:space="preserve"><value>Evolución</value></data>
+  <data name="U_StaendeVergleichen" xml:space="preserve"><value>Comparar estados</value></data>
+  <data name="U_Aenderungen" xml:space="preserve"><value>Cambios</value></data>
+  <data name="U_Verlaufsbild" xml:space="preserve"><value>Evolución de los estados</value></data>
+  <data name="U_Kennwert" xml:space="preserve"><value>Indicador</value></data>
+  <data name="U_BildLeer" xml:space="preserve"><value>El gráfico aparece en cuanto se guarda un estado.</value></data>
+  <data name="U_Staende" xml:space="preserve"><value>Estados guardados</value></data>
+  <data name="U_StaendeText" xml:space="preserve"><value>Cantidades y costes en un momento dado. Tras cada día con cambios, el programa guarda un estado por sí mismo.</value></data>
+  <data name="U_StandFesthalten" xml:space="preserve"><value>Guardar estado …</value></data>
+  <data name="U_StandFesthaltenText" xml:space="preserve"><value>Guarda las cantidades y costes actuales con un nombre, por ejemplo «Anteproyecto» o «Presupuesto 03/2026».</value></data>
+  <data name="U_StandFestgehalten" xml:space="preserve"><value>Estado guardado.</value></data>
+  <data name="U_StandGeloescht" xml:space="preserve"><value>Estado eliminado.</value></data>
+  <data name="U_StandLoeschenText" xml:space="preserve"><value>¿Eliminar «{0}»? Los datos de las salas no cambian; solo se elimina este estado.</value></data>
+  <data name="U_KeineStaende" xml:space="preserve"><value>Aún no hay ningún estado guardado.</value></data>
+  <data name="U_AktuellerStand" xml:space="preserve"><value>Actual</value></data>
+  <data name="U_Automatisch" xml:space="preserve"><value>automático</value></data>
+  <data name="U_Ausgangsstand" xml:space="preserve"><value>Estado inicial</value></data>
+  <data name="U_Vergleichsstand" xml:space="preserve"><value>Comparado con</value></data>
+  <data name="U_NurUnterschiede" xml:space="preserve"><value>Mostrar solo diferencias</value></data>
+  <data name="U_MengenVergleich" xml:space="preserve"><value>Cantidades y unidades</value></data>
+  <data name="U_JeRaum" xml:space="preserve"><value>por sala</value></data>
+  <data name="U_Von" xml:space="preserve"><value>Desde</value></data>
+  <data name="U_Bis" xml:space="preserve"><value>Hasta</value></data>
+  <data name="U_ProtokollGekuerzt" xml:space="preserve"><value>Solo se muestran los {0} cambios más recientes. Reduzca el período o utilice la exportación a Excel.</value></data>
+  <data name="U_GeloeschterRaum" xml:space="preserve"><value>sala eliminada</value></data>
+  <data name="U_Termine" xml:space="preserve"><value>Plazos</value></data>
+  <data name="U_TermineSetzen" xml:space="preserve"><value>Fijar plazos …</value></data>
+  <data name="U_TermineHinweis" xml:space="preserve"><value>Se aplica al oficio elegido en estas salas. Lo ya recibido no cambia; los campos vacíos borran el plazo.</value></data>
+  <data name="U_TermineGesetzt" xml:space="preserve"><value>Plazos modificados en {0} salas.</value></data>
+  <data name="U_TermineText" xml:space="preserve"><value>Barra: período previsto en todas las salas, en azul la parte ejecutada. Línea discontinua: hoy. Fije los plazos en la pestaña del estado de obra para varias salas, o en la propia sala en «Recepción».</value></data>
+  <data name="U_ImVerzug" xml:space="preserve"><value>con retraso</value></data>
+  <data name="U_OhneTermin" xml:space="preserve"><value>sin plazo</value></data>
+  <data name="U_Fertig" xml:space="preserve"><value>ejecutado</value></data>
+  <data name="U_MaengelUeberfaellig" xml:space="preserve"><value>Defectos vencidos</value></data>
+  <data name="K_Sonnenschutz" xml:space="preserve"><value>Protección solar</value></data>
+  <data name="I_Dwg" xml:space="preserve"><value>Este es un archivo DWG. Guarde el plano como DXF en su programa CAD y elija ese archivo.</value></data>
+  <data name="I_DxfBinaer" xml:space="preserve"><value>Este es un archivo DXF binario. Guarde el plano como DXF en formato de texto (ASCII).</value></data>
+  <data name="I_DxfUngueltig" xml:space="preserve"><value>El archivo no es un plano DXF legible.</value></data>
+  <data name="I_IfcUngueltig" xml:space="preserve"><value>El archivo no es un modelo IFC legible (.ifc o .ifczip).</value></data>
+  <data name="I_DarfNichtAnlegen" xml:space="preserve"><value>“{0}” no existe en el proyecto y usted no tiene permiso para crearlo.</value></data>
+  <data name="I_NichtUebernommen" xml:space="preserve"><value>no importado</value></data>
+  <data name="U_Word" xml:space="preserve"><value>Word</value></data>
+  <data name="U_FremdeListe" xml:space="preserve"><value>Lista propia (Excel, CSV)</value></data>
+  <data name="U_DxfPlan" xml:space="preserve"><value>Plano CAD (DXF)</value></data>
+  <data name="U_IfcModell" xml:space="preserve"><value>Modelo de edificio (IFC)</value></data>
+  <data name="U_FremdeListeText" xml:space="preserve"><value>Importa salas de cualquier tabla, por ejemplo de un programa de necesidades. Usted asigna las columnas y ve los cambios antes de guardar.</value></data>
+  <data name="U_DxfText" xml:space="preserve"><value>Importa salas de polilíneas cerradas. El número y el nombre proceden de los textos o etiquetas interiores; la superficie, del contorno.</value></data>
+  <data name="U_IfcText" xml:space="preserve"><value>Importa edificios, plantas y salas de un modelo. Si el modelo se actualiza, elija de nuevo el archivo: las salas se reconocen por edificio y número.</value></data>
+  <data name="U_DateiWaehlen" xml:space="preserve"><value>Elegir archivo</value></data>
+  <data name="U_SpaltenZuordnen" xml:space="preserve"><value>Asignar columnas</value></data>
+  <data name="U_SpaltenText" xml:space="preserve"><value>Las columnas reconocidas ya están asignadas. Las columnas sin asignar no se importan.</value></data>
+  <data name="U_KopfInZeile" xml:space="preserve"><value>Encabezados en la fila</value></data>
+  <data name="U_SpalteDerDatei" xml:space="preserve"><value>Columna del archivo</value></data>
+  <data name="U_Beispiel" xml:space="preserve"><value>Ejemplos</value></data>
+  <data name="U_FeldImRaumbuch" xml:space="preserve"><value>Campo del libro de salas</value></data>
+  <data name="U_VorschauErstellen" xml:space="preserve"><value>Crear vista previa</value></data>
+  <data name="U_NummerZuordnen" xml:space="preserve"><value>Asigne una columna al número de sala.</value></data>
+  <data name="U_PlanAuswerten" xml:space="preserve"><value>Evaluar el plano</value></data>
+  <data name="U_PlanInhalt" xml:space="preserve"><value>Encontrados: {0} contornos cerrados, {1} textos.</value></data>
+  <data name="U_KeineUmrisse" xml:space="preserve"><value>El plano no contiene polilíneas cerradas. Dibuje los contornos de las salas como polilíneas cerradas en su programa CAD.</value></data>
+  <data name="U_Umrisslayer" xml:space="preserve"><value>Capa de los contornos</value></data>
+  <data name="U_UmrisseMitText" xml:space="preserve"><value>{0} contornos, {1} con texto</value></data>
+  <data name="U_Nummernlayer" xml:space="preserve"><value>Capa de los números</value></data>
+  <data name="U_Namenslayer" xml:space="preserve"><value>Capa de los nombres</value></data>
+  <data name="U_SelbstErkennen" xml:space="preserve"><value>detectar automáticamente</value></data>
+  <data name="U_Zeichnungseinheit" xml:space="preserve"><value>Unidad del dibujo</value></data>
+  <data name="U_HoeheNeueRaeume" xml:space="preserve"><value>Altura de las salas nuevas [mm]</value></data>
+  <data name="U_WaendeAusUmriss" xml:space="preserve"><value>Crear paredes a partir del contorno (salas sin paredes)</value></data>
+  <data name="U_GeschossAnlegen" xml:space="preserve"><value>Cree primero un edificio y una planta en “Proyecto”.</value></data>
+  <data name="U_ModellAuswerten" xml:space="preserve"><value>Evaluar el modelo</value></data>
+  <data name="U_ModellInhalt" xml:space="preserve"><value>Encontrados: {0} salas, {1} edificios, {2} plantas.</value></data>
+  <data name="U_AusstattungUebernehmen" xml:space="preserve"><value>Importar mobiliario ({0} unidades)</value></data>
+  <data name="U_KeineRaeumeImModell" xml:space="preserve"><value>El modelo no contiene salas (IfcSpace). Incluya las salas al exportar desde su programa CAD.</value></data>
+  <data name="U_BestehendeAktualisieren" xml:space="preserve"><value>Actualizar salas existentes</value></data>
+  <data name="U_UebernahmeFehlerHinweis" xml:space="preserve"><value>Algunas filas no se pueden importar. Puede corregir el archivo u omitir esas filas. Aún no se ha guardado nada.</value></data>
+  <data name="U_FehlerAuslassen" xml:space="preserve"><value>Omitir {0} filas con errores</value></data>
+  <data name="U_NichtInQuelle" xml:space="preserve"><value>{0} salas existentes no están en el archivo. No se modifican.</value></data>
+  <data name="U_WeitereImportzeilen" xml:space="preserve"><value>{0} filas más no se muestran aquí, pero se importarán.</value></data>
 </root>

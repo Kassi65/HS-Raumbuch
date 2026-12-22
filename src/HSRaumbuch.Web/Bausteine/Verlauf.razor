@@ -1,16 +1,17 @@
 @inject Raumbuchdienst Dienst
 @inject Sitzung Sitzung
 <Karte Titel="@T("U_Verlauf")">
+    @if (Eintraege is not null) { _liste = Eintraege; }
     @if (_liste is null) { <p>@T("U_Laedt")</p> }
     else if (_liste.Count == 0) { <p class="leer">@T("A_KeineEintraege")</p> }
     else
     {
         <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_Verlauf")"><table class="hs-tabelle">
-            <thead><tr><th>@T("U_Zeit")</th><th>@T("U_Wer")</th><th>@T("A_Element")</th><th>@T("U_Aktion")</th><th>@T("A_Merkmal")</th><th>@T("U_Vorher")</th><th>@T("U_Nachher")</th></tr></thead>
+            <thead><tr><th>@T("U_Zeit")</th><th>@T("U_Wer")</th>@if (Raeume is not null) { <th>@T("Typ_Raum")</th> }<th>@T("A_Element")</th><th>@T("U_Aktion")</th><th>@T("A_Merkmal")</th><th>@T("U_Vorher")</th><th>@T("U_Nachher")</th></tr></thead>
             <tbody>@foreach (var e in _liste)
             {
                 var typ = typeof(Raum).Assembly.GetType("HubeSoft.Raumbuch.Modell." + e.Art); var f = typ is null || e.Feld is null ? null : Feld.Von(typ).FirstOrDefault(x => x.Name == e.Feld);
-                <tr @key="e.Id"><td>@e.ZeitUtc.ToLocalTime().ToString("g")</td><td>@e.Benutzer</td><td>@T("Typ_" + e.Art) @e.Titel</td><td>@Texte.Wert(e.Aktion)</td><td>@(e.Feld is null ? "" : Texte.Feld(typ ?? typeof(Raum), e.Feld))</td><td class="umbruch">@Wert(f, e.Alt)</td><td class="umbruch">@Wert(f, e.Neu)</td></tr>
+                <tr @key="e.Id"><td class="fest">@e.ZeitUtc.ToLocalTime().ToString("g")</td><td>@e.Benutzer</td>@if (Raeume is not null) { <td>@if (e.RaumId is { } r) { @if (Raeume.TryGetValue(r, out var name)) { <a href="/projekt/@ProjektId/raum/@r">@name</a> } else { @T("U_GeloeschterRaum") } }</td> }<td>@T("Typ_" + e.Art) @e.Titel</td><td>@Texte.Wert(e.Aktion)</td><td>@(e.Feld is null ? "" : Texte.Feld(typ ?? typeof(Raum), e.Feld))</td><td class="umbruch">@Wert(Werte, f, e.Alt)</td><td class="umbruch">@Wert(Werte, f, e.Neu)</td></tr>
             }</tbody>
         </table></div>
     }
@@ -20,12 +21,16 @@
     [Parameter] public int? RaumId { get; set; }
     [Parameter] public int Stand { get; set; }
     [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    /// <summary>Fertige Liste statt eigener Abfrage (Änderungen des ganzen Projekts), dazu die Raumnamen für eine eigene Spalte.</summary>
+    [Parameter] public List<Protokolleintrag>? Eintraege { get; set; }
+    [Parameter] public IReadOnlyDictionary<int, string>? Raeume { get; set; }
     private List<Protokolleintrag>? _liste; private int _geladen = -1;
     protected override async Task OnParametersSetAsync()
     {
-        if (_geladen == Stand) return;
+        if (Eintraege is not null || _geladen == Stand) return;
         _geladen = Stand;
         try { _liste = await Dienst.ProtokollAsync(await Sitzung.NutzerAsync(), ProjektId, RaumId); } catch (KeinZugriffException) { _liste = []; }
     }
-    private string Wert(Feld? f, string? t) => t is null ? "" : f?.Angaben.Katalog is { } k ? Werte.KatalogText(k, t) : f?.Typ == typeof(bool) ? T(t is "True" or "true" or "1" or "ja" ? "A_Ja" : "A_Nein") : f?.Typ.IsEnum == true ? T($"E_{f.Typ.Name}_{t}") : t;
+    public static string Wert(Werte Werte, Feld? f, string? t) => t is null ? "" : f?.Angaben.Katalog is { } k ? Werte.KatalogText(k, t) : f?.Typ == typeof(bool) ? T(t is "True" or "true" or "1" or "ja" ? "A_Ja" : "A_Nein") : f?.Typ.IsEnum == true ? T($"E_{f.Typ.Name}_{t}")
+        : f?.Typ == typeof(DateOnly) && DateOnly.TryParse(t, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d.ToString("d") : f?.IstZahl == true && decimal.TryParse(t, System.Globalization.CultureInfo.InvariantCulture, out var z) ? z.ToString("#,##0.###") : t;
 }

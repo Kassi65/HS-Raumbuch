@@ -374,6 +374,49 @@ public sealed class DienstTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Projektstand_OhneKostenrechtOhneBetraege_NurVerwaltungLoescht()
+    {
+        var id = await _dienst.StandSpeichernAsync(_hls, _projekt, " Mein Stand ");
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.StandSpeichernAsync(_leser, _projekt, "x"));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.StaendeAsync(_fremd, _projekt));
+        await Assert.ThrowsAsync<PruefException>(() => _dienst.StandSpeichernAsync(_admin, _projekt, " "));
+        var (voll, ohne) = (await _dienst.StandAsync(_admin, _projekt, id), await _dienst.StandAsync(_hls, _projekt, id));
+        Assert.Equal("Mein Stand", voll.Name); Assert.True(voll.Netto > 0); Assert.NotEmpty(Standdaten.Entpacken(voll.Inhalt!.Daten).Kosten);
+        Assert.Null(ohne.Netto); var d = Standdaten.Entpacken(ohne.Inhalt!.Daten); Assert.Empty(d.Kosten); Assert.NotEmpty(d.Mengen);
+        Assert.All(await _dienst.StaendeAsync(_leser, _projekt), s => Assert.Null(s.Einzelkosten));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.StandLoeschenAsync(_hls, _projekt, id));
+        await _dienst.StandLoeschenAsync(_admin, _projekt, id);
+        await Assert.ThrowsAsync<NichtGefundenException>(() => _dienst.StandAsync(_admin, _projekt, id));
+    }
+
+    [Fact]
+    public async Task Projektstand_AutomatischNurNachAenderungenUndAusgeduennt()
+    {
+        var tag = DateTime.Today.AddHours(12).ToUniversalTime();
+        await using (var db = _fabrik.CreateDbContext()) await db.Projektstaende.ExecuteDeleteAsync();
+        Assert.Equal(1, await _dienst.StaendeAutomatischAsync(tag.AddDays(1)));
+        Assert.Equal(0, await _dienst.StaendeAutomatischAsync(tag.AddDays(1).AddHours(1))); // höchstens einer am Tag
+        Assert.Equal(0, await _dienst.StaendeAutomatischAsync(tag.AddDays(2)));             // nichts geändert
+        await using (var db = _fabrik.CreateDbContext())
+        {
+            foreach (var (monat, t) in new[] { (1, 3), (1, 20), (2, 5) }) db.Add(new Projektstand { ProjektId = _projekt, ZeitUtc = new(2020, monat, t, 12, 0, 0, DateTimeKind.Utc), Inhalt = new() });
+            db.Add(new Projektstand { ProjektId = _projekt, Name = "bleibt", ZeitUtc = new(2020, 1, 4, 12, 0, 0, DateTimeKind.Utc), Inhalt = new() });
+            db.Protokoll.Add(new() { ProjektId = _projekt, ZeitUtc = tag.AddDays(2) }); await db.SaveChangesAsync();
+        }
+        Assert.Equal(1, await _dienst.StaendeAutomatischAsync(tag.AddDays(3)));
+        Assert.Equal([(1, 4), (1, 20), (2, 5)], (await _dienst.StaendeAsync(_admin, _projekt)).Where(s => s.ZeitUtc.Year == 2020).Select(s => (s.ZeitUtc.Month, s.ZeitUtc.Day)));
+    }
+
+    [Fact]
+    public async Task Protokoll_ZeitraumSchliesstBeideTageEin()
+    {
+        var heute = DateOnly.FromDateTime(DateTime.Today);
+        Assert.NotEmpty(await _dienst.ProtokollAsync(_admin, _projekt, null, 5, heute.AddDays(-1), heute));
+        Assert.Empty(await _dienst.ProtokollAsync(_admin, _projekt, null, 5, heute.AddDays(1)));
+        Assert.Empty(await _dienst.ProtokollAsync(_admin, _projekt, null, 5, null, heute.AddDays(-2)));
+    }
+
+    [Fact]
     public async Task Sicherung_LaesstSichZurueckspielen()
     {
         var s = await Datenbankpflege.SichernAsync(Datei, _ordner);

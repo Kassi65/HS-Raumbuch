@@ -397,7 +397,7 @@
   <data name="I_IdFehlt" xml:space="preserve"><value>L’enregistrement avec l’ID {0} n’appartient pas à ce projet.</value></data>
   <data name="I_Geaendert" xml:space="preserve"><value>L’enregistrement a changé depuis l’export. Veuillez exporter à nouveau.</value></data>
   <data name="I_VdiUngueltig" xml:space="preserve"><value>Le fichier n’est pas un jeu de données VDI 3805 lisible pour radiateurs.</value></data>
-  <data name="I_DateiUngueltig" xml:space="preserve"><value>Le fichier est illisible. Veuillez choisir un fichier Excel (.xlsx).</value></data>
+  <data name="I_DateiUngueltig" xml:space="preserve"><value>Le fichier est illisible. Veuillez choisir un fichier Excel (.xlsx) ou, pour les listes libres, un fichier CSV.</value></data>
   <data name="A_Merkmalliste" xml:space="preserve"><value>Liste des caractéristiques</value></data>
   <data name="A_Abschnitt" xml:space="preserve"><value>Section</value></data>
   <data name="A_Element" xml:space="preserve"><value>Élément</value></data>
@@ -842,4 +842,102 @@
   <data name="U_WennBetroffen" xml:space="preserve"><value>N’indiquez que les corps d’état présents dans le local. Sans entrée, le corps d’état n’y est pas compté.</value></data>
   <data name="F_SollBeginn" xml:space="preserve"><value>Début prévu</value></data>
   <data name="F_SollEnde" xml:space="preserve"><value>Fin prévue</value></data>
+  <data name="F_Sonnenschutz" xml:space="preserve"><value>Protection solaire</value></data>
+  <data name="F_Langtext" xml:space="preserve"><value>Texte détaillé</value></data>
+  <data name="E_Preisart_Sonnenschutz" xml:space="preserve"><value>Protection solaire</value></data>
+  <data name="E_Standsicht_Kostengruppe" xml:space="preserve"><value>Groupe de coûts</value></data>
+  <data name="E_Standsicht_Gewerk" xml:space="preserve"><value>Corps d’état</value></data>
+  <data name="E_Standsicht_Gebaeude" xml:space="preserve"><value>Bâtiment</value></data>
+  <data name="E_Standsicht_Geschoss" xml:space="preserve"><value>Étage</value></data>
+  <data name="E_Standsicht_Raum" xml:space="preserve"><value>Local</value></data>
+  <data name="E_Standsicht_Position" xml:space="preserve"><value>Poste</value></data>
+  <data name="E_Entwicklungsart_Neu" xml:space="preserve"><value>nouveau</value></data>
+  <data name="E_Entwicklungsart_Entfallen" xml:space="preserve"><value>supprimé</value></data>
+  <data name="E_Entwicklungsart_Geaendert" xml:space="preserve"><value>modifié</value></data>
+  <data name="E_Entwicklungsart_Gleich" xml:space="preserve"><value>inchangé</value></data>
+  <data name="A_OhneZuordnung" xml:space="preserve"><value>sans affectation</value></data>
+  <data name="A_Veraenderung" xml:space="preserve"><value>Évolution</value></data>
+  <data name="A_Lv" xml:space="preserve"><value>Prestations par corps d’état</value></data>
+  <data name="A_Oz" xml:space="preserve"><value>N°</value></data>
+  <data name="A_Leistung" xml:space="preserve"><value>Désignation</value></data>
+  <data name="A_Gesamtpreis" xml:space="preserve"><value>Prix total</value></data>
+  <data name="U_LvText" xml:space="preserve"><value>Quantités et textes par corps d’état avec colonne de prix vide, comme base de consultation. Vos prix n’y figurent pas.</value></data>
+  <data name="U_Entwicklung" xml:space="preserve"><value>Évolution</value></data>
+  <data name="U_StaendeVergleichen" xml:space="preserve"><value>Comparer les états</value></data>
+  <data name="U_Aenderungen" xml:space="preserve"><value>Modifications</value></data>
+  <data name="U_Verlaufsbild" xml:space="preserve"><value>Évolution des états</value></data>
+  <data name="U_Kennwert" xml:space="preserve"><value>Indicateur</value></data>
+  <data name="U_BildLeer" xml:space="preserve"><value>Le graphique apparaît dès qu’un état est enregistré.</value></data>
+  <data name="U_Staende" xml:space="preserve"><value>États enregistrés</value></data>
+  <data name="U_StaendeText" xml:space="preserve"><value>Quantités et coûts à un instant donné. Après chaque journée avec modifications, le programme enregistre lui-même un état.</value></data>
+  <data name="U_StandFesthalten" xml:space="preserve"><value>Enregistrer l’état …</value></data>
+  <data name="U_StandFesthaltenText" xml:space="preserve"><value>Enregistre les quantités et coûts actuels sous un nom, par exemple « Avant-projet » ou « Estimation 03/2026 ».</value></data>
+  <data name="U_StandFestgehalten" xml:space="preserve"><value>État enregistré.</value></data>
+  <data name="U_StandGeloescht" xml:space="preserve"><value>État supprimé.</value></data>
+  <data name="U_StandLoeschenText" xml:space="preserve"><value>Supprimer « {0} » ? Les données des locaux restent inchangées ; seul cet état disparaît.</value></data>
+  <data name="U_KeineStaende" xml:space="preserve"><value>Aucun état enregistré pour l’instant.</value></data>
+  <data name="U_AktuellerStand" xml:space="preserve"><value>Actuel</value></data>
+  <data name="U_Automatisch" xml:space="preserve"><value>automatique</value></data>
+  <data name="U_Ausgangsstand" xml:space="preserve"><value>État de départ</value></data>
+  <data name="U_Vergleichsstand" xml:space="preserve"><value>Comparé à</value></data>
+  <data name="U_NurUnterschiede" xml:space="preserve"><value>Afficher seulement les différences</value></data>
+  <data name="U_MengenVergleich" xml:space="preserve"><value>Quantités et nombres</value></data>
+  <data name="U_JeRaum" xml:space="preserve"><value>par local</value></data>
+  <data name="U_Von" xml:space="preserve"><value>Du</value></data>
+  <data name="U_Bis" xml:space="preserve"><value>Au</value></data>
+  <data name="U_ProtokollGekuerzt" xml:space="preserve"><value>Seules les {0} dernières modifications sont affichées. Réduisez la période ou utilisez l’export Excel.</value></data>
+  <data name="U_GeloeschterRaum" xml:space="preserve"><value>local supprimé</value></data>
+  <data name="U_Termine" xml:space="preserve"><value>Planning</value></data>
+  <data name="U_TermineSetzen" xml:space="preserve"><value>Fixer les dates …</value></data>
+  <data name="U_TermineHinweis" xml:space="preserve"><value>S’applique au corps d’état choisi dans ces locaux. Les travaux réceptionnés restent inchangés ; un champ vide efface la date.</value></data>
+  <data name="U_TermineGesetzt" xml:space="preserve"><value>Dates modifiées dans {0} locaux.</value></data>
+  <data name="U_TermineText" xml:space="preserve"><value>Barre : période prévue pour tous les locaux, en bleu la part exécutée. Pointillé : aujourd’hui. Fixez les dates dans l’onglet « Avancement » pour plusieurs locaux ou dans le local sous « Réception ».</value></data>
+  <data name="U_ImVerzug" xml:space="preserve"><value>en retard</value></data>
+  <data name="U_OhneTermin" xml:space="preserve"><value>sans date</value></data>
+  <data name="U_Fertig" xml:space="preserve"><value>exécuté</value></data>
+  <data name="U_MaengelUeberfaellig" xml:space="preserve"><value>Réserves en retard</value></data>
+  <data name="K_Sonnenschutz" xml:space="preserve"><value>Protection solaire</value></data>
+  <data name="I_Dwg" xml:space="preserve"><value>Il s’agit d’un fichier DWG. Veuillez enregistrer le plan au format DXF dans votre logiciel de CAO et choisir ce fichier.</value></data>
+  <data name="I_DxfBinaer" xml:space="preserve"><value>Il s’agit d’un fichier DXF binaire. Veuillez enregistrer le plan en DXF au format texte (ASCII).</value></data>
+  <data name="I_DxfUngueltig" xml:space="preserve"><value>Le fichier n’est pas un plan DXF lisible.</value></data>
+  <data name="I_IfcUngueltig" xml:space="preserve"><value>Le fichier n’est pas un modèle IFC lisible (.ifc ou .ifczip).</value></data>
+  <data name="I_DarfNichtAnlegen" xml:space="preserve"><value>« {0} » n’existe pas dans le projet et vous n’avez pas le droit de le créer.</value></data>
+  <data name="I_NichtUebernommen" xml:space="preserve"><value>non repris</value></data>
+  <data name="U_Word" xml:space="preserve"><value>Word</value></data>
+  <data name="U_FremdeListe" xml:space="preserve"><value>Liste libre (Excel, CSV)</value></data>
+  <data name="U_DxfPlan" xml:space="preserve"><value>Plan CAO (DXF)</value></data>
+  <data name="U_IfcModell" xml:space="preserve"><value>Maquette numérique (IFC)</value></data>
+  <data name="U_FremdeListeText" xml:space="preserve"><value>Reprend les locaux de n’importe quel tableau, par exemple un programme des locaux. Vous attribuez les colonnes et voyez les modifications avant l’enregistrement.</value></data>
+  <data name="U_DxfText" xml:space="preserve"><value>Reprend les locaux à partir de polylignes fermées. Le numéro et le nom proviennent des textes ou étiquettes qu’elles contiennent, la surface du contour.</value></data>
+  <data name="U_IfcText" xml:space="preserve"><value>Reprend les bâtiments, niveaux et locaux d’une maquette. Après une mise à jour de la maquette, choisissez à nouveau le fichier : les locaux sont reconnus par bâtiment et numéro.</value></data>
+  <data name="U_DateiWaehlen" xml:space="preserve"><value>Choisir un fichier</value></data>
+  <data name="U_SpaltenZuordnen" xml:space="preserve"><value>Attribuer les colonnes</value></data>
+  <data name="U_SpaltenText" xml:space="preserve"><value>Les colonnes reconnues sont déjà attribuées. Les colonnes sans attribution ne sont pas reprises.</value></data>
+  <data name="U_KopfInZeile" xml:space="preserve"><value>En-têtes à la ligne</value></data>
+  <data name="U_SpalteDerDatei" xml:space="preserve"><value>Colonne du fichier</value></data>
+  <data name="U_Beispiel" xml:space="preserve"><value>Exemples</value></data>
+  <data name="U_FeldImRaumbuch" xml:space="preserve"><value>Champ du livre des locaux</value></data>
+  <data name="U_VorschauErstellen" xml:space="preserve"><value>Créer l’aperçu</value></data>
+  <data name="U_NummerZuordnen" xml:space="preserve"><value>Veuillez attribuer une colonne au numéro de local.</value></data>
+  <data name="U_PlanAuswerten" xml:space="preserve"><value>Exploiter le plan</value></data>
+  <data name="U_PlanInhalt" xml:space="preserve"><value>Trouvés : {0} contours fermés, {1} textes.</value></data>
+  <data name="U_KeineUmrisse" xml:space="preserve"><value>Le plan ne contient aucune polyligne fermée. Veuillez dessiner les contours des locaux en polylignes fermées dans votre logiciel de CAO.</value></data>
+  <data name="U_Umrisslayer" xml:space="preserve"><value>Calque des contours</value></data>
+  <data name="U_UmrisseMitText" xml:space="preserve"><value>{0} contours, {1} avec texte</value></data>
+  <data name="U_Nummernlayer" xml:space="preserve"><value>Calque des numéros</value></data>
+  <data name="U_Namenslayer" xml:space="preserve"><value>Calque des noms</value></data>
+  <data name="U_SelbstErkennen" xml:space="preserve"><value>détecter automatiquement</value></data>
+  <data name="U_Zeichnungseinheit" xml:space="preserve"><value>Unité du dessin</value></data>
+  <data name="U_HoeheNeueRaeume" xml:space="preserve"><value>Hauteur des nouveaux locaux [mm]</value></data>
+  <data name="U_WaendeAusUmriss" xml:space="preserve"><value>Créer les murs à partir du contour (locaux sans murs)</value></data>
+  <data name="U_GeschossAnlegen" xml:space="preserve"><value>Veuillez d’abord créer un bâtiment et un niveau sous « Projet ».</value></data>
+  <data name="U_ModellAuswerten" xml:space="preserve"><value>Exploiter la maquette</value></data>
+  <data name="U_ModellInhalt" xml:space="preserve"><value>Trouvés : {0} locaux, {1} bâtiments, {2} niveaux.</value></data>
+  <data name="U_AusstattungUebernehmen" xml:space="preserve"><value>Reprendre le mobilier ({0} pièces)</value></data>
+  <data name="U_KeineRaeumeImModell" xml:space="preserve"><value>La maquette ne contient aucun local (IfcSpace). Veuillez inclure les locaux lors de l’export depuis votre logiciel de CAO.</value></data>
+  <data name="U_BestehendeAktualisieren" xml:space="preserve"><value>Mettre à jour les locaux existants</value></data>
+  <data name="U_UebernahmeFehlerHinweis" xml:space="preserve"><value>Certaines lignes ne peuvent pas être reprises. Vous pouvez corriger le fichier ou ignorer ces lignes. Rien n’a encore été enregistré.</value></data>
+  <data name="U_FehlerAuslassen" xml:space="preserve"><value>Ignorer {0} lignes erronées</value></data>
+  <data name="U_NichtInQuelle" xml:space="preserve"><value>{0} locaux existants ne figurent pas dans le fichier. Ils restent inchangés.</value></data>
+  <data name="U_WeitereImportzeilen" xml:space="preserve"><value>{0} autres lignes ne sont pas affichées ici, mais seront reprises.</value></data>
 </root>

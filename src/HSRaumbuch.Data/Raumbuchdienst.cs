@@ -8,7 +8,7 @@ namespace HubeSoft.Raumbuch.Daten;
 /// <summary>
 /// Einziger Zugang zu den Fachdaten. Jede Methode prüft die Rechte selbst; die Oberfläche blendet nur aus.
 /// </summary>
-public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Aenderungsmelder melder)
+public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Aenderungsmelder melder)
 {
     // ---------- Rechte ----------
 
@@ -193,11 +193,14 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         if (saetze.Count > 0) await AlleSpeichernAsync(n, saetze);
     }
 
-    public async Task<List<Protokolleintrag>> ProtokollAsync(Nutzer n, int projektId, int? raumId, int anzahl = 300)
+    /// <summary>Neueste zuerst. Der Zeitraum gilt in Ortszeit, beide Tage eingeschlossen.</summary>
+    public async Task<List<Protokolleintrag>> ProtokollAsync(Nutzer n, int projektId, int? raumId, int anzahl = 300, DateOnly? von = null, DateOnly? bis = null)
     {
         await using var db = await fabrik.CreateDbContextAsync();
         var recht = await LesenPruefen(db, n, projektId);
         var q = db.Protokoll.AsNoTracking().Where(p => p.ProjektId == projektId && (raumId == null || p.RaumId == raumId));
+        if (von is { } v) { var ab = v.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local).ToUniversalTime(); q = q.Where(p => p.ZeitUtc >= ab); }
+        if (bis is { } b) { var vor = b.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Local).ToUniversalTime(); q = q.Where(p => p.ZeitUtc < vor); }
         if (!recht.Kosten) q = q.Where(p => p.Art != nameof(Preisposition));
         if (!recht.Kosten) foreach (var (art, feld) in Kostenfelder) q = q.Where(p => p.Art != art || p.Feld != feld);
         return await q.OrderByDescending(p => p.Id).Take(anzahl).ToListAsync();
@@ -240,7 +243,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
 
     /// <summary>
     /// Speichert mehrere Sätze ganz oder gar nicht. Neue Sätze erhalten ihre Id; ein Satz darf auf einen
-    /// vorher in derselben Liste angelegten verweisen (Navigation Raum, Wand, Tuer, Ausstattung).
+    /// vorher in derselben Liste angelegten verweisen (Navigation Gebaeude, Geschoss, Bereich, Raum, Wand, Tuer, Ausstattung).
     /// </summary>
     public async Task AlleSpeichernAsync(Nutzer n, IReadOnlyList<Datensatz> saetze)
     {
@@ -249,14 +252,25 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
         await using var tx = await db.Database.BeginTransactionAsync();
         var meldungen = new HashSet<(int, int?)>();
         var stand = saetze.Select(s => (s, s.Id, s.Version)).ToList();
+        // Nur Verweise auf Sätze derselben Liste übernehmen: Geladene Räume tragen sonst ihr altes Geschoss, obwohl der Nutzer es geändert hat
+        var mit = saetze.Where(s => s is Gebaeude or Geschoss or Bereich).ToHashSet(ReferenceEqualityComparer.Instance);
+        void Struktur(Datensatz s)
+        {
+            if (s is Raum { Gebaeude: { } rg } r1 && mit.Contains(rg)) r1.GebaeudeId = rg.Id;
+            if (s is Raum { Geschoss: { } re } r2 && mit.Contains(re)) r2.GeschossId = re.Id;
+            if (s is Raum { Bereich: { } rb } r3 && mit.Contains(rb)) r3.BereichId = rb.Id;
+            if (s is Geschoss { Gebaeude: { } eg } e && mit.Contains(eg)) e.GebaeudeId = eg.Id;
+            if (s is Bereich { Gebaeude: { } bg } b && mit.Contains(bg)) b.GebaeudeId = bg.Id;
+        }
         try
         {
-            foreach (var s in saetze) meldungen.Add(await Speichern(db, n, s));
+            foreach (var s in saetze) { Struktur(s); meldungen.Add(await Speichern(db, n, s)); }
             await tx.CommitAsync();
         }
         catch
         {
             foreach (var (s, id, v) in stand) { s.Id = id; s.Version = v; }
+
             throw;
         }
         foreach (var (p, r) in meldungen) melder.Melden(p, r, n.Name);
@@ -661,6 +675,7 @@ public sealed class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Ae
 
     private static void VerweiseUebernehmen(Datensatz s)
     {
+
         if (s is IRaumteil rt && s.GetType().GetProperty("Raum")?.GetValue(s) is Raum { Id: > 0 } r) rt.RaumId = r.Id;
         if (s is IWandteil wt && s.GetType().GetProperty("Wand")?.GetValue(s) is Wand { Id: > 0 } w) wt.WandId = w.Id;
         if (s is Tuerseite { Tuer: { Id: > 0 } t } ts) ts.TuerId = t.Id;

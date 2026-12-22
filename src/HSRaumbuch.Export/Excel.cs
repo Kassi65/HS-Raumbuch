@@ -105,6 +105,33 @@ public static class Excel
         return Bytes(wb);
     }
 
+    /// <summary>Grundlage zur Ausschreibung: je Gewerk ein Blatt mit leerer Preisspalte, die eigenen Preise stehen nirgends darin.</summary>
+    public static byte[] Leistungsverzeichnis(Projektdaten d, IReadOnlyList<Leistungsgruppe> gruppen)
+    {
+        using var wb = Neu(d); var namen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var g in gruppen)
+        {
+            var name = Blattname(g.Titel); for (var i = 2; !namen.Add(name); i++) name = Blattname($"{i} {g.Titel}");
+            var ws = wb.AddWorksheet(name);
+            ws.Cell(1, 1).SetValue($"{Texte.T("A_Lv")}: {g.Titel}").Style.Font.SetBold().Font.SetFontSize(14); ws.Cell(2, 1).SetValue($"{d.Projekt.Nummer} {d.Projekt.Name}".Trim());
+            string[] kopf = [Texte.T("A_Oz"), Texte.T("A_Leistung"), Texte.T("A_Menge"), Texte.T("F_Einheit"), Texte.T("F_Einheitspreis") + " [€]", Texte.T("A_Gesamtpreis") + " [€]"];
+            for (var i = 0; i < kopf.Length; i++) ws.Cell(4, i + 1).SetValue(kopf[i]);
+            Kopf(ws.Range(4, 1, 4, kopf.Length)); var z = 5;
+            foreach (var p in g.Positionen)
+            {
+                ws.Cell(z, 1).SetValue(p.Oz).Style.NumberFormat.Format = "@"; ws.Cell(z, 2).SetValue(p.Kurztext).Style.Font.SetBold();
+                Setzen(ws.Cell(z, 3), p.Menge, null, 3, d.Werte); ws.Cell(z, 4).SetValue(Texte.Wert(p.Einheit)); ws.Cell(z, 5).Style.NumberFormat.Format = "#,##0.00"; ws.Cell(z, 5).Style.Fill.BackgroundColor = XLColor.FromArgb(255, 250, 220);
+                ws.Cell(z, 6).FormulaA1 = $"IF(E{z}=\"\",\"\",ROUND(C{z}*E{z},2))"; ws.Cell(z, 6).Style.NumberFormat.Format = "#,##0.00"; z++;
+                if (p.Langtext is { } lang) ws.Cell(z++, 2).SetValue(lang);
+            }
+            ws.Cell(z, 2).SetValue(Texte.T("A_Netto")).Style.Font.SetBold(); ws.Cell(z, 6).FormulaA1 = $"SUM(F5:F{z - 1})"; ws.Cell(z, 6).Style.NumberFormat.Format = "#,##0.00"; ws.Cell(z, 6).Style.Font.SetBold(); ws.Range(z, 1, z, 6).Style.Border.TopBorder = XLBorderStyleValues.Thin;
+            ws.Column(1).Width = 12; ws.Column(2).Width = 62; ws.Column(2).Style.Alignment.SetWrapText(); ws.Column(3).Width = 14; ws.Column(4).Width = 10; ws.Columns(5, 6).Width = 18; ws.Range(5, 1, z, 6).Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
+            ws.SheetView.FreezeRows(4); ws.PageSetup.SetRowsToRepeatAtTop(4, 4); ws.PageSetup.FitToPages(1, 0);
+        }
+        if (gruppen.Count == 0) wb.AddWorksheet(Blattname(Texte.T("A_Lv"))).Cell(1, 1).SetValue(Texte.T("A_KeineEintraege"));
+        return Bytes(wb);
+    }
+
     private static XLWorkbook Neu(Projektdaten d)
     {
         var wb = new XLWorkbook();

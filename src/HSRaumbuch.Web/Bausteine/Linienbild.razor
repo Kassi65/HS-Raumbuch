@@ -1,0 +1,39 @@
+@* Verlauf eines Werts über die Zeit. Beschriftung als HTML über der Zeichnung, damit die Schrift auf schmalen Bildschirmen lesbar bleibt. *@
+@if (Punkte.Count < 2) { <p class="leer">@T("U_BildLeer")</p> }
+else
+{
+    var (min, max, stufen) = Achse(); double t0 = Punkte[0].Zeit.Ticks, t1 = Punkte[^1].Zeit.Ticks;
+    double X(DateTime z) => t1 <= t0 ? 50 : (z.Ticks - t0) / (t1 - t0) * 100; double Y(decimal w) => 100 - (double)((w - min) / (max - min)) * 100;
+    <figure class="linienbild" aria-label="@Titel">
+        <div class="flaeche">
+            @foreach (var s in stufen) { <div class="stufe" style="top:@Z(Y(s))%"><span>@s.ToString(Format)</span></div> }
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="@string.Join(' ', Punkte.Select(p => $"{Z(X(p.Zeit))},{Z(Y(p.Wert))}"))" vector-effect="non-scaling-stroke" /></svg>
+            @foreach (var p in Punkte)
+            {
+                <button type="button" class="punkt @(X(p.Zeit) > 60 ? "links" : null)" style="left:@Z(X(p.Zeit))%;top:@Z(Y(p.Wert))%" aria-label="@($"{p.Name}, {p.Zeit:d}: {p.Wert.ToString(Format)} {Einheit}")"><span class="zettel"><strong>@p.Wert.ToString(Format) @Einheit</strong><br />@p.Name<br />@p.Zeit.ToString("d")</span></button>
+            }
+        </div>
+        <figcaption><span>@Punkte[0].Zeit.ToString("d")</span><span>@Punkte[^1].Zeit.ToString("d")</span></figcaption>
+    </figure>
+}
+@code {
+    public sealed record Punkt(DateTime Zeit, string Name, decimal Wert);
+    [Parameter, EditorRequired] public string Titel { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<Punkt> Punkte { get; set; } = [];
+    [Parameter] public string Einheit { get; set; } = "";
+    [Parameter] public string Format { get; set; } = "N0";
+    private static string Z(double d) => d.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Runde Achsenwerte; die Achse beginnt nicht zwingend bei 0, weil die Veränderung zählt und nicht die Höhe.</summary>
+    private (decimal Min, decimal Max, List<decimal> Stufen) Achse()
+    {
+        var (a, b) = (Punkte.Min(p => p.Wert), Punkte.Max(p => p.Wert));
+        if (a == b) (a, b) = (a - 1, b + 1);
+        var roh = (double)(b - a) / 3; var zehner = Math.Pow(10, Math.Floor(Math.Log10(roh)));
+        var schritt = (decimal)(new[] { 1, 2, 2.5, 5, 10 }.First(f => f * zehner >= roh * .999) * zehner);
+        if (Format == "N0" && schritt < 1) schritt = 1;
+        var (min, max) = (Math.Floor(a / schritt) * schritt, Math.Ceiling(b / schritt) * schritt);
+        var l = new List<decimal>(); for (var s = min; s <= max; s += schritt) l.Add(s);
+        return (min, max, l);
+    }
+}

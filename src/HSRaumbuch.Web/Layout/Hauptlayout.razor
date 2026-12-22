@@ -26,6 +26,7 @@
         <a href="/projekt/@p" class="@Aktiv("")">@T("U_Raumbuch")</a>
         <a href="/projekt/@p/bedarf" class="@Aktiv("/bedarf")">@T("U_Bedarf")</a>
         @if (_kosten) { <a href="/projekt/@p/kosten" class="@Aktiv("/kosten")">@T("U_Kosten")</a> }
+        <a href="/projekt/@p/entwicklung" class="@Aktiv("/entwicklung")">@T("U_Entwicklung")</a>
         <a href="/projekt/@p/baustelle" class="@Aktiv("/baustelle")">@T("U_Baustelle")</a>
         <a href="/projekt/@p/wartung" class="@Aktiv("/wartung")">@T("Typen_Wartung")</a>
         <a href="/projekt/@p/listen" class="@Aktiv("/listen")">@T("U_Fachlisten")</a>
@@ -62,7 +63,7 @@
         var t = new Uri(Weg.Uri).AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
         _projekt = t is ["projekt", var id, ..] && int.TryParse(id, out var i) ? i : null; _teil = t.Length > 2 ? "/" + t[2] : "";
     }
-    private static readonly string[] Teilseiten = ["/bedarf", "/kosten", "/baustelle", "/wartung", "/listen", "/ausgabe", "/import"];
+    private static readonly string[] Teilseiten = ["/bedarf", "/kosten", "/entwicklung", "/baustelle", "/wartung", "/listen", "/ausgabe", "/import"];
     private string? Aktiv(string teil) => (teil.Length > 0 ? _teil == teil : !Teilseiten.Contains(_teil)) ? "active" : null;
     private void Ort(object? s, LocationChangedEventArgs e) => InvokeAsync(async () => { Lesen(); _grenze?.Recover(); StateHasChanged(); await RechtLesen(); StateHasChanged(); });
     private void Neu() => InvokeAsync(() => Sitzung.InMeinerSprache(() => { _online = Anwesenheit.Alle(); StateHasChanged(); }));

@@ -1,63 +1,149 @@
 @page "/projekt/{ProjektId:int}/import"
 @using HubeSoft.Raumbuch.Ausgabe
-@inject Raumbuchdienst Dienst
-@inject Sitzung Sitzung
-@inject Katalogspeicher Katalog
+@inherits Projektbasis
 <PageTitle>@T("U_Import") – HS-Raumbuch</PageTitle>
 <div class="kopfzeile"><h1 tabindex="-1">@T("U_Import")</h1></div>
-<Karte Titel="@T("U_ExcelImport")">
-    <p>@T("U_ImportText")</p>
-    <div class="knoepfe" style="margin-bottom:12px"><a class="hs-knopf" href="@Ausgabeendpunkte.Adresse(ProjektId, "vorlage.xlsx")" download>@T("U_Vorlage")</a><a class="hs-knopf" href="@Ausgabeendpunkte.Adresse(ProjektId, "vorlage-leer.xlsx")" download>@T("U_VorlageLeer")</a></div>
-    <div class="hs-feld" style="max-width:460px"><label for="xl">@T("U_ExcelWaehlen")</label><InputFile id="xl" accept=".xlsx" OnChange="Lesen" disabled="@_laeuft" /></div>
-</Karte>
-@if (_zeilen is not null)
+@if (Fehler is not null) { <Karte Titel="@Fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
+else if (!Bereit) { <p>@T("U_Laedt")</p> }
+else
 {
-    <Karte Titel="@T("U_Vorschau")" Hinweis="@F("U_ImportZahlen", Zahl(Importart.Neu), Zahl(Importart.Geaendert), Zahl(Importart.Unveraendert), Zahl(Importart.Fehler))">
-        @if (_zeilen.All(z => z.Art == Importart.Unveraendert)) { <p class="leer">@T("U_KeineUnterschiede")</p> }
-        else
+    <div class="hs-reiter" role="tablist" aria-label="@T("U_Import")">
+        @foreach (var (k, t) in new[] { ("vorlage", "U_ExcelImport"), ("liste", "U_FremdeListe"), ("dxf", "U_DxfPlan"), ("ifc", "U_IfcModell") }) { <button role="tab" id="reiter-@k" aria-selected="@(k == Hier ? "true" : "false")" aria-controls="reiterinhalt" tabindex="@(k == Hier ? 0 : -1)" @onclick="@(() => Weg.NavigateTo($"/projekt/{ProjektId}/import?reiter={k}"))">@T(t)</button> }
+    </div>
+    <div role="tabpanel" id="reiterinhalt" aria-labelledby="reiter-@Hier" @key="Hier">
+        <Karte Titel="@T(Hier switch { "liste" => "U_FremdeListe", "dxf" => "U_DxfPlan", "ifc" => "U_IfcModell", _ => "U_ExcelImport" })">
+            <p>@T(Hier switch { "liste" => "U_FremdeListeText", "dxf" => "U_DxfText", "ifc" => "U_IfcText", _ => "U_ImportText" })</p>
+            @if (Hier == "vorlage") { <div class="knoepfe" style="margin-bottom:12px"><a class="hs-knopf" href="@Ausgabeendpunkte.Adresse(ProjektId, "vorlage.xlsx")" download>@T("U_Vorlage")</a><a class="hs-knopf" href="@Ausgabeendpunkte.Adresse(ProjektId, "vorlage-leer.xlsx")" download>@T("U_VorlageLeer")</a></div> }
+            <div class="hs-feld" style="max-width:460px"><label for="xl">@T(Hier == "vorlage" ? "U_ExcelWaehlen" : "U_DateiWaehlen")</label><InputFile id="xl" accept="@(Hier switch { "liste" => ".xlsx,.csv,.txt", "dxf" => ".dxf,.dwg", "ifc" => ".ifc,.ifczip", _ => ".xlsx" })" OnChange="Lesen" disabled="@_laeuft" /></div>
+        </Karte>
+        @if (Hier == "liste" && _tabelle is { } tab)
         {
-            <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_Vorschau")"><table class="hs-tabelle">
-                <thead><tr><th>@T("U_Aktion")</th><th>@T("U_Blatt")</th><th class="zahl">@T("U_Zeile")</th><th>@T("A_Element")</th><th>@T("U_Einzelheiten")</th></tr></thead>
-                <tbody>@foreach (var z in _zeilen.Where(z => z.Art != Importart.Unveraendert).OrderByDescending(z => z.Art == Importart.Fehler).Take(1000)) { <tr><td><span class="hs-status @(z.Art == Importart.Fehler ? "fehler" : z.Art == Importart.Neu ? "ok" : "laeuft")">@T("U_Import" + z.Art)</span></td><td>@z.Blatt</td><td class="zahl">@z.Zeile</td><td>@z.Titel</td><td class="umbruch">@foreach (var e in z.Einzelheiten) { <div>@e</div> }</td></tr> }</tbody>
-            </table></div>
+            <Karte Titel="@T("U_SpaltenZuordnen")" Hinweis="@T("U_SpaltenText")">
+                <div class="leiste">
+                    @if (_tabellen.Count > 1) { <div class="hs-feld"><label for="blatt">@T("U_Blatt")</label><select id="blatt" @onchange="e => TabelleWaehlen(int.Parse((string)e.Value!))">@for (var i = 0; i < _tabellen.Count; i++) { <option value="@i" selected="@(_tabellen[i] == tab)">@_tabellen[i].Name</option> }</select></div> }
+                    <div class="hs-feld"><label for="kopf">@T("U_KopfInZeile")</label><input id="kopf" type="number" min="1" max="@tab.Zeilen.Count" value="@(_kopf + 1)" @onchange="e => { if (int.TryParse(e.Value as string, out var z) && z >= 1 && z <= tab.Zeilen.Count) { _kopf = z - 1; _zuordnung = Fremdliste.Vorschlag(tab, _kopf); Verwerfen(); } }" /></div>
+                    @if (_projekt!.Gebaeude.Count > 1 && !_zuordnung.Contains(Fremdliste.Gebaeude)) { @Gebaeudewahl }
+                    @if (!_zuordnung.Contains(Fremdliste.Geschoss)) { @Geschosswahl }
+                </div>
+                <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_SpaltenZuordnen")" style="max-height:46vh"><table class="hs-tabelle">
+                    <thead><tr><th>@T("U_SpalteDerDatei")</th><th>@T("U_Beispiel")</th><th>@T("U_FeldImRaumbuch")</th></tr></thead>
+                    <tbody>@for (var s = 0; s < tab.Spalten; s++)
+                    {
+                        var i = s; var name = Zelle(tab, _kopf, i); var probe = Enumerable.Range(_kopf + 1, Math.Max(0, Math.Min(50, tab.Zeilen.Count - _kopf - 1))).Select(z => Zelle(tab, z, i)).Where(x => x.Length > 0).Distinct().Take(3).ToList();
+                        @if (name.Length + probe.Count > 0) { <tr><td>@(name.Length > 0 ? name : $"({i + 1})")</td><td class="umbruch">@string.Join(" · ", probe)</td><td><select aria-label="@($"{T("U_FeldImRaumbuch")}: {name}")" @onchange="e => { _zuordnung[i] = e.Value is string { Length: > 0 } w ? w : null; for (var j = 0; j < _zuordnung.Length; j++) if (j != i && _zuordnung[i] is not null && _zuordnung[j] == _zuordnung[i]) _zuordnung[j] = null; Verwerfen(); }"><option value="">–</option>@foreach (var (k, t) in _ziele) { <option value="@k" selected="@(_zuordnung[i] == k)">@t</option> }</select></td></tr> }
+                    }</tbody>
+                </table></div>
+                <div class="knoepfe" style="margin-top:12px">@Bestehende<button class="hs-knopf haupt" disabled="@(_laeuft || !_zuordnung.Contains(nameof(Raum.Nummer)))" @onclick="ListePruefen">@T("U_VorschauErstellen")</button></div>
+                @if (!_zuordnung.Contains(nameof(Raum.Nummer))) { <p class="hs-status warnung">@T("U_NummerZuordnen")</p> }
+            </Karte>
         }
-    </Karte>
+        @if (Hier == "dxf" && _plan is { } plan)
+        {
+            <Karte Titel="@T("U_PlanAuswerten")" Hinweis="@F("U_PlanInhalt", plan.Umrisse.Count, plan.Texte.Count)">
+                @if (_layer.Count == 0) { <p class="hs-status warnung">@T("U_KeineUmrisse")</p> }
+                else
+                {
+                    <div class="leiste">
+                        <div class="hs-feld"><label for="umriss">@T("U_Umrisslayer")</label><select id="umriss" @onchange="e => { _umrisslayer = (string)e.Value!; _einheit = Planraeume.Einheit(plan, _umrisslayer); Verwerfen(); }">@foreach (var (l, n, m) in _layer) { <option value="@l" selected="@(l == _umrisslayer)">@l (@F("U_UmrisseMitText", n, m))</option> }</select></div>
+                        <div class="hs-feld"><label for="nrl">@T("U_Nummernlayer")</label><select id="nrl" @onchange="e => { _nummernlayer = e.Value as string; Verwerfen(); }"><option value="">@T("U_SelbstErkennen")</option>@foreach (var l in Textlayer) { <option value="@l">@l</option> }</select></div>
+                        <div class="hs-feld"><label for="nal">@T("U_Namenslayer")</label><select id="nal" @onchange="e => { _namenslayer = e.Value as string; Verwerfen(); }"><option value="">@T("U_SelbstErkennen")</option>@foreach (var l in Textlayer) { <option value="@l">@l</option> }</select></div>
+                        <div class="hs-feld"><label for="einheit">@T("U_Zeichnungseinheit")</label><select id="einheit" @onchange="e => { _einheit = double.Parse((string)e.Value!, System.Globalization.CultureInfo.InvariantCulture); Verwerfen(); }">@foreach (var (w, t) in new[] { ("1", "mm"), ("10", "cm"), ("1000", "m"), ("25.4", "inch"), ("304.8", "ft"), ("100", "dm") }) { <option value="@w" selected="@(w == _einheit.ToString(System.Globalization.CultureInfo.InvariantCulture))">@t</option> }</select></div>
+                        @if (_projekt!.Gebaeude.Count > 1) { @Gebaeudewahl }
+                        @Geschosswahl
+                        <div class="hs-feld"><label for="hoehe">@T("U_HoeheNeueRaeume")</label><input id="hoehe" type="number" min="0" max="100000" @bind="_hoehe" @bind:after="Verwerfen" /></div>
+                    </div>
+                    <div class="knoepfe">@Bestehende<label class="haken"><input type="checkbox" @bind="_waende" @bind:after="Verwerfen" /> @T("U_WaendeAusUmriss")</label><button class="hs-knopf haupt" disabled="@(_laeuft || Geschoss is null)" @onclick="PlanPruefen">@T("U_VorschauErstellen")</button></div>
+                    @if (Geschoss is null) { <p class="hs-status warnung">@T("U_GeschossAnlegen")</p> }
+                }
+            </Karte>
+        }
+        @if (Hier == "ifc" && _funde is { } fu)
+        {
+            <Karte Titel="@T("U_ModellAuswerten")" Hinweis="@F("U_ModellInhalt", fu.Count, fu.Select(f => f.Gebaeude).Distinct().Count(), fu.Select(f => (f.Gebaeude, f.Geschoss)).Distinct().Count())">
+                <div class="knoepfe">@Bestehende<label class="haken"><input type="checkbox" @bind="_waende" @bind:after="Verwerfen" /> @T("U_WaendeAusUmriss")</label><label class="haken"><input type="checkbox" @bind="_ausstattung" @bind:after="Verwerfen" /> @F("U_AusstattungUebernehmen", fu.Sum(f => f.Ausstattung.Values.Sum()))</label>
+                    <button class="hs-knopf haupt" disabled="@(_laeuft || fu.Count == 0)" @onclick="@(() => Pruefen(fu, new("IFC", _waende, null, _ausstattung, _bestehende)))">@T("U_VorschauErstellen")</button></div>
+            </Karte>
+        }
+        <Importvorschau Zeilen="_zeilen" NichtInQuelle="_fehlt" Meldung="@_meldung" Art="@_art" Auslassen="@(Hier != "vorlage")" Fertig="Fertig" />
+    </div>
 }
-<div class="hs-aktionen"><Status Text="@_meldung" Art="@_art" />@if (_zeilen is not null) { <button class="hs-knopf haupt" disabled="@(_laeuft || Zahl(Importart.Fehler) > 0 || Zahl(Importart.Neu) + Zahl(Importart.Geaendert) == 0)" @onclick="Uebernehmen">@T("U_ImportUebernehmen")</button> }</div>
 @code {
-    private const long Hoechstens = 20 * 1024 * 1024;
-    [Parameter] public int ProjektId { get; set; }
-    private List<Importzeile>? _zeilen; private string? _meldung; private string _art = "ok"; private bool _laeuft;
-    private int Zahl(Importart a) => _zeilen!.Count(z => z.Art == a);
+    private const int MB = 1024 * 1024;
+    [SupplyParameterFromQuery] private string? Reiter { get; set; }
+    private string Hier => Reiter is "liste" or "dxf" or "ifc" ? Reiter : "vorlage";
+    private string? _hier; private Projekt? _projekt; private Werte? _werte; private List<Importzeile>? _zeilen; private List<string>? _fehlt; private string? _meldung; private string _art = "ok"; private bool _laeuft, _waende, _ausstattung, _bestehende = true;
+    private List<Fremdtabelle> _tabellen = []; private Fremdtabelle? _tabelle; private int _kopf; private string?[] _zuordnung = []; private List<(string, string)> _ziele = [];
+    private Dxfplan? _plan; private List<(string Layer, int Umrisse, int MitText)> _layer = []; private string _umrisslayer = ""; private string? _nummernlayer, _namenslayer; private double _einheit = 1; private int? _hoehe;
+    private List<Fundraum>? _funde; private int _gebaeudeId, _geschossId;
+    private Gebaeude? Gebaeude => _projekt!.Gebaeude.FirstOrDefault(g => g.Id == _gebaeudeId) ?? _projekt.Gebaeude.FirstOrDefault();
+    private Geschoss? Geschoss => Gebaeude?.Geschosse.FirstOrDefault(g => g.Id == _geschossId) ?? Gebaeude?.Geschosse.FirstOrDefault();
+    private IEnumerable<string> Textlayer => _plan!.Texte.Select(t => t.Layer).Distinct().Order(StringComparer.CurrentCultureIgnoreCase);
+
+    protected override async Task LadenAsync() { _projekt = await Dienst.ProjektAsync(Ich, ProjektId); _werte = await Katalog.WerteAsync(); _ziele = [.. Fremdliste.Ziele()]; }
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_hier != Hier) { _hier = Hier; Verwerfen(); (_tabelle, _plan, _funde, _meldung) = (null, null, null, null); }
+        await base.OnParametersSetAsync();
+    }
+    /// <summary>Nach jeder geänderten Einstellung gilt die alte Vorschau nicht mehr.</summary>
+    private void Verwerfen() => (_zeilen, _fehlt) = (null, null);
+    private static string Zelle(Fremdtabelle t, int z, int s) => z < t.Zeilen.Count && s < t.Zeilen[z].Length ? Convert.ToString(t.Zeilen[z][s], System.Globalization.CultureInfo.CurrentCulture) ?? "" : "";
+    private void TabelleWaehlen(int i) { _tabelle = _tabellen[i]; _kopf = _tabelle.Kopfzeile; _zuordnung = Fremdliste.Vorschlag(_tabelle, _kopf); Verwerfen(); }
+
+    private RenderFragment Bestehende => @<label class="haken"><input type="checkbox" @bind="_bestehende" @bind:after="Verwerfen" /> @T("U_BestehendeAktualisieren")</label>;
+    private RenderFragment Gebaeudewahl => @<div class="hs-feld"><label for="ig">@T("Typ_Gebaeude")</label><select id="ig" @onchange="e => { _gebaeudeId = int.Parse((string)e.Value!); Verwerfen(); }">@foreach (var g in _projekt!.Gebaeude) { <option value="@g.Id" selected="@(g == Gebaeude)">@g.Kurz @g.Name</option> }</select></div>;
+    private RenderFragment Geschosswahl => @<div class="hs-feld"><label for="ie">@T("Typ_Geschoss")</label><select id="ie" @onchange="e => { _geschossId = int.Parse((string)e.Value!); Verwerfen(); }">@foreach (var g in Gebaeude?.Geschosse ?? []) { <option value="@g.Id" selected="@(g == Geschoss)">@g.Kurz @g.Name</option> }</select></div>;
+
+    private async Task<Projektdaten> Daten() => new(await Dienst.ProjektAsync(Ich, ProjektId), await Dienst.RaeumeAsync(Ich, ProjektId), await Dienst.TuerenAsync(Ich, ProjektId), await Katalog.WerteAsync(), Recht.Kosten);
+    private async Task Mit(Func<Task> tun)
+    {
+        (_laeuft, _meldung, _art) = (true, T("U_Laedt"), "laeuft"); StateHasChanged();
+        try { await tun(); } catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex), "fehler"); } finally { _laeuft = false; }
+    }
 
     private async Task Lesen(InputFileChangeEventArgs e)
     {
-        _zeilen = null;
-        if (e.File.Size > Hoechstens) { (_meldung, _art) = (F("U_DateiZuGross", 20), "fehler"); return; }
-        (_laeuft, _meldung, _art) = (true, T("U_Laedt"), "laeuft"); StateHasChanged();
-        try
+        Verwerfen(); (_tabelle, _plan, _funde) = (null, null, null);
+        var grenze = Hier switch { "ifc" => 200, "dxf" => 100, _ => 20 };
+        if (e.File.Size > (long)grenze * MB) { (_meldung, _art) = (F("U_DateiZuGross", grenze), "fehler"); return; }
+        await Mit(async () =>
         {
-            var n = await Sitzung.NutzerAsync();
-            using var s = new MemoryStream();
-            await using (var q = e.File.OpenReadStream(Hoechstens)) await q.CopyToAsync(s);
-            s.Position = 0;
-            var d = new Projektdaten(await Dienst.ProjektAsync(n, ProjektId), await Dienst.RaeumeAsync(n, ProjektId), await Dienst.TuerenAsync(n, ProjektId), await Katalog.WerteAsync(), (await Dienst.RechteAsync(n, ProjektId)).Kosten);
-            _zeilen = await Task.Run(() => Import.Lesen(s, d, Raumbuchdienst.Klon));
-            (_meldung, _art) = Zahl(Importart.Fehler) > 0 ? (T("U_ImportFehlerHinweis"), "fehler") : (T("U_ImportBereit"), "ok");
-        }
-        catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex), "fehler"); }
-        finally { _laeuft = false; }
+            if (Hier == "ifc")
+            {
+                // Modelle können groß sein: über eine Zwischendatei statt über den Arbeitsspeicher
+                var datei = Path.Combine(Path.GetTempPath(), $"hsrb-{Guid.NewGuid():N}.ifc");
+                try
+                {
+                    await using (var ziel = File.Create(datei)) await using (var q = e.File.OpenReadStream((long)grenze * MB)) await q.CopyToAsync(ziel);
+                    _funde = await Task.Run(() => IfcLesen.Raeume(datei, _werte!));
+                }
+                finally { File.Delete(datei); }
+                (_meldung, _art) = _funde.Count > 0 ? (null, "ok") : (T("U_KeineRaeumeImModell"), "warnung"); return;
+            }
+            using var s = new MemoryStream(); await using (var q = e.File.OpenReadStream((long)grenze * MB)) await q.CopyToAsync(s); var inhalt = s.ToArray();
+            if (Hier == "dxf")
+            {
+                _plan = await Task.Run(() => Dxf.Lesen(inhalt)); _layer = await Task.Run(() => Planraeume.Layer(_plan)); (_nummernlayer, _namenslayer, _meldung) = (null, null, null);
+                if (_layer.Count > 0) { _umrisslayer = _layer[0].Layer; _einheit = Planraeume.Einheit(_plan, _umrisslayer); }
+            }
+            else if (Hier == "liste") { _tabellen = await Task.Run(() => Fremdliste.Lesen(inhalt, e.File.Name)); if (_tabellen.Count == 0) throw new InvalidDataException("I_DateiUngueltig"); TabelleWaehlen(0); _meldung = null; }
+            else { var d = await Daten(); s.Position = 0; Zeigen(await Task.Run(() => Import.Lesen(s, d, Raumbuchdienst.Klon)), null); }
+        });
     }
-    private async Task Uebernehmen()
+    private void Zeigen(List<Importzeile> zeilen, List<string>? fehlt)
     {
-        (_laeuft, _meldung, _art) = (true, T("U_Speichert"), "laeuft"); StateHasChanged();
-        try
-        {
-            var saetze = _zeilen!.Where(z => z.Satz is not null).Select(z => z.Satz!).ToList();
-            await Dienst.AlleSpeichernAsync(await Sitzung.NutzerAsync(), saetze);
-            _zeilen = null; (_meldung, _art) = (F("U_ImportFertig", saetze.Count), "ok");
-        }
-        catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex) + " " + T("U_NichtsGespeichert"), "fehler"); }
-        finally { _laeuft = false; }
+        (_zeilen, _fehlt) = (zeilen, fehlt);
+        (_meldung, _art) = zeilen.Any(z => z.Art == Importart.Fehler) ? (T(Hier == "vorlage" ? "U_ImportFehlerHinweis" : "U_UebernahmeFehlerHinweis"), "fehler") : zeilen.All(z => z.Art == Importart.Unveraendert) ? (null, "ok") : (T("U_ImportBereit"), "ok");
     }
+    private Task Pruefen(List<Fundraum> funde, Uebernahmewahl wahl) => Mit(async () => { var d = await Daten(); var e = await Task.Run(() => Uebernahme.Abgleichen(funde, d, wahl, Recht.Aendern, Raumbuchdienst.Klon)); Zeigen(e.Zeilen, e.NichtInQuelle); });
+    private Task ListePruefen()
+    {
+        var funde = Fremdliste.Raeume(_tabelle!, _kopf, _zuordnung, _werte!);
+        foreach (var f in funde) { if (!_zuordnung.Contains(Fremdliste.Gebaeude)) f.Gebaeude = Gebaeude?.Kurz; }
+        // Ohne Geschossspalte gilt die Auswahl nur für neue Räume; vorhandene bleiben, wo sie sind
+        if (!_zuordnung.Contains(Fremdliste.Geschoss) && Geschoss is { } e) { var da = Gebaeude!.Raeume.Select(r => r.Nummer).ToHashSet(StringComparer.OrdinalIgnoreCase); foreach (var f in funde.Where(f => !da.Contains(f.Nummer))) f.Geschoss = e.Kurz; }
+        return Pruefen(funde, new(_tabelle!.Name, Bestehende: _bestehende));
+    }
+    private async Task Fertig(string text) { Verwerfen(); (_meldung, _art) = (text, "ok"); await NeuAsync(); }
+    private Task PlanPruefen() => Pruefen(Planraeume.Raeume(_plan!, new(_umrisslayer, _einheit, string.IsNullOrEmpty(_nummernlayer) ? null : _nummernlayer, string.IsNullOrEmpty(_namenslayer) ? null : _namenslayer), Geschoss!, Gebaeude!), new("DXF", _waende, _hoehe, Bestehende: _bestehende));
 }

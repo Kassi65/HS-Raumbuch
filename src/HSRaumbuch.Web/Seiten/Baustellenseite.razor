@@ -5,7 +5,8 @@
     @if (Bereit && Fehler is null)
     {
         <div class="werkzeuge">
-            @if (Hier == "maengel") { <a class="hs-knopf klein" href="@Adresse("maengel.pdf")" download>PDF</a><a class="hs-knopf klein" href="@Adresse("maengel.xlsx")" download>Excel</a> }
+            @if (Hier == "termine") { <a class="hs-knopf klein" href="@Adresse("termine.xlsx")" download>Excel</a> }
+            else if (Hier == "maengel") { <a class="hs-knopf klein" href="@Adresse("maengel.pdf")" download>PDF</a><a class="hs-knopf klein" href="@Adresse("maengel.xlsx")" download>Excel</a> }
             else { <a class="hs-knopf klein" href="@Adresse("checkliste.pdf")" download>@T("A_Checkliste") (PDF)</a><a class="hs-knopf klein" href="@Adresse("abnahme.pdf")" download>@T("A_Abnahmeprotokoll") (PDF)</a><a class="hs-knopf klein" href="@Adresse("bauablauf.xlsx")" download>Excel</a> }
         </div>
     }
@@ -17,24 +18,44 @@ else
     var heute = DateOnly.FromDateTime(DateTime.Today); var alleStaende = _raeume.SelectMany(r => r.Staende).ToList(); var alleMaengel = _raeume.SelectMany(r => r.Maengel).ToList();
     <div class="kennzahlen">
         @foreach (var s in Enum.GetValues<Baustand>()) { <div><strong class="@Abnahmekarte.Farbe(s)">@alleStaende.Count(x => x.Stand == s).ToString("N0")</strong><span>@Texte.Wert(s)</span></div> }
+        <div><strong class="@(alleStaende.Any(s => Baustelle.Verzug(s, heute)) ? "fehler" : null)">@alleStaende.Count(s => Baustelle.Verzug(s, heute)).ToString("N0")</strong><span>@T("U_ImVerzug")</span></div>
         <div><strong class="@(alleMaengel.Any(Baustelle.Verhindert) ? "fehler" : null)">@alleMaengel.Count(m => m.Status != Mangelstatus.Geprueft).ToString("N0")</strong><span>@T("U_OffeneMaengel")</span></div>
-        <div><strong class="@(alleMaengel.Any(m => Baustelle.Ueberfaellig(m, heute)) ? "fehler" : null)">@alleMaengel.Count(m => Baustelle.Ueberfaellig(m, heute)).ToString("N0")</strong><span>@T("U_Ueberfaellig")</span></div>
+        <div><strong class="@(alleMaengel.Any(m => Baustelle.Ueberfaellig(m, heute)) ? "fehler" : null)">@alleMaengel.Count(m => Baustelle.Ueberfaellig(m, heute)).ToString("N0")</strong><span>@T("U_MaengelUeberfaellig")</span></div>
     </div>
     <div class="hs-reiter" role="tablist" aria-label="@T("U_Baustelle")">
-        @foreach (var (k, t) in new[] { ("stand", "U_Bauablauf"), ("maengel", "Typen_Mangel") }) { <button role="tab" id="reiter-@k" aria-selected="@(k == Hier ? "true" : "false")" aria-controls="reiterinhalt" tabindex="@(k == Hier ? 0 : -1)" @onclick="@(() => Weg.NavigateTo($"/projekt/{ProjektId}/baustelle?reiter={k}"))">@T(t)</button> }
+        @foreach (var (k, t) in new[] { ("stand", "U_Bauablauf"), ("termine", "U_Termine"), ("maengel", "Typen_Mangel") }) { <button role="tab" id="reiter-@k" aria-selected="@(k == Hier ? "true" : "false")" aria-controls="reiterinhalt" tabindex="@(k == Hier ? 0 : -1)" @onclick="@(() => Weg.NavigateTo($"/projekt/{ProjektId}/baustelle?reiter={k}"))">@T(t)</button> }
     </div>
     <div role="tabpanel" id="reiterinhalt" aria-labelledby="reiter-@Hier">
         <div class="leiste">
             @Auswahl("Typ_Gebaeude", "bg", _gebaeude, _raeume.Select(r => r.Gebaeude!.Kurz).Distinct().Select(x => (x, x)), w => _gebaeude = w)
             @Auswahl("F_Gewerk", "bw", _gewerk, Baustelle.Vorkommend(_raeume, _werte!).Select(x => (x, _werte!.KatalogText("Gewerk", x))), w => _gewerk = w)
-            @if (Hier == "stand") { @Auswahl("Typ_Geschoss", "be", _geschoss, _raeume.Select(r => r.Geschoss!.Kurz).Distinct().Select(x => (x, x)), w => _geschoss = w) }
+            @if (Hier != "maengel") { @Auswahl("Typ_Geschoss", "be", _geschoss, _raeume.Select(r => r.Geschoss!.Kurz).Distinct().Select(x => (x, x)), w => _geschoss = w) }
             else
             {
                 @Auswahl("F_Firma", "bf", _firma, alleMaengel.Select(m => m.Firma).OfType<string>().Distinct().Order().Select(x => (x, x)), w => _firma = w)
                 @Auswahl("F_Status", "bs", _status, Enum.GetValues<Mangelstatus>().Select(x => (x.ToString(), Texte.Wert(x))).Prepend((Mangelfilter.Unerledigt, T("U_Unerledigt"))), w => _status = w)
             }
         </div>
-        @if (Hier == "stand")
+        @if (Hier == "termine")
+        {
+            var termine = Baustelle.Termine(Raeume, _werte!, heute).Where(z => string.IsNullOrEmpty(_gewerk) || z.Gewerk == _gewerk).ToList(); var mit = termine.Where(z => z.Beginn is not null).ToList();
+            @if (termine.Count == 0) { <p class="leer">@T("U_KeineGewerke") @T("U_WennBetroffen")</p> }
+            else
+            {
+                var (von, bis) = mit.Count > 0 ? (mit.Min(z => z.Beginn!.Value).DayNumber, mit.Max(z => z.Ende!.Value).DayNumber + 1) : (0, 1); string P(int tage) => (tage * 100.0 / (bis - von)).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_Termine")"><table class="hs-tabelle termine">
+                    <thead><tr><th>@T("F_Gewerk")</th><th>@T("F_SollBeginn")</th><th>@T("F_SollEnde")</th><th class="plan">@if (mit.Count > 0) { <span class="spanne"><span>@DateOnly.FromDayNumber(von).ToString("d")</span><span>@DateOnly.FromDayNumber(bis - 1).ToString("d")</span></span> }</th><th class="zahl">@T("U_Fertig")</th><th class="zahl">@T("U_ImVerzug")</th><th class="zahl">@T("U_OhneTermin")</th></tr></thead>
+                    <tbody>@foreach (var z in termine)
+                    {
+                        <tr @key="z.Gewerk"><th scope="row">@_werte!.KatalogText("Gewerk", z.Gewerk)</th><td>@z.Beginn?.ToString("d")</td><td>@z.Ende?.ToString("d")</td>
+                            <td class="plan"><div class="bahn">@if (z.Beginn is { } zb && z.Ende is { } ze) { <span class="dauer" style="left:@P(zb.DayNumber - von)%;width:@P(ze.DayNumber - zb.DayNumber + 1)%"><span style="width:@(z.Ausgefuehrt * 100 / z.Raeume)%"></span></span> } @if (mit.Count > 0 && heute.DayNumber >= von && heute.DayNumber < bis) { <span class="heute" style="left:@P(heute.DayNumber - von)%" title="@heute.ToString("d")"></span> }</div></td>
+                            <td class="zahl">@z.Ausgefuehrt/@z.Raeume</td><td class="zahl">@if (z.Verzug > 0) { <strong class="fehler">@z.Verzug</strong> }</td><td class="zahl">@(z.OhneTermin > 0 ? z.OhneTermin : null)</td></tr>
+                    }</tbody>
+                </table></div>
+                <p class="hs-hinweis">@T("U_TermineText")</p>
+            }
+        }
+        else if (Hier == "stand")
         {
             var raeume = Raeume; var gewerke = string.IsNullOrEmpty(_gewerk) ? Baustelle.Vorkommend(raeume, _werte!) : [_gewerk];
             <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_Bauablauf")" style="max-height:56vh"><table class="hs-tabelle bauablauf">
@@ -55,6 +76,7 @@ else
                 {
                     <span class="hs-hinweis">@F("U_Ausgewaehlt", _gewaehlt.Count)</span>
                     <button class="hs-knopf" disabled="@(_gewaehlt.Count == 0 || _laeuft)" @onclick="Vorschlagen">@T("U_GewerkeVorschlagen")</button>
+                    <button class="hs-knopf" disabled="@(_gewaehlt.Count == 0 || _laeuft)" @onclick="() => { _termin = new() { Gewerk = _gewerk ?? string.Empty }; _dialogFehler = null; }">@T("U_TermineSetzen")</button>
                     <button class="hs-knopf haupt" disabled="@(_gewaehlt.Count == 0 || _laeuft)" @onclick="() => { _dialog = new() { Gewerk = _gewerk ?? string.Empty, Stand = Baustand.Ausgefuehrt, AusgefuehrtAm = heute }; _dialogFehler = null; }">@T("U_StandSetzen")</button>
                 }
             </div>
@@ -77,13 +99,28 @@ else
             <p class="hs-hinweis">@T("U_MangelZurRaumseite")</p>
         }
     </div>
+    @if (_termin is { } tm)
+    {
+        <Dialog Titel="@T("U_TermineSetzen")" Schliessen="() => _termin = null">
+            <ChildContent>
+                <p>@F("U_Ausgewaehlt", _gewaehlt.Count). @T("U_TermineHinweis")</p>
+                <div class="hs-felder">
+                    <div class="hs-feld"><label for="tg">@T("F_Gewerk") *</label><select id="tg" @bind="tm.Gewerk"><option value=""></option>@foreach (var g in Meine) { <option value="@g">@_werte!.KatalogText("Gewerk", g)</option> }</select></div>
+                    <div class="hs-feld"><label for="tb">@T("F_SollBeginn")</label><input type="date" id="tb" value="@Tag(tm.SollBeginn)" @onchange="e => tm.SollBeginn = Tag(e.Value)" /></div>
+                    <div class="hs-feld"><label for="te">@T("F_SollEnde")</label><input type="date" id="te" value="@Tag(tm.SollEnde)" @onchange="e => tm.SollEnde = Tag(e.Value)" /></div>
+                </div>
+                <Status Text="@_dialogFehler" Art="fehler" />
+            </ChildContent>
+            <Fuss><button class="hs-knopf" @onclick="() => _termin = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@_laeuft" @onclick="TermineSetzen">@T("U_Speichern")</button></Fuss>
+        </Dialog>
+    }
     @if (_dialog is { } d)
     {
         <Dialog Titel="@T("U_StandSetzen")" Schliessen="() => _dialog = null">
             <ChildContent>
                 <p>@F("U_Ausgewaehlt", _gewaehlt.Count). @T("U_StandHinweis")</p>
                 <div class="hs-felder">
-                    <div class="hs-feld"><label for="sg">@T("F_Gewerk") *</label><select id="sg" @bind="d.Gewerk"><option value=""></option>@foreach (var g in Baustelle.Vorkommend(_raeume.Where(r => _gewaehlt.Contains(r.Id)), _werte!).Where(g => Recht.Baustelle(_werte!.Fach(g)))) { <option value="@g">@_werte!.KatalogText("Gewerk", g)</option> }</select></div>
+                    <div class="hs-feld"><label for="sg">@T("F_Gewerk") *</label><select id="sg" @bind="d.Gewerk"><option value=""></option>@foreach (var g in Meine) { <option value="@g">@_werte!.KatalogText("Gewerk", g)</option> }</select></div>
                     <div class="hs-feld"><label for="ss">@T("F_Stand")</label><select id="ss" @bind="d.Stand">@foreach (var s in Enum.GetValues<Baustand>().Where(s => s != Baustand.Abgenommen || Recht.Abnehmen)) { <option value="@s">@Texte.Wert(s)</option> }</select></div>
                     @if (d.Stand != Baustand.Geplant) { <div class="hs-feld"><label for="sd">@T(d.Stand == Baustand.Abgenommen ? "F_AbgenommenAm" : "F_AusgefuehrtAm") *</label><input type="date" id="sd" value="@Tag(d.AusgefuehrtAm)" @onchange="e => d.AusgefuehrtAm = Tag(e.Value)" /></div> }
                 </div>
@@ -95,9 +132,11 @@ else
 }
 @code {
     [SupplyParameterFromQuery] private string? Reiter { get; set; }
-    private Projekt? _projekt; private List<Raum> _raeume = []; private Werte? _werte; private readonly HashSet<int> _gewaehlt = []; private Raumstand? _dialog; private bool _laeuft;
+    private Projekt? _projekt; private List<Raum> _raeume = []; private Werte? _werte; private readonly HashSet<int> _gewaehlt = []; private Raumstand? _dialog, _termin; private bool _laeuft;
     private string? _gebaeude, _geschoss, _gewerk, _firma, _status = Mangelfilter.Unerledigt, _meldung, _dialogFehler; private string _art = "ok";
-    private string Hier => Reiter == "maengel" ? "maengel" : "stand";
+    private string Hier => Reiter is "maengel" or "termine" ? Reiter : "stand";
+    /// <summary>Gewerke der gewählten Räume, die der Nutzer melden darf.</summary>
+    private IEnumerable<string> Meine => Baustelle.Vorkommend(_raeume.Where(r => _gewaehlt.Contains(r.Id)), _werte!).Where(g => Recht.Baustelle(_werte!.Fach(g)));
     private bool Darf => Recht.Aendern(typeof(Raumstand));
     private Mangelfilter Filter => new(_gebaeude, _gewerk, _firma, _status);
     private List<Raum> Raeume => [.. _raeume.Where(r => (string.IsNullOrEmpty(_gebaeude) || r.Gebaeude!.Kurz == _gebaeude) && (string.IsNullOrEmpty(_geschoss) || r.Geschoss!.Kurz == _geschoss) && (string.IsNullOrEmpty(_gewerk) || r.Staende.Any(s => s.Gewerk == _gewerk)))];
@@ -121,6 +160,19 @@ else
         _laeuft = true;
         try { if (neu.Count > 0) await Dienst.AlleSpeichernAsync(Ich, neu); (_meldung, _art) = (F("U_GewerkeAngelegt", neu.Count, neu.Cast<Raumstand>().Select(s => s.RaumId).Distinct().Count()), "ok"); }
         catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex), "fehler"); }
+        finally { _laeuft = false; }
+        await NeuAsync();
+    }
+
+    private async Task TermineSetzen()
+    {
+        var t = _termin!;
+        if (string.IsNullOrEmpty(t.Gewerk)) { _dialogFehler = $"{T("F_Gewerk")}: {T("Pruef_Pflicht")}"; return; }
+        var saetze = _raeume.Where(r => _gewaehlt.Contains(r.Id)).SelectMany(r => r.Staende).Where(s => s.Gewerk == t.Gewerk && s.Stand != Baustand.Abgenommen && (s.SollBeginn, s.SollEnde) != (t.SollBeginn, t.SollEnde))
+            .Select(s => { var k = (Raumstand)Raumbuchdienst.Klon(s); (k.SollBeginn, k.SollEnde) = (t.SollBeginn, t.SollEnde); return (Datensatz)k; }).ToList();
+        _laeuft = true;
+        try { if (saetze.Count > 0) await Dienst.AlleSpeichernAsync(Ich, saetze); (_termin, _meldung, _art) = (null, F("U_TermineGesetzt", saetze.Count), "ok"); }
+        catch (Exception ex) { _dialogFehler = Sitzung.Meldung(ex); }
         finally { _laeuft = false; }
         await NeuAsync();
     }

@@ -2,8 +2,8 @@ using HubeSoft.Raumbuch.Daten;
 
 namespace HubeSoft.Raumbuch.Web.Dienste;
 
-/// <summary>Sichert täglich zur eingestellten Stunde. War der Rechner dann aus, wird beim Start nachgeholt.</summary>
-public sealed class Sicherungsdienst(Pfade pfade, Einstellungen e, ILogger<Sicherungsdienst> log) : BackgroundService
+/// <summary>Sichert täglich zur eingestellten Stunde und hält Projektstände fest. War der Rechner dann aus, wird beim Start nachgeholt.</summary>
+public sealed class Sicherungsdienst(Pfade pfade, Einstellungen e, Raumbuchdienst dienst, ILogger<Sicherungsdienst> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken ende)
     {
@@ -22,6 +22,8 @@ public sealed class Sicherungsdienst(Pfade pfade, Einstellungen e, ILogger<Siche
                         Datenbankpflege.Aufraeumen(pfade.Sicherungen, Math.Max(1, e.BackupKeep));
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException) { log.LogError(ex, "Sicherung fehlgeschlagen"); }
+                try { await dienst.StaendeAutomatischAsync(DateTime.UtcNow); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { log.LogError(ex, "Projektstände konnten nicht gespeichert werden"); }
                 await Task.Delay(TimeSpan.FromMinutes(20), ende);
             }
         }

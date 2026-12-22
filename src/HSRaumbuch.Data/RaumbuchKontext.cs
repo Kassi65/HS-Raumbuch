@@ -38,6 +38,7 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
     public DbSet<Mangel> Maengel => Set<Mangel>();
     public DbSet<Pruefergebnis> Pruefergebnisse => Set<Pruefergebnis>();
     public DbSet<Nummernkreis> Nummernkreise => Set<Nummernkreis>();
+    public DbSet<Projektstand> Projektstaende => Set<Projektstand>();
     public DbSet<Katalogeintrag> Katalog => Set<Katalogeintrag>();
     public DbSet<VdiHeizkoerper> VdiHeizkoerper => Set<VdiHeizkoerper>();
     public DbSet<Projektrolle> Projektrollen => Set<Projektrolle>();
@@ -101,6 +102,16 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
         {
             e.HasKey(x => x.AnhangId);
             e.HasOne<Anhang>().WithOne(a => a.Inhalt).HasForeignKey<AnhangInhalt>(x => x.AnhangId).OnDelete(DeleteBehavior.Cascade);
+        });
+        m.Entity<Projektstand>(e =>
+        {
+            e.HasIndex(x => new { x.ProjektId, x.ZeitUtc }); e.Property(x => x.Name).HasMaxLength(120);
+            e.HasOne<Projekt>().WithMany().HasForeignKey(x => x.ProjektId).OnDelete(DeleteBehavior.Cascade);
+        });
+        m.Entity<ProjektstandInhalt>(e =>
+        {
+            e.HasKey(x => x.ProjektstandId);
+            e.HasOne<Projektstand>().WithOne(x => x.Inhalt).HasForeignKey<ProjektstandInhalt>(x => x.ProjektstandId).OnDelete(DeleteBehavior.Cascade);
         });
         m.Entity<Katalogeintrag>().HasIndex(x => new { x.Art, x.Schluessel }).IsUnique();
         m.Entity<VdiHeizkoerper>().HasIndex(x => x.Firma);

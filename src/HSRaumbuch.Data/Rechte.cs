@@ -20,6 +20,8 @@ public sealed record Rechte(bool Admin, Rolle? Rolle, Fachbereich Fach, bool Kos
     public bool Baustelle(Fachbereich f) => Abnehmen || Aendern(f);
     /// <summary>Gewerke abnehmen, Abnahmen zurücknehmen und behobene Mängel als geprüft bestätigen.</summary>
     public bool Abnehmen => Verwalten || Rolle == Modell.Rolle.Bauleitung;
+    /// <summary>Projektstände festhalten; löschen darf nur die Verwaltung.</summary>
+    public bool StandSpeichern => Verwalten || Rolle is Modell.Rolle.Planung or Modell.Rolle.Bauleitung;
     /// <summary>Für Unterformulare, die sich nach dem Recht am übergeordneten Bauteil richten.</summary>
     public Rechte Nur(Type typ) => Aendern(typ) ? this : new(false, Modell.Rolle.Lesen, Fachbereich.Keiner, Kosten);
     public static Fachbereich FachVon(Type typ) =>

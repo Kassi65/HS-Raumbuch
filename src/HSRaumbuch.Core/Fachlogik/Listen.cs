@@ -170,7 +170,7 @@ public sealed class Liste
         OhneImport(R(r => r.Maengel, ["Nummer", "Gewerk", "Beschreibung", "Wesentlich", "Firma", "Frist", "Status"])),
         new(typeof(Bedarf), p => p.Bedarfe, [new("Raumtyp", () => Texte.T("Typ_Raumtyp"), (z, _) => ((Bedarf)z.Satz).Raumtyp?.Name), new("Gebaeude", () => Texte.T("Typ_Gebaeude"), (z, _) => ((Bedarf)z.Satz).Gebaeude?.Kurz)],
             ["Raumtyp", "Gebaeude", "Anzahl", "SollFlaeche", "Bemerkung"]),
-        new(typeof(Preisposition), p => p.Preise, [], ["Bauteilart", "Schluessel", "Bezeichnung", "Kostengruppe", "Einheitspreis", "Einheit", "Zaehlweise", "Preisstand"]) { Kostenliste = true }
+        new(typeof(Preisposition), p => p.Preise, [], ["Bauteilart", "Schluessel", "Bezeichnung", "Kostengruppe", "Gewerk", "Einheitspreis", "Einheit", "Zaehlweise", "Preisstand"]) { Kostenliste = true }
     ];
 
     public static IEnumerable<Liste> Fuer(bool kosten) => Alle.Where(l => kosten || !l.Kostenliste);
