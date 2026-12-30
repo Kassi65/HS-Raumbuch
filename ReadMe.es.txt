@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.1.0
+﻿HS-Raumbuch 1.2.0
 =================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
@@ -98,6 +98,9 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.2.0  Novedades: vista 3D de cada sala para girar y ampliar. La importación
+       de DXF e IFC conserva ahora el contorno; ventanas, puertas y
+       radiadores tienen un campo para su posición en la pared.
 1.1.0  Novedades: programa de necesidades, costes, comparación de estados del
        proyecto, obra con plazos, listas de control, defectos y recepción,
        mantenimiento, función de dirección de obra, salida a Word, lista de

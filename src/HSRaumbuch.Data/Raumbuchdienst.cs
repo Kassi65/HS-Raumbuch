@@ -335,8 +335,10 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         void Eintrag(Aktion a, string? feld, object? alt, object? wert) => db.Protokoll.Add(new()
         {
             ZeitUtc = ziel.GeaendertUtc, Benutzer = n.Name, ProjektId = ort.Projekt is 0 ? null : ort.Projekt, RaumId = ort.Raum, Art = typ.Name, DatensatzId = ziel.Id,
-            Titel = Titel(ziel), Aktion = a, Feld = feld, Alt = AlsText(alt), Neu = AlsText(wert)
+            Titel = Titel(ziel), Aktion = a, Feld = feld, Alt = Text(feld, alt), Neu = Text(feld, wert)
         });
+        // Koordinaten sagen im Verlauf niemandem etwas
+        static string? Text(string? feld, object? w) => feld == nameof(Raum.Umriss) ? w is null ? null : "✓" : AlsText(w);
         if (neu) Eintrag(Aktion.Angelegt, null, null, null);
         else foreach (var a in aenderungen) Eintrag(Aktion.Geaendert, a.Feld, a.Alt, a.Neu);
         await db.SaveChangesAsync();
@@ -550,10 +552,10 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             var wand = Neu(w); wand.Raum = ziel;
             foreach (var f in w.Fenster)
             {
-                var k = Neu(f); k.Wand = wand;
+                var k = Neu(f); k.Wand = wand; k.AbstandMm = f.AbstandMm; // gleiche Wände, gleiche Lage
                 k.Nummer = f.Nummer.StartsWith(q.Nummer + ".", StringComparison.Ordinal) ? nummer + f.Nummer[q.Nummer.Length..] : f.Nummer;
             }
-            foreach (var h in w.Heizkoerper) Neu(h).Wand = wand; // Wartungsintervalle gelten auch für die Kopie, erledigte Wartungen nicht
+            foreach (var h in w.Heizkoerper) { var k = Neu(h); k.Wand = wand; k.AbstandMm = h.AbstandMm; } // Wartungsintervalle gelten auch für die Kopie, erledigte Wartungen nicht
             foreach (var h in w.Sanitaerobjekte) Neu(h).Wand = wand;
             foreach (var h in w.Medienanschluesse) Neu(h).Wand = wand;
         }

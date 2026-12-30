@@ -48,6 +48,7 @@ else
         </section>
         @switch (Reiter)
         {
+            case "3d": <Raumansicht Raum="_raum" Rechte="Rechte" Geaendert="Gespeichert" /> break;
             case "waende": <Listenkarte Typ="typeof(Wand)" Zeilen="@R(_raum.Waende)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Wand { RaumId = RaumId, HoeheMm = stand.HoeheMm })" Geaendert="_ => Gespeichert()" /> break;
             case "fenster": <Listenkarte Typ="typeof(Fenster)" Zeilen="@W(w => w.Fenster)" Daten="_daten" Rechte="Rechte" Leertext="@Wandhinweis" Neu="@OhneWand(() => new Fenster { WandId = ErsteWand, Nummer = Nummern.Naechste(_raum.Nummer, _raum.Waende.SelectMany(w => w.Fenster).Select(f => f.Nummer)) })" Verweise="_ => Waende" Kopierquellen="Fensterquellen" Geaendert="_ => Gespeichert()" /> break;
             case "tueren":
@@ -97,7 +98,7 @@ else
     }
 }
 @code {
-    private static readonly (string, string)[] _reiter = [("uebersicht", "U_Uebersicht"), ("architektur", "E_Fachbereich_Architektur"), ("waende", "Typen_Wand"), ("fenster", "Typen_Fenster"), ("tueren", "Typen_Tuer"), ("hls", "U_ReiterHls"), ("elt", "E_Fachbereich_ELT"), ("schutz", "U_ReiterSchutz"), ("ausstattung", "Typen_Ausstattung"), ("abnahme", "U_Abnahme"), ("verlauf", "U_Verlauf")];
+    private static readonly (string, string)[] _reiter = [("uebersicht", "U_Uebersicht"), ("3d", "U_Reiter3d"), ("architektur", "E_Fachbereich_Architektur"), ("waende", "Typen_Wand"), ("fenster", "Typen_Fenster"), ("tueren", "Typen_Tuer"), ("hls", "U_ReiterHls"), ("elt", "E_Fachbereich_ELT"), ("schutz", "U_ReiterSchutz"), ("ausstattung", "Typen_Ausstattung"), ("abnahme", "U_Abnahme"), ("verlauf", "U_Verlauf")];
     [Parameter] public int RaumId { get; set; }
     [Parameter, EditorRequired] public Projekt Projekt { get; set; } = default!;
     [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;

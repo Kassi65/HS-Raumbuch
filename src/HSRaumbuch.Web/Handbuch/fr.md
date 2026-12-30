@@ -296,6 +296,25 @@ Chaque local a des onglets pour les spécialités. En haut à droite, vous expor
 - **{{U_SollIst}} :** écarts par rapport aux exigences du type de local.
 - **{{Typen_Anhang}} :** plans, photos et fiches techniques du local.
 
+### Onglet 3D {#raum-3d}
+
+![Vue 3D d’un local avec murs, fenêtres, porte et radiateur](bild:raum-3d)
+
+Le local sous forme d’image orientable avec murs, fenêtres, portes et radiateurs. Les murs qui gêneraient la vue n’apparaissent que sous forme de lignes.
+
+- **Tourner :** glisser avec le bouton de la souris enfoncé ou avec un doigt.
+- **Zoomer :** molette ou deux doigts.
+- **Déplacer :** glisser avec le bouton droit de la souris.
+- Les boutons au-dessus de l’image font la même chose, y compris au clavier. **{{U_3dZurueck}}** revient à la vue de départ.
+
+Le programme recalcule toujours la forme à partir des données du local :
+
+1. Après un import [DXF](#import-dxf) ou [IFC](#import-ifc), le contour du plan s’applique, y compris avec des murs obliques ou courbes. Les locaux d’un import antérieur le reçoivent si vous réimportez le même fichier.
+2. Sinon, elle résulte des longueurs des murs. Nommez les murs selon leur orientation dans le sens horaire : N, E, S, O, ou N1, N2, etc. s’il y en a plusieurs. Le programme reconnaît les locaux à décrochements et angles droits si la surface est également saisie.
+3. Si les longueurs ne concordent pas, un rectangle de la bonne surface est affiché à la place.
+
+**{{F_AbstandMm}}** fixe la position des fenêtres, portes et radiateurs dans le mur, mesurée depuis l’angle gauche lorsque vous faites face au mur dans le local. Si le champ est vide, le programme répartit les éléments régulièrement. Sous l’image figure ce qui a été supposé ou ne tient pas. Les couleurs apparaissent si elles sont saisies comme numéro RAL, et seulement de façon approximative.
+
 ### Onglet Architecture {#raum-architektur}
 
 ![Onglet Architecture avec données du local, sol et plafond](bild:raum-architektur)
@@ -491,11 +510,11 @@ Le programme convertit les hauteurs en mètres en millimètres. Les bâtiments, 
 3. Choisissez le fichier, puis le calque des contours, l’unité du dessin et le niveau. Vérifiez dans l’aperçu une surface que vous connaissez. Si elle est fausse, l’unité est généralement en cause.
 4. **{{U_WaendeAusUmriss}}** crée un mur avec sa longueur pour chaque côté.
 
-La surface provient du contour, même avec des murs courbes.
+La surface provient du contour, même avec des murs courbes. L’[onglet 3D](#raum-3d) du local affiche ensuite le contour.
 
 ### Maquette numérique (IFC) {#import-ifc}
 
-Les bâtiments, niveaux et locaux sont repris avec leur surface et leur hauteur, et le mobilier si vous le souhaitez. Exportez la maquette depuis le logiciel de CAO avec les locaux (`IfcSpace`) au format `.ifc` ou `.ifczip`. S’il existe une nouvelle version de la maquette, réimportez-la simplement. Les locaux sont reconnus par bâtiment et numéro, vos autres données sont conservées. HS-Raumbuch ne peut pas afficher la maquette en 3D.
+Les bâtiments, niveaux et locaux sont repris avec leur surface et leur hauteur, et le mobilier si vous le souhaitez. Exportez la maquette depuis le logiciel de CAO avec les locaux (`IfcSpace`) au format `.ifc` ou `.ifczip`. S’il existe une nouvelle version de la maquette, réimportez-la simplement. Les locaux sont reconnus par bâtiment et numéro, vos autres données sont conservées. L’[onglet 3D](#raum-3d) affiche ensuite chaque local séparément avec son contour, mais pas la maquette entière.
 
 ## Administration {#verwaltung}
 

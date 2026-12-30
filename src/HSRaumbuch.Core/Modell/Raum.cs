@@ -91,6 +91,9 @@ public class Raum : Datensatz
     [Feld("Hygiene", Katalog = "Tierhaltung")] public string? Tierhaltung { get; set; }
     [Feld("Hygiene", Mehrzeilig = true, Laenge = 2000)] public string? HygieneBemerkung { get; set; }
 
+    /// <summary>Umriss aus DXF oder IFC, siehe <see cref="Fachlogik.Grundriss"/>. Nur vom Import gesetzt; ohne ihn folgt die Raumform aus den Wänden.</summary>
+    public string? Umriss { get; set; }
+
     public List<Wand> Waende { get; set; } = [];
     public List<Leuchte> Leuchten { get; set; } = [];
     public List<Elektroanschluss> Elektroanschluesse { get; set; } = [];

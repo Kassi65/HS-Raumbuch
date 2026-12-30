@@ -296,6 +296,25 @@ Every room has tabs for the disciplines. At the top right you export the **{{A_R
 - **{{U_SollIst}}:** deviations from the requirements of the room type.
 - **{{Typen_Anhang}}:** floor plans, photos and data sheets for the room.
 
+### 3D tab {#raum-3d}
+
+![3D view of a room with walls, windows, door and radiator](bild:raum-3d)
+
+The room as a rotatable picture with walls, windows, doors and radiators. Walls that would block the view are shown as lines only.
+
+- **Rotate:** drag with the mouse button pressed or with one finger.
+- **Zoom:** mouse wheel or two fingers.
+- **Move:** drag with the right mouse button.
+- The buttons above the picture do the same, also by keyboard. **{{U_3dZurueck}}** returns to the initial view.
+
+The program always calculates the shape afresh from the room data:
+
+1. After an import from [DXF](#import-dxf) or [IFC](#import-ifc), the outline from the drawing applies, including slanted and curved walls. Rooms from an earlier import receive it when you import the same file again.
+2. Otherwise it follows from the wall lengths. Name the walls clockwise by compass direction: N, E, S, W, or N1, N2 and so on if there are several. The program recognises angled rooms with right-angled corners if the area is entered too.
+3. If the lengths do not match, a rectangle with the correct area is shown instead.
+
+**{{F_AbstandMm}}** sets the position of windows, doors and radiators in the wall, measured from the left corner when you stand in the room facing the wall. If the field is empty, the program spaces the components evenly. Below the picture you can read what was assumed or does not fit. Colours appear if they are entered as RAL numbers, and only approximately.
+
 ### Architecture tab {#raum-architektur}
 
 ![Architecture tab with room details, floor and ceiling](bild:raum-architektur)
@@ -491,11 +510,11 @@ The program converts heights in metres to millimetres. Missing buildings, storey
 3. Choose the file, then the layer of the outlines, the drawing unit and the storey. Check a room area you know in the preview. If it is wrong, the unit is usually the cause.
 4. **{{U_WaendeAusUmriss}}** creates a wall with its length for each edge.
 
-The area comes from the outline, even with curved walls.
+The area comes from the outline, even with curved walls. The [3D tab](#raum-3d) of the room then shows the outline.
 
 ### Building model (IFC) {#import-ifc}
 
-Buildings, storeys and rooms with area and height are imported, and furnishings if you wish. Export the model from your CAD program including rooms (`IfcSpace`) as `.ifc` or `.ifczip`. If there is a new version of the model, simply import it again. The rooms are recognised by building and number, and your other details are kept. HS-Raumbuch cannot display the model in 3D.
+Buildings, storeys and rooms with area and height are imported, and furnishings if you wish. Export the model from your CAD program including rooms (`IfcSpace`) as `.ifc` or `.ifczip`. If there is a new version of the model, simply import it again. The rooms are recognised by building and number, and your other details are kept. The [3D tab](#raum-3d) then shows each room on its own with its outline, but not the whole model.
 
 ## Administration {#verwaltung}
 

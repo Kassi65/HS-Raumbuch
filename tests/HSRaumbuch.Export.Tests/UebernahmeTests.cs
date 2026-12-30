@@ -38,6 +38,7 @@ public sealed class UebernahmeTests(Bestand b) : IClassFixture<Bestand>
         var u = Assert.Single(Dxf.Lesen(Plan(Linie("RAUM", (0, 0, 0), (2000, 0, 0), (4000, 0, 1), (4000, 3000, 0), (0, 3000, 0)))).Umrisse);
         Assert.Equal(12e6 + Math.PI * 1500 * 1500 / 2, u.Flaeche, 1.0);
         Assert.Equal([4000, 4712, 4000, 3000], u.Kanten().Select(k => (int)Math.Round(k)));
+        Assert.Equal([new(0, 0), new(4000, 0, 1), new(4000, 3000), new(0, 3000)], u.Ecken(1)); // je Kante eine Ecke
     }
 
     [Theory, InlineData("4", 1), InlineData("6", 1000), InlineData(null, 1000)]
@@ -52,7 +53,7 @@ public sealed class UebernahmeTests(Bestand b) : IClassFixture<Bestand>
         Assert.Equal("RAUM", Planraeume.Layer(p)[0].Layer); Assert.Equal(mm, Planraeume.Einheit(p, "RAUM"));
         var r = Planraeume.Raeume(p, new("RAUM", mm), new() { Kurz = "EG" }, new() { Kurz = "A" });
         Assert.Equal([("0.1.9", "Büro Süd", 20m), ("X77", "Lager", 12m)], r.Select(f => (f.Nummer, f.Bezeichnung, (decimal)f.Felder["Flaeche"]!)));
-        Assert.Equal([5000, 4000, 5000, 4000], r[0].KantenMm);
+        Assert.Equal([5000, 4000, 5000, 4000], r[0].KantenMm); Assert.Equal("[[0,0,0],[5000,0,0],[5000,4000,0],[0,4000,0]]", r[0].Umriss);
     }
 
     [Fact]
@@ -132,6 +133,38 @@ public sealed class UebernahmeTests(Bestand b) : IClassFixture<Bestand>
         Assert.Equal(g.Geschosse[0].Id, n.Raeume.Single(x => x.Id == alt.Id).GeschossId);
         // Erneut übernehmen ändert nichts und legt keine Wände doppelt an
         Assert.All(Ab([neu], n, new("Test", Waende: true, Ausstattung: true)).Zeilen, z => Assert.Equal(Importart.Unveraendert, z.Art));
+    }
+
+    [Fact]
+    public async Task Umriss_KommtAuchInVorhandeneRaeumeUndWaendeKennenIhreKante()
+    {
+        Sprache("de"); var d = await b.Daten(); var g = d.Projekt.Gebaeude[0]; var alt = d.Raeume.First(r => r.GebaeudeId == g.Id);
+        const string umriss = "[[0,0,0],[5000,0,0],[5000,50,0],[5000,4000,0],[0,4000,0]]";
+        var neu = Fund("U-3D", g.Kurz, g.Geschosse[0].Kurz, ("Bezeichnung", "Form")); neu.KantenMm = [5000, 50, 3950, 5000, 4000]; neu.Umriss = umriss;
+        var da = Fund(alt.Nummer, g.Kurz); da.Umriss = umriss;
+        var e = Ab([neu, da], d, new("Test", Waende: true)); Assert.Equal([Importart.Neu, Importart.Geaendert], e.Zeilen.Where(z => z.Satz is Raum).Select(z => z.Art)); Assert.Null(alt.Umriss);
+        await b.Dienst.AlleSpeichernAsync(b.Admin, [.. e.Zeilen.Where(z => z.Satz is not null).Select(z => z.Satz!)]);
+        var n = await b.Daten(); Assert.Equal(umriss, n.Raeume.Single(r => r.Id == alt.Id).Umriss);
+        Assert.Equal([1, 3, 4, 5], n.Raeume.Single(r => r.Nummer == "U-3D").Waende.Select(w => w.KanteNr)); // die 5-cm-Kante bekommt keine Wand
+        Assert.All(Ab([neu, da], n, new("Test", Waende: true)).Zeilen, z => Assert.Equal(Importart.Unveraendert, z.Art));
+        Assert.Equal([(null, "✓")], (await b.Dienst.ProtokollAsync(b.Admin, d.Projekt.Id, alt.Id)).Where(p => p.Feld == "Umriss").Select(p => (p.Alt, p.Neu)));
+    }
+
+    [Theory, InlineData("MILLI", 1000), InlineData(null, 1)]
+    public void Ifc_UmrissInMillimetern(string? vorsatz, double jeMeter)
+    {
+        string Z(double m) => FormattableString.Invariant($"{m * jeMeter:0.0###}"); string P(int nr, double x, double y) => $"#{nr}=IFCCARTESIANPOINT(({Z(x)},{Z(y)}));\n";
+        var datei = Path.Combine(Path.GetTempPath(), $"hsrb-{Guid.NewGuid():N}.ifc");
+        try
+        {
+            File.WriteAllText(datei, "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\nFILE_NAME('','',(''),(''),'','','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"
+                + $"#1=IFCSIUNIT(*,.LENGTHUNIT.,{(vorsatz is null ? "$" : $".{vorsatz}.")},.METRE.);\n#2=IFCUNITASSIGNMENT((#1));\n#3=IFCPROJECT('0000000000000000000001',$,'P',$,$,$,$,$,#2);\n"
+                + P(10, 0, 0) + P(11, 6, 0) + P(12, 6, 3) + P(13, 4, 3) + P(14, 4, 5) + P(15, 0, 5) + "#16=IFCPOLYLINE((#10,#11,#12,#13,#14,#15,#10));\n#17=IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,#16);\n#18=IFCDIRECTION((0.,0.,1.));\n"
+                + $"#19=IFCEXTRUDEDAREASOLID(#17,$,#18,{Z(2.8)});\n#20=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#19));\n#21=IFCPRODUCTDEFINITIONSHAPE($,$,(#20));\n#22=IFCSPACE('0000000000000000000002',$,'L1',$,$,$,#21,'Raum',.ELEMENT.,.INTERNAL.,$);\nENDSEC;\nEND-ISO-10303-21;\n");
+            var f = Assert.Single(IfcLesen.Raeume(datei, new([])));
+            Assert.Equal("[[0,0,0],[6000,0,0],[6000,3000,0],[4000,3000,0],[4000,5000,0],[0,5000,0]]", f.Umriss); Assert.Equal([6000, 3000, 2000, 2000, 4000, 5000], f.KantenMm); Assert.Equal(2800, f.Felder["HoeheMm"]);
+        }
+        finally { File.Delete(datei); }
     }
 
     [Fact]

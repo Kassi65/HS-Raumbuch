@@ -165,7 +165,7 @@ public sealed class AblaufTests(Server server)
         var s = await server.Anmelden();
         await Oeffnen(s, server.Adresse + Raum + "6?reiter=uebersicht");
         await s.GetByRole(AriaRole.Tab, new() { Name = "Übersicht" }).FocusAsync();
-        await s.Keyboard.PressAsync("ArrowRight"); await s.Keyboard.PressAsync("ArrowRight");
+        for (var i = 0; i < 3; i++) await s.Keyboard.PressAsync("ArrowRight"); // über „3D“ und „Architektur“
         await Expect(s.GetByRole(AriaRole.Tab, new() { Name = "Wände" })).ToBeFocusedAsync();
         await s.GetByRole(AriaRole.Button, new() { Name = "+ Wand" }).FocusAsync(); await s.Keyboard.PressAsync("Enter");
         await Expect(s.Locator("dialog input").First).ToBeFocusedAsync();
@@ -250,10 +250,14 @@ public sealed class AblaufTests(Server server)
         await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("1 Datensätze übernommen");
 
         await s.GetByRole(AriaRole.Tab, new() { Name = "CAD-Plan (DXF)" }).ClickAsync(); await Expect(s.Locator("main")).ToContainTextAsync("geschlossenen Polylinien");
-        var dxf = Path.Combine(ordner, "plan.dxf"); await File.WriteAllTextAsync(dxf, "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nRAUM\n90\n4\n70\n1\n10\n0\n20\n0\n10\n5\n20\n0\n10\n5\n20\n4\n10\n0\n20\n4\n0\nTEXT\n8\nTXT\n10\n1\n20\n1\n1\nD-901\n0\nTEXT\n8\nTXT\n10\n1\n20\n0.5\n1\nPlanraum\n0\nENDSEC\n0\nEOF\n");
+        var dxf = Path.Combine(ordner, "plan.dxf"); await File.WriteAllTextAsync(dxf, "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\nRAUM\n90\n6\n70\n1\n10\n0\n20\n0\n10\n5\n20\n0\n10\n5\n20\n2.5\n10\n3\n20\n2.5\n10\n3\n20\n4\n10\n0\n20\n4\n42\n0.3\n0\nTEXT\n8\nTXT\n10\n1\n20\n1\n1\nD-901\n0\nTEXT\n8\nTXT\n10\n1\n20\n0.5\n1\nPlanraum\n0\nENDSEC\n0\nEOF\n");
         await Server.DateiWaehlen(s, dxf); await Expect(s.Locator("#einheit")).ToHaveValueAsync("1000");
-        await s.Locator("#hoehe").FillAsync("3000"); await s.Keyboard.PressAsync("Tab"); await s.GetByLabel("Wände aus dem Umriss anlegen (Räume ohne Wände)").CheckAsync(); await Pruefen("5 neu · 0 geändert"); await Bild(s, "import-dxf");
-        await Knopf(s, "Übernehmen").ClickAsync(); await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("5 Datensätze übernommen");
+        await s.Locator("#hoehe").FillAsync("3000"); await s.Keyboard.PressAsync("Tab"); await s.GetByLabel("Wände aus dem Umriss anlegen (Räume ohne Wände)").CheckAsync(); await Pruefen("7 neu · 0 geändert"); await Bild(s, "import-dxf");
+        await Knopf(s, "Übernehmen").ClickAsync(); await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("7 Datensätze übernommen");
+        // Der Umriss aus dem Plan bestimmt die 3D-Ansicht
+        var drei = await s.Context.NewPageAsync(); await drei.GotoAsync(server.Adresse + "/projekt/1"); await drei.GetByLabel("Raum suchen").FillAsync("D-901"); await drei.GetByRole(AriaRole.Link, new() { Name = "D-901" }).First.ClickAsync();
+        await drei.Locator("#reiter-3d").ClickAsync(); await Expect(drei.Locator(".raum3d canvas")).ToBeVisibleAsync(); await Expect(drei.Locator("[role=tabpanel]")).ToContainTextAsync("Form aus dem importierten Umriss"); await Expect(drei.Locator(".raum3d-hinweise")).ToHaveCountAsync(0);
+        await drei.WaitForTimeoutAsync(400); await Bild(drei, "3d-umriss"); await Knopf(drei, "Von oben").ClickAsync(); await drei.WaitForTimeoutAsync(300); await Bild(drei, "3d-umriss-oben"); await drei.CloseAsync();
 
         await s.GetByRole(AriaRole.Tab, new() { Name = "Gebäudemodell (IFC)" }).ClickAsync(); await Expect(s.Locator("main")).ToContainTextAsync("aus einem Modell"); await Server.DateiWaehlen(s, dxf);
         await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("kein lesbares IFC-Modell");

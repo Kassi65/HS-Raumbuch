@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.1.0
+﻿HS-Raumbuch 1.2.0
 =================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -97,6 +97,9 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.2.0  Neu: 3D-Ansicht jedes Raums zum Drehen und Zoomen. Der Import aus DXF
+       und IFC behält jetzt den Umriss; Fenster, Türen und Heizkörper haben
+       ein Feld für ihre Lage in der Wand.
 1.1.0  Neu: Bedarfsprogramm, Kosten, Vergleich von Planungsständen, Baustelle
        mit Terminen, Checklisten, Mängeln und Abnahme, Wartung, Rolle
        Bauleitung, Word-Ausgabe, LV-Mengenliste, Import eigener Listen, von

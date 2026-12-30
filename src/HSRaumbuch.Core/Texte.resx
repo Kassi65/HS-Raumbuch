@@ -14,6 +14,7 @@
   <data name="F_AbluftAuslassLaengeMm" xml:space="preserve"><value>Extract terminal, length</value></data>
   <data name="F_Absaugung" xml:space="preserve"><value>Local exhaust</value></data>
   <data name="F_AbsaugungVolumen" xml:space="preserve"><value>Local exhaust, flow rate</value></data>
+  <data name="F_AbstandMm" xml:space="preserve"><value>Distance from left</value></data>
   <data name="F_AbzugFlaeche" xml:space="preserve"><value>Deduct openings above</value></data>
   <data name="F_AbzugLaenge" xml:space="preserve"><value>Deduct interruptions above</value></data>
   <data name="F_Aktiv" xml:space="preserve"><value>Active</value></data>
@@ -187,6 +188,7 @@
   <data name="F_Tuerstopper" xml:space="preserve"><value>Door stop</value></data>
   <data name="F_Tuertyp" xml:space="preserve"><value>Door type</value></data>
   <data name="F_Typ" xml:space="preserve"><value>Model</value></data>
+  <data name="F_Umriss" xml:space="preserve"><value>Outline</value></data>
   <data name="F_UWert" xml:space="preserve"><value>U-value</value></data>
   <data name="F_UWertAussen" xml:space="preserve"><value>U-value of envelope, max.</value></data>
   <data name="F_Ventilunterteil" xml:space="preserve"><value>Valve body</value></data>
@@ -413,6 +415,16 @@
   <data name="C_Unbekannt" xml:space="preserve"><value>Unknown parameter: {0}</value></data>
   <data name="C_Zurueck" xml:space="preserve"><value>Backup restored: {0}</value></data>
   <data name="C_Hilfe" xml:space="preserve"><value>Usage: HS-Raumbuch.exe [parameters]\n\n  /port:5443          HTTPS port\n  /data:folder        Data folder\n  /lang:en            Default language (de, en, es, fr)\n  /demo               Create the sample project if there is no project yet\n  /backup[:folder]    Back up the database and exit\n  /restore:file       Restore a backup (stop the service first)\n  /reset-admin[:name] New password for an administrator account\n  /version, /help</value></data>
+  <data name="U_3dBedienung" xml:space="preserve"><value>Drag to rotate, use the mouse wheel or two fingers to zoom, drag with the right mouse button to move.</value></data>
+  <data name="U_3dBeschriftung" xml:space="preserve"><value>Labels</value></data>
+  <data name="U_3dBild" xml:space="preserve"><value>3D view of room {0}</value></data>
+  <data name="U_3dDrehenLinks" xml:space="preserve"><value>Rotate left</value></data>
+  <data name="U_3dDrehenRechts" xml:space="preserve"><value>Rotate right</value></data>
+  <data name="U_3dGeht" xml:space="preserve"><value>This browser cannot display the 3D view (WebGL is missing or switched off).</value></data>
+  <data name="U_3dGroesser" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="U_3dKleiner" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="U_3dOben" xml:space="preserve"><value>View from above</value></data>
+  <data name="U_3dZurueck" xml:space="preserve"><value>Reset view</value></data>
   <data name="U_Abbrechen" xml:space="preserve"><value>Cancel</value></data>
   <data name="U_Abmelden" xml:space="preserve"><value>Sign out</value></data>
   <data name="U_Abweichungen" xml:space="preserve"><value>{0} deviations from target</value></data>
@@ -467,6 +479,18 @@
   <data name="U_Feldgruppen" xml:space="preserve"><value>Field groups</value></data>
   <data name="U_Filter" xml:space="preserve"><value>Filter</value></data>
   <data name="U_FilterFuer" xml:space="preserve"><value>Filter for {0}</value></data>
+  <data name="U_FormAbweichung" xml:space="preserve"><value>The walls no longer match the imported outline.</value></data>
+  <data name="U_FormFehlt" xml:space="preserve"><value>A 3D view needs the area of the room or the lengths of its walls.</value></data>
+  <data name="U_FormFlaeche" xml:space="preserve"><value>The shape shown has {0} m², but {1} m² is entered for the room.</value></data>
+  <data name="U_FormLage" xml:space="preserve"><value>Position in the wall is schematic because no distance is entered: {0}</value></data>
+  <data name="U_FormMasse" xml:space="preserve"><value>Missing dimensions, default values assumed: {0}</value></data>
+  <data name="U_FormOhnePlatz" xml:space="preserve"><value>Walls that could not be placed: {0}</value></data>
+  <data name="U_FormPasstNicht" xml:space="preserve"><value>Does not fit into the wall or overlaps: {0}</value></data>
+  <data name="U_FormQuelle_Schematisch" xml:space="preserve"><value>Schematic shape</value></data>
+  <data name="U_FormQuelle_Umriss" xml:space="preserve"><value>Shape from the imported outline</value></data>
+  <data name="U_FormQuelle_Waende" xml:space="preserve"><value>Shape calculated from the walls</value></data>
+  <data name="U_FormSchematisch" xml:space="preserve"><value>The wall lengths do not give a closed floor plan. A rectangle is shown instead.</value></data>
+  <data name="U_FormUnsicher" xml:space="preserve"><value>Several shapes fit the wall lengths. With the room area entered, the program can choose the right one.</value></data>
   <data name="U_GanzesProjekt" xml:space="preserve"><value>Entire project</value></data>
   <data name="U_GeaendertOffen" xml:space="preserve"><value>{0} changed this room. Your entries are kept; differences are shown when you save.</value></data>
   <data name="U_GeaendertVon" xml:space="preserve"><value>{0} changed this room. You are seeing the latest version.</value></data>
@@ -550,6 +574,7 @@
   <data name="U_RaumblattText" xml:space="preserve"><value>All details per room, each room on a new page.</value></data>
   <data name="U_Raumbuch" xml:space="preserve"><value>Room book</value></data>
   <data name="U_RechteDanach" xml:space="preserve"><value>Project rights are assigned after the account is created.</value></data>
+  <data name="U_Reiter3d" xml:space="preserve"><value>3D</value></data>
   <data name="U_ReiterHls" xml:space="preserve"><value>HVAC</value></data>
   <data name="U_ReiterSchutz" xml:space="preserve"><value>Protection &amp; hygiene</value></data>
   <data name="U_Rolle" xml:space="preserve"><value>Role</value></data>
@@ -581,6 +606,7 @@
   <data name="U_Uebersicht" xml:space="preserve"><value>Overview</value></data>
   <data name="U_Umfang" xml:space="preserve"><value>Scope of output</value></data>
   <data name="U_UmfangText" xml:space="preserve"><value>Rooms from</value></data>
+  <data name="U_UmrissVerwerfen" xml:space="preserve"><value>Discard outline</value></data>
   <data name="U_Ungespeichert" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="U_UngespeichertText" xml:space="preserve"><value>Your changes will be lost if you leave.</value></data>
   <data name="U_Untertitel" xml:space="preserve"><value>Room data for planning and operation</value></data>

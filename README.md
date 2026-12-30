@@ -41,6 +41,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - Fire, sound and thermal protection, accessibility, hygiene, drinking water
 - Furniture, equipment and laboratory fittings
 - Volumes, wall areas, skirting and air volumes are always calculated
+- 3D view of each room to rotate and zoom, from the imported outline or calculated from the walls
 - Duplicate rooms, copy values from other rooms, attach plans and photos
 
 **Requirements and costs**
@@ -98,7 +99,8 @@ Other rules HS-Raumbuch is oriented towards: DIN 276 (cost structure), DIN 277 (
 ## Limits
 
 - Save DWG files as DXF first, and old `.xls` files as `.xlsx`
-- No 3D view; the IFC output contains rooms, doors and windows with properties and quantities, but no geometry
+- 3D view for single rooms only, not for storeys or whole buildings
+- The IFC output contains rooms, doors and windows with properties and quantities, but no geometry
 - No GAEB files (German tender exchange format)
 - Working requires a connection to the server
 - The structure is *oriented* towards VDI 6070, DIN 276 and DIN 277. Conformity has not been checked and is not claimed.

@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.1.0
+﻿HS-Raumbuch 1.2.0
 =================
 HubeSoft - MIT License - https://hubesoft.de
 
@@ -94,6 +94,9 @@ Included components: see THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.2.0  New: 3D view of each room to rotate and zoom. DXF and IFC imports now
+       keep the outline of the room; windows, doors and radiators have a
+       field for their position in the wall.
 1.1.0  New: room programme, costs, comparison of planning states, building
        site with schedule, checklists, defects and acceptance, maintenance,
        site management role, Word output, bill of quantities, import of your

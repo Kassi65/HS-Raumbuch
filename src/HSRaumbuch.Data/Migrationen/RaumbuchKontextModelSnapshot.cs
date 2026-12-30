@@ -601,6 +601,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("AbstandMm")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("BankAussenDickeMm")
                         .HasColumnType("INTEGER");
 
@@ -837,6 +840,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AbstandMm")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Bemerkung")
@@ -1702,6 +1708,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<long?>("UWertAussen")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Umriss")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("INTEGER");
@@ -2195,6 +2204,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("AbstandMm")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("Bandseite")
                         .HasColumnType("INTEGER");
 
@@ -2324,6 +2336,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("HoeheMm")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("KanteNr")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("LaengeMm")

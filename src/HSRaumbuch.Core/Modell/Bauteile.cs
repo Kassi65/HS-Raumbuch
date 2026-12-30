@@ -15,6 +15,8 @@ public class Wand : Datensatz, IRaumteil
     [Feld("Stamm")] public bool Aussenwand { get; set; }
     [Feld("Stamm")] public string? Farbe { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    /// <summary>Kante des importierten Umrisses (ab 1), zu der die Wand gehört. Nur vom Import gesetzt.</summary>
+    public int? KanteNr { get; set; }
     public List<Fenster> Fenster { get; set; } = [];
     public List<Tuerseite> Tuerseiten { get; set; } = [];
     public List<Heizkoerper> Heizkoerper { get; set; } = [];
@@ -31,6 +33,8 @@ public class Fenster : Datensatz, IWandteil
     [Feld("Stamm", Einheit = "mm", Min = 0, Max = 100000)] public int? BreiteMm { get; set; }
     [Feld("Stamm", Einheit = "mm", Min = 0, Max = 100000)] public int? HoeheMm { get; set; }
     [Feld("Stamm", Einheit = "mm", Min = 0, Max = 100000)] public int? BruestungMm { get; set; }
+    /// <summary>Abstand der linken Kante von der linken Wandecke, vom Raum aus gesehen. Leer: die 3D-Ansicht verteilt selbst.</summary>
+    [Feld("Stamm", Einheit = "mm", Min = 0, Max = 1000000, Kopierbar = false)] public int? AbstandMm { get; set; }
     [Feld("Stamm")] public string? Fensterart { get; set; }
     [Feld("Stamm")] public string? Oeffnungsart { get; set; }
     [Feld("Stamm")] public string? Oberlicht { get; set; }
@@ -138,6 +142,8 @@ public class Tuerseite : Datensatz, IWandteil
     public Tuer? Tuer { get; set; }
     public int WandId { get; set; }
     public Wand? Wand { get; set; }
+    /// <summary>Abstand der linken Kante von der linken Wandecke, vom Raum aus gesehen. Leer: die 3D-Ansicht verteilt selbst.</summary>
+    [Feld("Stamm", Einheit = "mm", Min = 0, Max = 1000000, Kopierbar = false)] public int? AbstandMm { get; set; }
     [Feld("Stamm", Katalog = "Zugangskontrolle")] public string? Zugangskontrolle { get; set; }
     [Feld("Stamm")] public bool Bandseite { get; set; }
     [Feld("Stamm")] public bool Tueroeffner { get; set; }
@@ -156,6 +162,8 @@ public class Heizkoerper : Datensatz, IWandteil, IWartbar
     [Feld("Stamm", Einheit = "mm", Min = 0, Max = 100000)] public int? LaengeMm { get; set; }
     [Feld("Stamm", Einheit = "mm", Min = 0, Max = 100000)] public int? HoeheMm { get; set; }
     [Feld("Stamm", Einheit = "mm", Min = 0, Max = 10000)] public int? TiefeMm { get; set; }
+    /// <summary>Abstand der linken Kante von der linken Wandecke, vom Raum aus gesehen. Leer: die 3D-Ansicht verteilt selbst.</summary>
+    [Feld("Stamm", Einheit = "mm", Min = 0, Max = 1000000, Kopierbar = false)] public int? AbstandMm { get; set; }
     [Feld("Stamm", Einheit = "W", Min = 0, Max = 1000000)] public int? Leistung { get; set; }
     [Feld("Stamm")] public string? Farbe { get; set; }
     [Feld("Ventil", Min = 0, Max = 100, Nachkomma = 1)] public decimal? VoreinstellungThermostat { get; set; }

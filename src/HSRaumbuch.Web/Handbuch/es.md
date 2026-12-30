@@ -296,6 +296,25 @@ Cada sala tiene pestañas para las especialidades. Arriba a la derecha se export
 - **{{U_SollIst}}:** diferencias respecto a los requisitos del tipo de sala.
 - **{{Typen_Anhang}}:** planos, fotos y fichas técnicas de la sala.
 
+### Pestaña 3D {#raum-3d}
+
+![Vista 3D de una sala con paredes, ventanas, puerta y radiador](bild:raum-3d)
+
+La sala como imagen giratoria con paredes, ventanas, puertas y radiadores. Las paredes que taparían la vista solo aparecen como líneas.
+
+- **Girar:** arrastrar con el botón del ratón pulsado o con un dedo.
+- **Ampliar o reducir:** rueda del ratón o dos dedos.
+- **Desplazar:** arrastrar con el botón derecho del ratón.
+- Los botones sobre la imagen hacen lo mismo, también con el teclado. **{{U_3dZurueck}}** vuelve a la vista inicial.
+
+El programa siempre calcula de nuevo la forma a partir de los datos de la sala:
+
+1. Tras una importación de [DXF](#import-dxf) o [IFC](#import-ifc) se aplica el contorno del plano, también con paredes inclinadas y curvas. Las salas de una importación anterior lo reciben al importar de nuevo el mismo archivo.
+2. En otro caso resulta de las longitudes de las paredes. Nombre las paredes por su orientación en sentido horario: N, E, S, O, y si hay varias N1, N2, etc. El programa reconoce salas con entrantes y esquinas rectas si también se indica la superficie.
+3. Si las longitudes no encajan, se muestra en su lugar un rectángulo con la superficie correcta.
+
+**{{F_AbstandMm}}** fija la posición de ventanas, puertas y radiadores en la pared, medida desde la esquina izquierda mirando a la pared desde la sala. Si el campo está vacío, el programa reparte los elementos de manera uniforme. Debajo de la imagen se indica lo que se ha supuesto o no cabe. Los colores aparecen si se han indicado como número RAL, y solo de forma aproximada.
+
 ### Pestaña Arquitectura {#raum-architektur}
 
 ![Pestaña Arquitectura con datos de la sala, suelo y techo](bild:raum-architektur)
@@ -491,11 +510,11 @@ El programa convierte las alturas en metros a milímetros. Los edificios, planta
 3. Elija el archivo, después la capa de los contornos, la unidad del dibujo y la planta. Compruebe en la vista previa una superficie conocida. Si no coincide, casi siempre la unidad es incorrecta.
 4. Con **{{U_WaendeAusUmriss}}** se crea una pared con su longitud por cada lado.
 
-La superficie procede del contorno, también con paredes curvas.
+La superficie procede del contorno, también con paredes curvas. Después, la [pestaña 3D](#raum-3d) de la sala muestra el contorno.
 
 ### Modelo de edificio (IFC) {#import-ifc}
 
-Se importan edificios, plantas y salas con superficie y altura y, si lo desea, también el mobiliario. Exporte el modelo desde el programa CAD con salas (`IfcSpace`) como `.ifc` o `.ifczip`. Si hay una versión nueva del modelo, vuelva a importarla. Las salas se reconocen por edificio y número, y sus demás datos se conservan. HS-Raumbuch no puede mostrar el modelo en 3D.
+Se importan edificios, plantas y salas con superficie y altura y, si lo desea, también el mobiliario. Exporte el modelo desde el programa CAD con salas (`IfcSpace`) como `.ifc` o `.ifczip`. Si hay una versión nueva del modelo, vuelva a importarla. Las salas se reconocen por edificio y número, y sus demás datos se conservan. Después, la [pestaña 3D](#raum-3d) muestra cada sala por separado con su contorno, pero no el modelo completo.
 
 ## Administración {#verwaltung}
 

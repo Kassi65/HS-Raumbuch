@@ -31,7 +31,7 @@ public sealed partial class HandbuchTests
         if (sprache != "de") Assert.DoesNotMatch(@"\b(und|oder|nicht|wird|werden|einen)\b", Regex.Replace(quelle, @"\{\{\w+\}\}", ""));
         // Ziele der Schaltfläche „?“
         Assert.Empty(new[] { "projekte", "projekt", "gebaeude", "raum", "bedarf", "kosten", "entwicklung", "baustelle", "wartung", "listen", "ausgabe", "import", "preise", "kataloge", "benutzer",
-            "raum-uebersicht", "raum-architektur", "raum-waende", "raum-hls", "raum-elt", "raum-abnahme", "raum-verlauf", "raum-fenster", "raum-tueren", "raum-schutz", "raum-ausstattung" }.Except(ids));
+            "raum-uebersicht", "raum-3d", "raum-architektur", "raum-waende", "raum-hls", "raum-elt", "raum-abnahme", "raum-verlauf", "raum-fenster", "raum-tueren", "raum-schutz", "raum-ausstattung" }.Except(ids));
         Assert.All(Alle(quelle, @"bild:([\w-]+)"), b => Assert.True(File.Exists(Path.Combine(Wurzel, "src", "HSRaumbuch.Web", "wwwroot", "handbuch", sprache, b + ".png")), $"Bild {sprache}/{b} fehlt"));
     }
 

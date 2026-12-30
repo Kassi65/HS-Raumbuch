@@ -34,7 +34,7 @@ public static class IfcLesen
             double? La(string n) => mengen.OfType<IIfcQuantityLength>().FirstOrDefault(q => Text(q.Name) == n) is { } q ? (double)q.LengthValue * laenge : null;
             var a = Fl("NetFloorArea") ?? Fl("GrossFloorArea") ?? umriss?.Flaeche * laenge * laenge; if (a > 0) f.Felder[nameof(Raum.Flaeche)] = Math.Round((decimal)a.Value, 2);
             var hm = La("FinishCeilingHeight") ?? La("NetHeight") ?? La("Height") ?? hoehe * laenge; if (hm > 0) f.Felder[nameof(Raum.HoeheMm)] = (int)Math.Round(hm.Value * 1000);
-            if (umriss is not null) f.KantenMm = [.. umriss.Kanten().Select(k => (int)Math.Round(k * laenge * 1000))];
+            if (umriss is not null) { f.KantenMm = [.. umriss.Kanten().Select(k => (int)Math.Round(k * laenge * 1000))]; f.Umriss = Grundriss.Schreiben(umriss.Ecken(laenge * 1000)); }
             if (Text(s.ObjectType) is { } nutzung && Import.Wert(Feld.Von(typeof(Raum), nameof(Raum.Nutzungsart)), nutzung, werte, out var na)) f.Felder[nameof(Raum.Nutzungsart)] = na;
             foreach (var g in einrichtung[s.EntityLabel].GroupBy(x => x)) f.Ausstattung[g.Key] = g.Count();
             l.Add(f);

@@ -41,6 +41,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - Protection incendie, acoustique et thermique, accessibilité, hygiène, eau potable
 - Mobilier, appareils et équipements de laboratoire
 - Volumes, surfaces de murs, plinthes et débits d’air toujours calculés
+- Vue 3D de chaque local, à tourner et zoomer, selon le contour importé ou calculée à partir des murs
 - Dupliquer des locaux, reprendre des valeurs d’autres locaux, joindre plans et photos
 
 **Besoins et coûts**
@@ -98,7 +99,8 @@ Autres règles dont s’inspire HS-Raumbuch : DIN 276 (structure des coûts), DI
 ## Limites
 
 - Enregistrez d’abord les fichiers DWG en DXF et les anciens `.xls` en `.xlsx`
-- Pas de vue 3D ; le fichier IFC contient les locaux, portes et fenêtres avec caractéristiques et métrés, mais sans géométrie
+- Vue 3D des locaux individuels seulement, pas des niveaux ni des bâtiments entiers
+- Le fichier IFC contient les locaux, portes et fenêtres avec caractéristiques et métrés, mais sans géométrie
 - Pas de fichiers GAEB (format allemand pour les appels d’offres)
 - Une connexion au serveur est nécessaire pour travailler
 - La structure *s’inspire* de VDI 6070, DIN 276 et DIN 277. La conformité n’a pas été vérifiée et n’est pas garantie.

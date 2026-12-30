@@ -66,3 +66,5 @@ strong.fehler { color: var(--error); } strong.warnung { color: var(--warn); } st
 .knoepfe .haken { margin-right: 8px; }
 .zertifikat .breit { grid-column: 1 / -1; } .zertifikat .breit dd { font: .95rem/1.5 "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
 .hs-tabelle td.tat { position: sticky; right: 0; background: var(--card); } .hs-tabelle tbody tr:nth-child(even) td.tat { background: var(--alt-row); } .hs-tabelle tbody tr:hover td.tat { background: var(--selection); }
+.raum3d { height: min(62vh, 620px); min-height: 280px; margin: 10px 0; border: 1px solid var(--card-border); border-radius: 6px; background: var(--back); overflow: hidden; } .raum3d canvas { display: block; width: 100%; height: 100%; cursor: grab; } .raum3d canvas:active { cursor: grabbing; }
+.raum3d-hinweise { margin: 0 0 10px; padding-left: 20px; color: var(--subtle); overflow-wrap: anywhere; }

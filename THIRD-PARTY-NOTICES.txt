@@ -1,7 +1,7 @@
 ﻿HS-Raumbuch - Third-party notices
 ==============================================================================
 HS-Raumbuch itself is licensed under the MIT License (LICENSE.txt).
-It includes the following unmodified components.
+It includes the following components. They are unmodified unless stated otherwise.
 
 MIT License (text below)
   .NET Runtime, ASP.NET Core, Entity Framework Core, Microsoft.Extensions.*,
@@ -15,6 +15,8 @@ MIT License (text below)
   Newtonsoft.Json 13.0.4                 (c) 2007 James Newton-King
   PDFsharp and MigraDoc 6.2.4            (c) 2026 empira Software GmbH
   RBush.Signed 4.0.0                     (c) 2017-2024 Turning Code, LLC (and others)
+  three.js 0.188.0                       (c) 2010-2026 three.js authors
+    (one change: the import path in OrbitControls.js)
 
 BSD 2-Clause License (text below)
   Markdig 1.8.0                          (c) 2016-2026 Alexandre Mutel

@@ -30,6 +30,8 @@ Umgebungsvariablen für die Tests: `HSRB_EXE` prüft ein fertiges Paket statt de
 
 **Handbuch:** `Web/Handbuch/<sprache>.md`, online unter `/handbuch`. `{{Schluessel}}` setzt den Oberflächentext ein, `bild:name` ein Bild aus `wwwroot/handbuch/<sprache>/`. Überschriften brauchen `{#kennung}`, in allen Sprachen dieselbe; der Knopf „?“ verweist darauf (`Kapitel` in `Hauptlayout.razor`).
 
+**3D-Ansicht:** `Raumform.cs` berechnet die Form eines Raums (importierter `Raum.Umriss` vor Wandlängen vor flächengleichem Rechteck), `wwwroot/raum3d.js` zeichnet sie nur. three.js liegt in `wwwroot/lib/three/` (Fassung in `THIRD-PARTY-NOTICES.txt`), geändert ist allein der Importpfad in `OrbitControls.js`: Eine Import-Map würde die CSP sperren.
+
 **`Liste.Alle`** (`Core/Fachlogik/Listen.cs`) beschreibt die Fachlisten. Die Reihenfolge ist zugleich die Importreihenfolge (Räume vor Wänden vor Fenstern).
 
 **Berechnete Werte werden nie gespeichert** (`Berechnung.cs`). Bei der Lüftung ist je nach `Luftvorgabe` entweder Luftwechsel oder Zuluft führend.

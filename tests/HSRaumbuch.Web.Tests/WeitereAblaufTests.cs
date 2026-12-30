@@ -42,6 +42,29 @@ public sealed class WeitereAblaufTests(Server server)
     }
 
     [Fact]
+    public async Task Ansicht3d_DrehenZoomenAktualisierenUndReiterwechsel()
+    {
+        var s = await server.Anmelden(); var fehler = new List<string>(); s.PageError += (_, e) => fehler.Add(e); s.Console += (_, m) => { if (m.Type == "error") fehler.Add(m.Text); };
+        await Oeffnen(s, server.Adresse + "/projekt/1/raum/6?reiter=3d");
+        var bild = s.Locator(".raum3d canvas"); await Expect(bild).ToBeVisibleAsync(); await Expect(s.Locator(".hinweisband")).ToBeHiddenAsync();
+        async Task<string> Aufnahme() { await s.WaitForTimeoutAsync(300); return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(await bild.ScreenshotAsync())); }
+        var start = await Aufnahme(); Assert.Equal(start, await Aufnahme()); // ohne Eingabe ruhig
+        await s.Locator("label.haken input").UncheckAsync(); var ohne = await Aufnahme(); Assert.NotEqual(start, ohne); await s.Locator("label.haken input").CheckAsync(); Assert.Equal(start, await Aufnahme());
+        foreach (var knopf in new[] { "Nach links drehen", "Vergrößern", "Von oben" }) { await Knopf(s, knopf).ClickAsync(); Assert.NotEqual(start, await Aufnahme()); await Knopf(s, "Ansicht zurücksetzen").ClickAsync(); Assert.Equal(start, await Aufnahme()); }
+        var k = (await bild.BoundingBoxAsync())!; await s.Mouse.MoveAsync(k.X + k.Width / 2, k.Y + k.Height / 2);
+        await s.Mouse.WheelAsync(0, -300); var gezoomt = await Aufnahme(); Assert.NotEqual(start, gezoomt);
+        await s.Mouse.DownAsync(); await s.Mouse.MoveAsync(k.X + k.Width / 2 + 120, k.Y + k.Height / 2 + 20, new() { Steps = 4 }); await s.Mouse.UpAsync(); Assert.NotEqual(gezoomt, await Aufnahme());
+        await Knopf(s, "Ansicht zurücksetzen").ClickAsync(); start = await Aufnahme();
+        // Änderung in einer anderen Sitzung erscheint ohne Neuladen
+        var a = await server.Anmelden(); await Oeffnen(a, server.Adresse + "/projekt/1/raum/6?reiter=architektur");
+        await a.GetByLabel("Bodenfarbe").FillAsync("RAL 5010"); await a.Keyboard.PressAsync("Tab"); await Knopf(a, "Speichern").ClickAsync(); await Expect(a.Locator(".hs-aktionen .meldung")).ToContainTextAsync("Gespeichert"); await a.Context.CloseAsync();
+        await s.WaitForTimeoutAsync(500); Assert.NotEqual(start, await Aufnahme());
+        for (var i = 0; i < 20; i++) { await s.Locator(i % 2 == 0 ? "#reiter-verlauf" : "#reiter-3d").ClickAsync(); if (i % 4 == 1) await Expect(bild).ToHaveCountAsync(1); } // Browser erlauben nur etwa 16 offene Zeichenflächen
+        await Expect(bild).ToHaveCountAsync(1); Assert.Empty(fehler);
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
     public async Task NeueTuer_WirdGleichEinerWandZugeordnet()
     {
         var s = await server.Anmelden();
@@ -150,7 +173,7 @@ public sealed class WeitereAblaufTests(Server server)
 [Collection("Server")]
 public sealed class Dokubilder(Server server)
 {
-    private static readonly (string Name, string Seite)[] Handbuchbilder = [("projekt", "/projekt/1"), ("raum-uebersicht", "/projekt/1/raum/2?reiter=uebersicht"), ("raum-architektur", "/projekt/1/raum/2?reiter=architektur"), ("raum-hls", "/projekt/1/raum/2?reiter=hls"),
+    private static readonly (string Name, string Seite)[] Handbuchbilder = [("projekt", "/projekt/1"), ("raum-uebersicht", "/projekt/1/raum/2?reiter=uebersicht"), ("raum-3d", "/projekt/1/raum/2?reiter=3d"), ("raum-architektur", "/projekt/1/raum/2?reiter=architektur"), ("raum-hls", "/projekt/1/raum/2?reiter=hls"),
         ("raum-abnahme", "/projekt/1/raum/3?reiter=abnahme"), ("bedarf", "/projekt/1/bedarf"), ("kosten", "/projekt/1/kosten"), ("entwicklung", "/projekt/1/entwicklung"), ("baustelle", "/projekt/1/baustelle"), ("termine", "/projekt/1/baustelle?reiter=termine"),
         ("wartung", "/projekt/1/wartung"), ("listen", "/projekt/1/listen/Raum"), ("ausgabe", "/projekt/1/ausgabe"), ("kataloge", "/kataloge")];
 
@@ -177,7 +200,7 @@ public sealed class Dokubilder(Server server)
         async Task Bild(string name) { await s.WaitForTimeoutAsync(400); await s.ScreenshotAsync(new() { Path = Path.Combine(ziel, name + ".png") }); }
         static FilePayload Datei(string name, string inhalt) => new() { Name = name, MimeType = "text/plain", Buffer = System.Text.Encoding.UTF8.GetBytes(inhalt) };
         async Task Vorschau(string name) { await s.Locator(".hs-karte .hs-knopf.haupt").ClickAsync(); await s.WaitForSelectorAsync(".hs-aktionen .hs-knopf.haupt"); await Bild(name); }
-        foreach (var (name, seite) in Handbuchbilder) { await s.GotoAsync(server.Adresse + seite); await s.WaitForSelectorAsync(seite.Contains("/raum/") ? "[role=tabpanel]" : "main .hs-karte, main table"); await Bild(name); }
+        foreach (var (name, seite) in Handbuchbilder) { await s.GotoAsync(server.Adresse + seite); await s.WaitForSelectorAsync(seite.Contains("/raum/") ? "[role=tabpanel]" : "main .hs-karte, main table"); if (name == "raum-3d") { await s.WaitForSelectorAsync(".raum3d canvas"); await s.Locator(".raum3d").ScrollIntoViewIfNeededAsync(); } await Bild(name); }
 
         await s.GotoAsync(server.Adresse + "/projekt/1/import?reiter=liste"); await s.WaitForSelectorAsync("#xl");
         await Server.DateiWaehlen(s, Datei("raeume.csv", sprache switch

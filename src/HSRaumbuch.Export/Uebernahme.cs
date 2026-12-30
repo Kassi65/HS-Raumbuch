@@ -23,6 +23,8 @@ public sealed class Fundraum
     public string Bezeichnung => Felder.GetValueOrDefault(nameof(Raum.Bezeichnung)) as string ?? "";
     /// <summary>Kantenlängen des Umrisses in mm, für Wände.</summary>
     public List<int> KantenMm { get; set; } = [];
+    /// <summary>Umriss für die 3D-Ansicht, siehe <see cref="Grundriss"/>. Je Kante ein Eintrag in <see cref="KantenMm"/>.</summary>
+    public string? Umriss { get; set; }
     public Dictionary<string, int> Ausstattung { get; } = [];
     public int Zeile { get; set; }
     /// <summary>Angaben, die nicht übernommen werden können; der Raum selbst schon.</summary>
@@ -111,6 +113,7 @@ public static class Uebernahme
                 if (name is not (nameof(Raum.Nummer) or nameof(Raum.Bezeichnung)) || alt is not null) einzeln.Add(alt is null ? $"{Texte.Feld(typeof(Raum), name)}: {Mit(d.Werte.Text(feld, wert), feld)}" : $"{Texte.Feld(typeof(Raum), name)}: {(vorher.Length > 0 ? vorher : "–")} → {Mit(d.Werte.Text(feld, wert), feld)}");
             }
             if (alt is null && r.Bezeichnung.Length == 0) r.Bezeichnung = r.Nutzungsart is { } na ? d.Werte.KatalogText("Nutzungsart", na) : Texte.T("Typ_Raum");
+            if (f.Umriss is { } umriss && umriss != r.Umriss) { r.Umriss = umriss; einzeln.Add($"{Texte.T("F_Umriss")}: ✓"); }
             void Verweis(string art, Datensatz? neu, int? bisher, Action setzen) { if (neu is null || neu.Id > 0 && neu.Id == bisher) return; setzen(); einzeln.Add($"{Texte.T(art)}: {(neu switch { Geschoss x => x.Kurz, Bereich x => x.Name, Raumtyp x => x.Name, _ => "" })}"); }
             Verweis("Typ_Geschoss", e, alt?.GeschossId, () => (r.Geschoss, r.GeschossId) = (e, e!.Id)); Verweis("Typ_Bereich", b, alt?.BereichId, () => (r.Bereich, r.BereichId) = (b, b!.Id is 0 ? null : b.Id)); Verweis("Typ_Raumtyp", typ, alt?.RaumtypId, () => r.RaumtypId = typ!.Id);
             var pruef = Pruefung.Pruefen(r).Select(p => $"{Texte.Feld(typeof(Raum), p.Feld)}: {Texte.F(p.Schluessel, p.Werte)}").ToList();
@@ -119,8 +122,8 @@ public static class Uebernahme
 
             if (wahl.Waende)
             {
-                var kanten = f.KantenMm.Where(k => k >= 100).ToList();
-                for (var i = 0; i < kanten.Count; i++) teile.Add(new(Texte.Art(typeof(Wand)), f.Zeile, Importart.Neu, $"{r.Nummer} · {i + 1}", [], new Wand { Raum = r, Nummer = $"{i + 1}", LaengeMm = kanten[i], HoeheMm = r.HoeheMm }));
+                var kanten = f.KantenMm.Select((laenge, i) => (Laenge: laenge, Nr: i + 1)).Where(k => k.Laenge >= 100).ToList();
+                for (var i = 0; i < kanten.Count; i++) teile.Add(new(Texte.Art(typeof(Wand)), f.Zeile, Importart.Neu, $"{r.Nummer} · {i + 1}", [], new Wand { Raum = r, Nummer = $"{i + 1}", LaengeMm = kanten[i].Laenge, HoeheMm = r.HoeheMm, KanteNr = r.Umriss is null ? null : kanten[i].Nr }));
                 if (kanten.Count > 0) einzeln.Add($"{Texte.T("Typen_Wand")}: {kanten.Count}");
             }
             if (wahl.Ausstattung) foreach (var (name, n) in f.Ausstattung) { teile.Add(new(Texte.Art(typeof(Ausstattung)), f.Zeile, Importart.Neu, $"{r.Nummer} · {name}", [], new Ausstattung { Raum = r, Bezeichnung = name.Length > 100 ? name[..100] : name, Anzahl = n })); einzeln.Add($"{name}: {n}"); }
@@ -271,7 +274,7 @@ public static partial class Planraeume
             if (hier.Count == 0 && innen) continue; // Stütze oder Schacht im Raum
             var nummer = hier.FirstOrDefault(t => t.Merkmal is { } m && Nummernmerkmal().IsMatch(m)) ?? hier.FirstOrDefault(t => (w.Nummernlayer is null || t.Layer == w.Nummernlayer) && Nummerntext().IsMatch(t.Text)) ?? (w.Nummernlayer is null ? null : hier.FirstOrDefault(t => t.Layer == w.Nummernlayer));
             var name = hier.FirstOrDefault(t => t != nummer && t.Merkmal is { } m && Namensmerkmal().IsMatch(m)) ?? hier.FirstOrDefault(t => t != nummer && (w.Namenslayer is null || t.Layer == w.Namenslayer) && t.Text.Any(char.IsLetter));
-            var f = new Fundraum { Zeile = ++n, Gebaeude = g.Kurz, Geschoss = e.Kurz, KantenMm = [.. u.Kanten().Select(k => (int)Math.Round(k * w.EinheitMm))] };
+            var f = new Fundraum { Zeile = ++n, Gebaeude = g.Kurz, Geschoss = e.Kurz, KantenMm = [.. u.Kanten().Select(k => (int)Math.Round(k * w.EinheitMm))], Umriss = Grundriss.Schreiben(u.Ecken(w.EinheitMm)) };
             if (nummer is not null) f.Felder[nameof(Raum.Nummer)] = nummer.Text; if (name is not null) f.Felder[nameof(Raum.Bezeichnung)] = name.Text.Length > 100 ? name.Text[..100] : name.Text;
             f.Felder[nameof(Raum.Flaeche)] = Math.Round((decimal)(u.Flaeche * w.EinheitMm * w.EinheitMm / 1e6), 2);
             l.Add(f);

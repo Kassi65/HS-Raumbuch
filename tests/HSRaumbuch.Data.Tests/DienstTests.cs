@@ -357,10 +357,12 @@ public sealed class DienstTests : IAsyncLifetime
     [Fact]
     public async Task Duplizieren_KopiertTeileAberKeineTueren()
     {
-        var q = await Raum("1.1.2");
+        var q = await Raum("1.1.2"); q.Umriss = "[[0,0,0],[1,0,0],[1,1,0]]"; q.Waende[0].KanteNr = 2; q.Waende[0].Fenster[0].AbstandMm = 350;
+        await _dienst.AlleSpeichernAsync(_admin, [q, q.Waende[0], q.Waende[0].Fenster[0]]);
         var id = await _dienst.RaumDuplizierenAsync(_admin, q.Id, "1.1.3", "Labor 2");
         var k = await _dienst.RaumAsync(_admin, id);
         Assert.Equal((4, "1.1.3.1", 0, 5), (k.Waende.Count, k.Waende[0].Fenster[0].Nummer, k.Waende.Sum(w => w.Tuerseiten.Count), k.Waende.Sum(w => w.Medienanschluesse.Count)));
+        Assert.Equal((q.Umriss, 2, 350), (k.Umriss, k.Waende[0].KanteNr, k.Waende[0].Fenster[0].AbstandMm)); // gleiche Form und Lage
         Assert.Null(k.Ausstattungen[0].Inventarnummer);
         Assert.Empty(k.Ausstattungen[0].Wartungen);
     }

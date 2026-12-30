@@ -33,18 +33,22 @@ public sealed record Umriss(string Layer, IReadOnlyList<Punkt> Punkte, IReadOnly
         return innen;
     }
     /// <summary>Kantenlängen; Punkte auf einer durchlaufenden Geraden teilen eine Wand nicht.</summary>
-    public List<double> Kanten()
+    public List<double> Kanten() => [.. Seiten().Select(x => x.Laenge)];
+    /// <summary>Ecken in mm für <see cref="Fachlogik.Grundriss"/>, je Eintrag in <see cref="Kanten"/> eine.</summary>
+    public List<Fachlogik.Ecke> Ecken(double faktor) => [.. Seiten().Select(x => new Fachlogik.Ecke(x.Start.X * faktor, x.Start.Y * faktor, x.Bogen))];
+
+    private List<(Punkt Start, double Laenge, double Winkel, double Bogen)> Seiten()
     {
-        var n = Punkte.Count; var l = new List<(double Laenge, double Winkel, bool Gerade)>();
+        var n = Punkte.Count; var l = new List<(Punkt Start, double Laenge, double Winkel, double Bogen)>();
         for (var i = 0; i < n; i++)
         {
             var (p, q, b) = (Punkte[i], Punkte[(i + 1) % n], Bogen[i]); var s = Laenge(p, q); if (s < 1e-9) continue;
-            if (b != 0) { var w = 4 * Math.Atan(Math.Abs(b)); l.Add((s / (2 * Math.Sin(w / 2)) * w, 0, false)); continue; }
+            if (b != 0) { var w = 4 * Math.Atan(Math.Abs(b)); l.Add((p, s / (2 * Math.Sin(w / 2)) * w, 0, b)); continue; }
             var r = Math.Atan2(q.Y - p.Y, q.X - p.X);
-            if (l.Count > 0 && l[^1] is { Gerade: true } v && Gleich(v.Winkel, r)) l[^1] = (v.Laenge + s, r, true); else l.Add((s, r, true));
+            if (l.Count > 0 && l[^1] is { Bogen: 0 } v && Gleich(v.Winkel, r)) l[^1] = (v.Start, v.Laenge + s, r, 0); else l.Add((p, s, r, 0));
         }
-        if (l.Count > 1 && l[0].Gerade && l[^1].Gerade && Gleich(l[0].Winkel, l[^1].Winkel)) { l[0] = (l[0].Laenge + l[^1].Laenge, l[0].Winkel, true); l.RemoveAt(l.Count - 1); }
-        return [.. l.Select(x => x.Laenge)];
+        if (l.Count > 1 && l[0].Bogen == 0 && l[^1].Bogen == 0 && Gleich(l[0].Winkel, l[^1].Winkel)) { l[0] = (l[^1].Start, l[0].Laenge + l[^1].Laenge, l[0].Winkel, 0); l.RemoveAt(l.Count - 1); }
+        return l;
         static bool Gleich(double a, double b) => Math.Abs(Math.Sin(a - b)) < 0.002 && Math.Cos(a - b) > 0;
     }
     private static double Laenge(Punkt p, Punkt q) => Math.Sqrt((p.X - q.X) * (p.X - q.X) + (p.Y - q.Y) * (p.Y - q.Y));

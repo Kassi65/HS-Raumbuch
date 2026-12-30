@@ -1,0 +1,84 @@
+@* 3D-Ansicht des Raums. Gezeichnet wird im Browser (raum3d.js), die Form kommt fertig berechnet aus Raumform. *@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+<Karte Titel="@T("U_Reiter3d")" Hinweis="@(_form is null ? null : T("U_FormQuelle_" + _form.Quelle))">
+    @if (_form is null) { <p class="leer">@T("U_FormFehlt")</p> }
+    else
+    {
+        @if (_ohneWebGl) { <div class="hinweisband" role="status">@T("U_3dGeht")</div> }
+        <div hidden="@_ohneWebGl">
+            <div class="knoepfe" role="group" aria-label="@F("U_3dBild", Raum.Nummer)">
+                <button type="button" class="hs-knopf klein" title="@T("U_3dDrehenLinks")" aria-label="@T("U_3dDrehenLinks")" @onclick="@(() => Tun("drehen", -15))">⟲</button>
+                <button type="button" class="hs-knopf klein" title="@T("U_3dDrehenRechts")" aria-label="@T("U_3dDrehenRechts")" @onclick="@(() => Tun("drehen", 15))">⟳</button>
+                <button type="button" class="hs-knopf klein" title="@T("U_3dGroesser")" aria-label="@T("U_3dGroesser")" @onclick="@(() => Tun("zoomen", 1.25))">+</button>
+                <button type="button" class="hs-knopf klein" title="@T("U_3dKleiner")" aria-label="@T("U_3dKleiner")" @onclick="@(() => Tun("zoomen", 0.8))">−</button>
+                <button type="button" class="hs-knopf klein" @onclick="@(() => Tun("oben"))">@T("U_3dOben")</button>
+                <button type="button" class="hs-knopf klein" @onclick="@(() => Tun("zuruecksetzen"))">@T("U_3dZurueck")</button>
+                <label class="haken"><input type="checkbox" checked="@_beschriftung" @onchange="Beschriften" /> @T("U_3dBeschriftung")</label>
+            </div>
+            <div class="raum3d" @ref="_ziel" role="img" aria-label="@F("U_3dBild", $"{Raum.Nummer} {Raum.Bezeichnung}")"></div>
+            <p class="hs-hinweis">@T("U_3dBedienung")</p>
+        </div>
+        @if (_form.Hinweise.Count > 0) { <ul class="raum3d-hinweise">@foreach (var h in _form.Hinweise) { <li>@F(h.Schluessel, h.Werte)</li> }</ul> }
+        @if (Raum.Umriss is not null && Rechte.Aendern(Fachbereich.Architektur) && _form.Hinweise.Any(h => h.Schluessel == "U_FormAbweichung")) { <button type="button" class="hs-knopf klein" @onclick="Verwerfen">@T("U_UmrissVerwerfen")</button> }
+        <Status Text="@_fehler" Art="fehler" />
+    }
+</Karte>
+@code {
+    [Parameter, EditorRequired] public Raum Raum { get; set; } = default!;
+    [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
+    [Parameter] public EventCallback Geaendert { get; set; }
+    private Raumform? _form; private ElementReference _ziel; private IJSObjectReference? _modul, _bild; private Raum? _fuer; private bool _neu, _startet, _beendet, _ohneWebGl, _beschriftung = true; private string? _fehler;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(_fuer, Raum)) return;
+        _fuer = Raum; _form = Raumform.Von(Raum); _neu = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool erst)
+    {
+        if (!_neu || _startet || _ohneWebGl) return;
+        _startet = true;
+        try
+        {
+            while (_neu && !_beendet) // während des Ladens kann sich der Raum schon wieder geändert haben
+            {
+                _neu = false;
+                if (_form is null) { await Beenden(); continue; } // die Zeichenfläche ist schon weg
+                if (_bild is not null) { await _bild.InvokeVoidAsync("zeigen", _form); continue; }
+                _modul ??= await Js.InvokeAsync<IJSObjectReference>("import", "./" + Assets["raum3d.js"]);
+                if (_beendet || _neu) continue;
+                _bild = await _modul.InvokeAsync<IJSObjectReference>("starten", _ziel, _form, _beschriftung);
+            }
+        }
+        catch (JSException) { _ohneWebGl = true; StateHasChanged(); }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+        finally { _startet = false; }
+        if (_beendet) await Beenden();
+    }
+
+    private async Task Tun(string was, params object[] werte) { if (_bild is not null) await _bild.InvokeVoidAsync(was, werte); }
+    private Task Beschriften(ChangeEventArgs e) { _beschriftung = e.Value is true; return Tun("beschriften", _beschriftung); }
+    private async Task Verwerfen()
+    {
+        try { var k = (Raum)Raumbuchdienst.Klon(Raum); k.Umriss = null; await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), k); _fehler = null; }
+        catch (Exception ex) { _fehler = Sitzung.Meldung(ex); return; }
+        await Geaendert.InvokeAsync();
+    }
+
+    private async Task Beenden()
+    {
+        var b = _bild; _bild = null; if (b is null) return;
+        try { await b.InvokeVoidAsync("beenden"); await b.DisposeAsync(); } catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException) { }
+    }
+    public async ValueTask DisposeAsync()
+    {
+        _beendet = true; if (_startet) return; // OnAfterRenderAsync räumt dann auf
+        await Beenden();
+        try { if (_modul is not null) await _modul.DisposeAsync(); } catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException) { }
+    }
+}

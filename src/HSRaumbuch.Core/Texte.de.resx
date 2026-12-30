@@ -14,6 +14,7 @@
   <data name="F_AbluftAuslassLaengeMm" xml:space="preserve"><value>Abluftauslass, Länge</value></data>
   <data name="F_Absaugung" xml:space="preserve"><value>Absaugung</value></data>
   <data name="F_AbsaugungVolumen" xml:space="preserve"><value>Absaugung, Volumenstrom</value></data>
+  <data name="F_AbstandMm" xml:space="preserve"><value>Abstand von links</value></data>
   <data name="F_AbzugFlaeche" xml:space="preserve"><value>Öffnungen abziehen über</value></data>
   <data name="F_AbzugLaenge" xml:space="preserve"><value>Unterbrechungen abziehen über</value></data>
   <data name="F_Aktiv" xml:space="preserve"><value>Aktiv</value></data>
@@ -187,6 +188,7 @@
   <data name="F_Tuerstopper" xml:space="preserve"><value>Türstopper</value></data>
   <data name="F_Tuertyp" xml:space="preserve"><value>Türtyp</value></data>
   <data name="F_Typ" xml:space="preserve"><value>Typ</value></data>
+  <data name="F_Umriss" xml:space="preserve"><value>Umriss</value></data>
   <data name="F_UWert" xml:space="preserve"><value>U-Wert</value></data>
   <data name="F_UWertAussen" xml:space="preserve"><value>U-Wert Außenbauteile höchstens</value></data>
   <data name="F_Ventilunterteil" xml:space="preserve"><value>Ventilunterteil</value></data>
@@ -413,6 +415,16 @@
   <data name="C_Unbekannt" xml:space="preserve"><value>Unbekannter Parameter: {0}</value></data>
   <data name="C_Zurueck" xml:space="preserve"><value>Sicherung zurückgespielt: {0}</value></data>
   <data name="C_Hilfe" xml:space="preserve"><value>Aufruf: HS-Raumbuch.exe [Parameter]\n\n  /port:5443          Port für HTTPS\n  /data:Ordner        Datenordner\n  /lang:de            Vorgabesprache (de, en, es, fr)\n  /demo               Beispielprojekt anlegen, wenn noch kein Projekt vorhanden ist\n  /backup[:Ordner]    Datenbank sichern und beenden\n  /restore:Datei      Sicherung zurückspielen (Dienst vorher beenden)\n  /reset-admin[:Name] Neues Passwort für ein Administratorkonto\n  /version, /help</value></data>
+  <data name="U_3dBedienung" xml:space="preserve"><value>Ziehen dreht, Mausrad oder zwei Finger zoomen, Ziehen mit der rechten Maustaste verschiebt.</value></data>
+  <data name="U_3dBeschriftung" xml:space="preserve"><value>Beschriftung</value></data>
+  <data name="U_3dBild" xml:space="preserve"><value>3D-Ansicht von Raum {0}</value></data>
+  <data name="U_3dDrehenLinks" xml:space="preserve"><value>Nach links drehen</value></data>
+  <data name="U_3dDrehenRechts" xml:space="preserve"><value>Nach rechts drehen</value></data>
+  <data name="U_3dGeht" xml:space="preserve"><value>Dieser Browser kann die 3D-Ansicht nicht zeigen (WebGL fehlt oder ist abgeschaltet).</value></data>
+  <data name="U_3dGroesser" xml:space="preserve"><value>Vergrößern</value></data>
+  <data name="U_3dKleiner" xml:space="preserve"><value>Verkleinern</value></data>
+  <data name="U_3dOben" xml:space="preserve"><value>Von oben</value></data>
+  <data name="U_3dZurueck" xml:space="preserve"><value>Ansicht zurücksetzen</value></data>
   <data name="U_Abbrechen" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="U_Abmelden" xml:space="preserve"><value>Abmelden</value></data>
   <data name="U_Abweichungen" xml:space="preserve"><value>{0} Abweichungen vom Soll</value></data>
@@ -467,6 +479,18 @@
   <data name="U_Feldgruppen" xml:space="preserve"><value>Feldgruppen</value></data>
   <data name="U_Filter" xml:space="preserve"><value>Filter</value></data>
   <data name="U_FilterFuer" xml:space="preserve"><value>Filter für {0}</value></data>
+  <data name="U_FormAbweichung" xml:space="preserve"><value>Die Wände passen nicht mehr zum importierten Umriss.</value></data>
+  <data name="U_FormFehlt" xml:space="preserve"><value>Für die 3D-Ansicht fehlen Angaben: Trage die Fläche des Raums oder die Längen der Wände ein.</value></data>
+  <data name="U_FormFlaeche" xml:space="preserve"><value>Die gezeigte Form hat {0} m², eingetragen sind {1} m².</value></data>
+  <data name="U_FormLage" xml:space="preserve"><value>Lage in der Wand nur schematisch, weil kein Abstand eingetragen ist: {0}</value></data>
+  <data name="U_FormMasse" xml:space="preserve"><value>Fehlende Maße, übliche Werte angenommen: {0}</value></data>
+  <data name="U_FormOhnePlatz" xml:space="preserve"><value>Wände ohne Platz in der Zeichnung: {0}</value></data>
+  <data name="U_FormPasstNicht" xml:space="preserve"><value>Passt nicht in die Wand oder überschneidet sich: {0}</value></data>
+  <data name="U_FormQuelle_Schematisch" xml:space="preserve"><value>Schematische Form</value></data>
+  <data name="U_FormQuelle_Umriss" xml:space="preserve"><value>Form aus dem importierten Umriss</value></data>
+  <data name="U_FormQuelle_Waende" xml:space="preserve"><value>Form aus den Wänden berechnet</value></data>
+  <data name="U_FormSchematisch" xml:space="preserve"><value>Aus den Wandlängen ergibt sich kein geschlossener Grundriss. Gezeigt wird ersatzweise ein Rechteck.</value></data>
+  <data name="U_FormUnsicher" xml:space="preserve"><value>Zu den Wandlängen passen mehrere Formen. Ist die Raumfläche eingetragen, kann das Programm die richtige wählen.</value></data>
   <data name="U_GanzesProjekt" xml:space="preserve"><value>Ganzes Projekt</value></data>
   <data name="U_GeaendertOffen" xml:space="preserve"><value>{0} hat diesen Raum geändert. Deine Eingaben bleiben erhalten; beim Speichern werden Unterschiede angezeigt.</value></data>
   <data name="U_GeaendertVon" xml:space="preserve"><value>{0} hat diesen Raum geändert. Du siehst den neuen Stand.</value></data>
@@ -550,6 +574,7 @@
   <data name="U_RaumblattText" xml:space="preserve"><value>Alle Angaben je Raum, jeder Raum auf einer neuen Seite.</value></data>
   <data name="U_Raumbuch" xml:space="preserve"><value>Raumbuch</value></data>
   <data name="U_RechteDanach" xml:space="preserve"><value>Nach dem Anlegen vergibst du die Projektrechte.</value></data>
+  <data name="U_Reiter3d" xml:space="preserve"><value>3D</value></data>
   <data name="U_ReiterHls" xml:space="preserve"><value>HLS</value></data>
   <data name="U_ReiterSchutz" xml:space="preserve"><value>Schutz &amp; Hygiene</value></data>
   <data name="U_Rolle" xml:space="preserve"><value>Rolle</value></data>
@@ -581,6 +606,7 @@
   <data name="U_Uebersicht" xml:space="preserve"><value>Übersicht</value></data>
   <data name="U_Umfang" xml:space="preserve"><value>Umfang der Ausgabe</value></data>
   <data name="U_UmfangText" xml:space="preserve"><value>Räume aus</value></data>
+  <data name="U_UmrissVerwerfen" xml:space="preserve"><value>Umriss verwerfen</value></data>
   <data name="U_Ungespeichert" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
   <data name="U_UngespeichertText" xml:space="preserve"><value>Beim Verlassen gehen deine Änderungen verloren.</value></data>
   <data name="U_Untertitel" xml:space="preserve"><value>Raumdaten für Planung und Betrieb</value></data>

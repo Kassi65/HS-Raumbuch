@@ -14,6 +14,7 @@
   <data name="F_AbluftAuslassLaengeMm" xml:space="preserve"><value>Bouche d’extraction, longueur</value></data>
   <data name="F_Absaugung" xml:space="preserve"><value>Aspiration locale</value></data>
   <data name="F_AbsaugungVolumen" xml:space="preserve"><value>Aspiration locale, débit</value></data>
+  <data name="F_AbstandMm" xml:space="preserve"><value>Distance depuis la gauche</value></data>
   <data name="F_AbzugFlaeche" xml:space="preserve"><value>Déduire les ouvertures au-delà de</value></data>
   <data name="F_AbzugLaenge" xml:space="preserve"><value>Déduire les interruptions au-delà de</value></data>
   <data name="F_Aktiv" xml:space="preserve"><value>Actif</value></data>
@@ -187,6 +188,7 @@
   <data name="F_Tuerstopper" xml:space="preserve"><value>Butoir de porte</value></data>
   <data name="F_Tuertyp" xml:space="preserve"><value>Type de porte</value></data>
   <data name="F_Typ" xml:space="preserve"><value>Modèle</value></data>
+  <data name="F_Umriss" xml:space="preserve"><value>Contour</value></data>
   <data name="F_UWert" xml:space="preserve"><value>Coefficient U</value></data>
   <data name="F_UWertAussen" xml:space="preserve"><value>Coefficient U de l’enveloppe max.</value></data>
   <data name="F_Ventilunterteil" xml:space="preserve"><value>Corps de vanne</value></data>
@@ -413,6 +415,16 @@
   <data name="C_Unbekannt" xml:space="preserve"><value>Paramètre inconnu : {0}</value></data>
   <data name="C_Zurueck" xml:space="preserve"><value>Sauvegarde restaurée : {0}</value></data>
   <data name="C_Hilfe" xml:space="preserve"><value>Utilisation : HS-Raumbuch.exe [paramètres]\n\n  /port:5443          Port HTTPS\n  /data:dossier       Dossier de données\n  /lang:fr            Langue par défaut (de, en, es, fr)\n  /demo               Créer le projet d’exemple s’il n’existe aucun projet\n  /backup[:dossier]   Sauvegarder la base de données et quitter\n  /restore:fichier    Restaurer une sauvegarde (arrêter d’abord le service)\n  /reset-admin[:nom]  Nouveau mot de passe pour un compte administrateur\n  /version, /help</value></data>
+  <data name="U_3dBedienung" xml:space="preserve"><value>Glisser pour tourner, molette ou deux doigts pour zoomer, glisser avec le bouton droit pour déplacer.</value></data>
+  <data name="U_3dBeschriftung" xml:space="preserve"><value>Étiquettes</value></data>
+  <data name="U_3dBild" xml:space="preserve"><value>Vue 3D du local {0}</value></data>
+  <data name="U_3dDrehenLinks" xml:space="preserve"><value>Tourner à gauche</value></data>
+  <data name="U_3dDrehenRechts" xml:space="preserve"><value>Tourner à droite</value></data>
+  <data name="U_3dGeht" xml:space="preserve"><value>Ce navigateur ne peut pas afficher la vue 3D (WebGL est absent ou désactivé).</value></data>
+  <data name="U_3dGroesser" xml:space="preserve"><value>Zoom avant</value></data>
+  <data name="U_3dKleiner" xml:space="preserve"><value>Zoom arrière</value></data>
+  <data name="U_3dOben" xml:space="preserve"><value>Vue de dessus</value></data>
+  <data name="U_3dZurueck" xml:space="preserve"><value>Réinitialiser la vue</value></data>
   <data name="U_Abbrechen" xml:space="preserve"><value>Annuler</value></data>
   <data name="U_Abmelden" xml:space="preserve"><value>Se déconnecter</value></data>
   <data name="U_Abweichungen" xml:space="preserve"><value>{0} écarts par rapport à la cible</value></data>
@@ -467,6 +479,18 @@
   <data name="U_Feldgruppen" xml:space="preserve"><value>Groupes de champs</value></data>
   <data name="U_Filter" xml:space="preserve"><value>Filtre</value></data>
   <data name="U_FilterFuer" xml:space="preserve"><value>Filtre pour {0}</value></data>
+  <data name="U_FormAbweichung" xml:space="preserve"><value>Les murs ne correspondent plus au contour importé.</value></data>
+  <data name="U_FormFehlt" xml:space="preserve"><value>La vue 3D nécessite la surface du local ou la longueur de ses murs.</value></data>
+  <data name="U_FormFlaeche" xml:space="preserve"><value>La forme affichée fait {0} m², alors que {1} m² sont saisis pour le local.</value></data>
+  <data name="U_FormLage" xml:space="preserve"><value>Position dans le mur schématique, car aucune distance n’est saisie : {0}</value></data>
+  <data name="U_FormMasse" xml:space="preserve"><value>Dimensions manquantes, valeurs usuelles supposées : {0}</value></data>
+  <data name="U_FormOhnePlatz" xml:space="preserve"><value>Murs impossibles à placer : {0}</value></data>
+  <data name="U_FormPasstNicht" xml:space="preserve"><value>Ne tient pas dans le mur ou se chevauche : {0}</value></data>
+  <data name="U_FormQuelle_Schematisch" xml:space="preserve"><value>Forme schématique</value></data>
+  <data name="U_FormQuelle_Umriss" xml:space="preserve"><value>Forme selon le contour importé</value></data>
+  <data name="U_FormQuelle_Waende" xml:space="preserve"><value>Forme calculée à partir des murs</value></data>
+  <data name="U_FormSchematisch" xml:space="preserve"><value>Les longueurs des murs ne donnent pas un plan fermé. Un rectangle est affiché à la place.</value></data>
+  <data name="U_FormUnsicher" xml:space="preserve"><value>Plusieurs formes correspondent aux longueurs des murs. Si la surface est saisie, le programme peut choisir la bonne.</value></data>
   <data name="U_GanzesProjekt" xml:space="preserve"><value>Projet entier</value></data>
   <data name="U_GeaendertOffen" xml:space="preserve"><value>{0} a modifié ce local. Vos saisies sont conservées ; les différences s’affichent à l’enregistrement.</value></data>
   <data name="U_GeaendertVon" xml:space="preserve"><value>{0} a modifié ce local. La dernière version est affichée.</value></data>
@@ -550,6 +574,7 @@
   <data name="U_RaumblattText" xml:space="preserve"><value>Toutes les données par local, chaque local sur une nouvelle page.</value></data>
   <data name="U_Raumbuch" xml:space="preserve"><value>Livre des locaux</value></data>
   <data name="U_RechteDanach" xml:space="preserve"><value>Les droits sur les projets s’attribuent après la création.</value></data>
+  <data name="U_Reiter3d" xml:space="preserve"><value>3D</value></data>
   <data name="U_ReiterHls" xml:space="preserve"><value>CVC</value></data>
   <data name="U_ReiterSchutz" xml:space="preserve"><value>Protection et hygiène</value></data>
   <data name="U_Rolle" xml:space="preserve"><value>Rôle</value></data>
@@ -581,6 +606,7 @@
   <data name="U_Uebersicht" xml:space="preserve"><value>Aperçu</value></data>
   <data name="U_Umfang" xml:space="preserve"><value>Étendue de la sortie</value></data>
   <data name="U_UmfangText" xml:space="preserve"><value>Locaux de</value></data>
+  <data name="U_UmrissVerwerfen" xml:space="preserve"><value>Abandonner le contour</value></data>
   <data name="U_Ungespeichert" xml:space="preserve"><value>Modifications non enregistrées</value></data>
   <data name="U_UngespeichertText" xml:space="preserve"><value>Vos modifications seront perdues si vous quittez la page.</value></data>
   <data name="U_Untertitel" xml:space="preserve"><value>Données des locaux pour la conception et l’exploitation</value></data>

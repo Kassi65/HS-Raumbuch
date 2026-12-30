@@ -296,6 +296,25 @@ Jeder Raum hat Reiter für die Fachbereiche. Oben rechts gibst du das **{{A_Raum
 - **{{U_SollIst}}:** Abweichungen von den Anforderungen des Raumtyps.
 - **{{Typen_Anhang}}:** Grundrisse, Fotos und Datenblätter zum Raum.
 
+### Reiter 3D {#raum-3d}
+
+![3D-Ansicht eines Raums mit Wänden, Fenstern, Tür und Heizkörper](bild:raum-3d)
+
+Der Raum als drehbares Bild mit Wänden, Fenstern, Türen und Heizkörpern. Wände, die den Blick versperren, sind nur als Linien zu sehen.
+
+- **Drehen:** mit gedrückter Maustaste oder einem Finger ziehen.
+- **Zoomen:** Mausrad oder zwei Finger.
+- **Verschieben:** mit der rechten Maustaste ziehen.
+- Dasselbe geht mit den Knöpfen über dem Bild, auch per Tastatur. **{{U_3dZurueck}}** stellt den Anfang wieder her.
+
+Die Form berechnet das Programm immer neu aus den Raumdaten:
+
+1. Nach einem Import aus [DXF](#import-dxf) oder [IFC](#import-ifc) gilt der Umriss aus dem Plan, auch mit schrägen und runden Wänden. Räume aus einem früheren Import bekommen ihn, wenn du dieselbe Datei noch einmal einliest.
+2. Sonst ergibt sie sich aus den Wandlängen. Benenne die Wände nach der Himmelsrichtung im Uhrzeigersinn: N, O, S, W, bei mehreren N1, N2 und so weiter. Verwinkelte Räume mit rechten Ecken erkennt das Programm, wenn auch die Fläche eingetragen ist.
+3. Passen die Längen nicht zusammen, erscheint ersatzweise ein Rechteck mit der richtigen Fläche.
+
+**{{F_AbstandMm}}** legt bei Fenstern, Türen und Heizkörpern die Lage in der Wand fest, gemessen von der linken Ecke, wenn du im Raum vor der Wand stehst. Bleibt das Feld leer, verteilt das Programm die Bauteile gleichmäßig. Unter dem Bild steht, was angenommen wurde oder nicht passt. Farben erscheinen, wenn sie als RAL-Nummer eingetragen sind, und nur ungefähr.
+
 ### Reiter Architektur {#raum-architektur}
 
 ![Reiter Architektur mit Raumangaben, Boden und Decke](bild:raum-architektur)
@@ -491,11 +510,11 @@ Höhen in Metern rechnet das Programm in Millimeter um. Fehlende Gebäude, Gesch
 3. Wähle die Datei, dann den Layer der Umrisse, die Zeichnungseinheit und das Geschoss. Kontrolliere in der Vorschau eine bekannte Raumfläche. Stimmt sie nicht, ist meist die Einheit falsch.
 4. Mit **{{U_WaendeAusUmriss}}** entsteht je Kante eine Wand mit ihrer Länge.
 
-Die Fläche kommt aus dem Umriss, auch bei runden Wänden.
+Die Fläche kommt aus dem Umriss, auch bei runden Wänden. Den Umriss zeigt danach der [Reiter 3D](#raum-3d) des Raums.
 
 ### Gebäudemodell (IFC) {#import-ifc}
 
-Übernommen werden Gebäude, Geschosse und Räume mit Fläche und Höhe, auf Wunsch auch die Einrichtung. Exportiere das Modell aus dem CAD-Programm mit Räumen (`IfcSpace`) als `.ifc` oder `.ifczip`. Gibt es einen neuen Modellstand, lies ihn einfach erneut ein. Die Räume werden an Gebäude und Nummer erkannt, deine übrigen Angaben bleiben erhalten. Das Modell in 3D anzeigen kann HS-Raumbuch nicht.
+Übernommen werden Gebäude, Geschosse und Räume mit Fläche und Höhe, auf Wunsch auch die Einrichtung. Exportiere das Modell aus dem CAD-Programm mit Räumen (`IfcSpace`) als `.ifc` oder `.ifczip`. Gibt es einen neuen Modellstand, lies ihn einfach erneut ein. Die Räume werden an Gebäude und Nummer erkannt, deine übrigen Angaben bleiben erhalten. Der [Reiter 3D](#raum-3d) zeigt danach jeden Raum einzeln mit seinem Umriss, aber nicht das ganze Modell.
 
 ## Verwaltung {#verwaltung}
 

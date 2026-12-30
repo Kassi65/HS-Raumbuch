@@ -41,6 +41,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - Brand-, Schall- und Wärmeschutz, Barrierefreiheit, Hygiene, Trinkwasser
 - Möbel, Geräte und Laborausstattung
 - Volumen, Wandflächen, Sockelleisten und Luftmengen werden immer berechnet
+- 3D-Ansicht jedes Raums zum Drehen und Zoomen, nach dem importierten Umriss oder aus den Wänden berechnet
 - Räume duplizieren, Werte aus anderen Räumen übernehmen, Pläne und Fotos anhängen
 
 **Bedarf und Kosten**
@@ -98,7 +99,8 @@ Weitere Regeln, an denen sich HS-Raumbuch orientiert: DIN 276 (Gliederung der Ko
 ## Grenzen
 
 - DWG-Dateien vorher als DXF speichern, alte `.xls`-Dateien als `.xlsx`
-- Keine 3D-Ansicht; die IFC-Ausgabe enthält Räume, Türen und Fenster mit Merkmalen und Mengen, aber keine Geometrie
+- 3D-Ansicht nur für einzelne Räume, nicht für Geschosse oder ganze Gebäude
+- Die IFC-Ausgabe enthält Räume, Türen und Fenster mit Merkmalen und Mengen, aber keine Geometrie
 - Keine GAEB-Dateien
 - Die Arbeit braucht eine Verbindung zum Server
 - Die Gliederung ist an VDI 6070, DIN 276 und DIN 277 *orientiert*. Eine Übereinstimmung ist nicht geprüft und wird nicht zugesagt.
