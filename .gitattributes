@@ -5,3 +5,5 @@
 ReadMe*.txt text eol=crlf
 LICENSE.txt text eol=crlf
 *.pdf binary
+# Mitgelieferte Bibliotheken zählen auf GitHub nicht zur Programmiersprache
+src/HSRaumbuch.Web/wwwroot/lib/** linguist-vendored
