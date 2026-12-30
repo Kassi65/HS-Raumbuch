@@ -229,6 +229,18 @@ public sealed class DienstTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Demodaten_ErneutNachLoeschenLassenZentralpreiseUnveraendert()
+    {
+        var preis = (await _dienst.ZentralpreiseAsync(_admin))[0]; preis.Einheitspreis = 4711; await _dienst.SpeichernAsync(_admin, preis);
+        async Task<List<(int, decimal?)>> Zentral() => [.. (await _dienst.ZentralpreiseAsync(_admin)).Select(p => (p.Id, (decimal?)p.Einheitspreis)).Order()];
+        var vorher = await Zentral(); Assert.NotEmpty(vorher);
+        await _dienst.LoeschenAsync(_admin, typeof(Projekt), _projekt, (await _dienst.ProjektAsync(_admin, _projekt)).Version);
+        var neu = await Demodaten.AnlegenAsync(_dienst, _admin);
+        Assert.Equal(vorher, await Zentral());
+        await using var db = _fabrik.CreateDbContext(); Assert.Equal(vorher.Count, await db.Preise.CountAsync(p => p.ProjektId == neu)); // das Projekt hat trotzdem seine eigenen Preise
+    }
+
+    [Fact]
     public async Task Modelle_RechteErsetzenUndLoeschen()
     {
         var ordner = Path.Combine(_ordner, "modelle"); var dienst = new Raumbuchdienst(_fabrik, new(), new Modellablage(ordner)); var inhalt = "ISO-10303-21;"u8.ToArray();

@@ -131,14 +131,15 @@ public static class Demodaten
             new Mangel { RaumId = R("0.1.5"), Gewerk = Baustelle.Estrich, Beschreibung = "Randstreifen fehlt an der Westwand", Firma = "Muster-Estrich", Status = Mangelstatus.Geprueft }]);
     }
 
-    /// <summary>Frei erfundene Preise, damit die Kostenseite etwas zeigt. Einige Bauteile bleiben absichtlich ohne Preis.</summary>
-    private static Task PreiseAsync(Raumbuchdienst dienst, Nutzer admin, int projekt)
+    /// <summary>Frei erfundene Preise, damit die Kostenseite etwas zeigt. Einige Bauteile bleiben absichtlich ohne Preis.
+    /// Eine vorhandene zentrale Preisliste bleibt unberührt; sie überdauert auch das Löschen des Beispielprojekts.</summary>
+    private static async Task PreiseAsync(Raumbuchdienst dienst, Nutzer admin, int projekt)
     {
         const string hinweis = "Beispielpreis, frei erfunden";
-        var l = new List<Datensatz>();
+        var l = new List<Datensatz>(); int?[] ziele = (await dienst.ZentralpreiseAsync(admin)).Count == 0 ? [null, projekt] : [projekt];
         void P(Preisart art, string? schluessel, string bezeichnung, string kg, decimal preis, Einheit einheit = Einheit.Stueck, Zaehlweise zaehl = Zaehlweise.JeRaumseite, string? gewerk = null, string? lang = null)
         {
-            foreach (var p in new int?[] { null, projekt }) l.Add(new Preisposition { ProjektId = p, Bauteilart = art, Schluessel = schluessel, Bezeichnung = bezeichnung, Kostengruppe = kg, Einheitspreis = preis, Einheit = einheit, Zaehlweise = zaehl, Preisstand = new DateOnly(2026, 1, 1), Bemerkung = hinweis, Gewerk = gewerk, Langtext = lang });
+            foreach (var p in ziele) l.Add(new Preisposition { ProjektId = p, Bauteilart = art, Schluessel = schluessel, Bezeichnung = bezeichnung, Kostengruppe = kg, Einheitspreis = preis, Einheit = einheit, Zaehlweise = zaehl, Preisstand = new DateOnly(2026, 1, 1), Bemerkung = hinweis, Gewerk = gewerk, Langtext = lang });
         }
         P(Preisart.Wand, "WA M 53", "Mauerwerk 24 cm", "341", 96, Einheit.M2, Zaehlweise.GeteiltesBauteil);
         P(Preisart.Wand, "WA M 53", "Putz und Anstrich", "345", 31.5m, Einheit.M2, gewerk: Baustelle.Maler, lang: "Innenputz einlagig, Oberfläche geglättet, einschließlich Eckschutz.\nZweimaliger Anstrich mit Dispersionsfarbe, Farbton nach Raumbuch.");
@@ -157,6 +158,6 @@ public static class Demodaten
         P(Preisart.Leuchte, "LED-Panel", "LED-Panel", "445", 185); P(Preisart.Leuchte, "Downlight", "Downlight", "445", 95);
         P(Preisart.Elektroanschluss, null, "Anschlussdose mit Leitung", "444", 68); P(Preisart.Datenanschluss, null, "Datenanschluss", "457", 145); P(Preisart.Brandmelder, null, "Brandmelder", "456", 210);
         P(Preisart.Sanitaerobjekt, null, "Sanitärobjekt mit Armatur", "412", 890); P(Preisart.Ausstattung, "Laborabzug", "Laborabzug", "474", 12500);
-        return dienst.AlleSpeichernAsync(admin, l);
+        await dienst.AlleSpeichernAsync(admin, l);
     }
 }
