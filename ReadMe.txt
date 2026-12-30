@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.5.1
+﻿HS-Raumbuch 1.5.2
 =================
 HubeSoft - MIT License - https://hubesoft.de
 
@@ -96,6 +96,8 @@ Included components: see THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.5.2  Changed: only administrators can change VAT, price adjustment and
+       contingency of a project.
 1.5.1  New: VAT, price adjustment and contingency can be changed for each
        project directly on the costs page.
        Fixed: after deleting the sample project, /demo can create it again. An

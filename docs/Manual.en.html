@@ -175,7 +175,7 @@ main .hs-tabelle-rahmen { margin: 0 0 14px; max-height: none; } main .hs-tabelle
 </style></head>
 <body class="handbuch">
 <a class="hs-sprung" href="#inhalt">Skip to content</a>
-<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">User manual · 1.5.1</div></div><nav class="rechts" aria-label="Language"><a lang="de" href="Manual.de.html">Deutsch</a><a lang="en" href="Manual.en.html" aria-current="true">English</a><a lang="es" href="Manual.es.html">Español</a><a lang="fr" href="Manual.fr.html">Français</a></nav></header>
+<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">User manual · 1.5.2</div></div><nav class="rechts" aria-label="Language"><a lang="de" href="Manual.de.html">Deutsch</a><a lang="en" href="Manual.en.html" aria-current="true">English</a><a lang="es" href="Manual.es.html">Español</a><a lang="fr" href="Manual.fr.html">Français</a></nav></header>
 <div class="buch">
 <nav class="hs-karte verzeichnis" aria-label="Contents"><details open><summary>Contents</summary><ul><li><a href="#installation">Installation</a><ul><li><a href="#voraussetzungen">Requirements</a></li><li><a href="#setup">Running Setup</a></li><li><a href="#ersteinrichtung">First start</a></li><li><a href="#ausprobieren">Trying it without installation</a></li><li><a href="#datenordner">Data folder and settings</a></li><li><a href="#sicherung">Backing up and restoring</a></li><li><a href="#aktualisieren">Updating and removing</a></li><li><a href="#befehlszeile">Command line</a></li></ul></li><li><a href="#zertifikat">Certificate for the website</a><ul><li><a href="#zertifikat-grundlagen">What it is about</a></li><li><a href="#zertifikat-selbst">Way A: install the generated certificate</a></li><li><a href="#zertifikat-powershell">Way B: self-signed certificate with your own name</a></li><li><a href="#zertifikat-firma">Way C: your company’s certification authority</a></li><li><a href="#zertifikat-gekauft">Way D: certificate from a public authority</a></li><li><a href="#zertifikat-einbinden">Using the certificate</a></li><li><a href="#zertifikat-probleme">If it does not work</a></li></ul></li><li><a href="#grundlagen">Basics</a><ul><li><a href="#anmelden">Signing in</a></li><li><a href="#speichern">Saving and working at the same time</a></li><li><a href="#tabellen">Tables and dialogs</a></li><li><a href="#rollen">Roles</a></li></ul></li><li><a href="#projekte">Project and rooms</a><ul><li><a href="#projekt">Projects</a></li><li><a href="#gebaeude">Buildings, storeys and zones</a></li><li><a href="#raum">The room</a></li><li><a href="#raum-uebersicht">Overview tab</a></li><li><a href="#raum-3d">3D tab</a></li><li><a href="#raum-architektur">Architecture tab</a></li><li><a href="#raum-waende">Walls tab</a></li><li><a href="#raum-fenster">Windows tab</a></li><li><a href="#raum-tueren">Doors tab</a></li><li><a href="#raum-hls">HVAC tab</a></li><li><a href="#raum-elt">Electrical/IT tab</a></li><li><a href="#raum-schutz">Protection &amp; hygiene tab</a></li><li><a href="#raum-ausstattung">Equipment tab</a></li><li><a href="#raum-abnahme">Acceptance tab</a></li><li><a href="#raum-verlauf">History tab</a></li></ul></li><li><a href="#modell">Model</a><ul></ul></li><li><a href="#bedarf">Requirements</a><ul></ul></li><li><a href="#kosten">Costs</a><ul><li><a href="#kosten-sichten">Two views of the costs</a></li><li><a href="#kosten-preise">Maintaining prices</a></li><li><a href="#kosten-ausgaben">Exports</a></li><li><a href="#kosten-ausschreibung">Tendering with GAEB</a></li></ul></li><li><a href="#entwicklung">Development</a><ul></ul></li><li><a href="#baustelle">Site</a><ul><li><a href="#baustelle-bauablauf">Construction status</a></li><li><a href="#baustelle-termine">Schedule</a></li><li><a href="#baustelle-maengel">Defects</a></li></ul></li><li><a href="#wartung">Maintenance</a><ul></ul></li><li><a href="#listen">Lists</a><ul></ul></li><li><a href="#ausgabe">Reports and export</a><ul></ul></li><li><a href="#import">Import</a><ul><li><a href="#import-vorlage">Excel template</a></li><li><a href="#import-liste">Your own list (Excel, CSV)</a></li><li><a href="#import-dxf">CAD drawing (DXF)</a></li><li><a href="#import-ifc">Building model (IFC)</a></li></ul></li><li><a href="#verwaltung">Administration</a><ul><li><a href="#preise">Central prices</a></li><li><a href="#kataloge">Catalogues</a></li><li><a href="#benutzer">Users</a></li></ul></li><li><a href="#fragen">Common questions</a><ul></ul></li></ul></details></nav>
 <main class="hs-karte" id="inhalt" tabindex="-1"><h1>HS-Raumbuch – user manual</h1>
@@ -551,7 +551,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$folder\raumbuch-ca.cer&quot;
 </tr>
 <tr>
 <td><strong>Administration</strong></td>
-<td>everything in the project</td>
+<td>everything in the project except the <a href="#kosten-sichten">percentages for the costs</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -564,7 +564,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$folder\raumbuch-ca.cer&quot;
 <ul>
 <li><strong>Address and client.</strong></li>
 <li><strong>Deduction rules for quantities:</strong> Window and door openings are deducted from the wall area only above the set size, interruptions from the skirting only above the set length.</li>
-<li><strong>Costs:</strong> VAT, price adjustment and contingency in per cent.</li>
+<li><strong>Costs:</strong> VAT, price adjustment and contingency in per cent. Only administrators can change them.</li>
 <li><strong>Room types:</strong> Templates with requirements, for example “standard office” with temperature, illuminance and number of sockets. They are the basis for the target/actual comparison, the brief and the cost framework.</li>
 </ul>
 <p><strong>Recommended order for a new project:</strong> create building and storeys, define room types, enter the required rooms, generate or import rooms, then the specialist design.</p>
@@ -660,7 +660,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$folder\raumbuch-ca.cer&quot;
 <li><strong>Cost calculation</strong> (later): quantities from the room book times the unit prices of the project.</li>
 </ul>
 <p>They stand on their own and are never added together.</p>
-<p>VAT, price adjustment and contingency apply to both views and are set for each project. Administrators and the project’s management change them next to the total with <strong>Change percentages</strong>.</p>
+<p>VAT, price adjustment and contingency apply to both views and are set for each project. Only administrators can change them, next to the total with <strong>Change percentages</strong>.</p>
 <h3 id="kosten-preise">Maintaining prices</h3>
 <ol>
 <li>On the tab <strong>Prices</strong>, fetch your office’s price list with <strong>Copy central prices</strong>. The project then works with its own copy.</li>

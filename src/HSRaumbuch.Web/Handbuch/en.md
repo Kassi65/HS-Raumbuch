@@ -258,7 +258,7 @@ What you can see and change depends on your role in the project:
 | **{{E_Rolle_Lesen}}** | view and export everything, change nothing |
 | **{{E_Rolle_Planung}}** | change data of their own disciplines: architecture, HVAC and plumbing, electrical/IT, laboratory/equipment |
 | **{{E_Rolle_Bauleitung}}** | edit progress, checklists, defects and acceptances, but no design data |
-| **{{E_Rolle_Verwaltung}}** | everything in the project |
+| **{{E_Rolle_Verwaltung}}** | everything in the project except the [percentages for the costs](#kosten-sichten) |
 
 Prices and costs are visible only to people with the tick **{{U_KostenSehen}}** and to project managers.
 
@@ -274,7 +274,7 @@ Inside a project, the tree is on the left: buildings, storeys, zones and rooms. 
 
 - **Address and client.**
 - **{{G_Abzug}}:** Window and door openings are deducted from the wall area only above the set size, interruptions from the skirting only above the set length.
-- **{{G_Kosten}}:** VAT, price adjustment and contingency in per cent.
+- **{{G_Kosten}}:** VAT, price adjustment and contingency in per cent. Only administrators can change them.
 - **{{Typen_Raumtyp}}:** Templates with requirements, for example “standard office” with temperature, illuminance and number of sockets. They are the basis for the target/actual comparison, the brief and the cost framework.
 
 **Recommended order for a new project:** create building and storeys, define room types, enter the required rooms, generate or import rooms, then the specialist design.
@@ -417,7 +417,7 @@ You only see this page with the right to view costs. All unit prices are net. Th
 
 They stand on their own and are never added together.
 
-VAT, price adjustment and contingency apply to both views and are set for each project. Administrators and the project’s management change them next to the total with **{{U_ProzenteAendern}}**.
+VAT, price adjustment and contingency apply to both views and are set for each project. Only administrators can change them, next to the total with **{{U_ProzenteAendern}}**.
 
 ### Maintaining prices {#kosten-preise}
 

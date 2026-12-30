@@ -258,7 +258,7 @@ Was du siehst und ändern darfst, hängt von deiner Rolle im Projekt ab:
 | **{{E_Rolle_Lesen}}** | alles ansehen und ausgeben, nichts ändern |
 | **{{E_Rolle_Planung}}** | Daten der eigenen Fachbereiche ändern: Architektur, HLS, ELT/IT, Labor/Ausstattung |
 | **{{E_Rolle_Bauleitung}}** | Stand, Checklisten, Mängel und Abnahmen bearbeiten, keine Planungsdaten |
-| **{{E_Rolle_Verwaltung}}** | alles im Projekt |
+| **{{E_Rolle_Verwaltung}}** | alles im Projekt, außer den [Prozentsätzen für die Kosten](#kosten-sichten) |
 
 Preise und Kosten sieht nur, wer den Haken **{{U_KostenSehen}}** hat, und die Verwaltung.
 
@@ -274,7 +274,7 @@ Im Projekt steht links der Baum: Gebäude, Geschosse, Bereiche und Räume. Mit *
 
 - **Anschrift und Bauherr.**
 - **{{G_Abzug}}:** Fenster- und Türöffnungen werden erst ab der eingestellten Größe von der Wandfläche abgezogen, Unterbrechungen erst ab der eingestellten Länge von der Sockelleiste.
-- **{{G_Kosten}}:** Mehrwertsteuer, Preisanpassung und Unvorhergesehenes in Prozent.
+- **{{G_Kosten}}:** Mehrwertsteuer, Preisanpassung und Unvorhergesehenes in Prozent. Ändern können sie nur Administratoren.
 - **{{Typen_Raumtyp}}:** Vorlagen mit Anforderungen, zum Beispiel „Büro Standard“ mit Temperatur, Beleuchtungsstärke und Zahl der Steckdosen. Sie sind die Grundlage für den Soll-Ist-Vergleich, den Bedarf und den Kostenrahmen.
 
 **Empfohlene Reihenfolge für ein neues Projekt:** Gebäude und Geschosse anlegen, Raumtypen festlegen, Bedarf eintragen, Räume erzeugen oder importieren, dann Fachplanung.
@@ -417,7 +417,7 @@ Die Seite siehst du nur mit dem Kostenrecht. Alle Einzelpreise sind netto. Die K
 
 Beide stehen für sich und werden nie addiert.
 
-Mehrwertsteuer, Preisanpassung und Unvorhergesehenes gelten für beide Sichten und werden je Projekt festgelegt. Administratoren und die Verwaltung des Projekts ändern sie bei der Summe mit **{{U_ProzenteAendern}}**.
+Mehrwertsteuer, Preisanpassung und Unvorhergesehenes gelten für beide Sichten und werden je Projekt festgelegt. Nur Administratoren können sie ändern, bei der Summe mit **{{U_ProzenteAendern}}**.
 
 ### Preise pflegen {#kosten-preise}
 

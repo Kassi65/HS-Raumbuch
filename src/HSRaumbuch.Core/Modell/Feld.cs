@@ -28,6 +28,8 @@ public sealed class FeldAttribute(string gruppe) : Attribute
     public bool Kopierbar { get; init; } = true;
     /// <summary>Preis oder Kostenangabe: nur mit dem Kostenrecht sichtbar. Die Eigenschaft muss „leer“ zulassen.</summary>
     public bool Kosten { get; init; }
+    /// <summary>Ändern dürfen nur Administratoren des Programms, nicht die Verwaltung des Projekts.</summary>
+    public bool NurAdmin { get; init; }
 }
 
 [AttributeUsage(AttributeTargets.Class)]

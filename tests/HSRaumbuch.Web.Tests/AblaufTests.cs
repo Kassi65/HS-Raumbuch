@@ -114,10 +114,15 @@ public sealed class AblaufTests(Server server)
         await Prozente("19", "", "5"); await Expect(summe).ToContainTextAsync("Mehrwertsteuer 19 %"); // Ausgangsstand für die übrigen Tests
         await s.Context.CloseAsync();
 
-        // Mit Kostenrecht, aber ohne Verwaltung: sehen ja, ändern nein
-        pw = await Konto("mitkosten", "Planung+Kosten"); s = await server.Anmelden("de", "mitkosten", pw); await Oeffnen(s, server.Adresse + "/projekt/1/kosten");
-        await Expect(s.Locator("[role=tabpanel]")).ToContainTextAsync("Mehrwertsteuer 19 %"); await Expect(s.Locator("button", new() { HasText = "Prozentsätze ändern" })).ToHaveCountAsync(0);
-        await s.Context.CloseAsync();
+        // Ändern dürfen nur Administratoren, auch nicht die Verwaltung des Projekts
+        foreach (var (name, rolle) in new[] { ("mitkosten", "Planung+Kosten"), ("projektleitung", "Verwaltung") })
+        {
+            pw = await Konto(name, rolle); s = await server.Anmelden("de", name, pw); await Oeffnen(s, server.Adresse + "/projekt/1/kosten");
+            await Expect(s.Locator("[role=tabpanel]")).ToContainTextAsync("Mehrwertsteuer 19 %"); await Expect(s.Locator("button", new() { HasText = "Prozentsätze ändern" })).ToHaveCountAsync(0);
+            await s.GotoAsync(server.Adresse + "/projekt/1"); foreach (var f in new[] { "Mehrwertsteuer", "Preisanpassung", "Unvorhergesehenes" }) await Expect(s.GetByLabel(f)).Not.ToBeEditableAsync();
+            if (rolle == "Verwaltung") await Expect(s.GetByLabel("Bauherr")).ToBeEditableAsync();
+            await s.Context.CloseAsync();
+        }
     }
 
     [Fact]

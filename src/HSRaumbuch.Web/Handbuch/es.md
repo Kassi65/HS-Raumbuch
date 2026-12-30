@@ -258,7 +258,7 @@ Lo que puede ver y cambiar depende de su función en el proyecto:
 | **{{E_Rolle_Lesen}}** | ver y exportar todo, sin cambiar nada |
 | **{{E_Rolle_Planung}}** | cambiar los datos de sus especialidades: arquitectura, climatización y fontanería, electricidad/TI, laboratorio/equipamiento |
 | **{{E_Rolle_Bauleitung}}** | gestionar estado, listas de control, defectos y recepciones, pero no los datos de proyecto |
-| **{{E_Rolle_Verwaltung}}** | todo en el proyecto |
+| **{{E_Rolle_Verwaltung}}** | todo en el proyecto, salvo los [porcentajes de los costes](#kosten-sichten) |
 
 Los precios y costes solo los ven quienes tienen marcada la casilla **{{U_KostenSehen}}** y la administración del proyecto.
 
@@ -274,7 +274,7 @@ Dentro del proyecto, a la izquierda está el árbol: edificios, plantas, zonas y
 
 - **Dirección y promotor.**
 - **{{G_Abzug}}:** los huecos de ventanas y puertas solo se descuentan de la superficie de pared a partir del tamaño indicado, y las interrupciones del rodapié a partir de la longitud indicada.
-- **{{G_Kosten}}:** IVA, ajuste de precios e imprevistos en porcentaje.
+- **{{G_Kosten}}:** IVA, ajuste de precios e imprevistos en porcentaje. Solo los administradores pueden cambiarlos.
 - **{{Typen_Raumtyp}}:** plantillas con requisitos, por ejemplo «oficina estándar» con temperatura, iluminancia y número de enchufes. Son la base de la comparación entre previsto y real, de los requisitos y del marco de costes.
 
 **Orden recomendado para un proyecto nuevo:** crear edificios y plantas, definir tipos de sala, indicar los requisitos, generar o importar salas y, después, las especialidades.
@@ -417,7 +417,7 @@ Solo ve esta página si tiene permiso para ver los costes. Todos los precios uni
 
 Son independientes y nunca se suman.
 
-El IVA, el ajuste de precios y los imprevistos se aplican a ambas y se fijan para cada proyecto. Los administradores y la administración del proyecto los cambian junto al total con **{{U_ProzenteAendern}}**.
+El IVA, el ajuste de precios y los imprevistos se aplican a ambas y se fijan para cada proyecto. Solo los administradores pueden cambiarlos, junto al total con **{{U_ProzenteAendern}}**.
 
 ### Mantener los precios {#kosten-preise}
 

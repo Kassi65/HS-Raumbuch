@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.5.1
+﻿HS-Raumbuch 1.5.2
 =================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
@@ -100,6 +100,8 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.5.2  Cambio: solo los administradores pueden modificar el IVA, el ajuste
+       de precios y los imprevistos de un proyecto.
 1.5.1  Novedades: el IVA, el ajuste de precios y los imprevistos se cambian
        para cada proyecto directamente en la página de costes.
        Corregido: tras eliminar el proyecto de ejemplo, /demo vuelve a crearlo.

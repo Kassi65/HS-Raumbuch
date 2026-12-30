@@ -26,7 +26,7 @@ Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit de
 
 **Feldangaben steuern alles.** Das Attribut `[Feld(...)]` an den Modelleigenschaften ist die einzige Quelle für Formulare, Fachlisten, Excel-Vorlage und -Import, PDF, IFC-Merkmale, Rechte, „Werte übernehmen“, Verlauf und Konfliktdialog. Ein neues Feld braucht: Eigenschaft mit `[Feld]`, Texte `F_<Name>` in vier Sprachen, Migration. Eigene Masken nur, wo das nicht reicht.
 
-**Kosten** (`Kostenrechnung.cs`) sind ein eigenes Recht (`Projektrolle.Kosten`), das der Dienst prüft: Preise dürfen ohne dieses Recht auch in Ausgaben, Verlauf und JSON nicht erscheinen. Kostenrahmen und Kostenberechnung werden nie addiert.
+**Kosten** (`Kostenrechnung.cs`) sind ein eigenes Recht (`Projektrolle.Kosten`), das der Dienst prüft: Preise dürfen ohne dieses Recht auch in Ausgaben, Verlauf und JSON nicht erscheinen. Kostenrahmen und Kostenberechnung werden nie addiert. Felder mit `NurAdmin` (Prozentsätze des Projekts) ändern nur Administratoren, nicht die Projektverwaltung.
 
 **GAEB** (`Gaeb.cs`, `GaebLesen.cs`): Dateien entstehen nur aus einer gespeicherten `Ausschreibung`, einem eingefrorenen Leistungsverzeichnis (gepacktes JSON aus `Leistungsgruppe`/`Leistung`, Eigenschaften nie umbenennen). Ein Angebot enthält nur Ordnungszahlen und Preise und ist ohne diesen Stand nicht zuzuordnen. Eigene Preise stehen ausschließlich in X82.
 

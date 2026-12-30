@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.5.1
+﻿HS-Raumbuch 1.5.2
 =================
 HubeSoft – Licence MIT – https://hubesoft.de
 
@@ -103,6 +103,8 @@ Composants inclus : voir THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.5.2  Modifié : seuls les administrateurs peuvent modifier la TVA,
+       l’ajustement des prix et les imprévus d’un projet.
 1.5.1  Nouveau : la TVA, l’ajustement des prix et les imprévus se modifient
        pour chaque projet directement sur la page des coûts.
        Corrigé : après suppression du projet d’exemple, /demo le recrée. Une

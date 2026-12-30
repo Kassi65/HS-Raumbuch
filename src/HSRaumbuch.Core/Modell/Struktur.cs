@@ -34,10 +34,10 @@ public class Projekt : Datensatz
     [Feld("Abzug", Einheit = "m²", Min = 0, Max = 100)] public decimal AbzugFlaeche { get; set; } = 2.5m;
     /// <summary>Unterbrechungen über dieser Länge werden vom Umfang abgezogen.</summary>
     [Feld("Abzug", Einheit = "m", Min = 0, Max = 100)] public decimal AbzugLaenge { get; set; } = 1m;
-    [Feld("Kosten", Einheit = "%", Min = 0, Max = 100, Kosten = true)] public decimal? Mehrwertsteuer { get; set; } = 19;
+    [Feld("Kosten", Einheit = "%", Min = 0, Max = 100, Kosten = true, NurAdmin = true)] public decimal? Mehrwertsteuer { get; set; } = 19;
     /// <summary>Fortschreibung der Preise auf den Baupreisstand oder die Region.</summary>
-    [Feld("Kosten", Einheit = "%", Min = -90, Max = 1000, Kosten = true)] public decimal? Preisanpassung { get; set; }
-    [Feld("Kosten", Einheit = "%", Min = 0, Max = 100, Kosten = true)] public decimal? Unvorhergesehenes { get; set; }
+    [Feld("Kosten", Einheit = "%", Min = -90, Max = 1000, Kosten = true, NurAdmin = true)] public decimal? Preisanpassung { get; set; }
+    [Feld("Kosten", Einheit = "%", Min = 0, Max = 100, Kosten = true, NurAdmin = true)] public decimal? Unvorhergesehenes { get; set; }
     [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
     public List<Gebaeude> Gebaeude { get; set; } = [];
     public List<Raumtyp> Raumtypen { get; set; } = [];

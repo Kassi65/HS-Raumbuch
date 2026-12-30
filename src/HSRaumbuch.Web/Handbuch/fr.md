@@ -258,7 +258,7 @@ Ce que vous voyez et pouvez modifier dépend de votre rôle dans le projet :
 | **{{E_Rolle_Lesen}}** | tout consulter et exporter, sans rien modifier |
 | **{{E_Rolle_Planung}}** | modifier les données de ses spécialités : architecture, CVC et plomberie, électricité/IT, laboratoire/équipement |
 | **{{E_Rolle_Bauleitung}}** | gérer l’avancement, les listes de contrôle, les réserves et les réceptions, mais pas les données de conception |
-| **{{E_Rolle_Verwaltung}}** | tout dans le projet |
+| **{{E_Rolle_Verwaltung}}** | tout dans le projet, sauf les [pourcentages des coûts](#kosten-sichten) |
 
 Seules les personnes ayant la case **{{U_KostenSehen}}** et l’administration du projet voient les prix et les coûts.
 
@@ -274,7 +274,7 @@ Dans un projet, l’arborescence se trouve à gauche : bâtiments, niveaux, zone
 
 - **Adresse et maître d’ouvrage.**
 - **{{G_Abzug}} :** les ouvertures de fenêtres et de portes ne sont déduites de la surface des murs qu’à partir de la taille indiquée, les interruptions de la plinthe qu’à partir de la longueur indiquée.
-- **{{G_Kosten}} :** TVA, ajustement des prix et imprévus en pour cent.
+- **{{G_Kosten}} :** TVA, ajustement des prix et imprévus en pour cent. Seuls les administrateurs peuvent les modifier.
 - **{{Typen_Raumtyp}} :** modèles avec des exigences, par exemple « bureau standard » avec température, éclairement et nombre de prises. Ils servent de base à la comparaison entre prévu et réel, aux besoins et au cadre des coûts.
 
 **Ordre conseillé pour un nouveau projet :** créer les bâtiments et les niveaux, définir les types de locaux, saisir les besoins, générer ou importer les locaux, puis les études techniques.
@@ -417,7 +417,7 @@ Vous ne voyez cette page que si vous avez le droit de voir les coûts. Tous les 
 
 Elles sont indépendantes et ne sont jamais additionnées.
 
-La TVA, l’ajustement des prix et les imprévus valent pour les deux et sont fixés pour chaque projet. Les administrateurs et l’administration du projet les modifient près du total avec **{{U_ProzenteAendern}}**.
+La TVA, l’ajustement des prix et les imprévus valent pour les deux et sont fixés pour chaque projet. Seuls les administrateurs peuvent les modifier, près du total avec **{{U_ProzenteAendern}}**.
 
 ### Gérer les prix {#kosten-preise}
 

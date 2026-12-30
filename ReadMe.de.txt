@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.5.1
+﻿HS-Raumbuch 1.5.2
 =================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -100,6 +100,8 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.5.2  Geändert: Mehrwertsteuer, Preisanpassung und Unvorhergesehenes eines
+       Projekts können nur noch Administratoren ändern.
 1.5.1  Neu: Mehrwertsteuer, Preisanpassung und Unvorhergesehenes lassen sich
        je Projekt direkt auf der Kostenseite ändern.
        Behoben: Nach dem Löschen des Beispielprojekts legt /demo es wieder an.

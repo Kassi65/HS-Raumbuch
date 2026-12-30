@@ -229,6 +229,22 @@ public sealed class DienstTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Prozentsaetze_AendernNurAdministratoren()
+    {
+        await _dienst.RolleSetzenAsync(_admin, "h", _projekt, Rolle.Verwaltung, Fachbereich.Alle);
+        var p = await _dienst.ProjektAsync(_hls, _projekt); Assert.Equal((19m, 5m), (p.Mehrwertsteuer, p.Unvorhergesehenes)); // sehen ja
+        foreach (var feld in new[] { "Mehrwertsteuer", "Preisanpassung", "Unvorhergesehenes" })
+        {
+            var x = await _dienst.ProjektAsync(_hls, _projekt); var f = Feld.Von(typeof(Projekt), feld);
+            foreach (var wert in new decimal?[] { 7, null }.Where(w => !Equals(w, f.Lesen(x))).ToList()) { f.Schreiben(x, wert); await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_hls, x)); }
+            await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SammelaendernAsync(_hls, typeof(Projekt), [_projekt], feld, 7m));
+        }
+        p.Bauherr = "Neu GmbH"; await _dienst.SpeichernAsync(_hls, p); // alles andere bleibt der Verwaltung erlaubt
+        var a = await _dienst.ProjektAsync(_admin, _projekt); Assert.Equal(("Neu GmbH", 19m, 5m), (a.Bauherr, a.Mehrwertsteuer, a.Unvorhergesehenes));
+        a.Mehrwertsteuer = 7; await _dienst.SpeichernAsync(_admin, a); Assert.Equal(7, (await _dienst.ProjektAsync(_hls, _projekt)).Mehrwertsteuer);
+    }
+
+    [Fact]
     public async Task Demodaten_ErneutNachLoeschenLassenZentralpreiseUnveraendert()
     {
         var preis = (await _dienst.ZentralpreiseAsync(_admin))[0]; preis.Einheitspreis = 4711; await _dienst.SpeichernAsync(_admin, preis);

@@ -16,7 +16,8 @@ public sealed class Server : IAsyncLifetime
     /// <summary>Blazor meldet ein Dateifeld erst kurz nach dem Zeichnen an; eine frühere Auswahl ginge verloren.</summary>
     public static async Task DateiWaehlen(IPage s, string datei) { await DateifeldBereit(s); await s.SetInputFilesAsync("#xl", datei); }
     public static async Task DateiWaehlen(IPage s, FilePayload datei) { await DateifeldBereit(s); await s.SetInputFilesAsync("#xl", datei); }
-    private static Task DateifeldBereit(IPage s) => s.WaitForFunctionAsync("document.querySelector('#xl')?._blazorInputFileNextFileId !== undefined");
+    // Als Funktion übergeben: Einen bloßen Ausdruck müsste die Seite bei jeder Wiederholung mit eval auswerten, das sperrt die CSP
+    private static Task DateifeldBereit(IPage s) => s.WaitForFunctionAsync("() => document.querySelector('#xl')?._blazorInputFileNextFileId !== undefined");
     /// <summary>HSRB_EXE prüft statt des Entwicklungsstands ein fertiges Paket.</summary>
     public string Exe { get; } = Environment.GetEnvironmentVariable("HSRB_EXE") is { Length: > 0 } fertig ? fertig : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "HSRaumbuch.Web", "bin", AppContext.BaseDirectory.Contains("Release") ? "Release" : "Debug", "net10.0", "HS-Raumbuch.exe"));
 
@@ -55,7 +56,7 @@ public sealed class Server : IAsyncLifetime
     {
         var k = await (await Browser()).NewContextAsync(new() { IgnoreHTTPSErrors = true, Locale = sprache, ColorScheme = farben, ForcedColors = kontrast, ViewportSize = new() { Width = breite, Height = hoehe }, AcceptDownloads = true });
         await k.AddCookiesAsync([new() { Name = ".AspNetCore.Culture", Value = Uri.EscapeDataString($"c={sprache}|uic={sprache}"), Url = Adresse, Secure = true }]);
-        k.SetDefaultTimeout(12000);
+        k.SetDefaultTimeout(30000); // der erste Excel-Abruf braucht auf ausgelasteten Rechnern über zehn Sekunden
         var s = await k.NewPageAsync();
         await s.GotoAsync(Adresse + "/anmelden");
         await s.FillAsync("#name", name); await s.FillAsync("#pw", passwort ?? Passwort);

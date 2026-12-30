@@ -135,7 +135,7 @@ else
     private RenderFragment Summen(Kostensumme s) => @<Auswertungstabelle Daten="@Kostenrechnung.Zusammenfassung(T("U_Kosten"), s, _daten!.Projekt)" Werte="_daten!.Werte" />;
 
     /// <summary>Mehrwertsteuer, Preisanpassung und Unvorhergesehenes sind Angaben des Projekts und gelten für beide Kostensichten.</summary>
-    private RenderFragment Prozentknopf => @<text>@if (Recht.Aendern(typeof(Projekt))) { <button type="button" class="hs-knopf klein" @onclick="() => _prozente = true">@T("U_ProzenteAendern") …</button> }</text>;
+    private RenderFragment Prozentknopf => @<text>@if (Recht.Admin) { <button type="button" class="hs-knopf klein" @onclick="() => _prozente = true">@T("U_ProzenteAendern") …</button> }</text>;
 
     /// <summary>Aufklappbare Zeilen; Einzelmengen entstehen erst beim Öffnen.</summary>
     private RenderFragment Aeste(IReadOnlyList<Kostenknoten> knoten, int stufe) => @<text>@foreach (var k in knoten)

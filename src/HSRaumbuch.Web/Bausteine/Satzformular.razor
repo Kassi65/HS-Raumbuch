@@ -34,7 +34,7 @@
                         }
                         else
                         {
-                            <FeldEditor @key="f.Name" Feld="f" Satz="_arbeit" Werte="Werte" Praefix="@_id" Gesperrt="GesperrtGruppe(g.Key) || FesteFelder.Contains(f.Name)" Fehler="@_fehler.GetValueOrDefault(f.Name)" Geaendert="Eingabe" Vorschlaege="Vorschlaege(f)" />
+                            <FeldEditor @key="f.Name" Feld="f" Satz="_arbeit" Werte="Werte" Praefix="@_id" Gesperrt="GesperrtGruppe(g.Key) || f.Angaben.NurAdmin && !Rechte.Admin || FesteFelder.Contains(f.Name)" Fehler="@_fehler.GetValueOrDefault(f.Name)" Geaendert="Eingabe" Vorschlaege="Vorschlaege(f)" />
                         }
                     }
                 </div>

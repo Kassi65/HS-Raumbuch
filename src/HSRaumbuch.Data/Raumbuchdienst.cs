@@ -320,6 +320,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         if (!neu)
         {
             if (aenderungen.Count == 0) return await Ort(db, ziel);
+            if (!recht.Admin && Feld.Von(typ).Any(f => f.Angaben.NurAdmin && aenderungen.Any(a => a.Feld == f.Name))) throw new KeinZugriffException();
             await RechtPruefen(db, n, ziel, aenderungen.Select(a => a.Feld).ToList());
             await RechtPruefen(db, n, satz, aenderungen.Select(a => a.Feld).ToList());
         }
