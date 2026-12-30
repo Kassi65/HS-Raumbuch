@@ -14,6 +14,7 @@ public sealed class AblaufTests(Server server)
     private static ILocator Knopf(IPage s, string name) => s.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
 
     /// <summary>Legt über die Oberfläche ein Konto mit Projektrecht an.</summary>
+    /// <summary>„Planung+Kosten“ setzt zusätzlich den Haken für das Kostenrecht.</summary>
     private async Task<string> Konto(string name, string rolle, params string[] ohneFach)
     {
         var s = await server.Anmelden();
@@ -22,7 +23,8 @@ public sealed class AblaufTests(Server server)
         await s.FillAsync("#bn", name); await s.FillAsync("#ba", "Test " + name);
         var pw = await s.InputValueAsync("#bp");
         await s.Locator("dialog .haupt").ClickAsync();
-        await s.Locator("dialog select").First.SelectOptionAsync(new SelectOptionValue { Label = rolle });
+        await s.Locator("dialog select").First.SelectOptionAsync(new SelectOptionValue { Label = rolle.Replace("+Kosten", "") });
+        if (rolle.EndsWith("+Kosten")) await s.Locator("dialog input[aria-label^='Darf Preise und Kosten sehen']").First.CheckAsync();
         foreach (var f in ohneFach) await s.Locator("dialog .haken-liste label", new() { HasText = f }).Locator("input").UncheckAsync();
         await s.Locator("dialog .haupt").ClickAsync();
         await Expect(s.Locator("dialog")).ToHaveCountAsync(0);
@@ -96,6 +98,25 @@ public sealed class AblaufTests(Server server)
         await dialog.Locator(".haupt").ClickAsync(); await Expect(dialog).ToHaveCountAsync(0);
         await Expect(s.Locator("[role=tabpanel] table").First.Locator("tbody tr")).ToHaveCountAsync(zeilen - 1);
         await Oeffnen(s, server.Adresse + "/projekt/1/kosten"); await Expect(s.Locator(".kostenbaum tfoot strong")).Not.ToHaveTextAsync(vorher);
+
+        // Prozentsätze gehören zum Projekt und wirken sofort auf Berechnung und Rahmen
+        async Task Prozente(string mwst, string anpassung, string unvorhergesehen)
+        {
+            await s.Locator("button", new() { HasText = "Prozentsätze ändern" }).ClickAsync();
+            foreach (var (feld, wert) in new[] { ("Mehrwertsteuer", mwst), ("Preisanpassung", anpassung), ("Unvorhergesehenes", unvorhergesehen) }) { await dialog.GetByLabel(feld).FillAsync(wert); await s.Keyboard.PressAsync("Tab"); }
+            await dialog.Locator(".haupt").ClickAsync();
+        }
+        var summe = s.Locator("[role=tabpanel]"); await Expect(summe).ToContainTextAsync("Mehrwertsteuer 19 %"); await Expect(summe).ToContainTextAsync("Unvorhergesehenes 5 %");
+        await Prozente("120", "2,5", "7"); await Expect(dialog.Locator(".fehler").First).ToBeVisibleAsync(); await dialog.GetByRole(AriaRole.Button, new() { Name = "Abbrechen" }).ClickAsync(); await Expect(summe).ToContainTextAsync("Mehrwertsteuer 19 %");
+        await Prozente("7", "2,5", "10"); await Expect(dialog).ToHaveCountAsync(0);
+        foreach (var t in new[] { "Mehrwertsteuer 7 %", "Preisanpassung 2,5 %", "Unvorhergesehenes 10 %" }) await Expect(summe).ToContainTextAsync(t);
+        await Oeffnen(s, server.Adresse + "/projekt/1/kosten?reiter=rahmen"); await Expect(summe).ToContainTextAsync("Mehrwertsteuer 7 %");
+        await Prozente("19", "", "5"); await Expect(summe).ToContainTextAsync("Mehrwertsteuer 19 %"); // Ausgangsstand für die übrigen Tests
+        await s.Context.CloseAsync();
+
+        // Mit Kostenrecht, aber ohne Verwaltung: sehen ja, ändern nein
+        pw = await Konto("mitkosten", "Planung+Kosten"); s = await server.Anmelden("de", "mitkosten", pw); await Oeffnen(s, server.Adresse + "/projekt/1/kosten");
+        await Expect(s.Locator("[role=tabpanel]")).ToContainTextAsync("Mehrwertsteuer 19 %"); await Expect(s.Locator("button", new() { HasText = "Prozentsätze ändern" })).ToHaveCountAsync(0);
         await s.Context.CloseAsync();
     }
 

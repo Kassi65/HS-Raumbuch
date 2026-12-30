@@ -417,6 +417,8 @@ Die Seite siehst du nur mit dem Kostenrecht. Alle Einzelpreise sind netto. Die K
 
 Beide stehen für sich und werden nie addiert.
 
+Mehrwertsteuer, Preisanpassung und Unvorhergesehenes gelten für beide Sichten und werden je Projekt festgelegt. Administratoren und die Verwaltung des Projekts ändern sie bei der Summe mit **{{U_ProzenteAendern}}**.
+
 ### Preise pflegen {#kosten-preise}
 
 1. Hole auf dem Reiter **{{Typen_Preisposition}}** mit **{{U_ZentraleUebernehmen}}** die Preisliste des Büros. Das Projekt arbeitet danach mit einer eigenen Kopie.

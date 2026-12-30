@@ -779,6 +779,8 @@
   <data name="U_OhneMengeText" xml:space="preserve"><value>completar medidas en la sala</value></data>
   <data name="U_AllesBepreist" xml:space="preserve"><value>Todos los elementos tienen precio.</value></data>
   <data name="U_PreisAnlegen" xml:space="preserve"><value>Crear precio</value></data>
+  <data name="U_ProzenteAendern" xml:space="preserve"><value>Cambiar porcentajes</value></data>
+  <data name="U_ProzenteText" xml:space="preserve"><value>El IVA, el ajuste de precios y los imprevistos solo se aplican a este proyecto, tanto en el marco de costes como en el cálculo de costes.</value></data>
   <data name="U_PreisText" xml:space="preserve"><value>Dejar vacío «Se aplica a» significa: todos los elementos de este tipo sin partida propia. Son posibles varias partidas por elemento, p. ej., hoja y marco de la puerta. En paredes indique el grupo 340; en muros exteriores el programa las asigna al grupo 330. Ponga precio al núcleo del forjado solo en suelo o en techo; de lo contrario se computa dos veces.</value></data>
   <data name="U_ZentralePreise" xml:space="preserve"><value>Precios centrales</value></data>
   <data name="U_ZentralePreiseText" xml:space="preserve"><value>Plantilla para todos los proyectos. Cada proyecto trabaja con su propia copia; los cambios aquí solo surten efecto allí al adoptarlos de nuevo.</value></data>

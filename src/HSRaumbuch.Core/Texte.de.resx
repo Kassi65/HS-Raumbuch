@@ -779,6 +779,8 @@
   <data name="U_OhneMengeText" xml:space="preserve"><value>Maße im Raum ergänzen</value></data>
   <data name="U_AllesBepreist" xml:space="preserve"><value>Alle Bauteile haben einen Preis.</value></data>
   <data name="U_PreisAnlegen" xml:space="preserve"><value>Preis anlegen</value></data>
+  <data name="U_ProzenteAendern" xml:space="preserve"><value>Prozentsätze ändern</value></data>
+  <data name="U_ProzenteText" xml:space="preserve"><value>Mehrwertsteuer, Preisanpassung und Unvorhergesehenes gelten nur für dieses Projekt, im Kostenrahmen und in der Kostenberechnung.</value></data>
   <data name="U_PreisText" xml:space="preserve"><value>Leer bei „Gilt für“ heißt: für alle Bauteile dieser Art ohne eigene Position. Mehrere Positionen je Bauteil sind möglich, etwa Türblatt und Zarge. Trage bei Wänden die Gruppe 340 ein; an Außenwänden rechnet das Programm sie der Gruppe 330 zu. Den Deckenkern nur unter Boden oder unter Decke bepreisen, sonst zählt er doppelt.</value></data>
   <data name="U_ZentralePreise" xml:space="preserve"><value>Zentrale Preise</value></data>
   <data name="U_ZentralePreiseText" xml:space="preserve"><value>Vorlage für alle Projekte. Projekte arbeiten mit einer eigenen Kopie; Änderungen hier wirken dort erst nach erneutem Übernehmen.</value></data>

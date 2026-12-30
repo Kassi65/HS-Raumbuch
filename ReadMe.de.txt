@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.5.0
+﻿HS-Raumbuch 1.5.1
 =================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -100,6 +100,10 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.5.1  Neu: Mehrwertsteuer, Preisanpassung und Unvorhergesehenes lassen sich
+       je Projekt direkt auf der Kostenseite ändern.
+       Behoben: Nach dem Löschen des Beispielprojekts legt /demo es wieder an.
+       Eine vorhandene zentrale Preisliste bleibt dabei unverändert.
 1.5.0  Neu: Modellansicht. Zeigt das ganze Gebäude aus einer IFC-Datei im
        Browser; ein Klick auf einen Raum führt zu seinen Daten.
 1.4.0  Neu: Räume aus einem IFC-Modell werden an ihrer Kennung erkannt, auch

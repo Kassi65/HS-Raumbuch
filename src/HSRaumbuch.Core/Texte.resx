@@ -779,6 +779,8 @@
   <data name="U_OhneMengeText" xml:space="preserve"><value>add dimensions in the room</value></data>
   <data name="U_AllesBepreist" xml:space="preserve"><value>All components have a price.</value></data>
   <data name="U_PreisAnlegen" xml:space="preserve"><value>Create price</value></data>
+  <data name="U_ProzenteAendern" xml:space="preserve"><value>Change percentages</value></data>
+  <data name="U_ProzenteText" xml:space="preserve"><value>VAT, price adjustment and contingency apply to this project only, both to the cost framework and to the cost calculation.</value></data>
   <data name="U_PreisText" xml:space="preserve"><value>Leaving “Applies to” empty means: all components of this type without their own item. Several items per component are possible, such as door leaf and frame. For walls, enter group 340; for external walls the program assigns them to group 330. Price the slab core under either floor or ceiling, otherwise it is counted twice.</value></data>
   <data name="U_ZentralePreise" xml:space="preserve"><value>Central prices</value></data>
   <data name="U_ZentralePreiseText" xml:space="preserve"><value>Template for all projects. Projects work with their own copy; changes here only take effect there after copying again.</value></data>

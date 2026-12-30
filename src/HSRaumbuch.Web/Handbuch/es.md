@@ -417,6 +417,8 @@ Solo ve esta página si tiene permiso para ver los costes. Todos los precios uni
 
 Son independientes y nunca se suman.
 
+El IVA, el ajuste de precios y los imprevistos se aplican a ambas y se fijan para cada proyecto. Los administradores y la administración del proyecto los cambian junto al total con **{{U_ProzenteAendern}}**.
+
 ### Mantener los precios {#kosten-preise}
 
 1. En la pestaña **{{Typen_Preisposition}}**, tome la lista de precios de la oficina con **{{U_ZentraleUebernehmen}}**. A partir de ahí, el proyecto trabaja con su propia copia.

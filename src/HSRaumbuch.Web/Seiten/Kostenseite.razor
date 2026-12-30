@@ -16,7 +16,7 @@ else
             case "berechnung":
                 @if (_daten!.Projekt.Preise.Count == 0) { <div class="hinweisband info">@T("U_KeinePreise")</div> }
                 else if (_b!.OhnePreis.Count + _b.OhneMenge.Count > 0) { <div class="hinweisband"><a href="/projekt/@ProjektId/kosten?reiter=fehlend">@F("U_KostenUnvollstaendig", _b.OhnePreis.Sum(x => x.Bauteile), _b.OhneMenge.Count)</a></div> }
-                <Karte Titel="@T("A_Kostenberechnung")" Hinweis="@T("U_KostenberechnungText")">@Summen(_b!.Summe)</Karte>
+                <Karte Titel="@T("A_Kostenberechnung")" Hinweis="@T("U_KostenberechnungText")"><Werkzeuge>@Prozentknopf</Werkzeuge><ChildContent>@Summen(_b!.Summe)</ChildContent></Karte>
                 <Karte Titel="@($"{T("A_KostenJe")} {Texte.Wert(_gliederung)}")">
                     <Werkzeuge><label><span class="hs-nur-vorlesen">@T("U_Gliederung")</span><select title="@T("U_Gliederung")" @onchange="e => { _gliederung = Enum.Parse<Gliederung>((string)e.Value!); _offen.Clear(); Aufbauen(); }">@foreach (var g in Enum.GetValues<Gliederung>()) { <option value="@g" selected="@(g == _gliederung)">@Texte.Wert(g)</option> }</select></label></Werkzeuge>
                     <ChildContent>
@@ -38,7 +38,7 @@ else
                     <Auswertungstabelle Daten="Kostenrechnung.RahmenJeTyp(_r!)" Werte="_daten!.Werte" />
                     @if (_r!.Zeilen.Any(z => z.Betrag is null)) { <p class="hs-status warnung">@F("U_KennwertFehlt", _r.Zeilen.Count(z => z.Betrag is null))</p> }
                 </Karte>
-                @if (_r!.Zeilen.Count > 0) { <Karte Titel="@T("A_KostenrahmenSumme")">@Summen(_r.Summe)</Karte> }
+                @if (_r!.Zeilen.Count > 0) { <Karte Titel="@T("A_KostenrahmenSumme")"><Werkzeuge>@Prozentknopf</Werkzeuge><ChildContent>@Summen(_r.Summe)</ChildContent></Karte> }
                 break;
             case "preise":
                 <Listenkarte Typ="typeof(Preisposition)" Zeilen="@(_daten!.Projekt.Preise.Select(p => new Zeile(p, null, null)).ToList())" Daten="_daten" Rechte="Recht" Leertext="@T("U_KeinePreise")" Neu="@(() => new Preisposition { ProjektId = ProjektId, Preisstand = DateOnly.FromDateTime(DateTime.Today) })" Geaendert="_ => NeuAsync()">
@@ -93,6 +93,7 @@ else
         }
     </div>
     @if (_neu is not null) { <Dialog Titel="@T("Typ_Preisposition")" Schliessen="() => _neu = null"><Satzformular Satz="_neu" Rechte="Recht" Werte="_daten!.Werte" ImDialog Abbrechen="() => _neu = null" Gespeichert="async _ => { _neu = null; await NeuAsync(); }" /></Dialog> }
+    @if (_prozente) { <Dialog Titel="@T("U_ProzenteAendern")" Schliessen="() => _prozente = false"><p class="hs-hinweis">@T("U_ProzenteText")</p><Satzformular Satz="_daten!.Projekt" Gruppen="@(["Kosten"])" Rechte="Recht" Werte="_daten.Werte" ImDialog Abbrechen="() => _prozente = false" Gespeichert="async _ => { _prozente = false; await NeuAsync(); }" /></Dialog> }
     @if (_ausschreiben) { <Ausschreibungsdialog ProjektId="ProjektId" Berechnung="_b!" Werte="_daten!.Werte" Schliessen="() => _ausschreiben = false" Fertig="Ausgeschrieben" /> }
     @if (_angebot is { } gewaehlt) { <Angebotsdialog Ausschreibung="gewaehlt" Projekt="_daten!.Projekt" Schliessen="() => _angebot = null" Fertig="AngebotUebernommen" /> }
     @if (_loeschen is { } weg)
@@ -108,7 +109,7 @@ else
 @code {
     [SupplyParameterFromQuery] private string? Reiter { get; set; }
     private Projektdaten? _daten; private Kostenberechnung? _b; private Kostenrahmen? _r; private List<Kostenknoten> _baum = []; private List<Preisposition> _zentral = []; private Gliederung _gliederung; private readonly HashSet<string> _offen = []; private Preisposition? _neu; private int _abgleich; private string? _meldung;
-    private List<Ausschreibung> _ausschreibungen = []; private Ausschreibung? _angebot, _loeschen; private bool _ausschreiben; private string _fassung = Gaeb.Fassungen[0]; private string? _loeschfehler;
+    private List<Ausschreibung> _ausschreibungen = []; private Ausschreibung? _angebot, _loeschen; private bool _ausschreiben, _prozente; private string _fassung = Gaeb.Fassungen[0]; private string? _loeschfehler;
     protected override bool Erlaubt => Recht.Kosten;
     private string Hier => Reiter is "rahmen" or "preise" or "fehlend" or "ausschreibung" ? Reiter : "berechnung";
     private (string, string, int)[] Reiterliste => [("berechnung", "A_Kostenberechnung", 0), ("fehlend", "U_FehlendeAngaben", _b!.OhnePreis.Count + _b.OhneMenge.Count), ("preise", "Typen_Preisposition", 0), ("ausschreibung", "U_Ausschreibung", 0), ("rahmen", "A_Kostenrahmen", 0)];
@@ -132,6 +133,9 @@ else
     }
 
     private RenderFragment Summen(Kostensumme s) => @<Auswertungstabelle Daten="@Kostenrechnung.Zusammenfassung(T("U_Kosten"), s, _daten!.Projekt)" Werte="_daten!.Werte" />;
+
+    /// <summary>Mehrwertsteuer, Preisanpassung und Unvorhergesehenes sind Angaben des Projekts und gelten für beide Kostensichten.</summary>
+    private RenderFragment Prozentknopf => @<text>@if (Recht.Aendern(typeof(Projekt))) { <button type="button" class="hs-knopf klein" @onclick="() => _prozente = true">@T("U_ProzenteAendern") …</button> }</text>;
 
     /// <summary>Aufklappbare Zeilen; Einzelmengen entstehen erst beim Öffnen.</summary>
     private RenderFragment Aeste(IReadOnlyList<Kostenknoten> knoten, int stufe) => @<text>@foreach (var k in knoten)

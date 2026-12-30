@@ -417,6 +417,8 @@ Vous ne voyez cette page que si vous avez le droit de voir les coûts. Tous les 
 
 Elles sont indépendantes et ne sont jamais additionnées.
 
+La TVA, l’ajustement des prix et les imprévus valent pour les deux et sont fixés pour chaque projet. Les administrateurs et l’administration du projet les modifient près du total avec **{{U_ProzenteAendern}}**.
+
 ### Gérer les prix {#kosten-preise}
 
 1. Dans l’onglet **{{Typen_Preisposition}}**, reprenez la liste de prix du bureau avec **{{U_ZentraleUebernehmen}}**. Le projet travaille ensuite avec sa propre copie.

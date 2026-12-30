@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.5.0
+﻿HS-Raumbuch 1.5.1
 =================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
@@ -100,6 +100,10 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.5.1  Novedades: el IVA, el ajuste de precios y los imprevistos se cambian
+       para cada proyecto directamente en la página de costes.
+       Corregido: tras eliminar el proyecto de ejemplo, /demo vuelve a crearlo.
+       La lista de precios central existente no se modifica.
 1.5.0  Novedades: vista del modelo. Muestra en el navegador el edificio
        completo de un archivo IFC; un clic en una sala lleva a sus datos.
 1.4.0  Novedades: las salas de un modelo IFC se reconocen por su identificador,

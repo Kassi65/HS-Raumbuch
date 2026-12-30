@@ -779,6 +779,8 @@
   <data name="U_OhneMengeText" xml:space="preserve"><value>compléter les dimensions du local</value></data>
   <data name="U_AllesBepreist" xml:space="preserve"><value>Tous les éléments ont un prix.</value></data>
   <data name="U_PreisAnlegen" xml:space="preserve"><value>Créer un prix</value></data>
+  <data name="U_ProzenteAendern" xml:space="preserve"><value>Modifier les pourcentages</value></data>
+  <data name="U_ProzenteText" xml:space="preserve"><value>La TVA, l’ajustement des prix et les imprévus ne valent que pour ce projet, dans le cadre des coûts comme dans le calcul des coûts.</value></data>
   <data name="U_PreisText" xml:space="preserve"><value>Laisser « S’applique à » vide signifie : tous les éléments de ce type sans poste propre. Plusieurs postes par élément sont possibles, p. ex. vantail et huisserie. Pour les murs, indiquez le groupe 340 ; pour les murs extérieurs, le programme les affecte au groupe 330. Ne chiffrez l’âme du plancher que sous sol ou sous plafond, sinon elle compte deux fois.</value></data>
   <data name="U_ZentralePreise" xml:space="preserve"><value>Prix centraux</value></data>
   <data name="U_ZentralePreiseText" xml:space="preserve"><value>Modèle pour tous les projets. Chaque projet travaille avec sa propre copie ; les modifications faites ici n’y prennent effet qu’après une nouvelle reprise.</value></data>

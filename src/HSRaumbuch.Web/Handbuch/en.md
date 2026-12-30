@@ -417,6 +417,8 @@ You only see this page with the right to view costs. All unit prices are net. Th
 
 They stand on their own and are never added together.
 
+VAT, price adjustment and contingency apply to both views and are set for each project. Administrators and the project’s management change them next to the total with **{{U_ProzenteAendern}}**.
+
 ### Maintaining prices {#kosten-preise}
 
 1. On the tab **{{Typen_Preisposition}}**, fetch your office’s price list with **{{U_ZentraleUebernehmen}}**. The project then works with its own copy.
