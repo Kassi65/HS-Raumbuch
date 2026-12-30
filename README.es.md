@@ -26,6 +26,7 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - **Funciona en el navegador.** No se instala nada en los puestos de trabajo. La oficina y la obra usan la misma aplicación web, en PC, tableta o teléfono.
 - **Hecho para muchos usuarios a la vez.** Todo el equipo trabaja en el mismo proyecto con cuentas y permisos propios. Los cambios de otros aparecen al instante. Si dos personas cambian lo mismo, usted elige qué vale; nada se sobrescribe sin avisar.
 - **Una sola fuente para todos.** Cada dato se introduce una vez. Las mediciones, los costes y los informes se obtienen de él y siempre coinciden.
+- **Cada sala en 3D.** Las paredes, ventanas, puertas y radiadores se dibujan directamente a partir de los datos de la sala. Se puede girar, ampliar y desplazar en el navegador, sin programa CAD ni complementos.
 - **Sus datos se quedan en su casa.** El programa funciona en un ordenador Windows propio de la red, sin nube, sin suscripción y sin límite de usuarios.
 - **Instalación rápida.** Basta un instalador. No hacen falta servidor de bases de datos, IIS ni .NET; los puestos solo necesitan un navegador.
 - **Todo queda registrado.** El historial muestra quién cambió qué y cuándo, con el valor anterior y el nuevo.

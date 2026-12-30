@@ -26,6 +26,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - **Runs in the browser.** Nothing is installed at the workplaces. Office and building site use the same web application, on a PC, tablet or smartphone.
 - **Made for many users at once.** The whole team works on the same project with their own accounts and rights. Changes by others appear immediately. If two people change the same thing, you choose which version counts; nothing is overwritten silently.
 - **One source for everyone.** Each piece of information is entered once. Quantities, costs and reports are derived from it and always match.
+- **Every room in 3D.** Walls, windows, doors and radiators are drawn directly from the room data. Rotate, zoom and pan in the browser, without CAD software or a plug-in.
 - **Your data stays with you.** The program runs on your own Windows computer in the network: no cloud, no subscription, no limit on the number of users.
 - **Set up quickly.** One installer is all you need. No database server, IIS or .NET required; workplaces only need a browser.
 - **Traceable.** The history shows who changed what and when, with old and new values.

@@ -26,6 +26,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - **Läuft im Browser.** An den Arbeitsplätzen wird nichts installiert. Büro und Baustelle nutzen dieselbe Webanwendung, am PC, Tablet oder Smartphone.
 - **Für viele gleichzeitig gemacht.** Das ganze Team arbeitet mit eigenen Konten und Rechten am selben Projekt. Änderungen anderer erscheinen sofort. Bei gleichzeitigen Änderungen wählst du, was gilt; nichts wird still überschrieben.
 - **Eine Quelle für alle.** Jede Angabe steht nur einmal. Mengen, Kosten und Berichte entstehen daraus und passen immer zusammen.
+- **Jeder Raum in 3D.** Wände, Fenster, Türen und Heizkörper werden direkt aus den Raumdaten gezeichnet. Drehen, zoomen und verschieben geht im Browser, ohne CAD-Programm und ohne Zusatzmodul.
 - **Deine Daten bleiben bei dir.** Das Programm läuft auf einem eigenen Windows-Rechner im Netz, ohne Cloud, ohne Abo und ohne Begrenzung der Nutzerzahl.
 - **Schnell eingerichtet.** Ein Installationsprogramm genügt. Datenbankserver, IIS oder .NET sind nicht nötig, die Arbeitsplätze brauchen nur einen Browser.
 - **Nachvollziehbar.** Der Verlauf zeigt, wer wann was geändert hat, mit altem und neuem Wert.

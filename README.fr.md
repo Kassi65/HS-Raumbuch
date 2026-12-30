@@ -26,6 +26,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - **Fonctionne dans le navigateur.** Rien à installer sur les postes. Le bureau et le chantier utilisent la même application web, sur PC, tablette ou téléphone.
 - **Conçu pour plusieurs utilisateurs à la fois.** Toute l’équipe travaille sur le même projet avec ses propres comptes et droits. Les modifications des autres apparaissent aussitôt. Si deux personnes modifient la même chose, vous choisissez ce qui compte ; rien n’est écrasé en silence.
 - **Une seule source pour tous.** Chaque donnée n’est saisie qu’une fois. Métrés, coûts et rapports en découlent et concordent toujours.
+- **Chaque local en 3D.** Les murs, fenêtres, portes et radiateurs sont dessinés directement à partir des données du local. Tournez, zoomez et déplacez la vue dans le navigateur, sans logiciel de CAO ni module complémentaire.
 - **Vos données restent chez vous.** Le programme fonctionne sur votre propre ordinateur Windows du réseau, sans cloud, sans abonnement et sans limite du nombre d’utilisateurs.
 - **Vite installé.** Un seul programme d’installation suffit. Ni serveur de base de données, ni IIS, ni .NET ; les postes n’ont besoin que d’un navigateur.
 - **Traçable.** L’historique montre qui a modifié quoi et quand, avec l’ancienne et la nouvelle valeur.
