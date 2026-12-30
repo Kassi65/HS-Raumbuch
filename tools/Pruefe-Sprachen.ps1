@@ -24,7 +24,7 @@ function Get-Platzhalter([string]$Text) {
 
 $ohne = '\\(bin|obj|dist|_lokal|legacy)\\'
 $quellen = @(Join-Path $Wurzel 'src')
-# In der Vorlage liegen die Design-Dateien außerhalb (HS-CoopDesign\design)
+# In der Vorlage liegen die Design-Dateien außerhalb
 $design = Join-Path $Wurzel '..\design'
 if (Test-Path -LiteralPath $design) { $quellen += $design }
 

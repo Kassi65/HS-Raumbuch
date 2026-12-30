@@ -42,7 +42,7 @@ Umgebungsvariablen für die Tests: `HSRB_EXE` prüft ein fertiges Paket statt de
 
 **Texte** liegen nur in `Core/Texte*.resx` (Englisch ist die neutrale Fassung). Zugriff in Razor über `T("…")` und `F("…", …)`. Präfixe: `F_` Feld, `B_` berechnet, `G_` Gruppe, `Typ_`/`Typen_`, `E_` Enum, `K_` Katalog, `Pruef_`, `A_` Ausgabe, `I_` Import, `U_` Oberfläche, `C_` Konsole, `H_` Hilfe.
 
-**Design:** `src/HSRaumbuch.Web/wwwroot/design/` und `Design/` sind Kopien aus `D:\Claude\HS-CoopDesign\design-web\`. Nur dort ändern und mit `Design-Abgleich.ps1 -Projekt D:\Claude\HS-Raumbuch` übernehmen. Eigenes CSS gehört in `wwwroot/app.css`.
+**Design:** `src/HSRaumbuch.Web/wwwroot/design/` und `Design/` sind Kopien des gemeinsamen HubeSoft-Designs und werden hier nicht direkt geändert. Eigenes CSS gehört in `wwwroot/app.css`.
 
 ## Zu beachten
 

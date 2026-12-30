@@ -1,4 +1,4 @@
-// HubeSoft-Design für Webprogramme. Quelle: HS-CoopDesign\design-web – in Programmen nicht direkt ändern.
+// HubeSoft-Design für Webprogramme. In Programmen nicht direkt ändern.
 // Im <head> ohne defer laden, damit die Darstellung vor dem ersten Zeichnen feststeht.
 window.hsDesign = (() => {
   const dunkel = matchMedia('(prefers-color-scheme: dark)');
