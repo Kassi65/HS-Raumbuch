@@ -54,6 +54,7 @@ Alle Daten liegen in `C:\ProgramData\HubeSoft\HS-Raumbuch`. Nur Administratoren 
 |---|---|
 | `raumbuch.db` | Datenbank. Sie muss auf einer lokalen Platte liegen, nicht auf einer Netzwerkfreigabe. |
 | `backup\` | tägliche Sicherungen |
+| `modelle\` | Gebäudemodelle für die [Modellansicht](#modell) |
 | `settings.json` | Einstellungen, siehe unten |
 | `https.pfx`, `https.cer` | selbst erzeugtes Zertifikat, siehe [Zertifikat](#zertifikat) |
 
@@ -82,6 +83,8 @@ net start HS-Raumbuch
 Das Programm sichert die Datenbank jede Nacht und vor jeder Aktualisierung. Sofort sichern kannst du unter **{{U_Benutzer}}** mit **{{U_JetztSichern}}**.
 
 > Die Sicherungen liegen zunächst auf derselben Platte wie die Daten. Kopiere sie regelmäßig auf ein anderes Gerät oder trage bei `BackupFolder` eine zweite Platte ein.
+
+Die Gebäudemodelle im Ordner `modelle\` sind nicht in der Sicherung enthalten. Hebe die IFC-Dateien auf, dann kannst du sie jederzeit neu ablegen. Raumdaten sind davon nicht betroffen.
 
 So spielst du eine Sicherung zurück. Starte dazu eine Eingabeaufforderung als Administrator:
 
@@ -374,6 +377,25 @@ Ist ein Mangel beseitigt, meldet ihn die Planung oder Bauleitung als behoben. Di
 
 Alle Änderungen an diesem Raum und seinen Bauteilen, die neuesten zuerst. Änderungen im ganzen Projekt findest du unter [Entwicklung](#entwicklung).
 
+## Modell {#modell}
+
+Hier siehst du das ganze Gebäude aus einer IFC-Datei, mit den Räumen des Raumbuchs darin. Das CAD-Programm wird dafür nicht gebraucht.
+
+1. Lies die Datei unter **{{U_Import}}** ein, siehe [Gebäudemodell (IFC)](#import-ifc).
+2. Wähle dort **{{U_ModellAblegen}}**. Dafür brauchst du das Recht, Architekturdaten zu ändern. Eine Datei mit demselben Namen ersetzt die frühere Fassung.
+3. Übernimm die Räume mit **{{U_Uebernehmen}}**, damit sie im Modell erscheinen.
+
+In der Ansicht:
+
+- **{{Typ_Geschoss}}** zeigt nur ein Geschoss.
+- **{{U_Bauteile}}** stellt Wände, Decken und alles andere durchsichtig oder deckend dar oder blendet sie aus.
+- **Raum wählen:** in der Zeichnung anklicken oder unter **{{Typ_Raum}}** aussuchen. **{{U_RaumOeffnen}}** führt zu seinen Daten.
+- **Drehen und zoomen:** wie im [Reiter 3D](#raum-3d), mit der Maus oder den Knöpfen.
+
+Die Bauteile stammen aus der Datei, die Räume aus dem Raumbuch. Weicht ein Raum vom Modell ab, ist einer der beiden Stände veraltet. Räume ohne lesbaren Umriss fehlen in der Ansicht, die Zahl steht über der Zeichnung.
+
+Das Modell wird im Browser berechnet. Bei großen Dateien dauert das einige Sekunden bis etwa eine Minute, und ein Tablet kann an seine Grenzen kommen. Bearbeiten lässt sich das Modell nicht.
+
 ## Bedarf {#bedarf}
 
 ![Bedarf mit Soll-Ist-Vergleich](bild:bedarf)
@@ -499,7 +521,7 @@ Wähle zuerst den Umfang: ganzes Projekt, ein Gebäude oder ein Geschoss.
 | **{{A_Sicherheit}}** (PDF) | Zugangskontrollen, Kontakte und Widerstandsklassen |
 | **{{A_Merkmalliste}}** (Excel) | alle Merkmale untereinander. Die Gliederung ist an VDI 6070 orientiert, eine Konformität wird nicht zugesagt. |
 | **{{U_Vorlage}}** (Excel) | zum Ausfüllen und Wiedereinlesen |
-| **{{U_Bim}}** | Räume, Türen und Fenster mit Merkmalen und Mengen für BIM-Programme, ohne 3D-Geometrie |
+| **{{U_Bim}}** | Räume, Türen und Fenster mit Merkmalen und Mengen für BIM-Programme, 3D-Geometrie nur für [Räume aus einem IFC-Modell](#import-ifc) |
 | **{{U_Austausch}}** (JSON) | alle Daten für andere Programme |
 
 ## Import {#import}
@@ -536,7 +558,11 @@ Die Fläche kommt aus dem Umriss, auch bei runden Wänden. Den Umriss zeigt dana
 
 ### Gebäudemodell (IFC) {#import-ifc}
 
-Übernommen werden Gebäude, Geschosse und Räume mit Fläche und Höhe, auf Wunsch auch die Einrichtung. Exportiere das Modell aus dem CAD-Programm mit Räumen (`IfcSpace`) als `.ifc` oder `.ifczip`. Gibt es einen neuen Modellstand, lies ihn einfach erneut ein. Die Räume werden an Gebäude und Nummer erkannt, deine übrigen Angaben bleiben erhalten. Der [Reiter 3D](#raum-3d) zeigt danach jeden Raum einzeln mit seinem Umriss, aber nicht das ganze Modell.
+Übernommen werden Gebäude, Geschosse und Räume mit Fläche und Höhe, auf Wunsch auch die Einrichtung. Exportiere das Modell aus dem CAD-Programm mit Räumen (`IfcSpace`) als `.ifc` oder `.ifczip`. Gibt es einen neuen Modellstand, lies ihn einfach erneut ein. Deine übrigen Angaben bleiben erhalten. Der [Reiter 3D](#raum-3d) zeigt danach jeden Raum einzeln mit seinem Umriss. Das ganze Gebäude siehst du unter [Modell](#modell), wenn du die Datei mit **{{U_ModellAblegen}}** ablegst.
+
+- **Wiedererkennung:** Räume werden an ihrer Kennung im Modell (GlobalId) erkannt, auch wenn sich die Raumnummer ändert. Räume ohne gespeicherte Kennung findet das Programm über Gebäude und Nummer. Ist die neue Nummer schon vergeben, meldet die Vorschau einen Fehler und ändert nichts.
+- **Umriss:** Gelesen werden senkrecht hochgezogene Körper und Körper aus ebenen Flächen. Was nicht übernommen wurde, etwa Aussparungen, steht in der Vorschau.
+- **Zurück ins CAD-Programm:** Räume aus einem Modell stehen in der IFC-Ausgabe mit 3D-Körper, an ihrer Stelle im Modell und mit ihrer Kennung. Wurden sie vor Version 1.4.0 eingelesen, lies das Modell dafür noch einmal ein. Alle anderen Räume enthalten nur Merkmale und Mengen.
 
 ## Verwaltung {#verwaltung}
 

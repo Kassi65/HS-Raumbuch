@@ -26,7 +26,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - **Läuft im Browser.** An den Arbeitsplätzen wird nichts installiert. Büro und Baustelle nutzen dieselbe Webanwendung, am PC, Tablet oder Smartphone.
 - **Für viele gleichzeitig gemacht.** Das ganze Team arbeitet mit eigenen Konten und Rechten am selben Projekt. Änderungen anderer erscheinen sofort. Bei gleichzeitigen Änderungen wählst du, was gilt; nichts wird still überschrieben.
 - **Eine Quelle für alle.** Jede Angabe steht nur einmal. Mengen, Kosten und Berichte entstehen daraus und passen immer zusammen.
-- **Jeder Raum in 3D.** Wände, Fenster, Türen und Heizkörper werden direkt aus den Raumdaten gezeichnet. Drehen, zoomen und verschieben geht im Browser, ohne CAD-Programm und ohne Zusatzmodul.
+- **Jeder Raum in 3D.** Wände, Fenster, Türen und Heizkörper werden direkt aus den Raumdaten gezeichnet. Drehen, zoomen und verschieben geht im Browser, ohne CAD-Programm und ohne Zusatzmodul. Mit einem IFC-Modell siehst du auch das ganze Gebäude mit seinen Räumen.
 - **Deine Daten bleiben bei dir.** Das Programm läuft auf einem eigenen Windows-Rechner im Netz, ohne Cloud, ohne Abo und ohne Begrenzung der Nutzerzahl.
 - **Schnell eingerichtet.** Ein Installationsprogramm genügt. Datenbankserver, IIS oder .NET sind nicht nötig, die Arbeitsplätze brauchen nur einen Browser.
 - **Nachvollziehbar.** Der Verlauf zeigt, wer wann was geändert hat, mit altem und neuem Wert.
@@ -43,6 +43,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - Möbel, Geräte und Laborausstattung
 - Volumen, Wandflächen, Sockelleisten und Luftmengen werden immer berechnet
 - 3D-Ansicht jedes Raums zum Drehen und Zoomen, nach dem importierten Umriss oder aus den Wänden berechnet
+- Modellansicht des ganzen Gebäudes aus einer IFC-Datei: Geschosse einzeln zeigen, Raum anklicken und seine Daten öffnen
 - Räume duplizieren, Werte aus anderen Räumen übernehmen, Pläne und Fotos anhängen
 
 **Bedarf und Kosten**
@@ -88,7 +89,7 @@ Für Raumbücher gibt es eine eigene Richtlinie: [VDI 6070 Blatt 1 „Raumbuch �
 | Planung | Bauteile und Technik je Raum, Mengen, Kosten, Vergleich von Planungsständen | ja |
 | Errichtung | Stand, Termine, Checklisten, Mängel, Abnahme je Raum und Gewerk | ja |
 | Betrieb und Nutzung | Wartungs- und Spültermine, keine vollständige Bewirtschaftung | teilweise |
-| Maschinenlesbare Daten, Bezug zu IFC (DIN EN ISO 16739-1) | IFC 4 mit Räumen, Türen, Fenstern, Merkmalen und Mengen, ohne Geometrie | teilweise |
+| Maschinenlesbare Daten, Bezug zu IFC (DIN EN ISO 16739-1) | IFC 4 mit Räumen, Türen, Fenstern, Merkmalen und Mengen; 3D-Geometrie nur für Räume aus einem IFC-Modell | teilweise |
 | Vorlagen für gedruckte Raumbuchblätter | eigene Raumblätter, nicht die Vorlagen der Richtlinie | teilweise |
 | Gliederungsstruktur und Strukturattribute | feste Gliederung vom Projekt bis zum Raum; Merkmalliste daran orientiert, nicht im Einzelnen abgeglichen | teilweise |
 | Referenzkennzeichen | Nummern für Räume und Türen, aber kein eigenes Kennzeichnungssystem | nein |
@@ -101,8 +102,8 @@ Weitere Regeln, an denen sich HS-Raumbuch orientiert: DIN 276 (Gliederung der Ko
 ## Grenzen
 
 - DWG-Dateien vorher als DXF speichern, alte `.xls`-Dateien als `.xlsx`
-- 3D-Ansicht nur für einzelne Räume, nicht für Geschosse oder ganze Gebäude
-- Die IFC-Ausgabe enthält Räume, Türen und Fenster mit Merkmalen und Mengen, aber keine Geometrie
+- Die Modellansicht dient nur zum Ansehen: Bauteile lassen sich nicht bearbeiten, und abgelegte Modelle sind nicht in der Sicherung enthalten
+- Die IFC-Ausgabe enthält Räume, Türen und Fenster mit Merkmalen und Mengen. 3D-Geometrie haben nur Räume, die aus einem IFC-Modell eingelesen wurden
 - GAEB nur für die Ausschreibung: keine Aufträge, Nachträge, Abrechnung, Preisspiegel und älteren Formate (GAEB 90, GAEB 2000). Die Dateien sind gegen die Schemas des GAEB geprüft, die Schnittstelle ist aber nicht zertifiziert
 - Die Arbeit braucht eine Verbindung zum Server
 - Die Gliederung ist an VDI 6070, DIN 276 und DIN 277 *orientiert*. Eine Übereinstimmung ist nicht geprüft und wird nicht zugesagt.

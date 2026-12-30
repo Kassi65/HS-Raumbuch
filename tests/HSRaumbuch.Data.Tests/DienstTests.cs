@@ -222,8 +222,30 @@ public sealed class DienstTests : IAsyncLifetime
         Assert.Single((await _dienst.MangelfotosAsync(_leser, _projekt, [c.Id]))[c.Id]);
         Assert.Equal(1, (await _dienst.LoeschvorschauAsync(_admin, typeof(Mangel), c.Id))["Anhang"]);
 
+        var vorlage = (Raum)Raumbuchdienst.Klon(await Raum("0.1.2")); (vorlage.IfcId, vorlage.Lage) = ("3x$_AbCdEfGhIjKlMnOpQr", "[1,2,3]"); await _dienst.SpeichernAsync(_admin, vorlage);
         var id = await _dienst.RaumDuplizierenAsync(_admin, (await Raum("0.1.2")).Id, "0.1.77", "Kopie"); var k = await _dienst.RaumAsync(_admin, id);
+        Assert.Equal("[1,2,3]", (await Raum("0.1.2")).Lage); Assert.Null(k.IfcId); Assert.Null(k.Lage); // die Kopie steht nicht im Gebäudemodell
         Assert.Empty(k.Staende); Assert.Empty(k.Maengel); Assert.Empty(k.Pruefergebnisse);
+    }
+
+    [Fact]
+    public async Task Modelle_RechteErsetzenUndLoeschen()
+    {
+        var ordner = Path.Combine(_ordner, "modelle"); var dienst = new Raumbuchdienst(_fabrik, new(), new Modellablage(ordner)); var inhalt = "ISO-10303-21;"u8.ToArray();
+        Task<int> Ablegen(Nutzer n, string name) => dienst.ModellAblegenAsync(n, _projekt, name, new MemoryStream(inhalt));
+        foreach (var n in new[] { _leser, _hls, _fremd }) await Assert.ThrowsAsync<KeinZugriffException>(() => Ablegen(n, "a.ifc")); // HLS darf keine Räume anlegen, also auch kein Modell
+        Assert.False(Directory.Exists(ordner));
+        var a = await Ablegen(_admin, @"C:\x\a.ifc"); var b = await Ablegen(_admin, "b.ifc"); Assert.Equal(["b.ifc", "a.ifc"], (await dienst.ModelleAsync(_leser, _projekt)).Select(m => m.Dateiname));
+        var (m1, pfad) = await dienst.ModellAsync(_leser, a); Assert.Equal((inhalt.Length, "Admin"), (m1.Groesse, m1.Benutzer));
+        await using (var gz = new System.IO.Compression.GZipStream(File.OpenRead(pfad), System.IO.Compression.CompressionMode.Decompress)) { var s = new MemoryStream(); await gz.CopyToAsync(s); Assert.Equal(inhalt, s.ToArray()); }
+        await Assert.ThrowsAsync<KeinZugriffException>(() => dienst.ModellAsync(_fremd, a)); await Assert.ThrowsAsync<KeinZugriffException>(() => dienst.ModelleAsync(_fremd, _projekt));
+        // Gleicher Name: neue Fassung, die alte Datei verschwindet
+        var c = await Ablegen(_admin, "a.ifc"); Assert.False(File.Exists(pfad)); Assert.Equal(2, Directory.GetFiles(ordner).Length); await Assert.ThrowsAsync<NichtGefundenException>(() => dienst.ModellAsync(_admin, a));
+        await Assert.ThrowsAsync<KeinZugriffException>(() => dienst.ModellLoeschenAsync(_leser, b)); await dienst.ModellLoeschenAsync(_admin, b); Assert.Single(Directory.GetFiles(ordner));
+        // Datei fehlt, etwa nach dem Zurückspielen einer Sicherung
+        var (m2, p2) = await dienst.ModellAsync(_admin, c); File.Move(p2, p2 + ".weg"); await Assert.ThrowsAsync<NichtGefundenException>(() => dienst.ModellAsync(_admin, c)); File.Move(p2 + ".weg", p2);
+        Assert.Equal(1, (await dienst.LoeschvorschauAsync(_admin, typeof(Projekt), _projekt))["Gebaeudemodell"]);
+        await dienst.LoeschenAsync(_admin, typeof(Projekt), _projekt, (await dienst.ProjektAsync(_admin, _projekt)).Version); Assert.Empty(Directory.GetFiles(ordner));
     }
 
     [Fact]

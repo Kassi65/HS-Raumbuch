@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.3.0
+﻿HS-Raumbuch 1.5.0
 =================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -53,6 +53,8 @@ Datenordner: C:\ProgramData\HubeSoft\HS-Raumbuch
   raumbuch.db      Datenbank. Muss auf einer lokalen Platte liegen, nicht auf
                    einer Netzwerkfreigabe.
   backup\          Tägliche Sicherungen
+  modelle\         Gebäudemodelle für die Modellansicht, nicht in der
+                   Sicherung enthalten
   settings.json    Port, Zertifikat, Uhrzeit und Anzahl der Sicherungen
                    (BackupHour, BackupKeep), anderer Sicherungsordner
                    (BackupFolder; das Konto „NT SERVICE\HS-Raumbuch“ braucht
@@ -87,7 +89,8 @@ Hinweise
   ein.
 - Die Gliederung der Ausgabe ist an VDI 6070 orientiert. Eine Übereinstimmung
   mit der Richtlinie ist nicht geprüft und wird nicht zugesagt.
-- Die IFC-Datei enthält Räume mit Merkmalen und Mengen, keine 3D-Geometrie.
+- Die IFC-Datei enthält Räume mit Merkmalen und Mengen. 3D-Geometrie haben
+  nur Räume, die aus einem IFC-Modell eingelesen wurden.
 - Beim Deinstallieren bleibt der Datenordner erhalten.
 
 Lizenz
@@ -97,6 +100,12 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.5.0  Neu: Modellansicht. Zeigt das ganze Gebäude aus einer IFC-Datei im
+       Browser; ein Klick auf einen Raum führt zu seinen Daten.
+1.4.0  Neu: Räume aus einem IFC-Modell werden an ihrer Kennung erkannt, auch
+       nach einer Umnummerierung, und mit 3D-Geometrie an ihrer Stelle im
+       Modell wieder ausgegeben. Der IFC-Import liest mehr Arten von
+       Geometrie und nennt, was nicht übernommen wurde.
 1.3.0  Neu: Ausschreibung mit GAEB DA XML 3.3 und 3.4. Dateien X81, X82
        und X83 ausgeben, Angebote (X84) einlesen und Preise übernehmen.
 1.2.0  Neu: 3D-Ansicht jedes Raums zum Drehen und Zoomen. Der Import aus DXF

@@ -189,6 +189,8 @@
   <data name="F_Tuertyp" xml:space="preserve"><value>Tipo de puerta</value></data>
   <data name="F_Typ" xml:space="preserve"><value>Modelo</value></data>
   <data name="F_Umriss" xml:space="preserve"><value>Contorno</value></data>
+  <data name="F_IfcId" xml:space="preserve"><value>Identificador IFC</value></data>
+  <data name="F_Lage" xml:space="preserve"><value>Posición en el modelo</value></data>
   <data name="F_UWert" xml:space="preserve"><value>Valor U</value></data>
   <data name="F_UWertAussen" xml:space="preserve"><value>Valor U de la envolvente máx.</value></data>
   <data name="F_Ventilunterteil" xml:space="preserve"><value>Cuerpo de válvula</value></data>
@@ -454,7 +456,7 @@
   <data name="U_Benutzername" xml:space="preserve"><value>Usuario</value></data>
   <data name="U_Berichte" xml:space="preserve"><value>Informes y exportación</value></data>
   <data name="U_Bim" xml:space="preserve"><value>BIM (IFC 4)</value></data>
-  <data name="U_BimText" xml:space="preserve"><value>Edificios, plantas, salas, puertas y ventanas con propiedades y cantidades, sin geometría 3D.</value></data>
+  <data name="U_BimText" xml:space="preserve"><value>Edificios, plantas, salas, puertas y ventanas con propiedades y cantidades. Las salas importadas de un modelo IFC también tienen geometría 3D.</value></data>
   <data name="U_Bisher" xml:space="preserve"><value>Actual</value></data>
   <data name="U_BittePruefen" xml:space="preserve"><value>Compruebe:</value></data>
   <data name="U_Blatt" xml:space="preserve"><value>Hoja</value></data>
@@ -927,6 +929,11 @@
   <data name="I_DxfBinaer" xml:space="preserve"><value>Este es un archivo DXF binario. Guarde el plano como DXF en formato de texto (ASCII).</value></data>
   <data name="I_DxfUngueltig" xml:space="preserve"><value>El archivo no es un plano DXF legible.</value></data>
   <data name="I_IfcUngueltig" xml:space="preserve"><value>El archivo no es un modelo IFC legible (.ifc o .ifczip).</value></data>
+  <data name="I_NummerVergeben" xml:space="preserve"><value>El modelo cambia el número de la sala «{0}» a «{1}», pero ese número ya está en uso. Libérelo primero en el proyecto.</value></data>
+  <data name="I_NummerNochVergeben" xml:space="preserve"><value>El número «{0}» pertenece todavía a una sala que este modelo renumera. Importe primero las demás filas y después vuelva a leer el archivo.</value></data>
+  <data name="I_IfcLoecher" xml:space="preserve"><value>Los huecos de la planta se descuentan de la superficie, pero faltan en el contorno</value></data>
+  <data name="I_IfcKoerper" xml:space="preserve"><value>La sala consta de {0} cuerpos; el contorno procede del mayor</value></data>
+  <data name="I_IfcForm" xml:space="preserve"><value>Contorno no importado, geometría no compatible: {0}</value></data>
   <data name="I_DarfNichtAnlegen" xml:space="preserve"><value>“{0}” no existe en el proyecto y usted no tiene permiso para crearlo.</value></data>
   <data name="I_NichtUebernommen" xml:space="preserve"><value>no importado</value></data>
   <data name="U_Word" xml:space="preserve"><value>Word</value></data>
@@ -935,7 +942,7 @@
   <data name="U_IfcModell" xml:space="preserve"><value>Modelo de edificio (IFC)</value></data>
   <data name="U_FremdeListeText" xml:space="preserve"><value>Importa salas de cualquier tabla, por ejemplo de un programa de necesidades. Usted asigna las columnas y ve los cambios antes de guardar.</value></data>
   <data name="U_DxfText" xml:space="preserve"><value>Importa salas de polilíneas cerradas. El número y el nombre proceden de los textos o etiquetas interiores; la superficie, del contorno.</value></data>
-  <data name="U_IfcText" xml:space="preserve"><value>Importa edificios, plantas y salas de un modelo. Si el modelo se actualiza, elija de nuevo el archivo: las salas se reconocen por edificio y número.</value></data>
+  <data name="U_IfcText" xml:space="preserve"><value>Importa edificios, plantas y salas de un modelo. Si el modelo se actualiza, elija de nuevo el archivo: las salas se reconocen por su identificador en el modelo o, en su defecto, por edificio y número.</value></data>
   <data name="U_DateiWaehlen" xml:space="preserve"><value>Elegir archivo</value></data>
   <data name="U_SpaltenZuordnen" xml:space="preserve"><value>Asignar columnas</value></data>
   <data name="U_SpaltenText" xml:space="preserve"><value>Las columnas reconocidas ya están asignadas. Las columnas sin asignar no se importan.</value></data>
@@ -1028,4 +1035,25 @@
   <data name="U_AngebotOhneSchluessel" xml:space="preserve"><value>La oferta no indica la clave de licitación. Compruebe que pertenece a esta licitación.</value></data>
   <data name="U_AngebotNachlass" xml:space="preserve"><value>La oferta contiene descuentos, descuento por pronto pago o un precio global. Los precios mostrados no los incluyen.</value></data>
   <data name="U_AngebotPreisanpassung" xml:space="preserve"><value>El proyecto tiene un ajuste de precios del {0} %. También se aplica a los precios de oferta aceptados.</value></data>
+  <data name="Typ_Gebaeudemodell" xml:space="preserve"><value>Modelo de edificio</value></data>
+  <data name="Typen_Gebaeudemodell" xml:space="preserve"><value>Modelos de edificio</value></data>
+  <data name="U_Modell" xml:space="preserve"><value>Modelo</value></data>
+  <data name="U_ModellLeer" xml:space="preserve"><value>Todavía no hay ningún modelo de edificio guardado. Importe un archivo IFC y elija «Guardar para la vista del modelo».</value></data>
+  <data name="U_ModellStand" xml:space="preserve"><value>Versión del {0}, {1}, {2} MB</value></data>
+  <data name="U_ModellLaedt" xml:space="preserve"><value>Cargando el modelo. Los archivos grandes pueden tardar un minuto …</value></data>
+  <data name="U_ModellFehlt" xml:space="preserve"><value>Falta el archivo del modelo. Vuelva a importar el archivo IFC.</value></data>
+  <data name="U_ModellFehler" xml:space="preserve"><value>El navegador no puede mostrar este modelo.</value></data>
+  <data name="U_ModellVerknuepft" xml:space="preserve"><value>Se muestran {0} de {1} salas del modelo. Las demás aún no se han importado o no se pudo leer su forma en el modelo.</value></data>
+  <data name="U_ModellBild" xml:space="preserve"><value>Vista 3D del modelo {0}</value></data>
+  <data name="U_ModellBedienung" xml:space="preserve"><value>Arrastre para girar, use la rueda para el zoom y arrastre con el botón derecho para desplazar. Un clic selecciona una sala.</value></data>
+  <data name="U_ModellLoeschenText" xml:space="preserve"><value>¿Eliminar el modelo «{0}»? Los datos de las salas se conservan.</value></data>
+  <data name="U_ModellAblegen" xml:space="preserve"><value>Guardar para la vista del modelo</value></data>
+  <data name="U_ModellAblegenText" xml:space="preserve"><value>La vista del modelo muestra todo el edificio en el navegador. Se sustituye una versión anterior con el mismo nombre de archivo.</value></data>
+  <data name="U_ModellAbgelegt" xml:space="preserve"><value>El modelo se ha guardado.</value></data>
+  <data name="U_Bauteile" xml:space="preserve"><value>Elementos constructivos</value></data>
+  <data name="U_Durchsichtig" xml:space="preserve"><value>transparentes</value></data>
+  <data name="U_Deckend" xml:space="preserve"><value>opacos</value></data>
+  <data name="U_Ausgeblendet" xml:space="preserve"><value>ocultos</value></data>
+  <data name="U_RaeumeZeigen" xml:space="preserve"><value>Mostrar salas</value></data>
+  <data name="U_RaumOeffnen" xml:space="preserve"><value>Abrir sala</value></data>
 </root>

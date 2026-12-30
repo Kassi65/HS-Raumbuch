@@ -841,6 +841,42 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.ToTable("Gebaeude");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Gebaeudemodell", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Benutzer")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Dateiname")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Groesse")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Kennung")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProjektId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ZeitUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjektId");
+
+                    b.ToTable("Gebaeudemodelle");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Geschoss", b =>
                 {
                     b.Property<int>("Id")
@@ -1668,6 +1704,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("IfcId")
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("InnereLasten")
                         .HasColumnType("INTEGER");
 
@@ -1687,6 +1726,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.Property<string>("Laborsicherheitsstufe")
                         .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Lage")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("LueftungBemerkung")
@@ -2780,6 +2822,15 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired();
 
                     b.Navigation("Projekt");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Gebaeudemodell", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Projekt", null)
+                        .WithMany()
+                        .HasForeignKey("ProjektId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Geschoss", b =>

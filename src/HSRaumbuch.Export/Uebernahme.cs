@@ -25,6 +25,9 @@ public sealed class Fundraum
     public List<int> KantenMm { get; set; } = [];
     /// <summary>Umriss für die 3D-Ansicht, siehe <see cref="Grundriss"/>. Je Kante ein Eintrag in <see cref="KantenMm"/>.</summary>
     public string? Umriss { get; set; }
+    /// <summary>Lage des Umrisses und Kennung im Gebäudemodell; nur bei IFC.</summary>
+    public string? Lage { get; set; }
+    public string? IfcId { get; set; }
     public Dictionary<string, int> Ausstattung { get; } = [];
     public int Zeile { get; set; }
     /// <summary>Angaben, die nicht übernommen werden können; der Raum selbst schon.</summary>
@@ -37,7 +40,7 @@ public sealed record Uebernahmewahl(string Quelle, bool Waende = false, int? Hoe
 public sealed record Uebernahmeergebnis(List<Importzeile> Zeilen, List<string> NichtInQuelle);
 
 /// <summary>
-/// Gleicht gefundene Räume mit dem Projekt ab. Zugeordnet wird über Gebäude und Raumnummer. Fehlende Gebäude, Geschosse und Bereiche entstehen neu;
+/// Gleicht gefundene Räume mit dem Projekt ab. Zugeordnet wird im Gebäude zuerst über die Kennung im Modell, sonst über die Raumnummer. Fehlende Gebäude, Geschosse und Bereiche entstehen neu;
 /// bei vorhandenen Räumen ändern sich nur Felder, die die Quelle liefert.
 /// </summary>
 public static class Uebernahme
@@ -46,7 +49,10 @@ public static class Uebernahme
     {
         var struktur = new List<Importzeile>(); var raumzeilen = new List<Importzeile>(); var teile = new List<Importzeile>();
         var gebaeude = d.Projekt.Gebaeude.ToList(); var geschosse = gebaeude.ToDictionary(g => g, g => g.Geschosse.ToList()); var bereiche = gebaeude.ToDictionary(g => g, g => g.Bereiche.ToList());
-        var raeume = d.Raeume.ToDictionary(r => (gebaeude.First(g => g.Id == r.GebaeudeId), r.Nummer.ToUpperInvariant())); var gesehen = new HashSet<(Gebaeude, string)>(); var beruehrt = new HashSet<Geschoss>();
+        var raeume = d.Raeume.ToDictionary(r => (gebaeude.First(g => g.Id == r.GebaeudeId), r.Nummer.ToUpperInvariant())); var gesehen = new HashSet<(Gebaeude, string)>(); var gefunden = new HashSet<int>();
+        var kennungen = d.Raeume.Where(r => r.IfcId is not null).GroupBy(r => (gebaeude.First(g => g.Id == r.GebaeudeId), r.IfcId!)).ToDictionary(g => g.Key, g => g.First());
+        var beruehrt = new HashSet<Geschoss>();
+        var imModell = funde.Select(f => f.IfcId).OfType<string>().ToHashSet(StringComparer.Ordinal);
         static bool Gleich(string? a, string? b) => !string.IsNullOrWhiteSpace(a) && string.Equals(a.Trim(), b?.Trim(), StringComparison.CurrentCultureIgnoreCase);
         T? Anlegen<T>(T neu, string titel, Fundraum f, List<string> fehler) where T : Datensatz
         {
@@ -72,7 +78,13 @@ public static class Uebernahme
                 if (g is null) { Ende(); continue; }
                 gebaeude.Add(g); geschosse[g] = []; bereiche[g] = [];
             }
-            var alt = raeume.GetValueOrDefault((g, f.Nummer.ToUpperInvariant()));
+            var gleicheNummer = raeume.GetValueOrDefault((g, f.Nummer.ToUpperInvariant()));
+            var alt = f.IfcId is { } kennung && kennungen.TryGetValue((g, kennung), out var bekannt) ? bekannt : gleicheNummer;
+            // Die alte Nummer eines umnummerierten Raums ist erst nach dem Übernehmen frei
+            if (alt is not null && alt == gleicheNummer && alt.IfcId is { } seine && seine != f.IfcId && imModell.Contains(seine)) { fehler.Add(Texte.F("I_NummerNochVergeben", f.Nummer)); Ende(); continue; }
+            if (alt is not null) gefunden.Add(alt.Id);
+            // Umnummeriert wird nur auf eine freie Nummer, sonst entstünden zwei gleiche
+            if (gleicheNummer is not null && gleicheNummer != alt) { gefunden.Add(gleicheNummer.Id); fehler.Add(Texte.F("I_NummerVergeben", alt!.Nummer, f.Nummer)); Ende(); continue; }
             if (!gesehen.Add((g, f.Nummer.ToUpperInvariant()))) { fehler.Add($"{Texte.T("F_Raum_Nummer")}: {Texte.T("Pruef_Doppelt")}"); Ende(); continue; }
 
             Geschoss? e = null; var ename = f.Geschoss ?? f.GeschossName;
@@ -108,12 +120,15 @@ public static class Uebernahme
             foreach (var (name, wert) in f.Felder)
             {
                 var feld = Feld.Von(typeof(Raum), name);
-                if (wert is null || Equals(feld.Lesen(r), wert) || alt is not null && name == nameof(Raum.Nummer)) continue;
+                if (wert is null || Equals(feld.Lesen(r), wert) || alt is not null && name == nameof(Raum.Nummer) && alt == gleicheNummer) continue;
                 var vorher = d.Werte.Text(feld, feld.Lesen(r)); feld.Schreiben(r, wert);
                 if (name is not (nameof(Raum.Nummer) or nameof(Raum.Bezeichnung)) || alt is not null) einzeln.Add(alt is null ? $"{Texte.Feld(typeof(Raum), name)}: {Mit(d.Werte.Text(feld, wert), feld)}" : $"{Texte.Feld(typeof(Raum), name)}: {(vorher.Length > 0 ? vorher : "–")} → {Mit(d.Werte.Text(feld, wert), feld)}");
             }
             if (alt is null && r.Bezeichnung.Length == 0) r.Bezeichnung = r.Nutzungsart is { } na ? d.Werte.KatalogText("Nutzungsart", na) : Texte.T("Typ_Raum");
-            if (f.Umriss is { } umriss && umriss != r.Umriss) { r.Umriss = umriss; einzeln.Add($"{Texte.T("F_Umriss")}: ✓"); }
+            if (f.Umriss is { } umriss && umriss != r.Umriss) { (r.Umriss, r.Lage) = (umriss, null); einzeln.Add($"{Texte.T("F_Umriss")}: ✓"); }
+            if (f.Lage is { } lage && lage != r.Lage) { r.Lage = lage; if (alt is not null) einzeln.Add($"{Texte.T("F_Lage")}: ✓"); }
+            // Aus dem eigenen Export zurückgelesen: Die Kennung folgt ohnehin aus der Id
+            if (f.IfcId is { } id && id != r.IfcId && (alt is null || id != Ifc.Kennung("Raum", alt.Id))) { r.IfcId = id; if (alt is not null) einzeln.Add($"{Texte.T("F_IfcId")}: ✓"); }
             void Verweis(string art, Datensatz? neu, int? bisher, Action setzen) { if (neu is null || neu.Id > 0 && neu.Id == bisher) return; setzen(); einzeln.Add($"{Texte.T(art)}: {(neu switch { Geschoss x => x.Kurz, Bereich x => x.Name, Raumtyp x => x.Name, _ => "" })}"); }
             Verweis("Typ_Geschoss", e, alt?.GeschossId, () => (r.Geschoss, r.GeschossId) = (e, e!.Id)); Verweis("Typ_Bereich", b, alt?.BereichId, () => (r.Bereich, r.BereichId) = (b, b!.Id is 0 ? null : b.Id)); Verweis("Typ_Raumtyp", typ, alt?.RaumtypId, () => r.RaumtypId = typ!.Id);
             var pruef = Pruefung.Pruefen(r).Select(p => $"{Texte.Feld(typeof(Raum), p.Feld)}: {Texte.F(p.Schluessel, p.Werte)}").ToList();
@@ -130,7 +145,7 @@ public static class Uebernahme
             raumzeilen.Add(new(wahl.Quelle, f.Zeile, Importart.Neu, $"{r.Nummer} {r.Bezeichnung}", [.. einzeln, .. hinweise], r));
         }
         var ids = beruehrt.Where(x => x.Id > 0).Select(x => x.Id).ToHashSet();
-        var fehlend = d.Raeume.Where(r => ids.Contains(r.GeschossId) && !gesehen.Contains((gebaeude.First(g => g.Id == r.GebaeudeId), r.Nummer.ToUpperInvariant()))).Select(r => $"{r.Nummer} {r.Bezeichnung}").ToList();
+        var fehlend = d.Raeume.Where(r => ids.Contains(r.GeschossId) && !gefunden.Contains(r.Id)).Select(r => $"{r.Nummer} {r.Bezeichnung}").ToList();
         return new([.. struktur.OrderBy(z => z.Satz is Gebaeude ? 0 : 1), .. raumzeilen, .. teile], fehlend);
     }
     private static string Mit(string wert, Feld f) => f.Angaben.Einheit is { } e ? $"{wert} {e}" : wert;

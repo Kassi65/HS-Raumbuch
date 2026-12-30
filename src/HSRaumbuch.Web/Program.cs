@@ -63,7 +63,7 @@ builder.WebHost.UseKestrel(k =>
 
 var d = builder.Services;
 d.AddSingleton(_ => Zertifikat.Laden(einstellungen, ordner));
-d.AddSingleton(einstellungen).AddSingleton(pfade).AddSingleton<Aenderungsmelder>().AddSingleton<Anwesenheit>().AddSingleton<Raumbuchdienst>().AddSingleton<Katalogspeicher>().AddSingleton<Benutzerverwaltung>().AddScoped<Sitzung>();
+d.AddSingleton(einstellungen).AddSingleton(pfade).AddSingleton<Aenderungsmelder>().AddSingleton<Anwesenheit>().AddSingleton(new Modellablage(pfade.Modelle)).AddSingleton<Raumbuchdienst>().AddSingleton<Katalogspeicher>().AddSingleton<Benutzerverwaltung>().AddScoped<Sitzung>();
 d.AddSingleton<Sicherungsdienst>().AddHostedService(s => s.GetRequiredService<Sicherungsdienst>());
 d.AddDbContextFactory<RaumbuchKontext>(o => o.UseSqlite(RaumbuchKontext.Verbindung(pfade.Datenbank)));
 var schutz = d.AddDataProtection().SetApplicationName("HS-Raumbuch").PersistKeysToFileSystem(new(Path.Combine(ordner, "keys")));
@@ -118,6 +118,8 @@ app.Use(async (c, weiter) =>
     var h = c.Response.Headers;
     h.XContentTypeOptions = "nosniff"; h["Referrer-Policy"] = "same-origin"; h.XFrameOptions = "DENY";
     h.ContentSecurityPolicy = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+    // Der IFC-Leser läuft in einem eigenen Thread mit eigener Richtlinie; nur er darf WebAssembly ausführen
+    if (c.Request.Path.Value is { } w && w.StartsWith("/ifc-leser.", StringComparison.Ordinal) && w.EndsWith(".js", StringComparison.Ordinal)) h.ContentSecurityPolicy += "; script-src 'self' 'wasm-unsafe-eval'";
     await weiter();
 });
 app.UseRequestLocalization();

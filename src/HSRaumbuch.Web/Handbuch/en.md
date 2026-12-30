@@ -54,6 +54,7 @@ All data is stored in `C:\ProgramData\HubeSoft\HS-Raumbuch`. Only administrators
 |---|---|
 | `raumbuch.db` | Database. It must be on a local drive, not on a network share. |
 | `backup\` | daily backups |
+| `modelle\` | building models for the [model view](#modell) |
 | `settings.json` | settings, see below |
 | `https.pfx`, `https.cer` | generated certificate, see [Certificate](#zertifikat) |
 
@@ -82,6 +83,8 @@ If you change the port, also change the shortcuts in the Start menu and on the d
 The program backs up the database every night and before every update. To back up right away, go to **{{U_Benutzer}}** and choose **{{U_JetztSichern}}**.
 
 > Backups are first stored on the same drive as the data. Copy them to another device regularly, or enter a second drive as `BackupFolder`.
+
+The building models in the `modelle\` folder are not part of the backup. Keep the IFC files so that you can save them again at any time. Room data is not affected.
 
 To restore a backup, open a command prompt as administrator:
 
@@ -374,6 +377,25 @@ Once a defect has been remedied, the designers or site management report it as f
 
 All changes to this room and its components, the latest first. Changes across the whole project are under [Development](#entwicklung).
 
+## Model {#modell}
+
+This page shows the whole building from an IFC file, with the rooms of the room book inside it. You do not need the CAD program for this.
+
+1. Open the file under **{{U_Import}}**, see [Building model (IFC)](#import-ifc).
+2. Choose **{{U_ModellAblegen}}** there. You need the right to change architecture data. A file with the same name replaces the earlier version.
+3. Import the rooms with **{{U_Uebernehmen}}** so that they appear in the model.
+
+In the view:
+
+- **{{Typ_Geschoss}}** shows a single storey.
+- **{{U_Bauteile}}** makes walls, slabs and everything else transparent or solid, or hides them.
+- **Selecting a room:** click it in the drawing or choose it under **{{Typ_Raum}}**. **{{U_RaumOeffnen}}** takes you to its data.
+- **Rotating and zooming:** as in the [3D tab](#raum-3d), with the mouse or the buttons.
+
+The components come from the file, the rooms from the room book. If a room does not match the model, one of the two is out of date. Rooms without a readable outline are missing from the view; the number is shown above the drawing.
+
+The browser calculates the model. Large files take from a few seconds to about a minute, and a tablet may reach its limits. The model cannot be edited.
+
 ## Requirements {#bedarf}
 
 ![Room requirements with target/actual comparison](bild:bedarf)
@@ -499,7 +521,7 @@ First choose the scope: whole project, one building or one storey.
 | **{{A_Sicherheit}}** (PDF) | access controls, contacts and resistance classes |
 | **{{A_Merkmalliste}}** (Excel) | all attributes one below the other. The structure is based on VDI 6070; conformity is not promised. |
 | **{{U_Vorlage}}** (Excel) | for filling in and importing again |
-| **{{U_Bim}}** | rooms, doors and windows with attributes and quantities for BIM programs, without 3D geometry |
+| **{{U_Bim}}** | rooms, doors and windows with attributes and quantities for BIM programs, 3D geometry only for [rooms from an IFC model](#import-ifc) |
 | **{{U_Austausch}}** (JSON) | all data for other programs |
 
 ## Import {#import}
@@ -536,7 +558,11 @@ The area comes from the outline, even with curved walls. The [3D tab](#raum-3d) 
 
 ### Building model (IFC) {#import-ifc}
 
-Buildings, storeys and rooms with area and height are imported, and furnishings if you wish. Export the model from your CAD program including rooms (`IfcSpace`) as `.ifc` or `.ifczip`. If there is a new version of the model, simply import it again. The rooms are recognised by building and number, and your other details are kept. The [3D tab](#raum-3d) then shows each room on its own with its outline, but not the whole model.
+Buildings, storeys and rooms with area and height are imported, and furnishings if you wish. Export the model from your CAD program including rooms (`IfcSpace`) as `.ifc` or `.ifczip`. If there is a new version of the model, simply import it again. Your other details are kept. The [3D tab](#raum-3d) then shows each room on its own with its outline. To see the whole building under [Model](#modell), save the file with **{{U_ModellAblegen}}**.
+
+- **Recognition:** Rooms are recognised by their identifier in the model (GlobalId), even if the room number changes. Rooms without a stored identifier are found by building and number. If the new number is already in use, the preview reports an error and changes nothing.
+- **Outline:** Vertically extruded bodies and bodies made of flat faces are read. The preview lists anything that was not imported, such as openings in the floor plan.
+- **Back to your CAD program:** In the IFC output, rooms that came from a model have a 3D body, their position in the model and their identifier. If they were imported before version 1.4.0, import the model once more. All other rooms contain only properties and quantities.
 
 ## Administration {#verwaltung}
 

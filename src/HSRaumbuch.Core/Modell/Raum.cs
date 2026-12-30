@@ -93,6 +93,10 @@ public class Raum : Datensatz
 
     /// <summary>Umriss aus DXF oder IFC, siehe <see cref="Fachlogik.Grundriss"/>. Nur vom Import gesetzt; ohne ihn folgt die Raumform aus den Wänden.</summary>
     public string? Umriss { get; set; }
+    /// <summary>Lage des Umrisses im Gebäudemodell, siehe <see cref="Fachlogik.Grundriss.LageLesen"/>. Ein Wert, weil die Koordinaten nur zusammen gelten.</summary>
+    public string? Lage { get; set; }
+    /// <summary>GlobalId des Raums im Gebäudemodell (22 Zeichen, Groß- und Kleinschreibung zählt). Daran wird er bei einem neuen Modellstand erkannt.</summary>
+    public string? IfcId { get; set; }
 
     public List<Wand> Waende { get; set; } = [];
     public List<Leuchte> Leuchten { get; set; } = [];

@@ -189,6 +189,8 @@
   <data name="F_Tuertyp" xml:space="preserve"><value>Type de porte</value></data>
   <data name="F_Typ" xml:space="preserve"><value>Modèle</value></data>
   <data name="F_Umriss" xml:space="preserve"><value>Contour</value></data>
+  <data name="F_IfcId" xml:space="preserve"><value>Identifiant IFC</value></data>
+  <data name="F_Lage" xml:space="preserve"><value>Position dans la maquette</value></data>
   <data name="F_UWert" xml:space="preserve"><value>Coefficient U</value></data>
   <data name="F_UWertAussen" xml:space="preserve"><value>Coefficient U de l’enveloppe max.</value></data>
   <data name="F_Ventilunterteil" xml:space="preserve"><value>Corps de vanne</value></data>
@@ -454,7 +456,7 @@
   <data name="U_Benutzername" xml:space="preserve"><value>Nom d’utilisateur</value></data>
   <data name="U_Berichte" xml:space="preserve"><value>Rapports et export</value></data>
   <data name="U_Bim" xml:space="preserve"><value>BIM (IFC 4)</value></data>
-  <data name="U_BimText" xml:space="preserve"><value>Bâtiments, étages, locaux, portes et fenêtres avec propriétés et quantités, sans géométrie 3D.</value></data>
+  <data name="U_BimText" xml:space="preserve"><value>Bâtiments, étages, locaux, portes et fenêtres avec propriétés et quantités. Les locaux repris d’une maquette IFC ont aussi une géométrie 3D.</value></data>
   <data name="U_Bisher" xml:space="preserve"><value>Actuel</value></data>
   <data name="U_BittePruefen" xml:space="preserve"><value>Veuillez vérifier :</value></data>
   <data name="U_Blatt" xml:space="preserve"><value>Feuille</value></data>
@@ -927,6 +929,11 @@
   <data name="I_DxfBinaer" xml:space="preserve"><value>Il s’agit d’un fichier DXF binaire. Veuillez enregistrer le plan en DXF au format texte (ASCII).</value></data>
   <data name="I_DxfUngueltig" xml:space="preserve"><value>Le fichier n’est pas un plan DXF lisible.</value></data>
   <data name="I_IfcUngueltig" xml:space="preserve"><value>Le fichier n’est pas un modèle IFC lisible (.ifc ou .ifczip).</value></data>
+  <data name="I_NummerVergeben" xml:space="preserve"><value>La maquette renumérote le local « {0} » en « {1} », mais ce numéro est déjà utilisé. Veuillez d’abord le libérer dans le projet.</value></data>
+  <data name="I_NummerNochVergeben" xml:space="preserve"><value>Le numéro « {0} » appartient encore à un local que cette maquette renumérote. Veuillez d’abord reprendre les autres lignes, puis relire le fichier.</value></data>
+  <data name="I_IfcLoecher" xml:space="preserve"><value>Les évidements du plan sont déduits de la surface, mais absents du contour</value></data>
+  <data name="I_IfcKoerper" xml:space="preserve"><value>Le local se compose de {0} corps ; le contour provient du plus grand</value></data>
+  <data name="I_IfcForm" xml:space="preserve"><value>Contour non repris, géométrie non prise en charge : {0}</value></data>
   <data name="I_DarfNichtAnlegen" xml:space="preserve"><value>« {0} » n’existe pas dans le projet et vous n’avez pas le droit de le créer.</value></data>
   <data name="I_NichtUebernommen" xml:space="preserve"><value>non repris</value></data>
   <data name="U_Word" xml:space="preserve"><value>Word</value></data>
@@ -935,7 +942,7 @@
   <data name="U_IfcModell" xml:space="preserve"><value>Maquette numérique (IFC)</value></data>
   <data name="U_FremdeListeText" xml:space="preserve"><value>Reprend les locaux de n’importe quel tableau, par exemple un programme des locaux. Vous attribuez les colonnes et voyez les modifications avant l’enregistrement.</value></data>
   <data name="U_DxfText" xml:space="preserve"><value>Reprend les locaux à partir de polylignes fermées. Le numéro et le nom proviennent des textes ou étiquettes qu’elles contiennent, la surface du contour.</value></data>
-  <data name="U_IfcText" xml:space="preserve"><value>Reprend les bâtiments, niveaux et locaux d’une maquette. Après une mise à jour de la maquette, choisissez à nouveau le fichier : les locaux sont reconnus par bâtiment et numéro.</value></data>
+  <data name="U_IfcText" xml:space="preserve"><value>Reprend les bâtiments, niveaux et locaux d’une maquette. Après une mise à jour de la maquette, choisissez à nouveau le fichier : les locaux sont reconnus par leur identifiant dans la maquette, sinon par bâtiment et numéro.</value></data>
   <data name="U_DateiWaehlen" xml:space="preserve"><value>Choisir un fichier</value></data>
   <data name="U_SpaltenZuordnen" xml:space="preserve"><value>Attribuer les colonnes</value></data>
   <data name="U_SpaltenText" xml:space="preserve"><value>Les colonnes reconnues sont déjà attribuées. Les colonnes sans attribution ne sont pas reprises.</value></data>
@@ -1028,4 +1035,25 @@
   <data name="U_AngebotOhneSchluessel" xml:space="preserve"><value>L’offre ne porte pas de clé d’appel d’offres. Vérifiez qu’elle se rapporte bien à celui-ci.</value></data>
   <data name="U_AngebotNachlass" xml:space="preserve"><value>L’offre comprend des remises, un escompte ou un forfait. Les prix affichés ici n’en tiennent pas compte.</value></data>
   <data name="U_AngebotPreisanpassung" xml:space="preserve"><value>Le projet comporte un ajustement de prix de {0} %. Il s’applique aussi aux prix d’offre repris.</value></data>
+  <data name="Typ_Gebaeudemodell" xml:space="preserve"><value>Maquette numérique</value></data>
+  <data name="Typen_Gebaeudemodell" xml:space="preserve"><value>Maquettes numériques</value></data>
+  <data name="U_Modell" xml:space="preserve"><value>Maquette</value></data>
+  <data name="U_ModellLeer" xml:space="preserve"><value>Aucune maquette n’est encore enregistrée. Importez un fichier IFC et choisissez « Enregistrer pour la vue de la maquette ».</value></data>
+  <data name="U_ModellStand" xml:space="preserve"><value>Version du {0}, {1}, {2} Mo</value></data>
+  <data name="U_ModellLaedt" xml:space="preserve"><value>Chargement de la maquette. Les gros fichiers peuvent prendre une minute …</value></data>
+  <data name="U_ModellFehlt" xml:space="preserve"><value>Le fichier de la maquette est introuvable. Veuillez réimporter le fichier IFC.</value></data>
+  <data name="U_ModellFehler" xml:space="preserve"><value>Le navigateur ne peut pas afficher cette maquette.</value></data>
+  <data name="U_ModellVerknuepft" xml:space="preserve"><value>{0} locaux sur {1} de la maquette sont affichés. Les autres n’ont pas encore été importés ou leur forme dans la maquette est illisible.</value></data>
+  <data name="U_ModellBild" xml:space="preserve"><value>Vue 3D de la maquette {0}</value></data>
+  <data name="U_ModellBedienung" xml:space="preserve"><value>Faites glisser pour tourner, utilisez la molette pour zoomer et glissez avec le bouton droit pour déplacer. Un clic sélectionne un local.</value></data>
+  <data name="U_ModellLoeschenText" xml:space="preserve"><value>Supprimer la maquette « {0} » ? Les données des locaux sont conservées.</value></data>
+  <data name="U_ModellAblegen" xml:space="preserve"><value>Enregistrer pour la vue de la maquette</value></data>
+  <data name="U_ModellAblegenText" xml:space="preserve"><value>La vue de la maquette montre tout le bâtiment dans le navigateur. Une version antérieure portant le même nom de fichier est remplacée.</value></data>
+  <data name="U_ModellAbgelegt" xml:space="preserve"><value>La maquette est enregistrée.</value></data>
+  <data name="U_Bauteile" xml:space="preserve"><value>Éléments de construction</value></data>
+  <data name="U_Durchsichtig" xml:space="preserve"><value>transparents</value></data>
+  <data name="U_Deckend" xml:space="preserve"><value>opaques</value></data>
+  <data name="U_Ausgeblendet" xml:space="preserve"><value>masqués</value></data>
+  <data name="U_RaeumeZeigen" xml:space="preserve"><value>Afficher les locaux</value></data>
+  <data name="U_RaumOeffnen" xml:space="preserve"><value>Ouvrir le local</value></data>
 </root>

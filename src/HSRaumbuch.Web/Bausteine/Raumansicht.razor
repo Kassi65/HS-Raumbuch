@@ -65,7 +65,7 @@
     private Task Beschriften(ChangeEventArgs e) { _beschriftung = e.Value is true; return Tun("beschriften", _beschriftung); }
     private async Task Verwerfen()
     {
-        try { var k = (Raum)Raumbuchdienst.Klon(Raum); k.Umriss = null; await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), k); _fehler = null; }
+        try { var k = (Raum)Raumbuchdienst.Klon(Raum); (k.Umriss, k.Lage) = (null, null); await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), k); _fehler = null; }
         catch (Exception ex) { _fehler = Sitzung.Meldung(ex); return; }
         await Geaendert.InvokeAsync();
     }

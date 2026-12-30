@@ -61,7 +61,10 @@ else
         {
             <Karte Titel="@T("U_ModellAuswerten")" Hinweis="@F("U_ModellInhalt", fu.Count, fu.Select(f => f.Gebaeude).Distinct().Count(), fu.Select(f => (f.Gebaeude, f.Geschoss)).Distinct().Count())">
                 <div class="knoepfe">@Bestehende<label class="haken"><input type="checkbox" @bind="_waende" @bind:after="Verwerfen" /> @T("U_WaendeAusUmriss")</label><label class="haken"><input type="checkbox" @bind="_ausstattung" @bind:after="Verwerfen" /> @F("U_AusstattungUebernehmen", fu.Sum(f => f.Ausstattung.Values.Sum()))</label>
+                    @if (_modelldatei is not null) { <button class="hs-knopf" disabled="@_laeuft" @onclick="ModellAblegen">@T("U_ModellAblegen")</button> }
                     <button class="hs-knopf haupt" disabled="@(_laeuft || fu.Count == 0)" @onclick="@(() => Pruefen(fu, new("IFC", _waende, null, _ausstattung, _bestehende)))">@T("U_VorschauErstellen")</button></div>
+                @if (_modelldatei is not null) { <p class="hs-hinweis">@T("U_ModellAblegenText")</p> }
+                @if (_abgelegt) { <p class="hs-status ok" role="status">@T("U_ModellAbgelegt") <a href="/projekt/@ProjektId/modell">@T("U_Modell")</a></p> }
             </Karte>
         }
         <Importvorschau Zeilen="_zeilen" NichtInQuelle="_fehlt" Meldung="@_meldung" Art="@_art" Auslassen="@(Hier != "vorlage")" Fertig="Fertig" />
@@ -82,7 +85,7 @@ else
     protected override async Task LadenAsync() { _projekt = await Dienst.ProjektAsync(Ich, ProjektId); _werte = await Katalog.WerteAsync(); _ziele = [.. Fremdliste.Ziele()]; }
     protected override async Task OnParametersSetAsync()
     {
-        if (_hier != Hier) { _hier = Hier; Verwerfen(); (_tabelle, _plan, _funde, _meldung) = (null, null, null, null); }
+        if (_hier != Hier) { _hier = Hier; Verwerfen(); ModellVerwerfen(); (_tabelle, _plan, _funde, _meldung) = (null, null, null, null); }
         await base.OnParametersSetAsync();
     }
     /// <summary>Nach jeder geänderten Einstellung gilt die alte Vorschau nicht mehr.</summary>
@@ -112,12 +115,14 @@ else
             {
                 // Modelle können groß sein: über eine Zwischendatei statt über den Arbeitsspeicher
                 var datei = Path.Combine(Path.GetTempPath(), $"hsrb-{Guid.NewGuid():N}.ifc");
+                ModellVerwerfen();
                 try
                 {
                     await using (var ziel = File.Create(datei)) await using (var q = e.File.OpenReadStream((long)grenze * MB)) await q.CopyToAsync(ziel);
                     _funde = await Task.Run(() => IfcLesen.Raeume(datei, _werte!));
+                    if (!_beendet && Recht.Aendern(Fachbereich.Architektur)) (_modelldatei, _modellname) = (datei, Path.ChangeExtension(e.File.Name, ".ifc"));
                 }
-                finally { File.Delete(datei); }
+                finally { if (_modelldatei != datei) File.Delete(datei); }
                 (_meldung, _art) = _funde.Count > 0 ? (null, "ok") : (T("U_KeineRaeumeImModell"), "warnung"); return;
             }
             using var s = new MemoryStream(); await using (var q = e.File.OpenReadStream((long)grenze * MB)) await q.CopyToAsync(s); var inhalt = s.ToArray();
@@ -130,6 +135,20 @@ else
             else { var d = await Daten(); s.Position = 0; Zeigen(await Task.Run(() => Import.Lesen(s, d, Raumbuchdienst.Klon)), null); }
         });
     }
+    // Die hochgeladene Datei bleibt bis zum Verlassen der Seite liegen, damit sie für die Modellansicht nicht noch einmal übertragen werden muss
+    private string? _modelldatei; private string _modellname = ""; private bool _abgelegt, _beendet;
+    private Task ModellAblegen() => Mit(async () =>
+    {
+        try { await IfcLesen.Weitergeben(_modelldatei!, s => Dienst.ModellAblegenAsync(Ich, ProjektId, _modellname, s)); ModellVerwerfen(); (_abgelegt, _meldung) = (true, null); }
+        finally { if (_beendet) ModellVerwerfen(); }
+    });
+    private void ModellVerwerfen()
+    {
+        _abgelegt = false; if (_modelldatei is null) return;
+        try { File.Delete(_modelldatei); _modelldatei = null; } catch (IOException) { } // wird gerade abgelegt, danach folgt ein zweiter Versuch
+    }
+    public override void Dispose() { _beendet = true; ModellVerwerfen(); base.Dispose(); GC.SuppressFinalize(this); }
+
     private void Zeigen(List<Importzeile> zeilen, List<string>? fehlt)
     {
         (_zeilen, _fehlt) = (zeilen, fehlt);

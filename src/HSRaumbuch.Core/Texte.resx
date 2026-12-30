@@ -189,6 +189,8 @@
   <data name="F_Tuertyp" xml:space="preserve"><value>Door type</value></data>
   <data name="F_Typ" xml:space="preserve"><value>Model</value></data>
   <data name="F_Umriss" xml:space="preserve"><value>Outline</value></data>
+  <data name="F_IfcId" xml:space="preserve"><value>IFC identifier</value></data>
+  <data name="F_Lage" xml:space="preserve"><value>Position in the model</value></data>
   <data name="F_UWert" xml:space="preserve"><value>U-value</value></data>
   <data name="F_UWertAussen" xml:space="preserve"><value>U-value of envelope, max.</value></data>
   <data name="F_Ventilunterteil" xml:space="preserve"><value>Valve body</value></data>
@@ -454,7 +456,7 @@
   <data name="U_Benutzername" xml:space="preserve"><value>User name</value></data>
   <data name="U_Berichte" xml:space="preserve"><value>Reports and export</value></data>
   <data name="U_Bim" xml:space="preserve"><value>BIM (IFC 4)</value></data>
-  <data name="U_BimText" xml:space="preserve"><value>Buildings, floors, rooms, doors and windows with properties and quantities, without 3D geometry.</value></data>
+  <data name="U_BimText" xml:space="preserve"><value>Buildings, floors, rooms, doors and windows with properties and quantities. Rooms imported from an IFC model also have 3D geometry.</value></data>
   <data name="U_Bisher" xml:space="preserve"><value>Current</value></data>
   <data name="U_BittePruefen" xml:space="preserve"><value>Please check:</value></data>
   <data name="U_Blatt" xml:space="preserve"><value>Sheet</value></data>
@@ -927,6 +929,11 @@
   <data name="I_DxfBinaer" xml:space="preserve"><value>This is a binary DXF file. Please save the drawing as a text (ASCII) DXF.</value></data>
   <data name="I_DxfUngueltig" xml:space="preserve"><value>The file is not a readable DXF drawing.</value></data>
   <data name="I_IfcUngueltig" xml:space="preserve"><value>The file is not a readable IFC model (.ifc or .ifczip).</value></data>
+  <data name="I_NummerVergeben" xml:space="preserve"><value>The model renames room “{0}” to “{1}”, but that number is already in use. Please free it in the project first.</value></data>
+  <data name="I_NummerNochVergeben" xml:space="preserve"><value>Number “{0}” still belongs to a room that this model renames. Please import the other rows first, then the file again.</value></data>
+  <data name="I_IfcLoecher" xml:space="preserve"><value>Openings in the floor plan are deducted from the area but missing from the outline</value></data>
+  <data name="I_IfcKoerper" xml:space="preserve"><value>The room consists of {0} bodies; the outline comes from the largest one</value></data>
+  <data name="I_IfcForm" xml:space="preserve"><value>Outline not imported, unsupported geometry: {0}</value></data>
   <data name="I_DarfNichtAnlegen" xml:space="preserve"><value>“{0}” does not exist in the project and you are not allowed to create it.</value></data>
   <data name="I_NichtUebernommen" xml:space="preserve"><value>not imported</value></data>
   <data name="U_Word" xml:space="preserve"><value>Word</value></data>
@@ -935,7 +942,7 @@
   <data name="U_IfcModell" xml:space="preserve"><value>Building model (IFC)</value></data>
   <data name="U_FremdeListeText" xml:space="preserve"><value>Imports rooms from any table, such as a room schedule. You assign the columns and see what will change before saving.</value></data>
   <data name="U_DxfText" xml:space="preserve"><value>Imports rooms from closed polylines. Number and name come from the texts or room tags inside, the area from the outline.</value></data>
-  <data name="U_IfcText" xml:space="preserve"><value>Imports buildings, storeys and rooms from a model. When the model is updated, simply choose the file again: rooms are matched by building and number.</value></data>
+  <data name="U_IfcText" xml:space="preserve"><value>Imports buildings, storeys and rooms from a model. When the model is updated, simply choose the file again: rooms are recognised by their identifier in the model, otherwise by building and number.</value></data>
   <data name="U_DateiWaehlen" xml:space="preserve"><value>Choose file</value></data>
   <data name="U_SpaltenZuordnen" xml:space="preserve"><value>Assign columns</value></data>
   <data name="U_SpaltenText" xml:space="preserve"><value>Recognised columns are already assigned. Columns without an assignment are not imported.</value></data>
@@ -1028,4 +1035,25 @@
   <data name="U_AngebotOhneSchluessel" xml:space="preserve"><value>The bid carries no tender key. Check that it belongs to this tender.</value></data>
   <data name="U_AngebotNachlass" xml:space="preserve"><value>The bid contains discounts, a cash discount or a lump sum. The prices shown here do not include them.</value></data>
   <data name="U_AngebotPreisanpassung" xml:space="preserve"><value>The project has a price adjustment of {0} %. It is also applied to accepted bid prices.</value></data>
+  <data name="Typ_Gebaeudemodell" xml:space="preserve"><value>Building model</value></data>
+  <data name="Typen_Gebaeudemodell" xml:space="preserve"><value>Building models</value></data>
+  <data name="U_Modell" xml:space="preserve"><value>Model</value></data>
+  <data name="U_ModellLeer" xml:space="preserve"><value>No building model has been stored yet. Import an IFC file and choose “Save for the model view”.</value></data>
+  <data name="U_ModellStand" xml:space="preserve"><value>As of {0}, {1}, {2} MB</value></data>
+  <data name="U_ModellLaedt" xml:space="preserve"><value>Loading the model. Large files can take a minute …</value></data>
+  <data name="U_ModellFehlt" xml:space="preserve"><value>The model file is missing. Please import the IFC file again.</value></data>
+  <data name="U_ModellFehler" xml:space="preserve"><value>The browser cannot display this model.</value></data>
+  <data name="U_ModellVerknuepft" xml:space="preserve"><value>{0} of {1} rooms in the model are shown. The others have not been imported yet, or their shape in the model could not be read.</value></data>
+  <data name="U_ModellBild" xml:space="preserve"><value>3D view of the model {0}</value></data>
+  <data name="U_ModellBedienung" xml:space="preserve"><value>Drag to rotate, scroll to zoom, right-click and drag to pan. Click a room to select it.</value></data>
+  <data name="U_ModellLoeschenText" xml:space="preserve"><value>Delete the model “{0}”? The room data is kept.</value></data>
+  <data name="U_ModellAblegen" xml:space="preserve"><value>Save for the model view</value></data>
+  <data name="U_ModellAblegenText" xml:space="preserve"><value>The model view shows the whole building in the browser. An earlier version with the same file name is replaced.</value></data>
+  <data name="U_ModellAbgelegt" xml:space="preserve"><value>The model has been saved.</value></data>
+  <data name="U_Bauteile" xml:space="preserve"><value>Building elements</value></data>
+  <data name="U_Durchsichtig" xml:space="preserve"><value>transparent</value></data>
+  <data name="U_Deckend" xml:space="preserve"><value>solid</value></data>
+  <data name="U_Ausgeblendet" xml:space="preserve"><value>hidden</value></data>
+  <data name="U_RaeumeZeigen" xml:space="preserve"><value>Show rooms</value></data>
+  <data name="U_RaumOeffnen" xml:space="preserve"><value>Open room</value></data>
 </root>

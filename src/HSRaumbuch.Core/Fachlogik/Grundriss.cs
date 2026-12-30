@@ -28,4 +28,13 @@ public static class Grundriss
         }
         catch (JsonException) { return null; }
     }
+
+    /// <summary>Lage der linken unteren Ecke des Umrisses (kleinstes x und y) und des Fußbodens im Gebäudemodell in mm, als <c>[x,y,z]</c>.</summary>
+    public static string LageSchreiben(double x, double y, double z) => JsonSerializer.Serialize(new[] { Math.Round(x, 1) + 0.0, Math.Round(y, 1) + 0.0, Math.Round(z, 1) + 0.0 });
+    public static (double X, double Y, double Z)? LageLesen(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        try { return JsonSerializer.Deserialize<double[]>(text) is { Length: 3 } l ? (l[0], l[1], l[2]) : null; }
+        catch (JsonException) { return null; }
+    }
 }

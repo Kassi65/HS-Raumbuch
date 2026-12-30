@@ -54,6 +54,7 @@ Toutes les données se trouvent dans `C:\ProgramData\HubeSoft\HS-Raumbuch`. Seul
 |---|---|
 | `raumbuch.db` | Base de données. Elle doit se trouver sur un disque local, pas sur un partage réseau. |
 | `backup\` | sauvegardes quotidiennes |
+| `modelle\` | maquettes pour la [vue de la maquette](#modell) |
 | `settings.json` | réglages, voir ci-dessous |
 | `https.pfx`, `https.cer` | certificat généré par le programme, voir [Certificat](#zertifikat) |
 
@@ -82,6 +83,8 @@ Si vous changez le port, adaptez aussi les raccourcis du menu Démarrer et du bu
 Le programme sauvegarde la base de données chaque nuit et avant chaque mise à jour. Pour sauvegarder tout de suite, allez sous **{{U_Benutzer}}** et choisissez **{{U_JetztSichern}}**.
 
 > Au départ, les sauvegardes se trouvent sur le même disque que les données. Copiez-les régulièrement sur un autre appareil ou indiquez un second disque dans `BackupFolder`.
+
+Les maquettes du dossier `modelle\` ne font pas partie de la sauvegarde. Conservez les fichiers IFC pour pouvoir les enregistrer à nouveau à tout moment. Les données des locaux ne sont pas concernées.
 
 Pour restaurer une sauvegarde, ouvrez une invite de commandes en tant qu’administrateur :
 
@@ -374,6 +377,25 @@ Une fois une réserve levée, les concepteurs ou la direction de travaux la sign
 
 Toutes les modifications de ce local et de ses éléments, les plus récentes d’abord. Celles de tout le projet se trouvent sous [Évolution](#entwicklung).
 
+## Maquette {#modell}
+
+Cette page montre le bâtiment entier d’un fichier IFC, avec les locaux du livre des locaux à l’intérieur. Le logiciel de CAO n’est pas nécessaire.
+
+1. Ouvrez le fichier sous **{{U_Import}}**, voir [Maquette numérique (IFC)](#import-ifc).
+2. Choisissez-y **{{U_ModellAblegen}}**. Il faut pour cela le droit de modifier les données d’architecture. Un fichier du même nom remplace la version précédente.
+3. Reprenez les locaux avec **{{U_Uebernehmen}}** pour qu’ils apparaissent dans la maquette.
+
+Dans la vue :
+
+- **{{Typ_Geschoss}}** n’affiche qu’un niveau.
+- **{{U_Bauteile}}** rend les murs, les planchers et tout le reste transparents ou opaques, ou les masque.
+- **Choisir un local :** cliquez dessus dans le dessin ou sélectionnez-le sous **{{Typ_Raum}}**. **{{U_RaumOeffnen}}** mène à ses données.
+- **Tourner et zoomer :** comme dans l’[onglet 3D](#raum-3d), avec la souris ou les boutons.
+
+Les éléments proviennent du fichier, les locaux du livre des locaux. Si un local ne correspond pas à la maquette, l’un des deux n’est plus à jour. Les locaux sans contour lisible manquent dans la vue ; leur nombre est indiqué au-dessus du dessin.
+
+La maquette est calculée dans le navigateur. Avec de gros fichiers, cela prend de quelques secondes à une minute environ, et une tablette peut atteindre ses limites. La maquette n’est pas modifiable.
+
 ## Besoins {#bedarf}
 
 ![Besoins avec comparaison entre prévu et réel](bild:bedarf)
@@ -499,7 +521,7 @@ Choisissez d’abord l’étendue : tout le projet, un bâtiment ou un niveau.
 | **{{A_Sicherheit}}** (PDF) | contrôles d’accès, contacts et classes de résistance |
 | **{{A_Merkmalliste}}** (Excel) | toutes les caractéristiques les unes sous les autres. La structure s’inspire de VDI 6070 ; la conformité n’est pas garantie. |
 | **{{U_Vorlage}}** (Excel) | à remplir et à réimporter |
-| **{{U_Bim}}** | locaux, portes et fenêtres avec caractéristiques et métrés pour les logiciels BIM, sans géométrie 3D |
+| **{{U_Bim}}** | locaux, portes et fenêtres avec caractéristiques et métrés pour les logiciels BIM, géométrie 3D seulement pour les [locaux issus d’une maquette IFC](#import-ifc) |
 | **{{U_Austausch}}** (JSON) | toutes les données pour d’autres programmes |
 
 ## Import {#import}
@@ -536,7 +558,11 @@ La surface provient du contour, même avec des murs courbes. L’[onglet 3D](#ra
 
 ### Maquette numérique (IFC) {#import-ifc}
 
-Les bâtiments, niveaux et locaux sont repris avec leur surface et leur hauteur, et le mobilier si vous le souhaitez. Exportez la maquette depuis le logiciel de CAO avec les locaux (`IfcSpace`) au format `.ifc` ou `.ifczip`. S’il existe une nouvelle version de la maquette, réimportez-la simplement. Les locaux sont reconnus par bâtiment et numéro, vos autres données sont conservées. L’[onglet 3D](#raum-3d) affiche ensuite chaque local séparément avec son contour, mais pas la maquette entière.
+Les bâtiments, niveaux et locaux sont repris avec leur surface et leur hauteur, et le mobilier si vous le souhaitez. Exportez la maquette depuis le logiciel de CAO avec les locaux (`IfcSpace`) au format `.ifc` ou `.ifczip`. S’il existe une nouvelle version de la maquette, réimportez-la simplement. Vos autres données sont conservées. L’[onglet 3D](#raum-3d) affiche ensuite chaque local séparément avec son contour. Pour voir le bâtiment entier sous [Maquette](#modell), enregistrez le fichier avec **{{U_ModellAblegen}}**.
+
+- **Reconnaissance :** les locaux sont reconnus par leur identifiant dans la maquette (GlobalId), même si leur numéro change. Les locaux sans identifiant enregistré sont retrouvés par bâtiment et numéro. Si le nouveau numéro est déjà utilisé, l’aperçu signale une erreur et ne modifie rien.
+- **Contour :** les corps extrudés verticalement et les corps à faces planes sont lus. L’aperçu indique ce qui n’a pas été repris, par exemple des évidements dans le plan.
+- **Retour vers la CAO :** dans le fichier IFC exporté, les locaux issus d’une maquette ont un corps 3D, leur position dans la maquette et leur identifiant. S’ils ont été importés avant la version 1.4.0, réimportez la maquette. Les autres locaux ne contiennent que des caractéristiques et des métrés.
 
 ## Administration {#verwaltung}
 

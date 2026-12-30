@@ -8,9 +8,11 @@ using Xbim.Ifc4.ActorResource;
 using Xbim.Ifc4.GeometricConstraintResource;
 using Xbim.Ifc4.GeometryResource;
 using Xbim.Ifc4.Interfaces;
+using Xbim.Ifc4.GeometricModelResource;
 using Xbim.Ifc4.Kernel;
 using Xbim.Ifc4.MeasureResource;
 using Xbim.Ifc4.ProductExtension;
+using Xbim.Ifc4.ProfileResource;
 using Xbim.Ifc4.PropertyResource;
 using Xbim.Ifc4.QuantityResource;
 using Xbim.Ifc4.RepresentationResource;
@@ -21,8 +23,9 @@ using Xbim.IO.Memory;
 namespace HubeSoft.Raumbuch.Ausgabe;
 
 /// <summary>
-/// IFC 4 ohne 3D-Geometrie: Projekt, Gebäude, Geschosse, Räume, Bereiche (IfcZone) sowie Türen und Fenster,
-/// mit Mengen (Qto) und Eigenschaften. Die GlobalId folgt aus Art und Id und bleibt bei jedem Export gleich.
+/// IFC 4: Projekt, Gebäude, Geschosse, Räume, Bereiche (IfcZone) sowie Türen und Fenster,
+/// mit Mengen (Qto) und Eigenschaften. 3D-Geometrie haben nur Räume, deren Umriss und Lage aus einem Gebäudemodell stammen.
+/// Räume behalten ihre GlobalId aus dem Modell; sonst folgt sie aus Art und Id und bleibt bei jedem Export gleich.
 /// </summary>
 public static class Ifc
 {
@@ -37,20 +40,30 @@ public static class Ifc
 
     internal static string Kennung(string art, int id) => IfcGloballyUniqueId.ConvertToBase64(new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"HS-Raumbuch|{art}|{id}")).AsSpan(0, 16)));
 
+    /// <summary>GlobalId je Raum-Id. Kennungen aus dem Modell gehen vor; jede kommt nur einmal vor, auch wenn zwei Räume dieselbe tragen.</summary>
+    public static Dictionary<int, string> Raumkennungen(IEnumerable<Raum> raeume)
+    {
+        var l = new Dictionary<int, string>(); var vergeben = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var r in raeume.OrderBy(r => r.IfcId is null).ThenBy(r => r.Id))
+            l[r.Id] = new[] { r.IfcId, Kennung("Raum", r.Id), Kennung("Raum|eigen", r.Id) }.First(k => k is not null && vergeben.Add(k))!;
+        return l;
+    }
+
     private sealed class Schreiber(MemoryModel m, Projektdaten d)
     {
         private IEntityCollection I => m.Instances;
-        private IfcAxis2Placement3D? _null;
+        private IfcAxis2Placement3D? _null; private IfcGeometricRepresentationContext? _raum3d;
+        private readonly Dictionary<int, string> _kennungen = Raumkennungen(d.Raeume);
 
         private T Neu<T>(string art, int id, string name, string? lang = null) where T : IfcRoot, IInstantiableEntity =>
             I.New<T>(x => { x.GlobalId = Kennung(art, id); x.Name = name; if (!string.IsNullOrEmpty(lang)) x.Description = lang; });
 
-        private IfcLocalPlacement Lage(IfcObjectPlacement? zu, double z = 0) => I.New<IfcLocalPlacement>(p =>
+        private IfcLocalPlacement Lage(IfcObjectPlacement? zu, double z = 0, double x = 0, double y = 0) => I.New<IfcLocalPlacement>(p =>
         {
             p.PlacementRelTo = zu;
-            p.RelativePlacement = z == 0 ? _null ??= Punkt(0) : Punkt(z);
+            p.RelativePlacement = (x, y, z) == (0, 0, 0) ? _null ??= Punkt(0) : Punkt(z, x, y);
         });
-        private IfcAxis2Placement3D Punkt(double z) => I.New<IfcAxis2Placement3D>(a => a.Location = I.New<IfcCartesianPoint>(p => p.SetXYZ(0, 0, z)));
+        private IfcAxis2Placement3D Punkt(double z, double x = 0, double y = 0) => I.New<IfcAxis2Placement3D>(a => a.Location = I.New<IfcCartesianPoint>(p => p.SetXYZ(x, y, z)));
 
         public void Alles()
         {
@@ -63,7 +76,7 @@ public static class Ifc
                 E(IfcUnitEnum.LENGTHUNIT, IfcSIUnitName.METRE, IfcSIPrefix.MILLI); E(IfcUnitEnum.AREAUNIT, IfcSIUnitName.SQUARE_METRE); E(IfcUnitEnum.VOLUMEUNIT, IfcSIUnitName.CUBIC_METRE);
                 E(IfcUnitEnum.PLANEANGLEUNIT, IfcSIUnitName.RADIAN); E(IfcUnitEnum.THERMODYNAMICTEMPERATUREUNIT, IfcSIUnitName.DEGREE_CELSIUS); E(IfcUnitEnum.POWERUNIT, IfcSIUnitName.WATT); E(IfcUnitEnum.ILLUMINANCEUNIT, IfcSIUnitName.LUX);
             });
-            projekt.RepresentationContexts.Add(I.New<IfcGeometricRepresentationContext>(c => { c.ContextType = "Model"; c.CoordinateSpaceDimension = 3; c.Precision = 0.01; c.WorldCoordinateSystem = _null ??= Punkt(0); }));
+            projekt.RepresentationContexts.Add(_raum3d = I.New<IfcGeometricRepresentationContext>(c => { c.ContextType = "Model"; c.CoordinateSpaceDimension = 3; c.Precision = 0.01; c.WorldCoordinateSystem = _null ??= Punkt(0); }));
 
             var ort = Neu<IfcSite>("Standort", p.Id, p.Ort ?? p.Name); ort.CompositionType = IfcElementCompositionEnum.ELEMENT; ort.ObjectPlacement = Lage(null);
             Zerlegt(projekt, "Projekt", p.Id, [ort]);
@@ -88,7 +101,7 @@ public static class Ifc
                 var st = Neu<IfcBuildingStorey>("Geschoss", e.Id, e.Kurz, e.Bemerkung); st.LongName = e.Name; st.Elevation = e.HoehenlageMm; st.CompositionType = IfcElementCompositionEnum.ELEMENT; st.ObjectPlacement = Lage(b.ObjectPlacement, e.HoehenlageMm);
                 geschosse.Add(st); jeGeschoss[e.Id] = st;
                 var hier = raeume.Where(r => r.GeschossId == e.Id).ToList();
-                foreach (var r in hier) ifcRaeume[r.Id] = Raum(r, st);
+                foreach (var r in hier) ifcRaeume[r.Id] = Raum(r, st, e.HoehenlageMm);
                 if (hier.Count > 0) Zerlegt(st, "Geschoss", e.Id, hier.Select(r => ifcRaeume[r.Id]));
             }
             if (geschosse.Count > 0) Zerlegt(b, "Gebaeude", g.Id, geschosse);
@@ -119,9 +132,10 @@ public static class Ifc
             foreach (var (id, l) in enthalten) I.New<IfcRelContainedInSpatialStructure>(r => { r.GlobalId = Kennung("Enthalten", id); r.RelatingStructure = jeGeschoss[id]; r.RelatedElements.AddRange(l); });
         }
 
-        private IfcSpace Raum(Raum r, IfcBuildingStorey st)
+        private IfcSpace Raum(Raum r, IfcBuildingStorey st, int hoehenlage)
         {
-            var x = Neu<IfcSpace>("Raum", r.Id, r.Nummer, r.Bemerkung); x.LongName = r.Bezeichnung; x.CompositionType = IfcElementCompositionEnum.ELEMENT; x.PredefinedType = IfcSpaceTypeEnum.INTERNAL; x.ObjectPlacement = Lage(st.ObjectPlacement);
+            var x = Neu<IfcSpace>("Raum", r.Id, r.Nummer, r.Bemerkung); x.LongName = r.Bezeichnung; x.CompositionType = IfcElementCompositionEnum.ELEMENT; x.PredefinedType = IfcSpaceTypeEnum.INTERNAL; x.GlobalId = _kennungen[r.Id];
+            if (!Koerper(x, r, st, hoehenlage)) x.ObjectPlacement = Lage(st.ObjectPlacement);
             if (r.Nutzungsart is { } n) x.ObjectType = d.Werte.KatalogText("Nutzungsart", n);
             var q = I.New<IfcElementQuantity>(e => { e.GlobalId = Kennung("RaumMengen", r.Id); e.Name = "Qto_SpaceBaseQuantities"; });
             void Menge<T>(string name, decimal? wert, Action<T, double> setzen) where T : IfcPhysicalQuantity, IInstantiableEntity { if (wert is { } w) q.Quantities.Add(I.New<T>(z => { z.Name = name; setzen(z, (double)w); })); }
@@ -142,6 +156,23 @@ public static class Ifc
             if (r.Brandschutz is not null) Satz(x, "RaumBrand", r.Id, "Pset_SpaceFireSafetyRequirements", [P("FireRiskFactor", r.Brandschutz)]);
             return x;
         }
+
+        /// <summary>Grundriss als hochgezogener Körper. Ohne bekannte Lage bleibt der Raum ohne Geometrie, sonst lägen alle übereinander.</summary>
+        private bool Koerper(IfcSpace x, Raum r, IfcBuildingStorey st, int hoehenlage)
+        {
+            if (Grundriss.LageLesen(r.Lage) is not { } lage || r.HoeheMm is not > 0 || Raumform.Von(r) is not { Quelle: Formquelle.Umriss } form) return false;
+            var ecken = form.Waende.SelectMany(w => w.Punkte.SkipLast(1)).Reverse().ToList(); if (ecken.Count < 3) return false; // die Raumform läuft im Uhrzeigersinn, IFC andersherum
+            x.ObjectPlacement = Lage(st.ObjectPlacement, lage.Z - hoehenlage, lage.X, lage.Y);
+            var linie = I.New<IfcPolyline>(); var punkte = ecken.Select(e => I.New<IfcCartesianPoint>(p => p.SetXY(Math.Round(e.X, 3), Math.Round(e.Y, 3)))).ToList(); linie.Points.AddRange([.. punkte, punkte[0]]);
+            var koerper = I.New<IfcExtrudedAreaSolid>(k =>
+            {
+                k.SweptArea = I.New<IfcArbitraryClosedProfileDef>(p => { p.ProfileType = IfcProfileTypeEnum.AREA; p.OuterCurve = linie; });
+                k.Position = _null ??= Punkt(0); k.ExtrudedDirection = _oben ??= I.New<IfcDirection>(n => n.SetXYZ(0, 0, 1)); k.Depth = r.HoeheMm.Value;
+            });
+            x.Representation = I.New<IfcProductDefinitionShape>(f => f.Representations.Add(I.New<IfcShapeRepresentation>(s => { s.ContextOfItems = _raum3d; s.RepresentationIdentifier = "Body"; s.RepresentationType = "SweptSolid"; s.Items.Add(koerper); })));
+            return true;
+        }
+        private IfcDirection? _oben;
 
         private string? Kat(string art, string? s) => s is null ? null : d.Werte.KatalogText(art, s);
 

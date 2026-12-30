@@ -8,7 +8,7 @@ namespace HubeSoft.Raumbuch.Daten;
 /// <summary>
 /// Einziger Zugang zu den Fachdaten. Jede Methode prüft die Rechte selbst; die Oberfläche blendet nur aus.
 /// </summary>
-public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Aenderungsmelder melder)
+public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fabrik, Aenderungsmelder melder, Modellablage? modelle = null)
 {
     // ---------- Rechte ----------
 
@@ -338,7 +338,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             Titel = Titel(ziel), Aktion = a, Feld = feld, Alt = Text(feld, alt), Neu = Text(feld, wert)
         });
         // Koordinaten sagen im Verlauf niemandem etwas
-        static string? Text(string? feld, object? w) => feld == nameof(Raum.Umriss) ? w is null ? null : "✓" : AlsText(w);
+        static string? Text(string? feld, object? w) => feld is nameof(Raum.Umriss) or nameof(Raum.Lage) ? w is null ? null : "✓" : AlsText(w);
         if (neu) Eintrag(Aktion.Angelegt, null, null, null);
         else foreach (var a in aenderungen) Eintrag(Aktion.Geaendert, a.Feld, a.Alt, a.Neu);
         await db.SaveChangesAsync();
@@ -440,7 +440,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             Raum r => db.Raeume.Where(x => x.Id == r.Id),
             _ => null
         };
-        if (satz is Projekt pr) { await Zaehlen(db.Gebaeude.Where(g => g.ProjektId == pr.Id)); await Zaehlen(db.Preise.Where(x => x.ProjektId == pr.Id)); }
+        if (satz is Projekt pr) { await Zaehlen(db.Gebaeude.Where(g => g.ProjektId == pr.Id)); await Zaehlen(db.Preise.Where(x => x.ProjektId == pr.Id)); await Zaehlen(db.Gebaeudemodelle.Where(x => x.ProjektId == pr.Id)); }
         if (satz is Projekt or Gebaeude or Raumtyp) await Zaehlen(db.Bedarfe.Where(b => satz is Projekt ? b.ProjektId == id : satz is Gebaeude ? b.GebaeudeId == id : b.RaumtypId == id));
         if (satz is Projekt or Gebaeude)
             await Zaehlen(satz is Projekt ? db.Tueren.Where(t => t.Gebaeude!.ProjektId == satz.Id) : db.Tueren.Where(t => t.GebaeudeId == satz.Id));
@@ -511,9 +511,11 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             if (satz is Projekt) await db.Raeume.Where(r => r.Gebaeude!.ProjektId == id).ExecuteDeleteAsync();
             else await db.Raeume.Where(r => r.GebaeudeId == id).ExecuteDeleteAsync();
         }
+        var dateien = satz is Projekt ? await db.Gebaeudemodelle.Where(m => m.ProjektId == id).Select(m => m.Kennung).ToListAsync() : [];
         db.Remove(satz);
         await db.SaveChangesAsync();
         await tx.CommitAsync();
+        foreach (var k in dateien) modelle?.Loeschen(k);
         melder.Melden(ort.Projekt, ort.Raum, n.Name);
     }
 
@@ -540,6 +542,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
     {
         var q = await RaumAsync(n, raumId);
         var ziel = (Raum)Klon(q); ziel.Id = 0; ziel.Version = 0; ziel.Nummer = nummer; ziel.Bezeichnung = bezeichnung;
+        (ziel.IfcId, ziel.Lage) = (null, null); // die Kopie steht nicht im Gebäudemodell
         var alle = new List<Datensatz> { ziel };
         T Neu<T>(T x) where T : Datensatz
         {

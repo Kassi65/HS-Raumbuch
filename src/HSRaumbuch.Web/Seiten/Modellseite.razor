@@ -1,0 +1,131 @@
+@page "/projekt/{ProjektId:int}/modell"
+@using HubeSoft.Raumbuch.Ausgabe
+@using HubeSoft.Raumbuch.Fachlogik
+@inherits Projektbasis
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+@* Ganzes Gebäudemodell. Die Bauteile liest der Browser aus der abgelegten IFC-Datei, die Räume kommen aus dem Raumbuch. *@
+<PageTitle>@T("U_Modell") – HS-Raumbuch</PageTitle>
+<div class="kopfzeile"><h1 tabindex="-1">@T("U_Modell")</h1></div>
+@if (Fehler is not null) { <Karte Titel="@Fehler"><a class="hs-knopf" href="/">@T("U_Projekte")</a></Karte> }
+else if (!Bereit) { <p>@T("U_Laedt")</p> }
+else if (Modell is not { } m)
+{
+    <Karte Titel="@T("U_Modell")"><p>@T("U_ModellLeer")</p>@if (Darf) { <a class="hs-knopf haupt" href="/projekt/@ProjektId/import?reiter=ifc">@T("U_IfcModell")</a> }</Karte>
+}
+else
+{
+    <Karte Titel="@m.Dateiname" Hinweis="@F("U_ModellStand", m.ZeitUtc.ToLocalTime().ToString("g"), m.Benutzer, (m.Groesse / 1048576.0).ToString("N1"))">
+        <Werkzeuge>@if (Darf) { <button type="button" class="hs-knopf klein" @onclick="() => _loeschen = true">@T("U_Loeschen")</button> }</Werkzeuge>
+        <ChildContent>
+            @if (_ohneWebGl) { <div class="hinweisband" role="status">@T("U_3dGeht")</div> }
+            <Status Text="@_meldung" Art="@_art" />
+            <div class="leiste">
+                @if (_modelle.Count > 1) { <div class="hs-feld"><label for="modell">@T("U_Modell")</label><select id="modell" @onchange="e => ModellWaehlen(int.Parse((string)e.Value!))">@foreach (var x in _modelle) { <option value="@x.Id" selected="@(x.Id == m.Id)">@x.Dateiname</option> }</select></div> }
+                <div class="hs-feld"><label for="geschoss">@T("Typ_Geschoss")</label><select id="geschoss" disabled="@(_inhalt is null)" value="@(_geschoss?.ToString() ?? "")" @onchange="GeschossWaehlen"><option value="">@T("U_Alle")</option>@foreach (var g in _inhalt?.Geschosse ?? []) { <option value="@g.Id">@g.Name</option> }</select></div>
+                <div class="hs-feld"><label for="bauteile">@T("U_Bauteile")</label><select id="bauteile" disabled="@(_inhalt is null)" @onchange="@(e => Tun("bauteile", e.Value!))"><option value="durchsichtig">@T("U_Durchsichtig")</option><option value="deckend">@T("U_Deckend")</option><option value="aus">@T("U_Ausgeblendet")</option></select></div>
+                <div class="hs-feld"><label for="raum">@T("Typ_Raum")</label><select id="raum" disabled="@(_verknuepft.Count == 0)" value="@(_raum?.Id.ToString() ?? "")" @onchange="RaumWaehlen"><option value="">–</option>@foreach (var r in _verknuepft) { <option value="@r.Id">@r.Nummer @r.Bezeichnung</option> }</select></div>
+            </div>
+            <div hidden="@_ohneWebGl">
+                <div class="knoepfe" role="group" aria-label="@F("U_ModellBild", m.Dateiname)">
+                    <button type="button" class="hs-knopf klein" title="@T("U_3dDrehenLinks")" aria-label="@T("U_3dDrehenLinks")" @onclick="@(() => Tun("drehen", -15))">⟲</button>
+                    <button type="button" class="hs-knopf klein" title="@T("U_3dDrehenRechts")" aria-label="@T("U_3dDrehenRechts")" @onclick="@(() => Tun("drehen", 15))">⟳</button>
+                    <button type="button" class="hs-knopf klein" title="@T("U_3dGroesser")" aria-label="@T("U_3dGroesser")" @onclick="@(() => Tun("zoomen", 1.25))">+</button>
+                    <button type="button" class="hs-knopf klein" title="@T("U_3dKleiner")" aria-label="@T("U_3dKleiner")" @onclick="@(() => Tun("zoomen", 0.8))">−</button>
+                    <button type="button" class="hs-knopf klein" @onclick="@(() => Tun("oben"))">@T("U_3dOben")</button>
+                    <button type="button" class="hs-knopf klein" @onclick="@(() => Tun("zuruecksetzen"))">@T("U_3dZurueck")</button>
+                    <label class="haken"><input type="checkbox" checked="@_mitRaeumen" @onchange="RaeumeZeigen" /> @T("U_RaeumeZeigen")</label>
+                </div>
+                <div class="raum3d" @ref="_ziel" @key="m.Kennung" role="img" aria-label="@F("U_ModellBild", m.Dateiname)"></div>
+                <p class="hs-hinweis">@T("U_ModellBedienung")</p>
+            </div>
+            <div aria-live="polite">@if (_raum is { } w) { <p class="modellraum"><strong>@w.Nummer @w.Bezeichnung</strong> @(w.Flaeche is { } a ? $"· {a:N2} m²" : "") <a class="hs-knopf klein" href="/projekt/@ProjektId/raum/@w.Id">@T("U_RaumOeffnen")</a></p> }</div>
+        </ChildContent>
+    </Karte>
+    @if (_loeschen)
+    {
+        <Dialog Titel="@T("U_Loeschen")" Schliessen="() => _loeschen = false">
+            <ChildContent><p>@F("U_ModellLoeschenText", m.Dateiname)</p><Status Text="@_loeschfehler" Art="fehler" /></ChildContent>
+            <Fuss><button type="button" class="hs-knopf" data-fokus @onclick="() => _loeschen = false">@T("U_Abbrechen")</button><button type="button" class="hs-knopf haupt" @onclick="Loeschen">@T("U_EndgueltigLoeschen")</button></Fuss>
+        </Dialog>
+    }
+}
+@code {
+    public sealed record Modellgeschoss(int Id, string Name);
+    public sealed record Modellinhalt(List<Modellgeschoss> Geschosse, int Raeume, List<int> Verknuepft);
+    /// <summary>Raum für die Zeichnung: Lage und Höhe in mm, Punkte bezogen auf die Lage.</summary>
+    public sealed record Modellraum(int Id, string Kennung, double X, double Y, double Z, double Hoehe, List<Formpunkt> Punkte);
+
+    private List<Gebaeudemodell> _modelle = []; private int _modellId; private List<Raum> _raeume = [], _verknuepft = []; private List<Modellraum> _formen = []; private Raum? _raum;
+    private Modellinhalt? _inhalt; private int? _geschoss; private bool _mitRaeumen = true, _ohneWebGl, _loeschen, _startet, _beendet, _raeumeNeu; private string? _meldung, _loeschfehler, _gezeigt; private string _art = "laeuft";
+    private ElementReference _ziel; private IJSObjectReference? _modul, _bild; private DotNetObjectReference<Modellseite>? _ich;
+    private Gebaeudemodell? Modell => _modelle.FirstOrDefault(m => m.Id == _modellId) ?? _modelle.FirstOrDefault();
+    private bool Darf => Recht.Aendern(Fachbereich.Architektur);
+
+    protected override async Task LadenAsync()
+    {
+        _modelle = await Dienst.ModelleAsync(Ich, ProjektId); _raeume = _modelle.Count == 0 ? [] : await Dienst.RaeumeAsync(Ich, ProjektId);
+        var kennungen = Ifc.Raumkennungen(_raeume);
+        _formen = [.. _raeume.Select(r => Grundriss.LageLesen(r.Lage) is { } l && Raumform.Von(r) is { Quelle: Formquelle.Umriss } f
+            ? new Modellraum(r.Id, kennungen[r.Id], l.X, l.Y, l.Z, f.Hoehe, [.. f.Waende.SelectMany(w => w.Punkte.SkipLast(1))]) : null).OfType<Modellraum>()];
+        if (_raum is not null) _raum = _raeume.FirstOrDefault(r => r.Id == _raum.Id);
+        if (_inhalt is not null) Verknuepfen(_inhalt.Verknuepft);
+        _raeumeNeu = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool erst)
+    {
+        if (_startet || _beendet || _ohneWebGl || !Bereit) return;
+        _startet = true;
+        try
+        {
+            while (!_beendet && (Modell?.Kennung != _gezeigt || _raeumeNeu && _bild is not null))
+            {
+                if (Modell?.Kennung == _gezeigt) { _raeumeNeu = false; Verknuepfen(await _bild!.InvokeAsync<List<int>>("raeume", _formen)); Melden(); StateHasChanged(); continue; }
+                await Schliessen(); _gezeigt = Modell?.Kennung; (_inhalt, _geschoss, _raum, _verknuepft, _mitRaeumen) = (null, null, null, [], true);
+                if (Modell is not { } m) break;
+                (_meldung, _art, _raeumeNeu) = (T("U_ModellLaedt"), "laeuft", false); StateHasChanged();
+                _modul ??= await Js.InvokeAsync<IJSObjectReference>("import", "./" + Assets["modell3d.js"]);
+                _bild = await _modul.InvokeAsync<IJSObjectReference>("starten", _ziel, "/" + Assets["ifc-leser.js"], $"/modell/{m.Id}", _formen, _ich ??= DotNetObjectReference.Create(this));
+            }
+        }
+        catch (JSException) { (_ohneWebGl, _meldung) = (true, null); StateHasChanged(); }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+        finally { _startet = false; }
+        if (_beendet) await Schliessen();
+    }
+
+    [JSInvokable] public void Geladen(Modellinhalt i) { _inhalt = i; Verknuepfen(i.Verknuepft); Melden(); StateHasChanged(); }
+    [JSInvokable] public void Gescheitert(bool fehlt) { (_meldung, _art) = (T(fehlt ? "U_ModellFehlt" : "U_ModellFehler"), "fehler"); StateHasChanged(); }
+    [JSInvokable] public void Gewaehlt(int? id) { _raum = _raeume.FirstOrDefault(r => r.Id == id); StateHasChanged(); }
+
+    private void Verknuepfen(List<int> ids) => _verknuepft = [.. _raeume.Where(r => ids.Contains(r.Id)).OrderBy(r => r.Nummer, Nummern.Natuerlich)];
+    private void Melden() { if (_inhalt is { } i) (_meldung, _art) = _verknuepft.Count < i.Raeume ? (F("U_ModellVerknuepft", _verknuepft.Count, i.Raeume), "warnung") : (null, "ok"); }
+    private async Task Tun(string was, params object?[] werte) { if (_bild is not null) await _bild.InvokeVoidAsync(was, werte); }
+    private Task RaeumeZeigen(ChangeEventArgs e) { _mitRaeumen = e.Value is true; return Tun("raeumeZeigen", _mitRaeumen); }
+    private void ModellWaehlen(int id) => _modellId = id;
+    private Task GeschossWaehlen(ChangeEventArgs e) { _geschoss = int.TryParse(e.Value as string, out var g) ? g : null; return Tun("geschoss", _geschoss); }
+    private async Task RaumWaehlen(ChangeEventArgs e)
+    {
+        _raum = int.TryParse(e.Value as string, out var id) ? _raeume.FirstOrDefault(r => r.Id == id) : null;
+        if (_bild is not null) _geschoss = await _bild.InvokeAsync<int?>("waehlen", _raum?.Id);
+    }
+    private async Task Loeschen()
+    {
+        try { await Dienst.ModellLoeschenAsync(Ich, Modell!.Id); (_loeschen, _loeschfehler) = (false, null); await NeuAsync(); } catch (Exception ex) { _loeschfehler = Sitzung.Meldung(ex); }
+    }
+
+    private async Task Schliessen()
+    {
+        var b = _bild; _bild = null; if (b is null) return;
+        try { await b.InvokeVoidAsync("beenden"); await b.DisposeAsync(); } catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException) { }
+    }
+    public async ValueTask DisposeAsync()
+    {
+        _beendet = true; Dispose();
+        if (!_startet) await Schliessen(); // sonst räumt OnAfterRenderAsync auf
+        try { if (_modul is not null) await _modul.DisposeAsync(); } catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException) { }
+        _ich?.Dispose();
+    }
+}

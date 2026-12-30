@@ -54,6 +54,7 @@ Todos los datos están en `C:\ProgramData\HubeSoft\HS-Raumbuch`. Solo los admini
 |---|---|
 | `raumbuch.db` | Base de datos. Debe estar en un disco local, no en una carpeta de red. |
 | `backup\` | copias de seguridad diarias |
+| `modelle\` | modelos de edificio para la [vista del modelo](#modell) |
 | `settings.json` | ajustes, véase más abajo |
 | `https.pfx`, `https.cer` | certificado generado por el programa, véase [Certificado](#zertifikat) |
 
@@ -82,6 +83,8 @@ Si cambia el puerto, ajuste también los accesos directos del menú Inicio y del
 El programa hace una copia de la base de datos cada noche y antes de cada actualización. Para hacer una copia de inmediato, vaya a **{{U_Benutzer}}** y elija **{{U_JetztSichern}}**.
 
 > Al principio, las copias están en el mismo disco que los datos. Cópielas con regularidad a otro dispositivo o indique un segundo disco en `BackupFolder`.
+
+Los modelos de edificio de la carpeta `modelle\` no se incluyen en la copia. Conserve los archivos IFC para poder guardarlos de nuevo en cualquier momento. Los datos de las salas no se ven afectados.
 
 Para restaurar una copia, abra un símbolo del sistema como administrador:
 
@@ -374,6 +377,25 @@ Cuando un defecto está corregido, los proyectistas o la dirección de obra lo c
 
 Todos los cambios en esta sala y sus elementos, primero los más recientes. Los cambios de todo el proyecto están en [Evolución](#entwicklung).
 
+## Modelo {#modell}
+
+Aquí se ve el edificio completo de un archivo IFC, con las salas del libro de salas en su interior. No hace falta el programa CAD.
+
+1. Abra el archivo en **{{U_Import}}**, véase [Modelo de edificio (IFC)](#import-ifc).
+2. Elija allí **{{U_ModellAblegen}}**. Necesita permiso para modificar los datos de arquitectura. Un archivo con el mismo nombre sustituye la versión anterior.
+3. Importe las salas con **{{U_Uebernehmen}}** para que aparezcan en el modelo.
+
+En la vista:
+
+- **{{Typ_Geschoss}}** muestra una sola planta.
+- **{{U_Bauteile}}** muestra paredes, forjados y todo lo demás transparentes u opacos, o los oculta.
+- **Elegir una sala:** haga clic en ella en el dibujo o selecciónela en **{{Typ_Raum}}**. **{{U_RaumOeffnen}}** lleva a sus datos.
+- **Girar y ampliar:** como en la [pestaña 3D](#raum-3d), con el ratón o los botones.
+
+Los elementos proceden del archivo; las salas, del libro de salas. Si una sala no coincide con el modelo, uno de los dos no está actualizado. Las salas sin contorno legible no aparecen en la vista; el número se indica encima del dibujo.
+
+El modelo se calcula en el navegador. Con archivos grandes tarda desde unos segundos hasta cerca de un minuto, y una tableta puede llegar a su límite. El modelo no se puede editar.
+
 ## Requisitos {#bedarf}
 
 ![Requisitos con comparación entre previsto y real](bild:bedarf)
@@ -499,7 +521,7 @@ Elija primero el alcance: todo el proyecto, un edificio o una planta.
 | **{{A_Sicherheit}}** (PDF) | controles de acceso, contactos y clases de resistencia |
 | **{{A_Merkmalliste}}** (Excel) | todas las características, una debajo de otra. La estructura se orienta en VDI 6070; no se garantiza la conformidad. |
 | **{{U_Vorlage}}** (Excel) | para rellenar y volver a importar |
-| **{{U_Bim}}** | salas, puertas y ventanas con características y mediciones para programas BIM, sin geometría 3D |
+| **{{U_Bim}}** | salas, puertas y ventanas con características y mediciones para programas BIM, geometría 3D solo en [salas procedentes de un modelo IFC](#import-ifc) |
 | **{{U_Austausch}}** (JSON) | todos los datos para otros programas |
 
 ## Importar {#import}
@@ -536,7 +558,11 @@ La superficie procede del contorno, también con paredes curvas. Después, la [p
 
 ### Modelo de edificio (IFC) {#import-ifc}
 
-Se importan edificios, plantas y salas con superficie y altura y, si lo desea, también el mobiliario. Exporte el modelo desde el programa CAD con salas (`IfcSpace`) como `.ifc` o `.ifczip`. Si hay una versión nueva del modelo, vuelva a importarla. Las salas se reconocen por edificio y número, y sus demás datos se conservan. Después, la [pestaña 3D](#raum-3d) muestra cada sala por separado con su contorno, pero no el modelo completo.
+Se importan edificios, plantas y salas con superficie y altura y, si lo desea, también el mobiliario. Exporte el modelo desde el programa CAD con salas (`IfcSpace`) como `.ifc` o `.ifczip`. Si hay una versión nueva del modelo, vuelva a importarla. Sus demás datos se conservan. Después, la [pestaña 3D](#raum-3d) muestra cada sala por separado con su contorno. Para ver el edificio completo en [Modelo](#modell), guarde el archivo con **{{U_ModellAblegen}}**.
+
+- **Reconocimiento:** las salas se reconocen por su identificador en el modelo (GlobalId), aunque cambie el número. Las salas sin identificador guardado se buscan por edificio y número. Si el número nuevo ya está en uso, la vista previa muestra un error y no cambia nada.
+- **Contorno:** se leen cuerpos extruidos en vertical y cuerpos formados por caras planas. La vista previa indica lo que no se ha importado, por ejemplo huecos en la planta.
+- **De vuelta al programa CAD:** en el archivo IFC exportado, las salas procedentes de un modelo tienen cuerpo 3D, su posición en el modelo y su identificador. Si se importaron antes de la versión 1.4.0, vuelva a importar el modelo. Las demás salas solo contienen características y mediciones.
 
 ## Administración {#verwaltung}
 

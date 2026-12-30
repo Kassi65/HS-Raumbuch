@@ -147,6 +147,19 @@ public static class Ausgabeendpunkte
             catch (NichtGefundenException) { return Results.NotFound(); }
         }).RequireAuthorization();
 
+        // Schon gepackt gespeichert und so gesendet; der Browser entpackt selbst
+        app.MapGet("/modell/{id:int}", async (int id, HttpContext c, ClaimsPrincipal p, Raumbuchdienst dienst) =>
+        {
+            try
+            {
+                var (m, pfad) = await dienst.ModellAsync(Sitzung.Nutzer(p), id);
+                c.Response.Headers.ContentEncoding = "gzip"; c.Response.Headers.CacheControl = "private, no-cache";
+                return Results.File(pfad, "application/octet-stream", entityTag: new($"\"{m.Kennung}\""));
+            }
+            catch (KeinZugriffException) { return Results.Forbid(); }
+            catch (NichtGefundenException) { return Results.NotFound(); }
+        }).RequireAuthorization();
+
         app.MapGet("/anhang/{id:int}", async (int id, bool? bild, ClaimsPrincipal p, Raumbuchdienst dienst) =>
         {
             try

@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.3.0
+﻿HS-Raumbuch 1.5.0
 =================
 HubeSoft – Licence MIT – https://hubesoft.de
 
@@ -55,6 +55,8 @@ Seuls les administrateurs et le service peuvent l’ouvrir.
   raumbuch.db      Base de données. Doit se trouver sur un disque local, pas
                    sur un partage réseau.
   backup\          Sauvegardes quotidiennes
+  modelle\         Maquettes pour la vue de la maquette, non comprises
+                   dans la sauvegarde
   settings.json    Port, certificat, heure et nombre de sauvegardes
                    (BackupHour, BackupKeep), autre dossier de sauvegarde
                    (BackupFolder ; le compte « NT SERVICE\HS-Raumbuch » doit
@@ -90,8 +92,8 @@ Remarques
   en haut à droite.
 - La structure de la sortie s’inspire de la VDI 6070. La conformité à la
   directive n’a pas été vérifiée et n’est pas garantie.
-- Le fichier IFC contient des locaux avec propriétés et quantités, sans
-  géométrie 3D.
+- Le fichier IFC contient des locaux avec propriétés et quantités. Seuls les
+  locaux importés d’une maquette IFC ont une géométrie 3D.
 - La désinstallation conserve le dossier de données.
 
 Licence
@@ -101,6 +103,12 @@ Composants inclus : voir THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.5.0  Nouveau : vue de la maquette. Affiche dans le navigateur le bâtiment
+       entier d’un fichier IFC ; un clic sur un local mène à ses données.
+1.4.0  Nouveau : les locaux d’une maquette IFC sont reconnus par leur
+       identifiant, même renumérotés, et exportés avec leur géométrie 3D à
+       leur position dans la maquette. L’import IFC lit davantage de types de
+       géométrie et indique ce qui n’a pas été repris.
 1.3.0  Nouveau : appel d’offres avec GAEB DA XML 3.3 et 3.4. Exporter les
        fichiers X81, X82 et X83, importer les offres (X84) et reprendre
        les prix.

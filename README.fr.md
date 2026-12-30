@@ -26,7 +26,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - **Fonctionne dans le navigateur.** Rien à installer sur les postes. Le bureau et le chantier utilisent la même application web, sur PC, tablette ou téléphone.
 - **Conçu pour plusieurs utilisateurs à la fois.** Toute l’équipe travaille sur le même projet avec ses propres comptes et droits. Les modifications des autres apparaissent aussitôt. Si deux personnes modifient la même chose, vous choisissez ce qui compte ; rien n’est écrasé en silence.
 - **Une seule source pour tous.** Chaque donnée n’est saisie qu’une fois. Métrés, coûts et rapports en découlent et concordent toujours.
-- **Chaque local en 3D.** Les murs, fenêtres, portes et radiateurs sont dessinés directement à partir des données du local. Tournez, zoomez et déplacez la vue dans le navigateur, sans logiciel de CAO ni module complémentaire.
+- **Chaque local en 3D.** Les murs, fenêtres, portes et radiateurs sont dessinés directement à partir des données du local. Tournez, zoomez et déplacez la vue dans le navigateur, sans logiciel de CAO ni module complémentaire. Avec une maquette IFC, vous voyez aussi le bâtiment entier avec ses locaux.
 - **Vos données restent chez vous.** Le programme fonctionne sur votre propre ordinateur Windows du réseau, sans cloud, sans abonnement et sans limite du nombre d’utilisateurs.
 - **Vite installé.** Un seul programme d’installation suffit. Ni serveur de base de données, ni IIS, ni .NET ; les postes n’ont besoin que d’un navigateur.
 - **Traçable.** L’historique montre qui a modifié quoi et quand, avec l’ancienne et la nouvelle valeur.
@@ -43,6 +43,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - Mobilier, appareils et équipements de laboratoire
 - Volumes, surfaces de murs, plinthes et débits d’air toujours calculés
 - Vue 3D de chaque local, à tourner et zoomer, selon le contour importé ou calculée à partir des murs
+- Vue du bâtiment entier à partir d’un fichier IFC : afficher un seul niveau, cliquer sur un local et ouvrir ses données
 - Dupliquer des locaux, reprendre des valeurs d’autres locaux, joindre plans et photos
 
 **Besoins et coûts**
@@ -88,7 +89,7 @@ Il existe une directive allemande consacrée aux livres des locaux : [VDI 6070 p
 | Planification | Éléments et équipements techniques de chaque local, métrés, coûts, comparaison d’états du projet | oui |
 | Construction | Avancement, planning, listes de contrôle, réserves et réception par local et corps d’état | oui |
 | Exploitation et utilisation | Dates de maintenance et de rinçage, sans gestion complète du patrimoine | en partie |
-| Données lisibles par machine, lien avec IFC (DIN EN ISO 16739-1) | IFC 4 avec locaux, portes, fenêtres, caractéristiques et métrés, sans géométrie | en partie |
+| Données lisibles par machine, lien avec IFC (DIN EN ISO 16739-1) | IFC 4 avec locaux, portes, fenêtres, caractéristiques et métrés ; géométrie 3D seulement pour les locaux issus d’une maquette IFC | en partie |
 | Modèles de feuilles imprimées | Fiches de local propres, pas les modèles de la directive | en partie |
 | Structure et attributs de structure | Structure fixe du projet au local ; liste de caractéristiques qui s’en inspire, non comparée en détail | en partie |
 | Identifiants de référence | Numéros des locaux et des portes, mais pas de système d’identification propre | non |
@@ -101,8 +102,8 @@ Autres règles dont s’inspire HS-Raumbuch : DIN 276 (structure des coûts), DI
 ## Limites
 
 - Enregistrez d’abord les fichiers DWG en DXF et les anciens `.xls` en `.xlsx`
-- Vue 3D des locaux individuels seulement, pas des niveaux ni des bâtiments entiers
-- Le fichier IFC contient les locaux, portes et fenêtres avec caractéristiques et métrés, mais sans géométrie
+- La vue de la maquette sert uniquement à consulter : les éléments ne sont pas modifiables et les maquettes enregistrées ne font pas partie de la sauvegarde
+- Le fichier IFC contient les locaux, portes et fenêtres avec caractéristiques et métrés. Seuls les locaux importés d’une maquette IFC ont une géométrie 3D
 - GAEB uniquement pour l’appel d’offres : ni commandes, ni avenants, ni facturation, ni tableaux comparatifs, ni anciens formats (GAEB 90, GAEB 2000). Les fichiers sont contrôlés avec les schémas GAEB, mais l’interface n’est pas certifiée
 - Une connexion au serveur est nécessaire pour travailler
 - La structure *s’inspire* de VDI 6070, DIN 276 et DIN 277. La conformité n’a pas été vérifiée et n’est pas garantie.

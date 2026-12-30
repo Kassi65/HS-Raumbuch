@@ -184,6 +184,120 @@ public sealed class UebernahmeTests(Bestand b) : IClassFixture<Bestand>
         finally { File.Delete(datei); File.Delete(zip); }
     }
 
+    // ---- IFC: Geometrie und Kennungen ----
+
+    /// <summary>Kleines Modell mit einem Geschoss. Die Körper belegen die Nummern ab 100 und enden in #100; Lage ist die Platzierung des Raums.</summary>
+    private static string Modell(string koerper, string lage = "$,$,$", string schema = "IFC4", string einheit = ".MILLI.", string art = "SweptSolid", string kennung = "0000000000000000000009", string nummer = "M1") =>
+        $"ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\nFILE_NAME('','',(''),(''),'','','');\nFILE_SCHEMA(('{schema}'));\nENDSEC;\nDATA;\n"
+        + $"#1=IFCSIUNIT(*,.LENGTHUNIT.,{einheit},.METRE.);\n#2=IFCUNITASSIGNMENT((#1));\n#3=IFCPROJECT('0000000000000000000001',$,'P',$,$,$,$,$,#2);\n"
+        + "#4=IFCCARTESIANPOINT((0.,0.,0.));\n#5=IFCDIRECTION((0.,0.,1.));\n#6=IFCDIRECTION((0.,1.,0.));\n#7=IFCAXIS2PLACEMENT3D(#4,$,$);\n#8=IFCLOCALPLACEMENT($,#7);\n"
+        + "#9=IFCBUILDING('0000000000000000000002',$,'H',$,$,#8,$,'H',.ELEMENT.,$,$,$);\n#10=IFCBUILDINGSTOREY('0000000000000000000003',$,'EG',$,$,#8,$,'EG',.ELEMENT.,0.);\n#11=IFCRELAGGREGATES('0000000000000000000004',$,$,$,#9,(#10));\n#12=IFCRELAGGREGATES('0000000000000000000005',$,$,$,#10,(#23));\n"
+        + $"#20=IFCAXIS2PLACEMENT3D({lage});\n#21=IFCLOCALPLACEMENT(#8,#20);\n#22=IFCPRODUCTDEFINITIONSHAPE($,$,(#24));\n#23=IFCSPACE('{kennung}',$,'{nummer}',$,$,#21,#22,'Raum',.ELEMENT.,.INTERNAL.,$);\n#24=IFCSHAPEREPRESENTATION($,'Body','{art}',(#100));\n"
+        + "#30=IFCCARTESIANPOINT((10000.,20000.,3000.));\n#31=IFCCARTESIANPOINT((0.,0.));\n#32=IFCAXIS2PLACEMENT2D(#31,$);\n" + koerper + "\nENDSEC;\nEND-ISO-10303-21;\n";
+    private static List<Fundraum> Gelesen(string inhalt)
+    {
+        var datei = Path.Combine(Path.GetTempPath(), $"hsrb-{Guid.NewGuid():N}.ifc");
+        try { File.WriteAllText(datei, inhalt); return IfcLesen.Raeume(datei, new([])); } finally { File.Delete(datei); }
+    }
+    private const string Hoch = "#100=IFCEXTRUDEDAREASOLID(#101,$,#5,2800.);\n";
+    private const string Rechteckprofil = "#101=IFCRECTANGLEPROFILEDEF(.AREA.,$,#32,6000.,4000.);\n";
+    private const string Rechteckumriss = "[[0,0,0],[6000,0,0],[6000,4000,0],[0,4000,0]]";
+    // Quader 6 × 4 × 2,8 m, dessen Boden aus zwei Teilflächen besteht
+    private const string Quaderpunkte = "((0.,0.,0.),(6000.,0.,0.),(6000.,4000.,0.),(0.,4000.,0.),(0.,0.,2800.),(6000.,0.,2800.),(6000.,4000.,2800.),(0.,4000.,2800.))";
+
+    public static TheoryData<string, string, string, double, string> Koerperarten() => new()
+    {
+        { "Rechteck", "SweptSolid", Hoch + Rechteckprofil, 24, Rechteckumriss },
+        // Halbkreis rechts: von (4000,0) über (5500,1500) nach (4000,3000)
+        { "IndexedPolyCurve", "SweptSolid", Hoch + "#101=IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,#102);\n#102=IFCINDEXEDPOLYCURVE(#103,(IFCLINEINDEX((1,2)),IFCARCINDEX((2,3,4)),IFCLINEINDEX((4,5,1))),$);\n#103=IFCCARTESIANPOINTLIST2D(((0.,0.),(4000.,0.),(5500.,1500.),(4000.,3000.),(0.,3000.)));", 12 + Math.PI * 1.5 * 1.5 / 2, "[[0,0,0],[4000,0,1],[4000,3000,0],[0,3000,0]]" },
+        { "CompositeCurve", "SweptSolid", Hoch + "#101=IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,#102);\n#102=IFCCOMPOSITECURVE((#103,#104),.F.);\n#103=IFCCOMPOSITECURVESEGMENT(.CONTINUOUS.,.T.,#105);\n#104=IFCCOMPOSITECURVESEGMENT(.CONTINUOUS.,.F.,#106);\n#105=IFCPOLYLINE((#110,#111,#112,#113));\n#110=IFCCARTESIANPOINT((4000.,3000.));\n#111=IFCCARTESIANPOINT((0.,3000.));\n#112=IFCCARTESIANPOINT((0.,0.));\n#113=IFCCARTESIANPOINT((4000.,0.));\n"
+            + "#106=IFCTRIMMEDCURVE(#107,(#110),(#113),.F.,.CARTESIAN.);\n#107=IFCCIRCLE(#108,1500.);\n#108=IFCAXIS2PLACEMENT2D(#109,$);\n#109=IFCCARTESIANPOINT((4000.,1500.));", 12 + Math.PI * 1.5 * 1.5 / 2, "" },
+        { "MappedItem", "MappedRepresentation", "#100=IFCMAPPEDITEM(#102,#103);\n#102=IFCREPRESENTATIONMAP(#7,#104);\n#103=IFCCARTESIANTRANSFORMATIONOPERATOR3D($,$,#4,$,$);\n#104=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#105));\n#105=IFCEXTRUDEDAREASOLID(#101,$,#5,2800.);\n" + Rechteckprofil, 24, Rechteckumriss },
+        { "Clipping", "Clipping", "#100=IFCBOOLEANCLIPPINGRESULT(.DIFFERENCE.,#102,#103);\n#102=IFCEXTRUDEDAREASOLID(#101,$,#5,2800.);\n#103=IFCHALFSPACESOLID(#104,.F.);\n#104=IFCPLANE(#7);\n" + Rechteckprofil, 24, Rechteckumriss },
+        { "TriangulatedFaceSet", "Tessellation", $"#100=IFCTRIANGULATEDFACESET(#102,$,.T.,((1,3,2),(1,4,3),(5,6,7),(5,7,8),(1,2,6),(1,6,5),(3,4,8),(3,8,7)),$);\n#102=IFCCARTESIANPOINTLIST3D({Quaderpunkte});", 24, Rechteckumriss },
+        { "PolygonalFaceSet", "Tessellation", $"#100=IFCPOLYGONALFACESET(#102,.T.,(#103,#104,#105),$);\n#102=IFCCARTESIANPOINTLIST3D({Quaderpunkte});\n#103=IFCINDEXEDPOLYGONALFACE((1,4,3,2));\n#104=IFCINDEXEDPOLYGONALFACE((5,6,7,8));\n#105=IFCINDEXEDPOLYGONALFACE((1,2,6,5));", 24, Rechteckumriss },
+        { "FacetedBrep", "Brep", "#100=IFCFACETEDBREP(#102);\n#102=IFCCLOSEDSHELL((#103,#104));\n#103=IFCFACE((#105));\n#104=IFCFACE((#106));\n#105=IFCFACEOUTERBOUND(#107,.T.);\n#106=IFCFACEOUTERBOUND(#108,.T.);\n#107=IFCPOLYLOOP((#111,#114,#113,#112));\n#108=IFCPOLYLOOP((#111,#112,#116,#115));\n"
+            + "#111=IFCCARTESIANPOINT((0.,0.,0.));\n#112=IFCCARTESIANPOINT((6000.,0.,0.));\n#113=IFCCARTESIANPOINT((6000.,4000.,0.));\n#114=IFCCARTESIANPOINT((0.,4000.,0.));\n#115=IFCCARTESIANPOINT((0.,0.,2800.));\n#116=IFCCARTESIANPOINT((6000.,0.,2800.));", 24, Rechteckumriss },
+    };
+
+    [Theory, MemberData(nameof(Koerperarten))]
+    public void Ifc_LiestGebraeuchlicheKoerper(string name, string art, string koerper, double flaeche, string umriss)
+    {
+        Sprache("de"); var f = Assert.Single(Gelesen(Modell(koerper, "#30,$,$", art: art)));
+        Assert.True(f.Hinweise.Count == 0, name + ": " + string.Join("; ", f.Hinweise));
+        Assert.Equal(Math.Round((decimal)flaeche, 2), f.Felder["Flaeche"]); Assert.Equal(2800, f.Felder["HoeheMm"]); Assert.Equal("0000000000000000000009", f.IfcId);
+        // Der Anfangspunkt darf je nach Körperart ein anderer sein
+        var ecken = Grundriss.Lesen(f.Umriss)!; if (umriss.Length > 0) Assert.Equal(Grundriss.Lesen(umriss)!.Select(e => (e.X, e.Y)).Order(), ecken.Select(e => (e.X, e.Y)).Order());
+        var (x, y, z) = Grundriss.LageLesen(f.Lage)!.Value; Assert.Equal(3000, z, 1);
+        Assert.Equal(name is "Rechteck" or "MappedItem" or "Clipping" ? (7000.0, 18000.0) : (10000.0, 20000.0), (x, y)); // Rechteckprofile liegen mittig
+    }
+
+    [Fact]
+    public void Ifc_GrundrisslinieOhneKoerper()
+    {
+        var m = Modell("#100=IFCGEOMETRICCURVESET((#101));\n#101=IFCPOLYLINE((#110,#111,#112,#113,#110));\n#110=IFCCARTESIANPOINT((0.,0.));\n#111=IFCCARTESIANPOINT((6000.,0.));\n#112=IFCCARTESIANPOINT((6000.,4000.));\n#113=IFCCARTESIANPOINT((0.,4000.));\n#120=IFCSHAPEREPRESENTATION($,'Box','BoundingBox',(#121));\n#121=IFCBOUNDINGBOX(#4,6000.,4000.,2600.);", "#30,$,$", art: "GeometricCurveSet");
+        var f = Assert.Single(Gelesen(m.Replace("'Body'", "'FootPrint'").Replace("$,$,(#24)", "$,$,(#24,#120)")));
+        Assert.Empty(f.Hinweise); Assert.Equal(Rechteckumriss, f.Umriss); Assert.Equal("[10000,20000,3000]", f.Lage); Assert.Equal(2600, f.Felder["HoeheMm"]); Assert.Equal(24m, f.Felder["Flaeche"]);
+    }
+
+    [Theory, InlineData("IFC2X3"), InlineData("IFC4")]
+    public void Ifc_DrehungUndVerschiebungImModell(string schema)
+    {
+        // Um 90° gedreht: aus 6 × 4 m werden 4 × 6 m
+        var f = Assert.Single(Gelesen(Modell(Hoch + Rechteckprofil, "#30,#5,#6", schema)));
+        Assert.Equal((4000.0, 6000.0), (Grundriss.Lesen(f.Umriss)!.Max(e => e.X), Grundriss.Lesen(f.Umriss)!.Max(e => e.Y))); Assert.Equal("[8000,17000,3000]", f.Lage);
+    }
+
+    [Fact]
+    public void Ifc_LageInMetern()
+    {
+        var f = Assert.Single(Gelesen(Modell("#100=IFCEXTRUDEDAREASOLID(#101,$,#5,2.8);\n#101=IFCRECTANGLEPROFILEDEF(.AREA.,$,#32,6.,4.);\n#102=IFCCARTESIANPOINT((10.,20.,3.));", "#102,$,$", einheit: "$")));
+        Assert.Equal("[7000,18000,3000]", f.Lage); Assert.Equal(24m, f.Felder["Flaeche"]);
+    }
+
+    [Fact]
+    public void Ifc_MeldetWasFehlt()
+    {
+        Sprache("de");
+        var f = Assert.Single(Gelesen(Modell("#100=IFCSPHERE(#7,1000.);", art: "CSG"))); Assert.Null(f.Umriss); Assert.Null(f.Lage); Assert.Contains("IfcSphere", Assert.Single(f.Hinweise));
+        f = Assert.Single(Gelesen(Modell(Hoch + "#101=IFCARBITRARYPROFILEDEFWITHVOIDS(.AREA.,$,#102,(#103));\n#102=IFCPOLYLINE((#110,#111,#112,#113,#110));\n#110=IFCCARTESIANPOINT((0.,0.));\n#111=IFCCARTESIANPOINT((6000.,0.));\n#112=IFCCARTESIANPOINT((6000.,4000.));\n#113=IFCCARTESIANPOINT((0.,4000.));\n"
+            + "#103=IFCPOLYLINE((#120,#121,#122,#123,#120));\n#120=IFCCARTESIANPOINT((1000.,1000.));\n#121=IFCCARTESIANPOINT((2000.,1000.));\n#122=IFCCARTESIANPOINT((2000.,2000.));\n#123=IFCCARTESIANPOINT((1000.,2000.));")));
+        Assert.Equal(23m, f.Felder["Flaeche"]); Assert.Contains("Aussparungen", Assert.Single(f.Hinweise));
+    }
+
+    [Fact]
+    public async Task Ifc_KennungErkenntUmnummerierteRaeume()
+    {
+        Sprache("de"); var d = await b.Daten(); var g = d.Projekt.Gebaeude[0]; var alt = d.Raeume.First(r => r.GebaeudeId == g.Id); var anderer = d.Raeume.First(r => r.GebaeudeId == g.Id && r != alt); alt.IfcId = "a000000000000000000000";
+        Fundraum F(string nummer, string kennung) { var f = Fund(nummer, g.Kurz); f.IfcId = kennung; return f; }
+        var z = Assert.Single(Ab([F("NEU-1", alt.IfcId)], d).Zeilen); Assert.Equal(Importart.Geaendert, z.Art); Assert.Equal((alt.Id, "NEU-1"), (z.Satz!.Id, ((Raum)z.Satz).Nummer)); Assert.Contains(z.Einzelheiten, e => e.Contains($"{alt.Nummer} → NEU-1"));
+        // Groß- und Kleinschreibung unterscheidet Kennungen; hier zählt dann die Nummer, und die ist neu
+        Assert.NotEqual(alt.Id, Assert.Single(Ab([F("NEU-1", "A000000000000000000000")], d).Zeilen).Satz?.Id);
+        // Belegte Nummer: keine Änderung
+        z = Assert.Single(Ab([F(anderer.Nummer, alt.IfcId)], d).Zeilen); Assert.Equal(Importart.Fehler, z.Art); Assert.Null(z.Satz);
+        // Alte Nummer im selben Modell neu vergeben: erst im zweiten Durchgang möglich
+        Assert.Equal([Importart.Geaendert, Importart.Fehler], Ab([F("NEU-1", alt.IfcId), F(alt.Nummer, "b000000000000000000000")], d).Zeilen.Select(x => x.Art));
+        // Ohne bekannte Kennung zählt die Nummer, die Kennung wird ergänzt
+        z = Assert.Single(Ab([F(anderer.Nummer, "c000000000000000000000")], d).Zeilen); Assert.Equal((anderer.Id, "c000000000000000000000"), (z.Satz!.Id, ((Raum)z.Satz).IfcId));
+        alt.IfcId = null;
+    }
+
+    [Fact]
+    public async Task Ifc_RundlaufMitGeometrieUndKennung()
+    {
+        Sprache("de"); var d = await b.Daten(); var g = d.Projekt.Gebaeude[0]; var datei = Path.Combine(Path.GetTempPath(), $"hsrb-{Guid.NewGuid():N}.ifc");
+        // Zwei Räume mit derselben Kennung (etwa aus zwei Modellen): in der Datei darf sie nur einmal stehen
+        var (r, s) = (d.Raeume[0], d.Raeume[1]); (r.Umriss, r.Lage, r.HoeheMm, r.IfcId) = ("[[0,0,0],[6000,0,0],[6000,3000,0],[4000,3000,0],[4000,5000,0],[0,5000,0]]", "[-1200.5,20000,3150]", 2750, "3x$_AbCdEfGhIjKlMnOpQr"); s.IfcId = r.IfcId;
+        r.Waende.Clear();
+        try
+        {
+            await File.WriteAllBytesAsync(datei, Ifc.Schreiben(d)); if (Environment.GetEnvironmentVariable("HSRB_AUSGABE") is { } o) File.Copy(datei, Path.Combine(o, "geometrie.ifc"), true); var l = IfcLesen.Raeume(datei, d.Werte); var f = l.Single(x => x.IfcId == r.IfcId);
+            Assert.Equal((r.Nummer, r.Lage), (f.Nummer, f.Lage)); Assert.Equal(Grundriss.Lesen(r.Umriss)!.Order(Comparer<Ecke>.Create((a, c) => (a.X, a.Y).CompareTo((c.X, c.Y)))), Grundriss.Lesen(f.Umriss)!.Order(Comparer<Ecke>.Create((a, c) => (a.X, a.Y).CompareTo((c.X, c.Y)))));
+            Assert.Equal(l.Count, l.Select(x => x.IfcId).Distinct().Count()); Assert.All(l.Where(x => x != f), x => Assert.Null(x.Umriss));
+        }
+        finally { File.Delete(datei); }
+    }
+
     [Theory, InlineData("de"), InlineData("fr")]
     public async Task Word_RaumblattIstGueltig(string sprache)
     {

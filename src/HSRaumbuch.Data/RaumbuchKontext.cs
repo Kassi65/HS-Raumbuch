@@ -40,6 +40,7 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
     public DbSet<Nummernkreis> Nummernkreise => Set<Nummernkreis>();
     public DbSet<Projektstand> Projektstaende => Set<Projektstand>();
     public DbSet<Ausschreibung> Ausschreibungen => Set<Ausschreibung>();
+    public DbSet<Gebaeudemodell> Gebaeudemodelle => Set<Gebaeudemodell>();
     public DbSet<Katalogeintrag> Katalog => Set<Katalogeintrag>();
     public DbSet<VdiHeizkoerper> VdiHeizkoerper => Set<VdiHeizkoerper>();
     public DbSet<Projektrolle> Projektrollen => Set<Projektrolle>();
@@ -117,6 +118,11 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
         m.Entity<Ausschreibung>(e =>
         {
             e.HasIndex(x => new { x.ProjektId, x.ZeitUtc }); e.Property(x => x.Name).HasMaxLength(60); e.Property(x => x.Kennung).HasMaxLength(32);
+            e.HasOne<Projekt>().WithMany().HasForeignKey(x => x.ProjektId).OnDelete(DeleteBehavior.Cascade);
+        });
+        m.Entity<Gebaeudemodell>(e =>
+        {
+            e.HasIndex(x => x.ProjektId); e.Property(x => x.Dateiname).HasMaxLength(200); e.Property(x => x.Kennung).HasMaxLength(32);
             e.HasOne<Projekt>().WithMany().HasForeignKey(x => x.ProjektId).OnDelete(DeleteBehavior.Cascade);
         });
         m.Entity<AusschreibungInhalt>(e =>

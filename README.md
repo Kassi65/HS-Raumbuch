@@ -26,7 +26,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - **Runs in the browser.** Nothing is installed at the workplaces. Office and building site use the same web application, on a PC, tablet or smartphone.
 - **Made for many users at once.** The whole team works on the same project with their own accounts and rights. Changes by others appear immediately. If two people change the same thing, you choose which version counts; nothing is overwritten silently.
 - **One source for everyone.** Each piece of information is entered once. Quantities, costs and reports are derived from it and always match.
-- **Every room in 3D.** Walls, windows, doors and radiators are drawn directly from the room data. Rotate, zoom and pan in the browser, without CAD software or a plug-in.
+- **Every room in 3D.** Walls, windows, doors and radiators are drawn directly from the room data. Rotate, zoom and pan in the browser, without CAD software or a plug-in. If you have an IFC model, you also see the whole building with its rooms.
 - **Your data stays with you.** The program runs on your own Windows computer in the network: no cloud, no subscription, no limit on the number of users.
 - **Set up quickly.** One installer is all you need. No database server, IIS or .NET required; workplaces only need a browser.
 - **Traceable.** The history shows who changed what and when, with old and new values.
@@ -43,6 +43,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - Furniture, equipment and laboratory fittings
 - Volumes, wall areas, skirting and air volumes are always calculated
 - 3D view of each room to rotate and zoom, from the imported outline or calculated from the walls
+- Model view of the whole building from an IFC file: show single storeys, click a room and open its data
 - Duplicate rooms, copy values from other rooms, attach plans and photos
 
 **Requirements and costs**
@@ -88,7 +89,7 @@ There is a dedicated German guideline for room books: [VDI 6070 Part 1 “Room b
 | Planning | Components and services for each room, quantities, costs, comparison of planning states | yes |
 | Construction | Status, schedule, checklists, defects, acceptance per room and trade | yes |
 | Operation and use | Maintenance and flushing dates, no complete facility management | partly |
-| Machine-readable data, reference to IFC (DIN EN ISO 16739-1) | IFC 4 with rooms, doors, windows, properties and quantities, without geometry | partly |
+| Machine-readable data, reference to IFC (DIN EN ISO 16739-1) | IFC 4 with rooms, doors, windows, properties and quantities; 3D geometry only for rooms from an IFC model | partly |
 | Templates for printed room book sheets | Own room data sheets, not the templates of the guideline | partly |
 | Organisational structure and structure attributes | Fixed structure from project to room; property list oriented towards it, not checked in detail | partly |
 | Reference indicators | Numbers for rooms and doors, but no separate designation system | no |
@@ -101,8 +102,8 @@ Other rules HS-Raumbuch is oriented towards: DIN 276 (cost structure), DIN 277 (
 ## Limits
 
 - Save DWG files as DXF first, and old `.xls` files as `.xlsx`
-- 3D view for single rooms only, not for storeys or whole buildings
-- The IFC output contains rooms, doors and windows with properties and quantities, but no geometry
+- The model view is for viewing only: components cannot be edited, and saved models are not part of the backup
+- The IFC output contains rooms, doors and windows with properties and quantities. Only rooms imported from an IFC model have 3D geometry
 - GAEB for tendering only: no orders, variations, billing, bid comparison tables or older formats (GAEB 90, GAEB 2000). The files are checked against the GAEB schemas, but the interface is not certified
 - Working requires a connection to the server
 - The structure is *oriented* towards VDI 6070, DIN 276 and DIN 277. Conformity has not been checked and is not claimed.

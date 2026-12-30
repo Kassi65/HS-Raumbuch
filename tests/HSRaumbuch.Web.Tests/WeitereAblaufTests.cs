@@ -64,6 +64,68 @@ public sealed class WeitereAblaufTests(Server server)
         await s.Context.CloseAsync();
     }
 
+    /// <summary>Zwei Geschosse mit je einem Raum (6 × 4 × 2,8 m) und einer Bodenplatte, weit vom Nullpunkt. Der obere Raum hat nur eine Grundrisslinie.</summary>
+    private static string Modell()
+    {
+        const double ost = 500000000, nord = 5700000000; string P(double z) => FormattableString.Invariant($"{z:0.0}");
+        return "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\nFILE_NAME('','',(''),(''),'','','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"
+            + "#1=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);\n#2=IFCUNITASSIGNMENT((#1));\n#3=IFCPROJECT('0000000000000000000001',$,'P',$,$,$,$,(#16),#2);\n#4=IFCCARTESIANPOINT((0.,0.,0.));\n#5=IFCDIRECTION((0.,0.,1.));\n#7=IFCAXIS2PLACEMENT3D(#4,$,$);\n#8=IFCLOCALPLACEMENT($,#7);\n#16=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,0.01,#7,$);\n"
+            + "#9=IFCBUILDING('0000000000000000000002',$,'MH',$,$,#8,$,'Modellhaus',.ELEMENT.,$,$,$);\n#10=IFCBUILDINGSTOREY('0000000000000000000003',$,'EG',$,$,#8,$,'Erdgeschoss',.ELEMENT.,0.);\n#11=IFCBUILDINGSTOREY('0000000000000000000004',$,'OG',$,$,#8,$,'Obergeschoss',.ELEMENT.,3000.);\n#12=IFCRELAGGREGATES('0000000000000000000005',$,$,$,#9,(#10,#11));\n#13=IFCRELAGGREGATES('0000000000000000000006',$,$,$,#3,(#9));\n"
+            + "#31=IFCCARTESIANPOINT((0.,0.));\n#32=IFCAXIS2PLACEMENT2D(#31,$);\n#33=IFCRECTANGLEPROFILEDEF(.AREA.,$,#32,6000.,4000.);\n#34=IFCRECTANGLEPROFILEDEF(.AREA.,$,#32,7000.,5000.);\n#35=IFCPOLYLINE((#36,#37,#38,#39,#36));\n#36=IFCCARTESIANPOINT((-3000.,-2000.));\n#37=IFCCARTESIANPOINT((3000.,-2000.));\n#38=IFCCARTESIANPOINT((3000.,2000.));\n#39=IFCCARTESIANPOINT((-3000.,2000.));\n"
+            + string.Concat(new[] { (N: 100, Z: 0.0, G: 10, Nr: "M-001"), (N: 200, Z: 3000.0, G: 11, Nr: "M-101") }.Select(g =>
+                $"#{g.N}=IFCCARTESIANPOINT(({P(ost)},{P(nord)},{P(g.Z)}));\n#{g.N + 1}=IFCAXIS2PLACEMENT3D(#{g.N},$,$);\n#{g.N + 2}=IFCLOCALPLACEMENT(#8,#{g.N + 1});\n#{g.N + 3}=IFCCARTESIANPOINT(({P(ost)},{P(nord)},{P(g.Z - 200)}));\n#{g.N + 4}=IFCAXIS2PLACEMENT3D(#{g.N + 3},$,$);\n#{g.N + 5}=IFCLOCALPLACEMENT(#8,#{g.N + 4});\n"
+                + (g.N == 100 ? $"#{g.N + 6}=IFCEXTRUDEDAREASOLID(#33,#7,#5,2800.);\n#{g.N + 7}=IFCSHAPEREPRESENTATION(#16,'Body','SweptSolid',(#{g.N + 6}));\n" : $"#{g.N + 6}=IFCGEOMETRICCURVESET((#35));\n#{g.N + 7}=IFCSHAPEREPRESENTATION(#16,'FootPrint','GeometricCurveSet',(#{g.N + 6}));\n")
+                + $"#{g.N + 8}=IFCPRODUCTDEFINITIONSHAPE($,$,(#{g.N + 7}));\n#{g.N + 9}=IFCSPACE('00000000000000000000{g.N / 10}',$,'{g.Nr}',$,$,#{g.N + 2},#{g.N + 8},'Modellraum',.ELEMENT.,.INTERNAL.,$);\n#{g.N + 10}=IFCRELAGGREGATES('00000000000000000001{g.N / 10}',$,$,$,#{g.G},(#{g.N + 9}));\n"
+                + $"#{g.N + 11}=IFCEXTRUDEDAREASOLID(#34,#7,#5,200.);\n#{g.N + 12}=IFCSHAPEREPRESENTATION(#16,'Body','SweptSolid',(#{g.N + 11}));\n#{g.N + 13}=IFCPRODUCTDEFINITIONSHAPE($,$,(#{g.N + 12}));\n#{g.N + 14}=IFCSLAB('00000000000000000002{g.N / 10}',$,'Platte',$,$,#{g.N + 5},#{g.N + 13},$,.FLOOR.);\n#{g.N + 15}=IFCRELCONTAINEDINSPATIALSTRUCTURE('00000000000000000003{g.N / 10}',$,$,$,(#{g.N + 14}),#{g.G});\n"))
+            + "ENDSEC;\nEND-ISO-10303-21;\n";
+    }
+
+    [Fact]
+    public async Task Modellansicht_AblegenAnzeigenUndRaumOeffnen()
+    {
+        var s = await server.Anmelden(); var fehler = new List<string>(); s.PageError += (_, e) => fehler.Add(e); s.Console += (_, m) => { if (m.Type is "error" or "warning" && !m.Text.Contains("GPU stall")) fehler.Add(m.Text); };
+        await s.GotoAsync(server.Adresse + "/projekt/1/modell"); await Expect(s.Locator("main")).ToContainTextAsync("noch kein Gebäudemodell");
+        await s.GetByRole(AriaRole.Link, new() { Name = "Gebäudemodell (IFC)" }).ClickAsync(); await Expect(s.Locator("main")).ToContainTextAsync("aus einem Modell");
+        await Server.DateiWaehlen(s, new Microsoft.Playwright.FilePayload { Name = "haus.ifc", MimeType = "application/octet-stream", Buffer = System.Text.Encoding.ASCII.GetBytes(Modell()) });
+        await Knopf(s, "Für die Modellansicht speichern").ClickAsync(); await Expect(s.Locator("main")).ToContainTextAsync("Das Modell ist gespeichert.");
+
+        // Noch nicht importiert: Bauteile sind da, Räume nicht verknüpft
+        var p = await s.Context.NewPageAsync(); p.PageError += (_, e) => fehler.Add(e); p.Console += (_, m) => { if (m.Type is "error" or "warning" && !m.Text.Contains("GPU stall")) fehler.Add(m.Text); };
+        await p.GotoAsync(server.Adresse + "/projekt/1/modell"); await Expect(p.Locator("main")).ToContainTextAsync("0 von 2 Räumen", new() { Timeout = 30000 }); await Expect(p.Locator("#raum")).ToBeDisabledAsync();
+        // Nach dem Import erscheinen sie in der offenen Ansicht von selbst
+        await Knopf(s, "Vorschau erstellen").ClickAsync(); await Expect(s.Locator("main")).ToContainTextAsync("5 neu"); await Knopf(s, "Übernehmen").ClickAsync(); await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("5 Datensätze übernommen");
+        await Expect(p.Locator("#raum option")).ToHaveCountAsync(3); await Expect(p.Locator("main")).Not.ToContainTextAsync("von 2 Räumen");
+
+        var bild = p.Locator(".raum3d canvas"); await Expect(bild).ToHaveCountAsync(1); var raum = p.Locator(".modellraum");
+        async Task<string> Aufnahme() { await p.WaitForTimeoutAsync(300); return Convert.ToBase64String(await bild.ScreenshotAsync()); }
+        // Zählt deutlich geänderte Punkte; die Kantenglättung ist nicht auf den Punkt genau wiederholbar
+        async Task<bool> Anders(string a) => await p.EvaluateAsync<int>("""
+            async bilder => {
+              const [a, b] = await Promise.all(bilder.map(async t => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(t), z => z.charCodeAt(0))])), c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }));
+              if (a.length !== b.length) return 1e9; let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 40) n++; return n;
+            }
+            """, new[] { a, await Aufnahme() }) > 1000;
+        await Knopf(p, "Ansicht zurücksetzen").ClickAsync(); var start = await Aufnahme(); await Bild(p, "modell");
+        foreach (var art in new[] { "deckend", "aus" }) { await p.SelectOptionAsync("#bauteile", art); Assert.True(await Anders(start), art); }
+        await p.SelectOptionAsync("#bauteile", "durchsichtig"); Assert.False(await Anders(start));
+        await p.GetByLabel("Räume zeigen").UncheckAsync(); Assert.True(await Anders(start)); await p.GetByLabel("Räume zeigen").CheckAsync();
+
+        // Klick von oben trifft den oberen Raum, der im Modell keinen Körper hat; ist nur das Erdgeschoss sichtbar, den unteren
+        async Task Klick() { await Knopf(p, "Von oben").ClickAsync(); await p.WaitForTimeoutAsync(200); var k = (await bild.BoundingBoxAsync())!; await p.Mouse.ClickAsync(k.X + k.Width / 2, k.Y + k.Height / 2); }
+        await Klick(); await Expect(raum).ToContainTextAsync("M-101"); await Expect(p.Locator("#raum option:checked")).ToContainTextAsync("M-101");
+        await p.SelectOptionAsync("#geschoss", new SelectOptionValue { Label = "Erdgeschoss" }); await Klick(); await Expect(raum).ToContainTextAsync("M-001");
+        // Auswahl in der Liste holt den Raum auch aus einem ausgeblendeten Geschoss
+        await p.SelectOptionAsync("#raum", new SelectOptionValue { Label = "M-101 Modellraum" }); await Expect(raum).ToContainTextAsync("M-101"); await Expect(p.Locator("#geschoss")).ToHaveValueAsync(""); await Bild(p, "modell-raum");
+        await raum.GetByRole(AriaRole.Link).ClickAsync(); await Expect(p.Locator("h1")).ToContainTextAsync("M-101"); await Expect(p.Locator(".raum3d")).ToHaveCountAsync(0);
+
+        await p.GotoAsync(server.Adresse + "/projekt/1/modell"); await Expect(p.Locator("#raum option")).ToHaveCountAsync(3, new() { Timeout = 30000 }); Assert.Empty(fehler);
+        // Ohne Anmeldung gibt es die Datei nicht, und nur der Leser darf WebAssembly
+        using var http = server.Http(); Assert.Equal(System.Net.HttpStatusCode.Redirect, (await http.GetAsync("/modell/1")).StatusCode);
+        Assert.DoesNotContain("wasm", string.Join(";", (await http.GetAsync("/anmelden")).Headers.GetValues("Content-Security-Policy")));
+        await Knopf(p, "Löschen").ClickAsync(); await Knopf(p, "Endgültig löschen").ClickAsync(); await Expect(p.Locator("main")).ToContainTextAsync("noch kein Gebäudemodell");
+        await s.Context.CloseAsync();
+    }
+
     [Fact]
     public async Task Ausschreibung_AnlegenHerunterladenUndAngebotUebernehmen()
     {

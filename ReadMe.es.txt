@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.3.0
+﻿HS-Raumbuch 1.5.0
 =================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
@@ -53,6 +53,8 @@ Solo pueden abrirla los administradores y el servicio.
   raumbuch.db      Base de datos. Debe estar en un disco local, no en un
                    recurso compartido de red.
   backup\          Copias de seguridad diarias
+  modelle\         Modelos de edificio para la vista del modelo, no
+                   incluidos en la copia
   settings.json    Puerto, certificado, hora y número de copias (BackupHour,
                    BackupKeep), otra carpeta de copias (BackupFolder; la
                    cuenta «NT SERVICE\HS-Raumbuch» necesita allí permiso de
@@ -87,8 +89,8 @@ Notas
   a la derecha.
 - La estructura de la salida se orienta a la VDI 6070. No se ha comprobado ni
   se garantiza la conformidad con la directriz.
-- El archivo IFC contiene salas con propiedades y cantidades, sin geometría
-  3D.
+- El archivo IFC contiene salas con propiedades y cantidades. Solo las salas
+  importadas de un modelo IFC tienen geometría 3D.
 - Al desinstalar se conserva la carpeta de datos.
 
 Licencia
@@ -98,6 +100,12 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.5.0  Novedades: vista del modelo. Muestra en el navegador el edificio
+       completo de un archivo IFC; un clic en una sala lleva a sus datos.
+1.4.0  Novedades: las salas de un modelo IFC se reconocen por su identificador,
+       también tras cambiar de número, y se exportan con geometría 3D en su
+       posición del modelo. La importación IFC lee más tipos de geometría e
+       indica lo que no se ha importado.
 1.3.0  Novedades: licitación con GAEB DA XML 3.3 y 3.4. Exportar archivos
        X81, X82 y X83, importar ofertas (X84) y adoptar precios.
 1.2.0  Novedades: vista 3D de cada sala para girar y ampliar. La importación

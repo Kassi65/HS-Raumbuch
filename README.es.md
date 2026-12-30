@@ -26,7 +26,7 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - **Funciona en el navegador.** No se instala nada en los puestos de trabajo. La oficina y la obra usan la misma aplicación web, en PC, tableta o teléfono.
 - **Hecho para muchos usuarios a la vez.** Todo el equipo trabaja en el mismo proyecto con cuentas y permisos propios. Los cambios de otros aparecen al instante. Si dos personas cambian lo mismo, usted elige qué vale; nada se sobrescribe sin avisar.
 - **Una sola fuente para todos.** Cada dato se introduce una vez. Las mediciones, los costes y los informes se obtienen de él y siempre coinciden.
-- **Cada sala en 3D.** Las paredes, ventanas, puertas y radiadores se dibujan directamente a partir de los datos de la sala. Se puede girar, ampliar y desplazar en el navegador, sin programa CAD ni complementos.
+- **Cada sala en 3D.** Las paredes, ventanas, puertas y radiadores se dibujan directamente a partir de los datos de la sala. Se puede girar, ampliar y desplazar en el navegador, sin programa CAD ni complementos. Con un modelo IFC se ve además el edificio completo con sus salas.
 - **Sus datos se quedan en su casa.** El programa funciona en un ordenador Windows propio de la red, sin nube, sin suscripción y sin límite de usuarios.
 - **Instalación rápida.** Basta un instalador. No hacen falta servidor de bases de datos, IIS ni .NET; los puestos solo necesitan un navegador.
 - **Todo queda registrado.** El historial muestra quién cambió qué y cuándo, con el valor anterior y el nuevo.
@@ -43,6 +43,7 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - Muebles, aparatos y equipamiento de laboratorio
 - Volúmenes, superficies de pared, rodapiés y caudales de aire siempre calculados
 - Vista 3D de cada sala para girar y ampliar, según el contorno importado o calculada a partir de las paredes
+- Vista del edificio completo a partir de un archivo IFC: mostrar plantas por separado, hacer clic en una sala y abrir sus datos
 - Duplicar salas, tomar valores de otras salas, adjuntar planos y fotos
 
 **Requisitos y costes**
@@ -88,7 +89,7 @@ Existe una directriz alemana propia para los libros de salas: [VDI 6070 parte 1 
 | Planificación | Elementos e instalaciones de cada sala, mediciones, costes, comparación de estados del proyecto | sí |
 | Construcción | Estado, plazos, listas de control, defectos y recepción por sala y oficio | sí |
 | Operación y uso | Fechas de mantenimiento y purga, sin gestión completa del inmueble | en parte |
-| Datos legibles por máquina, relación con IFC (DIN EN ISO 16739-1) | IFC 4 con salas, puertas, ventanas, características y mediciones, sin geometría | en parte |
+| Datos legibles por máquina, relación con IFC (DIN EN ISO 16739-1) | IFC 4 con salas, puertas, ventanas, características y mediciones; geometría 3D solo en salas procedentes de un modelo IFC | en parte |
 | Plantillas para hojas impresas | Fichas de sala propias, no las plantillas de la directriz | en parte |
 | Estructura y atributos estructurales | Estructura fija del proyecto a la sala; lista de características orientada a ella, no comparada en detalle | en parte |
 | Identificadores de referencia | Números de salas y puertas, pero sin sistema de identificación propio | no |
@@ -101,8 +102,8 @@ Otras reglas en las que se orienta HS-Raumbuch: DIN 276 (estructura de costes), 
 ## Límites
 
 - Guarde antes los archivos DWG como DXF y los `.xls` antiguos como `.xlsx`
-- Vista 3D solo de salas individuales, no de plantas ni edificios completos
-- El archivo IFC contiene salas, puertas y ventanas con características y mediciones, pero sin geometría
+- La vista del modelo es solo de consulta: los elementos no se pueden editar y los modelos guardados no se incluyen en la copia de seguridad
+- El archivo IFC contiene salas, puertas y ventanas con características y mediciones. Solo las salas importadas de un modelo IFC tienen geometría 3D
 - GAEB solo para la licitación: sin pedidos, modificaciones, facturación, cuadros comparativos ni formatos antiguos (GAEB 90, GAEB 2000). Los archivos se comprueban con los esquemas de GAEB, pero la interfaz no está certificada
 - Se necesita conexión con el servidor para trabajar
 - La estructura se *orienta* a VDI 6070, DIN 276 y DIN 277. No se ha comprobado ni se garantiza la conformidad.

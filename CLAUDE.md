@@ -30,9 +30,13 @@ Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit de
 
 **GAEB** (`Gaeb.cs`, `GaebLesen.cs`): Dateien entstehen nur aus einer gespeicherten `Ausschreibung`, einem eingefrorenen Leistungsverzeichnis (gepacktes JSON aus `Leistungsgruppe`/`Leistung`, Eigenschaften nie umbenennen). Ein Angebot enthält nur Ordnungszahlen und Preise und ist ohne diesen Stand nicht zuzuordnen. Eigene Preise stehen ausschließlich in X82.
 
+**IFC** (`Ifc.cs`, `IfcLesen.cs`, `IfcGeometrie.cs`): `Raum.IfcId` (GlobalId aus dem Modell) und `Raum.Lage` (Modellkoordinaten in mm) setzt nur der Import; Kopien von Räumen haben beides nicht. Nur Räume mit Umriss, Lage und Höhe werden mit Geometrie ausgegeben, eine Lage wird nie angenommen. Nicht lesbare Geometrie wird in der Vorschau gemeldet und nicht angenähert.
+
 **Handbuch:** `Web/Handbuch/<sprache>.md`, online unter `/handbuch`. `{{Schluessel}}` setzt den Oberflächentext ein, `bild:name` ein Bild aus `wwwroot/handbuch/<sprache>/`. Überschriften brauchen `{#kennung}`, in allen Sprachen dieselbe; der Knopf „?“ verweist darauf (`Kapitel` in `Hauptlayout.razor`).
 
 **3D-Ansicht:** `Raumform.cs` berechnet die Form eines Raums (importierter `Raum.Umriss` vor Wandlängen vor flächengleichem Rechteck), `wwwroot/raum3d.js` zeichnet sie nur. three.js liegt in `wwwroot/lib/three/` (Fassung in `THIRD-PARTY-NOTICES.txt`), geändert ist allein der Importpfad in `OrbitControls.js`: Eine Import-Map würde die CSP sperren.
+
+**Modellansicht** (`Modellseite.razor`, `modell3d.js`, `ifc-leser.js`): web-ifc liest im Browser in einem Web Worker die Bauteile, die Räume zeichnet `modell3d.js` aus den Raumbuchdaten (`Umriss`, `Lage`), verknüpft über die GlobalId. Dateien liegen gepackt in `modelle\` im Datenordner, nicht in der Datenbank und nicht in der Sicherung; Zugriff nur über `Raumbuchdienst.Modelle.cs`. `wwwroot/lib/web-ifc/` (MPL-2.0, 0.0.81) bleibt unverändert; bei einer neuen Fassung den Quellverweis und die enthaltenen Bibliotheken in `THIRD-PARTY-NOTICES.txt` prüfen. `'wasm-unsafe-eval'` steht nur in der CSP der Antwort für `ifc-leser.js`, nie in der der Seiten.
 
 **`Liste.Alle`** (`Core/Fachlogik/Listen.cs`) beschreibt die Fachlisten. Die Reihenfolge ist zugleich die Importreihenfolge (Räume vor Wänden vor Fenstern).
 

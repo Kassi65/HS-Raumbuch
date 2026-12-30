@@ -49,6 +49,7 @@ public sealed class Aufruf
 
 public sealed record Pfade(string Ordner, string Sicherungen)
 {
+    public string Modelle => Path.Combine(Ordner, "modelle");
     public string Datenbank => Path.Combine(Ordner, "raumbuch.db");
     public static string Standard => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "HubeSoft", "HS-Raumbuch");
 }
