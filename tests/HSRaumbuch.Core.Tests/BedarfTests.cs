@@ -28,7 +28,7 @@ public class BedarfTests
     [Fact]
     public void ErzeugteNummern_ZaehlenUeberNeunHinaus()
     {
-        var neu = Bedarfsrechnung.Erzeugen(new() { Id = 1, Name = "Büro" }, null, 1, 1, null, "1.2", 3, ["1.2.8", "1.2.10.1", "1.20.5"]);
+        var neu = Bedarfsrechnung.Erzeugen(new() { Id = 1, Name = "Büro" }, 1, 1, null, "1.2", 3, ["1.2.8", "1.2.10.1", "1.20.5"]);
         Assert.Equal(["1.2.9", "1.2.10", "1.2.11"], neu.Select(r => r.Nummer));
     }
 }

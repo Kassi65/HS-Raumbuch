@@ -147,7 +147,7 @@ public sealed class Liste
             B("Luftbilanz", (z, _) => Berechnung.Luftbilanz(z.Raum!), "m³/h", 1), B("Heizleistung", (z, _) => Berechnung.Heizleistung(z.Raum!), "W"),
             B("UmfangBrutto", (z, _) => Berechnung.UmfangBrutto(z.Raum!), "m"), B("UmfangNetto", (z, d) => Berechnung.UmfangNetto(z.Raum!, d.Abzug), "m"),
             B("WandNetto", (z, d) => z.Raum!.Waende.Sum(w => Berechnung.WandflaecheNetto(w, d.Abzug)), "m²"),
-            B("Abweichungen", (z, _) => string.Join(", ", SollIst.Vergleichen(z.Raum!, z.Raum!.Raumtyp).Select(a => Texte.Feld(typeof(Raumtyp), a.Feld))), null)),
+            B("Abweichungen", (z, d) => SollIst.Titel(z.Raum!, d.Projekt, Erfuellung.Abweichung), null), B("OffeneAnforderungen", (z, d) => SollIst.Titel(z.Raum!, d.Projekt, Erfuellung.Offen), null)),
         R(r => r.Waende, ["Nummer", "LaengeMm", "HoeheMm", "Aufbau", "Farbe", "B_WandBrutto", "B_WandNetto"],
             B("WandBrutto", (z, _) => Berechnung.WandflaecheBrutto((Wand)z.Satz), "m²"), B("WandNetto", (z, d) => Berechnung.WandflaecheNetto((Wand)z.Satz, d.Abzug), "m²")),
         W(w => w.Fenster, ["Nummer", "BreiteMm", "HoeheMm", "Fensterart", "UWert", "Einbruchschutz"], B("Fensterflaeche", (z, _) => Berechnung.Fensterflaeche((Fenster)z.Satz), "m²")),

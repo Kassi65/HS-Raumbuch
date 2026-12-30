@@ -101,6 +101,8 @@ The current state is backed up first.
 
 **Updating:** Start the new Setup on the server. It stops the service, replaces the program and starts it again. Data and settings are kept. Choose a time when nobody is working.
 
+**From a version before 1.6.0:** A “No” used to be indistinguishable from “not specified”. Updating therefore turns every “No” into “not specified”; every “Yes” is kept. “Cooling required” and “Sound level, max.” then appear in the room’s own targets (Architecture tab). Please download Excel templates again if you downloaded them earlier. Rooms that an earlier version created from the requirements still contain target values as actual values. The program cannot tell them from planned values, so please check them yourself.
+
 **Removing:** under **Settings › Apps**. The data folder remains until you delete it yourself.
 
 ### Command line {#befehlszeile}
@@ -247,6 +249,8 @@ Under **online** you see who is signed in and which room they have open.
 
 In all tables, the **+** button creates an entry. **{{U_Bearbeiten}}** opens the form, the symbol with two sheets copies an entry, the cross deletes it after confirmation. The confirmation names everything that will be deleted with it. Fields with an asterisk are mandatory.
 
+In yes/no fields, the dash means “not specified”. Choose **{{A_Nein}}** only if the item is really not intended.
+
 Everything can be operated with the keyboard: Tab to the next field, arrow keys between tabs, Esc closes dialogs.
 
 ### Roles {#rollen}
@@ -275,6 +279,7 @@ Inside a project, the tree is on the left: buildings, storeys, zones and rooms. 
 - **Address and client.**
 - **{{G_Abzug}}:** Window and door openings are deducted from the wall area only above the set size, interruptions from the skirting only above the set length.
 - **{{G_Kosten}}:** VAT, price adjustment and contingency in per cent. Only administrators can change them.
+- **{{G_Austausch}}:** language of the texts in IFC files. It applies to the whole project so that everybody receives the same file.
 - **{{Typen_Raumtyp}}:** Templates with requirements, for example “standard office” with temperature, illuminance and number of sockets. They are the basis for the target/actual comparison, the brief and the cost framework.
 
 **Recommended order for a new project:** create building and storeys, define room types, enter the required rooms, generate or import rooms, then the specialist design.
@@ -296,7 +301,7 @@ Every room has tabs for the disciplines. At the top right you export the **{{A_R
 ![Overview of a room with calculated values and target/actual comparison](bild:raum-uebersicht)
 
 - **{{A_Berechnet}}:** volume, air flows, wall areas and perimeter. The program always calculates them afresh; you cannot overwrite them.
-- **{{U_SollIst}}:** deviations from the requirements of the room type.
+- **{{U_SollIst}}:** all requirements for the room with target, origin of the target, actual value and state. **{{E_Erfuellung_Offen}}** means that there is no actual value yet.
 - **{{Typen_Anhang}}:** floor plans, photos and data sheets for the room.
 
 ### 3D tab {#raum-3d}
@@ -323,6 +328,8 @@ The program always calculates the shape afresh from the room data:
 ![Architecture tab with room details, floor and ceiling](bild:raum-architektur)
 
 This holds number, name, room type, use, area type according to DIN 277, area and height, and the floor and ceiling structure with colour. The structures come from the [catalogues](#kataloge). Quantities and prices later depend on them.
+
+Under **{{G_Soll}}** you can give the room its own targets. They take precedence over the target from the requirements (area) and from the room type. Empty fields take the target from there.
 
 ### Walls tab {#raum-waende}
 
@@ -402,7 +409,7 @@ The browser calculates the model. Large files take from a few seconds to about a
 
 Here you define how many rooms of each type are needed, per building and with a target area if you like. The **{{U_SollIst}}** shows how many rooms already exist. Only rooms with an assigned room type are counted. Below are the areas according to DIN 277.
 
-**{{U_RaeumeErzeugen}}** creates missing rooms. Choose storey, zone, start of the room number and quantity. You see the numbers before creating them. The rooms receive the values of the room type. If a number is already taken, no room is created.
+**{{U_RaeumeErzeugen}}** creates missing rooms. Choose storey, zone, start of the room number and quantity. You see the numbers before creating them. The rooms receive name, use and area category of the room type. Area and technical values stay empty until they are planned or come from an [import](#import). Until then the table shows how many rooms have no area yet. If a number is already taken, no room is created.
 
 ## Costs {#kosten}
 
@@ -523,7 +530,7 @@ First choose the scope: whole project, one building or one storey.
 | **{{A_Sicherheit}}** (PDF) | access controls, contacts and resistance classes |
 | **{{A_Merkmalliste}}** (Excel) | all attributes one below the other. The structure is based on VDI 6070; conformity is not promised. |
 | **{{U_Vorlage}}** (Excel) | for filling in and importing again |
-| **{{U_Bim}}** | rooms, doors and windows with attributes and quantities for BIM programs, 3D geometry only for [rooms from an IFC model](#import-ifc) |
+| **{{U_Bim}}** | rooms with room type, targets and equipment, doors and windows, each with attributes and quantities for BIM programs. Anything not specified is left out, costs are never included. 3D geometry only for [rooms from an IFC model](#import-ifc) |
 | **{{U_Austausch}}** (JSON) | all data for other programs |
 
 ## Import {#import}

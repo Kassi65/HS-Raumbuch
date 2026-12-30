@@ -98,7 +98,7 @@
   <data name="F_Knopf" xml:space="preserve"><value>Knopf</value></data>
   <data name="F_Kosten" xml:space="preserve"><value>Kosten</value></data>
   <data name="F_Kuehllast" xml:space="preserve"><value>Kühllast</value></data>
-  <data name="F_Kuehlung" xml:space="preserve"><value>Kühlung erforderlich</value></data>
+  <data name="F_Kuehlung" xml:space="preserve"><value>Kühlung vorhanden</value></data>
   <data name="F_Kurz" xml:space="preserve"><value>Kurzzeichen</value></data>
   <data name="F_Laborsicherheitsstufe" xml:space="preserve"><value>Laborsicherheitsstufe</value></data>
   <data name="F_LaengeMm" xml:space="preserve"><value>Länge</value></data>
@@ -151,7 +151,7 @@
   <data name="F_Rosette" xml:space="preserve"><value>Rosette</value></data>
   <data name="F_Rutschfestigkeit" xml:space="preserve"><value>Rutschfestigkeit</value></data>
   <data name="F_Schalldaemmung" xml:space="preserve"><value>Schalldämmung R′w</value></data>
-  <data name="F_Schallpegel" xml:space="preserve"><value>Schallpegel höchstens</value></data>
+  <data name="F_Schallpegel" xml:space="preserve"><value>Schallpegel</value></data>
   <data name="F_Scharfschaltung" xml:space="preserve"><value>Scharfschalteinrichtung</value></data>
   <data name="F_Schlagrichtung" xml:space="preserve"><value>DIN-Schlagrichtung</value></data>
   <data name="F_Schliessfolge" xml:space="preserve"><value>Schließfolgeregelung</value></data>
@@ -456,7 +456,7 @@
   <data name="U_Benutzername" xml:space="preserve"><value>Benutzername</value></data>
   <data name="U_Berichte" xml:space="preserve"><value>Berichte und Export</value></data>
   <data name="U_Bim" xml:space="preserve"><value>BIM (IFC 4)</value></data>
-  <data name="U_BimText" xml:space="preserve"><value>Gebäude, Geschosse, Räume, Türen und Fenster mit Eigenschaften und Mengen. Räume aus einem IFC-Modell haben auch 3D-Geometrie.</value></data>
+  <data name="U_BimText" xml:space="preserve"><value>Gebäude, Geschosse, Räume mit Raumtyp, Soll und Ausstattung, Türen und Fenster mit Eigenschaften und Mengen. Räume aus einem IFC-Modell haben auch 3D-Geometrie.</value></data>
   <data name="U_Bisher" xml:space="preserve"><value>Bisher</value></data>
   <data name="U_BittePruefen" xml:space="preserve"><value>Bitte prüfen:</value></data>
   <data name="U_Blatt" xml:space="preserve"><value>Blatt</value></data>
@@ -589,7 +589,7 @@
   <data name="U_SicherheitText" xml:space="preserve"><value>Zugangskontrollen, Kontakte und Widerstandsklassen von Räumen, Türen und Fenstern.</value></data>
   <data name="U_Sicherung" xml:space="preserve"><value>Datensicherung</value></data>
   <data name="U_SicherungText" xml:space="preserve"><value>Täglich entsteht eine Sicherung in {0}. Letzte tägliche Sicherung: {1}</value></data>
-  <data name="U_SollErfuellt" xml:space="preserve"><value>Alle Anforderungen des Raumtyps sind erfüllt.</value></data>
+  <data name="U_SollErfuellt" xml:space="preserve"><value>Alle Anforderungen sind erfüllt.</value></data>
   <data name="U_SollIst" xml:space="preserve"><value>Soll-Ist-Vergleich</value></data>
   <data name="U_Spalten" xml:space="preserve"><value>Spalten</value></data>
   <data name="U_Speichern" xml:space="preserve"><value>Speichern</value></data>
@@ -646,7 +646,7 @@
   <data name="H_4_Titel" xml:space="preserve"><value>Lüftung</value></data>
   <data name="H_4_Text" xml:space="preserve"><value>Vorgegeben wird entweder der Luftwechsel oder die Zuluftmenge. Der jeweils andere Wert wird aus Fläche und Höhe berechnet und kann nicht veralten.</value></data>
   <data name="H_5_Titel" xml:space="preserve"><value>Raumtypen und Soll-Ist-Vergleich</value></data>
-  <data name="H_5_Text" xml:space="preserve"><value>Raumtypen auf der Projektseite enthalten Anforderungen. Ist einem Raum ein Typ zugeordnet, zeigt die Übersicht alle Abweichungen.</value></data>
+  <data name="H_5_Text" xml:space="preserve"><value>Raumtypen auf der Projektseite enthalten Anforderungen. Ist einem Raum ein Typ zugeordnet, zeigt die Übersicht je Anforderung, ob sie erfüllt, nicht eingehalten oder noch offen ist. Ein Raum kann auch ein eigenes Soll haben.</value></data>
   <data name="H_6_Titel" xml:space="preserve"><value>Zu mehreren arbeiten</value></data>
   <data name="H_6_Text" xml:space="preserve"><value>Änderungen anderer erscheinen sofort. Habt ihr denselben Datensatz gleichzeitig geändert, zeigt ein Dialog beide Fassungen, und du wählst je Feld. Der Verlauf hält jede Änderung fest.</value></data>
   <data name="H_7_Titel" xml:space="preserve"><value>Fachlisten</value></data>
@@ -677,8 +677,7 @@
   <data name="U_RaeumeErzeugen" xml:space="preserve"><value>Räume erzeugen</value></data>
   <data name="U_Nummernanfang" xml:space="preserve"><value>Anfang der Raumnummer</value></data>
   <data name="U_NummernanfangFehlt" xml:space="preserve"><value>Bitte Anfang der Raumnummer (z. B. 1.2) und Anzahl angeben.</value></data>
-  <data name="U_SollflaecheUebernehmen" xml:space="preserve"><value>Sollfläche {0} m² als Startwert</value></data>
-  <data name="U_ErzeugenText" xml:space="preserve"><value>Die Räume erhalten Nutzungsart, Flächenart, Höhe, Temperaturen, Luftwechsel und Schalldämmung aus dem Raumtyp. Es werden alle Räume angelegt oder keiner.</value></data>
+  <data name="U_ErzeugenText" xml:space="preserve"><value>Die Räume erhalten Bezeichnung, Nutzungsart und Flächenart aus dem Raumtyp. Fläche und technische Werte bleiben leer, bis sie geplant sind. Es werden alle Räume angelegt oder keiner.</value></data>
   <data name="U_RaeumeAnlegen" xml:space="preserve"><value>{0} Räume anlegen</value></data>
   <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} Räume angelegt.</value></data>
   <data name="U_FlaechenartHinweis" xml:space="preserve"><value>Das Soll folgt der Flächenart am Raumtyp, das Ist der Flächenart am Raum.</value></data>
@@ -1058,4 +1057,24 @@
   <data name="U_Ausgeblendet" xml:space="preserve"><value>ausgeblendet</value></data>
   <data name="U_RaeumeZeigen" xml:space="preserve"><value>Räume zeigen</value></data>
   <data name="U_RaumOeffnen" xml:space="preserve"><value>Raum öffnen</value></data>
+  <data name="F_MinFeuchte" xml:space="preserve"><value>Luftfeuchte mindestens</value></data>
+  <data name="F_MaxFeuchte" xml:space="preserve"><value>Luftfeuchte höchstens</value></data>
+  <data name="F_MussKuehlung" xml:space="preserve"><value>Kühlung gefordert</value></data>
+  <data name="F_MaxSchallpegel" xml:space="preserve"><value>Schallpegel höchstens</value></data>
+  <data name="F_MaxNachhallzeit" xml:space="preserve"><value>Nachhallzeit höchstens</value></data>
+  <data name="F_Austauschsprache" xml:space="preserve"><value>Sprache der IFC-Dateien</value></data>
+  <data name="G_Austausch" xml:space="preserve"><value>Datenaustausch</value></data>
+  <data name="E_Austauschsprache_De" xml:space="preserve"><value>Deutsch</value></data>
+  <data name="E_Austauschsprache_En" xml:space="preserve"><value>English</value></data>
+  <data name="E_Austauschsprache_Es" xml:space="preserve"><value>Español</value></data>
+  <data name="E_Austauschsprache_Fr" xml:space="preserve"><value>Français</value></data>
+  <data name="B_OffeneAnforderungen" xml:space="preserve"><value>Offene Anforderungen</value></data>
+  <data name="B_Steckdosen" xml:space="preserve"><value>Steckdosen</value></data>
+  <data name="E_Erfuellung_Erfuellt" xml:space="preserve"><value>erfüllt</value></data>
+  <data name="E_Erfuellung_Abweichung" xml:space="preserve"><value>Abweichung</value></data>
+  <data name="E_Erfuellung_Offen" xml:space="preserve"><value>offen</value></data>
+  <data name="U_Herkunft" xml:space="preserve"><value>Soll aus</value></data>
+  <data name="U_OffeneAnforderungen" xml:space="preserve"><value>{0} noch ohne Istwert</value></data>
+  <data name="U_EigenesSollText" xml:space="preserve"><value>Leere Felder übernehmen das Soll aus dem Bedarf (Fläche) und dem Raumtyp.</value></data>
+  <data name="U_NochNichtGeplant" xml:space="preserve"><value>davon {0} ohne Fläche</value></data>
 </root>

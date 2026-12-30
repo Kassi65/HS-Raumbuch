@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.5.2
+﻿HS-Raumbuch 1.6.0
 =================
 HubeSoft - MIT License - https://hubesoft.de
 
@@ -85,8 +85,8 @@ Notes
   right.
 - The structure of the output is oriented towards VDI 6070. Conformity with
   the guideline has not been checked and is not claimed.
-- The IFC file contains rooms with properties and quantities. Only rooms
-  imported from an IFC model have 3D geometry.
+- The IFC file contains rooms with room type, targets, equipment,
+  properties and quantities. Only rooms imported from an IFC model have 3D geometry.
 - Uninstalling keeps the data folder.
 
 License
@@ -96,6 +96,18 @@ Included components: see THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.6.0  New: target and actual values are separate. Requirements are met, deviate
+       or are open; rooms can have their own targets, and room types also cover
+       humidity, cooling, sound level and reverberation time. Created rooms no
+       longer contain target values as actual values. Rooms created earlier
+       stay unchanged, please check them.
+       New: IFC files contain room type, targets, services and equipment.
+       Changed: yes/no fields can be “not specified”. The update turns every
+       “No” into “not specified”. “Cooling required” and “Sound level, max.”
+       are now part of the room’s targets. Please download Excel templates
+       again.
+       Fixed: the room overview includes walls, radiators, luminaires and
+       connections again.
 1.5.2  Changed: only administrators can change VAT, price adjustment and
        contingency of a project.
 1.5.1  New: VAT, price adjustment and contingency can be changed for each

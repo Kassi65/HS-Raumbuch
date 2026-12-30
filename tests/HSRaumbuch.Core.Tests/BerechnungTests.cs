@@ -89,12 +89,39 @@ public class BerechnungTests
     }
 
     [Fact]
-    public void SollIst_MeldetAbweichungUndFehlendeWerte()
+    public void SollIst_TrenntErfuelltAbweichungUndOffen()
     {
-        var t = new Raumtyp { MinFlaeche = 12, MinSteckdosen = 6, MaxTempSommer = 26, MussBarrierefrei = true };
-        var r = new Raum { Flaeche = 12, Elektroanschluesse = [new() { Art = "Doppel-Steckdose", Anzahl = 2 }, new() { Art = "Einfach-Steckdose", Anzahl = 1 }, new() { Art = "Taster", Anzahl = 9 }] };
-        Assert.Equal(["MaxTempSommer", "MinSteckdosen", "MussBarrierefrei"], SollIst.Vergleichen(r, t).Select(a => a.Feld).Order());
-        Assert.Empty(SollIst.Vergleichen(r, null));
+        var t = new Raumtyp { Id = 1, MinFlaeche = 12, MinSteckdosen = 6, MaxTempSommer = 26, MinDatenanschluesse = 2, MussBarrierefrei = true, MussKuehlung = true, MinFeuchte = 30, MaxFeuchte = 60 };
+        var p = new Projekt { Raumtypen = [t] };
+        var r = new Raum { RaumtypId = 1, Flaeche = 12, Feuchte = 65, Barrierefrei = false, Elektroanschluesse = [new() { Art = "Doppel-Steckdose", Anzahl = 2 }, new() { Art = "Einfach-Steckdose", Anzahl = 1 }, new() { Art = "Taster", Anzahl = 9 }] };
+        IEnumerable<string> In(Erfuellung e) => SollIst.Vergleichen(r, p).Where(z => z.Zustand == e).Select(z => z.Feld).Order();
+        Assert.Equal(["MinFeuchte", "MinFlaeche"], In(Erfuellung.Erfuellt));
+        Assert.Equal(["MaxFeuchte", "MinSteckdosen", "MussBarrierefrei"], In(Erfuellung.Abweichung));
+        Assert.Equal(["MaxTempSommer", "MinDatenanschluesse", "MussKuehlung"], In(Erfuellung.Offen));
+        Assert.Empty(SollIst.Vergleichen(new Raum { Flaeche = 1 }, p));
+    }
+
+    [Fact]
+    public void SollIst_RaumGehtVorBedarfUndRaumtyp()
+    {
+        var p = new Projekt { Raumtypen = [new() { Id = 1, MinFlaeche = 12, MussBarrierefrei = true }], Bedarfe = [new() { RaumtypId = 1, SollFlaeche = 15 }, new() { RaumtypId = 1, GebaeudeId = 2, SollFlaeche = 18 }, new() { RaumtypId = 1, GebaeudeId = 3 }] };
+        (decimal, Sollherkunft, Erfuellung) Flaeche(Raum r) => SollIst.Vergleichen(r, p).Where(z => z.Feld == "MinFlaeche").Select(z => ((decimal)z.Soll, z.Herkunft, z.Zustand)).Single();
+        Raum R(int geb) => new() { RaumtypId = 1, GebaeudeId = geb, Flaeche = 13 };
+        Assert.Equal((15m, Sollherkunft.Bedarf, Erfuellung.Abweichung), Flaeche(R(1)));  // über der Mindestfläche, unter dem Bedarf
+        Assert.Equal((18m, Sollherkunft.Bedarf, Erfuellung.Abweichung), Flaeche(R(2)));  // eigener Bedarf des Gebäudes
+        Assert.Equal((12m, Sollherkunft.Raumtyp, Erfuellung.Erfuellt), Flaeche(R(3)));
+        var eigen = R(1); eigen.MinFlaeche = 10; eigen.MussBarrierefrei = false;
+        Assert.Equal((10m, Sollherkunft.Raum, Erfuellung.Erfuellt), Flaeche(eigen));
+        Assert.DoesNotContain(SollIst.Vergleichen(eigen, p), z => z.Feld == "MussBarrierefrei"); // am Raum ausdrücklich nicht gefordert
+        Assert.Single(SollIst.Vergleichen(new Raum { MinHoeheMm = 2500 }, p)); // auch ohne Raumtyp
+    }
+
+    [Fact]
+    public void Sollfelder_SindAnRaumUndRaumtypGleich()
+    {
+        IEnumerable<string> Soll(Type t) => Feld.Von(t).Where(f => f.Gruppe == "Soll").Select(f => $"{f.Name} {f.Typ} {f.Angaben.Einheit} {f.Angaben.Nachkomma}").Order();
+        Assert.Equal(Soll(typeof(Raumtyp)), Soll(typeof(Raum)));
+        Assert.Equal(Feld.Von<Raum>().Where(f => f.Gruppe == "Soll").Select(f => f.Name).Order(), SollIst.Anforderungen.Select(a => a.Feld).Order());
     }
 
     [Fact]

@@ -45,7 +45,7 @@ public class Fenster : Datensatz, IWandteil
     [Feld("Glas", Min = 0, Max = 1)] public decimal? GWert { get; set; }
     [Feld("Rahmen")] public string? Rahmenmaterial { get; set; }
     [Feld("Rahmen")] public string? Rahmengruppe { get; set; }
-    [Feld("Rahmen")] public bool Waermegedaemmt { get; set; }
+    [Feld("Rahmen")] public bool? Waermegedaemmt { get; set; }
     [Feld("Rahmen", Einheit = "mm", Min = 0, Max = 1000)] public int? ProfiltiefeMm { get; set; }
     [Feld("Rahmen", Einheit = "mm", Min = 0, Max = 1000)] public int? ProfilansichtMm { get; set; }
     [Feld("Rahmen")] public string? Beschlag { get; set; }
@@ -78,8 +78,8 @@ public class Tuer : Datensatz, IWartbar
     [Feld("Stamm", Katalog = "Schlagrichtung")] public string? Schlagrichtung { get; set; }
     [Feld("Stamm", Katalog = "Tuertyp")] public string? Tuertyp { get; set; }
     [Feld("Stamm", Einheit = "dB", Min = 0, Max = 120)] public int? Schalldaemmung { get; set; }
-    [Feld("Stamm")] public bool Rahmentuer { get; set; }
-    [Feld("Stamm")] public bool Tuerstopper { get; set; }
+    [Feld("Stamm")] public bool? Rahmentuer { get; set; }
+    [Feld("Stamm")] public bool? Tuerstopper { get; set; }
     [Feld("Stamm", Laenge = 255)] public string? Anforderungen { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
     [Feld("Blatt")] public string? Material { get; set; }
@@ -115,15 +115,15 @@ public class Tuer : Datensatz, IWartbar
     [Feld("Schloss")] public string? Schliesswerk { get; set; }
     [Feld("Schloss")] public string? Zylinderlaenge { get; set; }
     [Feld("Schloss", Kopierbar = false)] public string? Schluesselnummer { get; set; }
-    [Feld("Schloss")] public bool Panikfunktion { get; set; }
+    [Feld("Schloss")] public bool? Panikfunktion { get; set; }
     [Feld("Zweifluegelig", Einheit = "mm", Min = 0, Max = 100000)] public int? StandfluegelMm { get; set; }
     [Feld("Zweifluegelig")] public string? StandfluegelBeschlag { get; set; }
     [Feld("Zweifluegelig")] public string? StandfluegelSchliesser { get; set; }
     [Feld("Zweifluegelig")] public string? Bodenhuelse { get; set; }
-    [Feld("Zweifluegelig")] public bool StandfluegelGlas { get; set; }
-    [Feld("Zweifluegelig")] public bool Schliessfolge { get; set; }
-    [Feld("Zweifluegelig")] public bool Falztreibriegel { get; set; }
-    [Feld("Zweifluegelig")] public bool StandfluegelPanik { get; set; }
+    [Feld("Zweifluegelig")] public bool? StandfluegelGlas { get; set; }
+    [Feld("Zweifluegelig")] public bool? Schliessfolge { get; set; }
+    [Feld("Zweifluegelig")] public bool? Falztreibriegel { get; set; }
+    [Feld("Zweifluegelig")] public bool? StandfluegelPanik { get; set; }
     [Feld("Sicherheit", Katalog = "TuerBrandschutz")] public string? Brandschutz { get; set; }
     [Feld("Sicherheit", Katalog = "Einbruchschutz")] public string? Einbruchschutz { get; set; }
     [Feld("Sicherheit", Min = 0, Max = 100)] public int? Magnetkontakte { get; set; }
@@ -145,10 +145,10 @@ public class Tuerseite : Datensatz, IWandteil
     /// <summary>Abstand der linken Kante von der linken Wandecke, vom Raum aus gesehen. Leer: die 3D-Ansicht verteilt selbst.</summary>
     [Feld("Stamm", Einheit = "mm", Min = 0, Max = 1000000, Kopierbar = false)] public int? AbstandMm { get; set; }
     [Feld("Stamm", Katalog = "Zugangskontrolle")] public string? Zugangskontrolle { get; set; }
-    [Feld("Stamm")] public bool Bandseite { get; set; }
-    [Feld("Stamm")] public bool Tueroeffner { get; set; }
-    [Feld("Stamm")] public bool Scharfschaltung { get; set; }
-    [Feld("Stamm")] public bool Nutzungsrelevant { get; set; }
+    [Feld("Stamm")] public bool? Bandseite { get; set; }
+    [Feld("Stamm")] public bool? Tueroeffner { get; set; }
+    [Feld("Stamm")] public bool? Scharfschaltung { get; set; }
+    [Feld("Stamm")] public bool? Nutzungsrelevant { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
 }
 

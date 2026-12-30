@@ -16,8 +16,8 @@ public static class Demodaten
         var (ug, eg, og) = (G("UG", "Untergeschoss", -3200), G("EG", "Erdgeschoss", 0), G("OG1", "1. Obergeschoss", 3500));
         var (nord, sued) = (new Bereich { GebaeudeId = geb.Id, Kurz = "1", Name = "Nordflügel" }, new Bereich { GebaeudeId = geb.Id, Kurz = "2", Name = "Südflügel" });
         var buero = new Raumtyp { ProjektId = projekt.Id, Name = "Büro Standard", Nutzungsart = "Büro", Flaechenart = Flaechenart.NUF2, MinFlaeche = 12, MinHoeheMm = 2500, MinTempWinter = 20, MaxTempSommer = 26,
-            MinLuftwechsel = 2, MinSchalldaemmung = 42, MinBeleuchtung = 500, MinSteckdosen = 6, MinDatenanschluesse = 2, MussBarrierefrei = true, Kostenkennwert = 3200 };
-        var labor = new Raumtyp { ProjektId = projekt.Id, Name = "Labor", Nutzungsart = "Labor", Flaechenart = Flaechenart.NUF3, MinFlaeche = 25, MinHoeheMm = 3000, MinTempWinter = 21, MaxTempSommer = 25, MinLuftwechsel = 8, MinBeleuchtung = 500, MinSteckdosen = 16, MinDatenanschluesse = 4, Kostenkennwert = 5400 };
+            MinLuftwechsel = 2, MinSchalldaemmung = 42, MinBeleuchtung = 500, MinSteckdosen = 6, MinDatenanschluesse = 2, MaxNachhallzeit = 0.8m, MaxSchallpegel = 40, MussBarrierefrei = true, Kostenkennwert = 3200 };
+        var labor = new Raumtyp { ProjektId = projekt.Id, Name = "Labor", Nutzungsart = "Labor", Flaechenart = Flaechenart.NUF3, MinFlaeche = 25, MinHoeheMm = 3000, MinTempWinter = 21, MaxTempSommer = 25, MussKuehlung = true, MinLuftwechsel = 8, MinBeleuchtung = 500, MinSteckdosen = 16, MinDatenanschluesse = 4, Kostenkennwert = 5400 };
         await dienst.AlleSpeichernAsync(admin, [ug, eg, og, nord, sued, buero, labor]);
         await PreiseAsync(dienst, admin, projekt.Id);
         await dienst.AlleSpeichernAsync(admin, [new Bedarf { ProjektId = projekt.Id, RaumtypId = buero.Id, Anzahl = 12, SollFlaeche = 15 }, new Bedarf { ProjektId = projekt.Id, RaumtypId = labor.Id, GebaeudeId = geb.Id, Anzahl = 1, SollFlaeche = 40 }]);
@@ -47,7 +47,10 @@ public static class Demodaten
         for (var i = 0; i < 10; i++)
         {
             var b = R($"0.1.{i + 2}", i == 9 ? "Besprechung" : $"Büro {i + 1}", i == 9 ? "Besprechung" : "Büro", i == 9 ? Flaechenart.NUF2 : Flaechenart.NUF2, eg, nord, i == 9 ? 6000 : 3600, 5000, 2800, "BA B 024",
-                r => { r.Raumtyp = null; r.RaumtypId = i == 9 ? null : buero.Id; r.Arbeitsplaetze = i == 9 ? 0 : 2; r.Schalldaemmung = i == 4 ? 37 : 42; r.Waermebedarf = 900; r.Kuehllast = 700; r.Abluft = 100; });
+                r => { r.Raumtyp = null; r.RaumtypId = i == 9 ? null : buero.Id; r.Arbeitsplaetze = i == 9 ? 0 : 2; r.Schalldaemmung = i == 4 ? 37 : 42; r.Waermebedarf = 900; r.Kuehllast = 700; r.Abluft = 100;
+                    // Büro 1 erfüllt alles, bei den übrigen ist der Schallschutz noch offen; der Besprechungsraum hat ein eigenes Soll statt eines Raumtyps
+                    if (i == 0) { r.Nachhallzeit = 0.7m; r.Schallpegel = 35; }
+                    if (i == 9) { r.MinFlaeche = 35; r.MinSteckdosen = 8; } });
             Fen(b.Raum, b.S, 1, 1400, 1500); if (i % 3 == 0) Fen(b.Raum, b.S, 2, 1800, 1500);
             Leu(b.Raum, "LED-Panel", 4, 500); Elt(b.Raum, "Doppel-Steckdose", i == 6 ? 2 : 4); Elt(b.Raum, "Taster", 1); Dat(b.Raum, "1 Anschlussdose mit 2 x RJ 45", 2); Mel(b.Raum);
             alle.Add(new Heizkoerper { Wand = b.S, Hersteller = "Muster-Heiztechnik", Modell = "Typ 22", LaengeMm = 1200, HoeheMm = 600, TiefeMm = 102, Leistung = 1150, Farbe = "RAL 9016", VoreinstellungThermostat = 4 });

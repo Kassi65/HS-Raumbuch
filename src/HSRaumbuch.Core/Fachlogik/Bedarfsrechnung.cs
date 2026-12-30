@@ -12,11 +12,17 @@ public sealed record Bedarfszeile(Raumtyp? Typ, Gebaeude? Gebaeude, Bedarf? Beda
     public decimal? JeRaum => Bedarf?.SollFlaeche ?? Typ?.MinFlaeche;
     /// <summary>null = Sollfläche nicht angegeben.</summary>
     public decimal? SollFlaeche => SollAnzahl == 0 ? 0 : SollAnzahl * JeRaum;
+    /// <summary>Angelegt, aber ohne Fläche: Der Raum steht noch nicht im Entwurf.</summary>
+    public int Ungeplant => Raeume.Count(r => r.Flaeche is null);
     public decimal IstFlaeche => Raeume.Sum(r => r.Flaeche ?? 0);
 }
 
 public static class Bedarfsrechnung
 {
+    /// <summary>Bedarf, unter dem ein Raum zählt: der des Gebäudes, sonst der für alle Gebäude.</summary>
+    public static Bedarf? BedarfFuer(Projekt p, int? raumtypId, int gebaeudeId) => raumtypId is null ? null
+        : p.Bedarfe.FirstOrDefault(b => b.RaumtypId == raumtypId && b.GebaeudeId == gebaeudeId) ?? p.Bedarfe.FirstOrDefault(b => b.RaumtypId == raumtypId && b.GebaeudeId is null);
+
     /// <summary>
     /// Ein Bedarf ohne Gebäude gilt für alle Gebäude, die für diesen Raumtyp keinen eigenen Bedarf haben.
     /// So wird jeder Raum genau einmal gezählt.
@@ -28,11 +34,10 @@ public static class Bedarfsrechnung
         foreach (var t in p.Raumtypen)
         {
             var bedarfe = p.Bedarfe.Where(b => b.RaumtypId == t.Id).ToList();
-            var eigene = bedarfe.Where(b => b.GebaeudeId is not null).Select(b => b.GebaeudeId!.Value).ToHashSet();
             var hier = raeume.Where(r => r.RaumtypId == t.Id).ToList();
             foreach (var b in bedarfe.OrderBy(b => b.GebaeudeId is null))
-                l.Add(new(t, p.Gebaeude.FirstOrDefault(g => g.Id == b.GebaeudeId), b, [.. hier.Where(r => b.GebaeudeId is { } g ? r.GebaeudeId == g : !eigene.Contains(r.GebaeudeId))]));
-            if (bedarfe.All(b => b.GebaeudeId is not null) && hier.Where(r => !eigene.Contains(r.GebaeudeId)).ToList() is { Count: > 0 } rest) l.Add(new(t, null, null, rest));
+                l.Add(new(t, p.Gebaeude.FirstOrDefault(g => g.Id == b.GebaeudeId), b, [.. hier.Where(r => BedarfFuer(p, t.Id, r.GebaeudeId) == b)]));
+            if (hier.Where(r => BedarfFuer(p, t.Id, r.GebaeudeId) is null).ToList() is { Count: > 0 } rest) l.Add(new(t, null, null, rest));
         }
         if (raeume.Where(r => r.RaumtypId is null).ToList() is { Count: > 0 } ohne) l.Add(new(null, null, null, ohne));
         return l;
@@ -63,8 +68,8 @@ public static class Bedarfsrechnung
         static object?[] Zeile(string name, int soll, int ist, decimal sollFlaeche, decimal istFlaeche) => [name, soll, ist, ist - soll, sollFlaeche, istFlaeche, istFlaeche - sollFlaeche];
     }
 
-    /// <summary>Neue Räume mit fortlaufenden Nummern und den Sollwerten des Raumtyps als Startwerten.</summary>
-    public static List<Raum> Erzeugen(Raumtyp t, decimal? flaeche, int gebaeudeId, int geschossId, int? bereichId, string praefix, int anzahl, IEnumerable<string> vorhandene)
+    /// <summary>Neue Räume mit fortlaufenden Nummern. Istwerte bleiben leer: Das Soll steht am Raumtyp und im Bedarf und ist noch nicht geplant.</summary>
+    public static List<Raum> Erzeugen(Raumtyp t, int gebaeudeId, int geschossId, int? bereichId, string praefix, int anzahl, IEnumerable<string> vorhandene)
     {
         var nummern = vorhandene.ToList();
         var l = new List<Raum>();
@@ -73,8 +78,7 @@ public static class Bedarfsrechnung
             var nr = Nummern.Naechste(praefix, nummern); nummern.Add(nr);
             l.Add(new()
             {
-                GebaeudeId = gebaeudeId, GeschossId = geschossId, BereichId = bereichId, RaumtypId = t.Id, Nummer = nr, Bezeichnung = t.Name, Nutzungsart = t.Nutzungsart, Flaechenart = t.Flaechenart,
-                Flaeche = flaeche, HoeheMm = t.MinHoeheMm, TempWinter = t.MinTempWinter, TempSommer = t.MaxTempSommer, Luftwechsel = t.MinLuftwechsel, Schalldaemmung = t.MinSchalldaemmung, Barrierefrei = t.MussBarrierefrei
+                GebaeudeId = gebaeudeId, GeschossId = geschossId, BereichId = bereichId, RaumtypId = t.Id, Nummer = nr, Bezeichnung = t.Name, Nutzungsart = t.Nutzungsart, Flaechenart = t.Flaechenart
             });
         }
         return l;

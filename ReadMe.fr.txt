@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.5.2
+﻿HS-Raumbuch 1.6.0
 =================
 HubeSoft – Licence MIT – https://hubesoft.de
 
@@ -92,8 +92,8 @@ Remarques
   en haut à droite.
 - La structure de la sortie s’inspire de la VDI 6070. La conformité à la
   directive n’a pas été vérifiée et n’est pas garantie.
-- Le fichier IFC contient des locaux avec propriétés et quantités. Seuls les
-  locaux importés d’une maquette IFC ont une géométrie 3D.
+- Le fichier IFC contient des locaux avec type, exigences, équipement,
+  propriétés et quantités. Seuls les locaux importés d’une maquette IFC ont une géométrie 3D.
 - La désinstallation conserve le dossier de données.
 
 Licence
@@ -103,6 +103,20 @@ Composants inclus : voir THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.6.0  Nouveau : valeurs cibles et réelles sont séparées. Les exigences sont
+       respectées, en écart ou en attente ; les locaux peuvent avoir leurs
+       propres exigences, et les types de local couvrent aussi humidité,
+       refroidissement, niveau sonore et réverbération. Les locaux créés ne
+       contiennent plus de valeurs cibles comme valeurs réelles. Les locaux
+       créés auparavant restent inchangés, veuillez les vérifier.
+       Les fichiers IFC contiennent type de local, exigences, technique et
+       équipement.
+       Modifié : les champs oui/non admettent « non renseigné ». La mise à
+       jour transforme chaque « Non » en « non renseigné ». « Refroidissement
+       requis » et « Niveau sonore max. » figurent désormais dans les
+       exigences du local. Téléchargez de nouveau les modèles Excel.
+       Corrigé : l’aperçu du local tient de nouveau compte des murs,
+       radiateurs, luminaires et raccordements.
 1.5.2  Modifié : seuls les administrateurs peuvent modifier la TVA,
        l’ajustement des prix et les imprévus d’un projet.
 1.5.1  Nouveau : la TVA, l’ajustement des prix et les imprévus se modifient

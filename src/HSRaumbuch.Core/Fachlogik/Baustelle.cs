@@ -36,7 +36,7 @@ public static class Baustelle
         Wenn(r.Waende.Any(w => w.Heizkoerper.Count > 0), Heizung);
         Wenn(r.Zuluft > 0 || r.Abluft > 0 || r.ZuluftAuslassAnzahl > 0 || r.AbluftAuslassAnzahl > 0, Lueftung);
         Wenn(r.Entwaesserungen.Count + r.Entnahmestellen.Count > 0 || r.Waende.Any(w => w.Sanitaerobjekte.Count + w.Medienanschluesse.Count > 0), Sanitaer);
-        Wenn(r.Leuchten.Count + r.Elektroanschluesse.Count > 0, Elektro); Wenn(r.Datenanschluesse.Count > 0 || r.Wlan, It);
+        Wenn(r.Leuchten.Count + r.Elektroanschluesse.Count > 0, Elektro); Wenn(r.Datenanschluesse.Count > 0 || r.Wlan == true, It);
         Wenn(r.Brandmelder.Count > 0, Brandmeldetechnik); Wenn(r.Ausstattungen.Count > 0, Ausstattung);
         return l;
     }

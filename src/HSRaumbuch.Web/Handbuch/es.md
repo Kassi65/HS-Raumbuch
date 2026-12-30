@@ -101,6 +101,8 @@ Antes se guarda una copia del estado actual.
 
 **Actualizar:** Inicie el nuevo instalador en el servidor. Detiene el servicio, sustituye el programa y lo vuelve a iniciar. Los datos y ajustes se conservan. Elija un momento en que nadie trabaje.
 
+**Desde una versión anterior a la 1.6.0:** antes, un «No» no se distinguía de «sin indicar». Por eso, al actualizar cada «No» pasa a «sin indicar» y cada «Sí» se conserva. «Requiere refrigeración» y «Nivel sonoro máx.» figuran después en los objetivos propios de la sala (pestaña Arquitectura). Descargue de nuevo las plantillas de Excel que tuviera descargadas. Las salas que una versión anterior creó a partir de los requisitos siguen conteniendo valores previstos como valores reales. El programa no puede distinguirlos de los planificados; revíselos usted mismo.
+
 **Desinstalar:** en **Configuración › Aplicaciones**. La carpeta de datos permanece hasta que usted la elimine.
 
 ### Línea de comandos {#befehlszeile}
@@ -247,6 +249,8 @@ En **en línea** ve quién ha iniciado sesión y qué sala tiene abierta.
 
 En todas las tablas, el botón **+** crea una entrada. **{{U_Bearbeiten}}** abre el formulario, el símbolo con dos hojas copia una entrada y la cruz la elimina tras confirmar. La confirmación indica todo lo que se eliminará con ella. Los campos con asterisco son obligatorios.
 
+En los campos de sí o no, el guion significa «sin indicar». Elija **{{A_Nein}}** solo si realmente no está previsto.
+
 Todo se puede manejar con el teclado: tabulador para el campo siguiente, flechas entre pestañas y Esc para cerrar los diálogos.
 
 ### Funciones {#rollen}
@@ -275,6 +279,7 @@ Dentro del proyecto, a la izquierda está el árbol: edificios, plantas, zonas y
 - **Dirección y promotor.**
 - **{{G_Abzug}}:** los huecos de ventanas y puertas solo se descuentan de la superficie de pared a partir del tamaño indicado, y las interrupciones del rodapié a partir de la longitud indicada.
 - **{{G_Kosten}}:** IVA, ajuste de precios e imprevistos en porcentaje. Solo los administradores pueden cambiarlos.
+- **{{G_Austausch}}:** idioma de los textos en los archivos IFC. Vale para todo el proyecto, para que todos reciban el mismo archivo.
 - **{{Typen_Raumtyp}}:** plantillas con requisitos, por ejemplo «oficina estándar» con temperatura, iluminancia y número de enchufes. Son la base de la comparación entre previsto y real, de los requisitos y del marco de costes.
 
 **Orden recomendado para un proyecto nuevo:** crear edificios y plantas, definir tipos de sala, indicar los requisitos, generar o importar salas y, después, las especialidades.
@@ -296,7 +301,7 @@ Cada sala tiene pestañas para las especialidades. Arriba a la derecha se export
 ![Resumen de una sala con valores calculados y comparación](bild:raum-uebersicht)
 
 - **{{A_Berechnet}}:** volumen, caudales de aire, superficies de pared y perímetro. El programa siempre los calcula de nuevo; no se pueden sobrescribir.
-- **{{U_SollIst}}:** diferencias respecto a los requisitos del tipo de sala.
+- **{{U_SollIst}}:** todos los requisitos de la sala con objetivo, origen del objetivo, valor real y estado. **{{E_Erfuellung_Offen}}** significa que aún no hay valor real.
 - **{{Typen_Anhang}}:** planos, fotos y fichas técnicas de la sala.
 
 ### Pestaña 3D {#raum-3d}
@@ -323,6 +328,8 @@ El programa siempre calcula de nuevo la forma a partir de los datos de la sala:
 ![Pestaña Arquitectura con datos de la sala, suelo y techo](bild:raum-architektur)
 
 Aquí figuran número, nombre, tipo de sala, uso, tipo de superficie según DIN 277, superficie y altura, así como la composición de suelo y techo con su color. Las composiciones proceden de los [catálogos](#kataloge). De ellas dependen después también las mediciones y los precios.
+
+En **{{G_Soll}}** puede dar a la sala objetivos propios. Prevalecen sobre el objetivo de los requisitos (superficie) y del tipo de sala. Los campos vacíos toman el objetivo de allí.
 
 ### Pestaña Paredes {#raum-waende}
 
@@ -402,7 +409,7 @@ El modelo se calcula en el navegador. Con archivos grandes tarda desde unos segu
 
 Aquí define cuántas salas de cada tipo se necesitan, si lo desea por edificio y con superficie prevista. La **{{U_SollIst}}** muestra cuántas salas existen ya. Solo se cuentan las salas con tipo asignado. Debajo están las superficies según DIN 277.
 
-**{{U_RaeumeErzeugen}}** crea las salas que faltan. Elija planta, zona, comienzo del número de sala y cantidad. Antes de crearlas ve los números. Las salas reciben los valores del tipo de sala. Si un número ya existe, no se crea ninguna.
+**{{U_RaeumeErzeugen}}** crea las salas que faltan. Elija planta, zona, comienzo del número de sala y cantidad. Antes de crearlas ve los números. Las salas reciben el nombre, el uso y la clase de superficie del tipo de sala. La superficie y los valores técnicos quedan vacíos hasta que se planifiquen o lleguen de una [importación](#import). Mientras tanto, la tabla muestra cuántas salas aún no tienen superficie. Si un número ya existe, no se crea ninguna.
 
 ## Costes {#kosten}
 
@@ -523,7 +530,7 @@ Elija primero el alcance: todo el proyecto, un edificio o una planta.
 | **{{A_Sicherheit}}** (PDF) | controles de acceso, contactos y clases de resistencia |
 | **{{A_Merkmalliste}}** (Excel) | todas las características, una debajo de otra. La estructura se orienta en VDI 6070; no se garantiza la conformidad. |
 | **{{U_Vorlage}}** (Excel) | para rellenar y volver a importar |
-| **{{U_Bim}}** | salas, puertas y ventanas con características y mediciones para programas BIM, geometría 3D solo en [salas procedentes de un modelo IFC](#import-ifc) |
+| **{{U_Bim}}** | salas con tipo, objetivos y equipamiento, puertas y ventanas, con características y mediciones para programas BIM. Lo no indicado se omite y los costes nunca se incluyen. Geometría 3D solo en [salas procedentes de un modelo IFC](#import-ifc) |
 | **{{U_Austausch}}** (JSON) | todos los datos para otros programas |
 
 ## Importar {#import}

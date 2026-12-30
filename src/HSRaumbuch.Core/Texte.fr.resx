@@ -98,7 +98,7 @@
   <data name="F_Knopf" xml:space="preserve"><value>Bouton</value></data>
   <data name="F_Kosten" xml:space="preserve"><value>Coût</value></data>
   <data name="F_Kuehllast" xml:space="preserve"><value>Charge frigorifique</value></data>
-  <data name="F_Kuehlung" xml:space="preserve"><value>Refroidissement requis</value></data>
+  <data name="F_Kuehlung" xml:space="preserve"><value>Refroidissement prévu</value></data>
   <data name="F_Kurz" xml:space="preserve"><value>Code</value></data>
   <data name="F_Laborsicherheitsstufe" xml:space="preserve"><value>Niveau de biosécurité</value></data>
   <data name="F_LaengeMm" xml:space="preserve"><value>Longueur</value></data>
@@ -151,7 +151,7 @@
   <data name="F_Rosette" xml:space="preserve"><value>Rosace</value></data>
   <data name="F_Rutschfestigkeit" xml:space="preserve"><value>Résistance au glissement</value></data>
   <data name="F_Schalldaemmung" xml:space="preserve"><value>Isolation acoustique R′w</value></data>
-  <data name="F_Schallpegel" xml:space="preserve"><value>Niveau sonore max.</value></data>
+  <data name="F_Schallpegel" xml:space="preserve"><value>Niveau sonore</value></data>
   <data name="F_Scharfschaltung" xml:space="preserve"><value>Dispositif d’armement</value></data>
   <data name="F_Schlagrichtung" xml:space="preserve"><value>Sens d’ouverture</value></data>
   <data name="F_Schliessfolge" xml:space="preserve"><value>Sélecteur de fermeture</value></data>
@@ -456,7 +456,7 @@
   <data name="U_Benutzername" xml:space="preserve"><value>Nom d’utilisateur</value></data>
   <data name="U_Berichte" xml:space="preserve"><value>Rapports et export</value></data>
   <data name="U_Bim" xml:space="preserve"><value>BIM (IFC 4)</value></data>
-  <data name="U_BimText" xml:space="preserve"><value>Bâtiments, étages, locaux, portes et fenêtres avec propriétés et quantités. Les locaux repris d’une maquette IFC ont aussi une géométrie 3D.</value></data>
+  <data name="U_BimText" xml:space="preserve"><value>Bâtiments, étages, locaux avec type, exigences et équipement, portes et fenêtres avec propriétés et quantités. Les locaux repris d’une maquette IFC ont aussi une géométrie 3D.</value></data>
   <data name="U_Bisher" xml:space="preserve"><value>Actuel</value></data>
   <data name="U_BittePruefen" xml:space="preserve"><value>Veuillez vérifier :</value></data>
   <data name="U_Blatt" xml:space="preserve"><value>Feuille</value></data>
@@ -589,7 +589,7 @@
   <data name="U_SicherheitText" xml:space="preserve"><value>Contrôles d’accès, contacts et classes de résistance des locaux, portes et fenêtres.</value></data>
   <data name="U_Sicherung" xml:space="preserve"><value>Sauvegarde</value></data>
   <data name="U_SicherungText" xml:space="preserve"><value>Une sauvegarde est créée chaque jour dans {0}. Dernière sauvegarde quotidienne : {1}</value></data>
-  <data name="U_SollErfuellt" xml:space="preserve"><value>Toutes les exigences du type de local sont respectées.</value></data>
+  <data name="U_SollErfuellt" xml:space="preserve"><value>Toutes les exigences sont respectées.</value></data>
   <data name="U_SollIst" xml:space="preserve"><value>Comparaison cible/réel</value></data>
   <data name="U_Spalten" xml:space="preserve"><value>Colonnes</value></data>
   <data name="U_Speichern" xml:space="preserve"><value>Enregistrer</value></data>
@@ -646,7 +646,7 @@
   <data name="H_4_Titel" xml:space="preserve"><value>Ventilation</value></data>
   <data name="H_4_Text" xml:space="preserve"><value>On définit soit le taux de renouvellement, soit le débit de soufflage. L’autre valeur est calculée à partir de la surface et de la hauteur et ne peut pas devenir obsolète.</value></data>
   <data name="H_5_Titel" xml:space="preserve"><value>Types de local et comparaison</value></data>
-  <data name="H_5_Text" xml:space="preserve"><value>Les types de local de la page du projet contiennent des exigences. Si un type est affecté à un local, l’aperçu affiche tous les écarts.</value></data>
+  <data name="H_5_Text" xml:space="preserve"><value>Les types de local de la page du projet contiennent des exigences. Si un type est affecté à un local, l’aperçu indique pour chaque exigence si elle est respectée, non respectée ou en attente. Un local peut aussi avoir ses propres exigences.</value></data>
   <data name="H_6_Titel" xml:space="preserve"><value>Travailler à plusieurs</value></data>
   <data name="H_6_Text" xml:space="preserve"><value>Les modifications des autres apparaissent aussitôt. Si vous avez modifié le même enregistrement en même temps, une fenêtre montre les deux versions et vous choisissez champ par champ. L’historique consigne chaque modification.</value></data>
   <data name="H_7_Titel" xml:space="preserve"><value>Listes</value></data>
@@ -677,8 +677,7 @@
   <data name="U_RaeumeErzeugen" xml:space="preserve"><value>Créer des locaux</value></data>
   <data name="U_Nummernanfang" xml:space="preserve"><value>Début du numéro de local</value></data>
   <data name="U_NummernanfangFehlt" xml:space="preserve"><value>Veuillez indiquer le début du numéro de local (p. ex. 1.2) et le nombre.</value></data>
-  <data name="U_SollflaecheUebernehmen" xml:space="preserve"><value>Surface visée de {0} m² comme valeur initiale</value></data>
-  <data name="U_ErzeugenText" xml:space="preserve"><value>Les locaux reprennent du type l’usage, la catégorie de surface, la hauteur, les températures, le renouvellement d’air et l’isolation acoustique. Tous les locaux sont créés, ou aucun.</value></data>
+  <data name="U_ErzeugenText" xml:space="preserve"><value>Les locaux reprennent du type la désignation, l’usage et la catégorie de surface. La surface et les valeurs techniques restent vides jusqu’à leur étude. Tous les locaux sont créés, ou aucun.</value></data>
   <data name="U_RaeumeAnlegen" xml:space="preserve"><value>Créer {0} locaux</value></data>
   <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} locaux créés.</value></data>
   <data name="U_FlaechenartHinweis" xml:space="preserve"><value>La cible suit la catégorie de surface du type de local, le réel celle du local.</value></data>
@@ -1058,4 +1057,24 @@
   <data name="U_Ausgeblendet" xml:space="preserve"><value>masqués</value></data>
   <data name="U_RaeumeZeigen" xml:space="preserve"><value>Afficher les locaux</value></data>
   <data name="U_RaumOeffnen" xml:space="preserve"><value>Ouvrir le local</value></data>
+  <data name="F_MinFeuchte" xml:space="preserve"><value>Humidité min.</value></data>
+  <data name="F_MaxFeuchte" xml:space="preserve"><value>Humidité max.</value></data>
+  <data name="F_MussKuehlung" xml:space="preserve"><value>Refroidissement exigé</value></data>
+  <data name="F_MaxSchallpegel" xml:space="preserve"><value>Niveau sonore max.</value></data>
+  <data name="F_MaxNachhallzeit" xml:space="preserve"><value>Temps de réverbération max.</value></data>
+  <data name="F_Austauschsprache" xml:space="preserve"><value>Langue des fichiers IFC</value></data>
+  <data name="G_Austausch" xml:space="preserve"><value>Échange de données</value></data>
+  <data name="E_Austauschsprache_De" xml:space="preserve"><value>Deutsch</value></data>
+  <data name="E_Austauschsprache_En" xml:space="preserve"><value>English</value></data>
+  <data name="E_Austauschsprache_Es" xml:space="preserve"><value>Español</value></data>
+  <data name="E_Austauschsprache_Fr" xml:space="preserve"><value>Français</value></data>
+  <data name="B_OffeneAnforderungen" xml:space="preserve"><value>Exigences en attente</value></data>
+  <data name="B_Steckdosen" xml:space="preserve"><value>Prises de courant</value></data>
+  <data name="E_Erfuellung_Erfuellt" xml:space="preserve"><value>respectée</value></data>
+  <data name="E_Erfuellung_Abweichung" xml:space="preserve"><value>écart</value></data>
+  <data name="E_Erfuellung_Offen" xml:space="preserve"><value>en attente</value></data>
+  <data name="U_Herkunft" xml:space="preserve"><value>Exigence issue de</value></data>
+  <data name="U_OffeneAnforderungen" xml:space="preserve"><value>{0} sans valeur réelle</value></data>
+  <data name="U_EigenesSollText" xml:space="preserve"><value>Les champs vides reprennent l’exigence des besoins (surface) et du type de local.</value></data>
+  <data name="U_NochNichtGeplant" xml:space="preserve"><value>dont {0} sans surface</value></data>
 </root>

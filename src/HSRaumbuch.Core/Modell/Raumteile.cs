@@ -80,7 +80,7 @@ public class Entnahmestelle : Datensatz, IRaumteil
     public Raum? Raum { get; set; }
     [Feld("Stamm", Pflicht = true, Katalog = "Entnahmestelle")] public string Art { get; set; } = "";
     [Feld("Stamm", Min = 1, Max = 1000)] public int Anzahl { get; set; } = 1;
-    [Feld("Stamm")] public bool Warmwasser { get; set; }
+    [Feld("Stamm")] public bool? Warmwasser { get; set; }
     [Feld("Stamm", Einheit = "d", Min = 1, Max = 365)] public int? SpuelintervallTage { get; set; }
     [Feld("Stamm", Kopierbar = false)] public DateOnly? LetzteSpuelung { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }

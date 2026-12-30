@@ -26,11 +26,15 @@ Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit de
 
 **Feldangaben steuern alles.** Das Attribut `[Feld(...)]` an den Modelleigenschaften ist die einzige Quelle für Formulare, Fachlisten, Excel-Vorlage und -Import, PDF, IFC-Merkmale, Rechte, „Werte übernehmen“, Verlauf und Konfliktdialog. Ein neues Feld braucht: Eigenschaft mit `[Feld]`, Texte `F_<Name>` in vier Sprachen, Migration. Eigene Masken nur, wo das nicht reicht.
 
+**Soll und Ist** (`SollIst.cs`): Die Liste `Anforderungen` ist die einzige Quelle für Vergleich, Anzeige und IFC. Sollfelder heißen an `Raum` und `Raumtyp` gleich (Gruppe `Soll`), es gilt Raum vor Bedarf (nur Fläche) vor Raumtyp. Ohne Istwert ist eine Anforderung offen, nie erfüllt. Sollwerte werden nie als Istwerte eingetragen.
+
+**Ja/Nein-Felder** sind `bool?`: leer heißt „nicht angegeben“ und wird nirgends als „Nein“ ausgegeben. Einfaches `bool` nur für Schalter der Fachlogik.
+
 **Kosten** (`Kostenrechnung.cs`) sind ein eigenes Recht (`Projektrolle.Kosten`), das der Dienst prüft: Preise dürfen ohne dieses Recht auch in Ausgaben, Verlauf und JSON nicht erscheinen. Kostenrahmen und Kostenberechnung werden nie addiert. Felder mit `NurAdmin` (Prozentsätze des Projekts) ändern nur Administratoren, nicht die Projektverwaltung.
 
 **GAEB** (`Gaeb.cs`, `GaebLesen.cs`): Dateien entstehen nur aus einer gespeicherten `Ausschreibung`, einem eingefrorenen Leistungsverzeichnis (gepacktes JSON aus `Leistungsgruppe`/`Leistung`, Eigenschaften nie umbenennen). Ein Angebot enthält nur Ordnungszahlen und Preise und ist ohne diesen Stand nicht zuzuordnen. Eigene Preise stehen ausschließlich in X82.
 
-**IFC** (`Ifc.cs`, `IfcLesen.cs`, `IfcGeometrie.cs`): `Raum.IfcId` (GlobalId aus dem Modell) und `Raum.Lage` (Modellkoordinaten in mm) setzt nur der Import; Kopien von Räumen haben beides nicht. Nur Räume mit Umriss, Lage und Höhe werden mit Geometrie ausgegeben, eine Lage wird nie angenommen. Nicht lesbare Geometrie wird in der Vorschau gemeldet und nicht angenähert.
+**IFC** (`Ifc.cs`, `IfcMerkmale.cs`, `IfcLesen.cs`, `IfcGeometrie.cs`): Eigene Eigenschaften bestimmt nur `IfcMerkmale.cs`. Texte stehen in der `Austauschsprache` des Projekts, nicht in der des Nutzers. `Raum.IfcId` (GlobalId aus dem Modell) und `Raum.Lage` (Modellkoordinaten in mm) setzt nur der Import; Kopien von Räumen haben beides nicht. Nur Räume mit Umriss, Lage und Höhe werden mit Geometrie ausgegeben, eine Lage wird nie angenommen. Nicht lesbare Geometrie wird in der Vorschau gemeldet und nicht angenähert.
 
 **Handbuch:** `Web/Handbuch/<sprache>.md`, online unter `/handbuch`. `{{Schluessel}}` setzt den Oberflächentext ein, `bild:name` ein Bild aus `wwwroot/handbuch/<sprache>/`. Überschriften brauchen `{#kennung}`, in allen Sprachen dieselbe; der Knopf „?“ verweist darauf (`Kapitel` in `Hauptlayout.razor`).
 

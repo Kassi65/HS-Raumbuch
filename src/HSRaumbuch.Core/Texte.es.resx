@@ -98,7 +98,7 @@
   <data name="F_Knopf" xml:space="preserve"><value>Pomo</value></data>
   <data name="F_Kosten" xml:space="preserve"><value>Coste</value></data>
   <data name="F_Kuehllast" xml:space="preserve"><value>Carga de refrigeración</value></data>
-  <data name="F_Kuehlung" xml:space="preserve"><value>Requiere refrigeración</value></data>
+  <data name="F_Kuehlung" xml:space="preserve"><value>Refrigeración prevista</value></data>
   <data name="F_Kurz" xml:space="preserve"><value>Código</value></data>
   <data name="F_Laborsicherheitsstufe" xml:space="preserve"><value>Nivel de bioseguridad</value></data>
   <data name="F_LaengeMm" xml:space="preserve"><value>Longitud</value></data>
@@ -151,7 +151,7 @@
   <data name="F_Rosette" xml:space="preserve"><value>Roseta</value></data>
   <data name="F_Rutschfestigkeit" xml:space="preserve"><value>Resistencia al deslizamiento</value></data>
   <data name="F_Schalldaemmung" xml:space="preserve"><value>Aislamiento acústico R′w</value></data>
-  <data name="F_Schallpegel" xml:space="preserve"><value>Nivel sonoro máx.</value></data>
+  <data name="F_Schallpegel" xml:space="preserve"><value>Nivel sonoro</value></data>
   <data name="F_Scharfschaltung" xml:space="preserve"><value>Dispositivo de armado</value></data>
   <data name="F_Schlagrichtung" xml:space="preserve"><value>Sentido de apertura</value></data>
   <data name="F_Schliessfolge" xml:space="preserve"><value>Selector de cierre</value></data>
@@ -456,7 +456,7 @@
   <data name="U_Benutzername" xml:space="preserve"><value>Usuario</value></data>
   <data name="U_Berichte" xml:space="preserve"><value>Informes y exportación</value></data>
   <data name="U_Bim" xml:space="preserve"><value>BIM (IFC 4)</value></data>
-  <data name="U_BimText" xml:space="preserve"><value>Edificios, plantas, salas, puertas y ventanas con propiedades y cantidades. Las salas importadas de un modelo IFC también tienen geometría 3D.</value></data>
+  <data name="U_BimText" xml:space="preserve"><value>Edificios, plantas, salas con tipo, objetivos y equipamiento, puertas y ventanas con propiedades y cantidades. Las salas importadas de un modelo IFC también tienen geometría 3D.</value></data>
   <data name="U_Bisher" xml:space="preserve"><value>Actual</value></data>
   <data name="U_BittePruefen" xml:space="preserve"><value>Compruebe:</value></data>
   <data name="U_Blatt" xml:space="preserve"><value>Hoja</value></data>
@@ -589,7 +589,7 @@
   <data name="U_SicherheitText" xml:space="preserve"><value>Controles de acceso, contactos y clases de resistencia de salas, puertas y ventanas.</value></data>
   <data name="U_Sicherung" xml:space="preserve"><value>Copia de seguridad</value></data>
   <data name="U_SicherungText" xml:space="preserve"><value>Cada día se crea una copia en {0}. Última copia diaria: {1}</value></data>
-  <data name="U_SollErfuellt" xml:space="preserve"><value>Se cumplen todos los requisitos del tipo de sala.</value></data>
+  <data name="U_SollErfuellt" xml:space="preserve"><value>Se cumplen todos los requisitos.</value></data>
   <data name="U_SollIst" xml:space="preserve"><value>Comparación objetivo/real</value></data>
   <data name="U_Spalten" xml:space="preserve"><value>Columnas</value></data>
   <data name="U_Speichern" xml:space="preserve"><value>Guardar</value></data>
@@ -646,7 +646,7 @@
   <data name="H_4_Titel" xml:space="preserve"><value>Ventilación</value></data>
   <data name="H_4_Text" xml:space="preserve"><value>Se indica la renovación de aire o el caudal de impulsión. El otro valor se calcula a partir de la superficie y la altura y no puede quedar obsoleto.</value></data>
   <data name="H_5_Titel" xml:space="preserve"><value>Tipos de sala y comparación</value></data>
-  <data name="H_5_Text" xml:space="preserve"><value>Los tipos de sala de la página del proyecto contienen requisitos. Si una sala tiene un tipo asignado, el resumen muestra todas las desviaciones.</value></data>
+  <data name="H_5_Text" xml:space="preserve"><value>Los tipos de sala de la página del proyecto contienen requisitos. Si una sala tiene un tipo asignado, el resumen muestra si cada requisito se cumple, no se cumple o está pendiente. Una sala también puede tener objetivos propios.</value></data>
   <data name="H_6_Titel" xml:space="preserve"><value>Trabajar en equipo</value></data>
   <data name="H_6_Text" xml:space="preserve"><value>Los cambios de otros aparecen al instante. Si ambos han modificado el mismo registro, un diálogo muestra las dos versiones y usted elige campo por campo. El historial registra cada cambio.</value></data>
   <data name="H_7_Titel" xml:space="preserve"><value>Listados</value></data>
@@ -677,8 +677,7 @@
   <data name="U_RaeumeErzeugen" xml:space="preserve"><value>Crear salas</value></data>
   <data name="U_Nummernanfang" xml:space="preserve"><value>Comienzo del número de sala</value></data>
   <data name="U_NummernanfangFehlt" xml:space="preserve"><value>Indique el comienzo del número de sala (p. ej., 1.2) y la cantidad.</value></data>
-  <data name="U_SollflaecheUebernehmen" xml:space="preserve"><value>Superficie prevista de {0} m² como valor inicial</value></data>
-  <data name="U_ErzeugenText" xml:space="preserve"><value>Las salas toman del tipo de sala el uso, la clase de superficie, la altura, las temperaturas, la renovación de aire y el aislamiento acústico. Se crean todas las salas o ninguna.</value></data>
+  <data name="U_ErzeugenText" xml:space="preserve"><value>Las salas toman del tipo de sala el nombre, el uso y la clase de superficie. La superficie y los valores técnicos quedan vacíos hasta que se planifiquen. Se crean todas las salas o ninguna.</value></data>
   <data name="U_RaeumeAnlegen" xml:space="preserve"><value>Crear {0} salas</value></data>
   <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} salas creadas.</value></data>
   <data name="U_FlaechenartHinweis" xml:space="preserve"><value>Lo previsto sigue la clase de superficie del tipo de sala; lo real, la de la sala.</value></data>
@@ -1058,4 +1057,24 @@
   <data name="U_Ausgeblendet" xml:space="preserve"><value>ocultos</value></data>
   <data name="U_RaeumeZeigen" xml:space="preserve"><value>Mostrar salas</value></data>
   <data name="U_RaumOeffnen" xml:space="preserve"><value>Abrir sala</value></data>
+  <data name="F_MinFeuchte" xml:space="preserve"><value>Humedad mín.</value></data>
+  <data name="F_MaxFeuchte" xml:space="preserve"><value>Humedad máx.</value></data>
+  <data name="F_MussKuehlung" xml:space="preserve"><value>Refrigeración exigida</value></data>
+  <data name="F_MaxSchallpegel" xml:space="preserve"><value>Nivel sonoro máx.</value></data>
+  <data name="F_MaxNachhallzeit" xml:space="preserve"><value>Tiempo de reverberación máx.</value></data>
+  <data name="F_Austauschsprache" xml:space="preserve"><value>Idioma de los archivos IFC</value></data>
+  <data name="G_Austausch" xml:space="preserve"><value>Intercambio de datos</value></data>
+  <data name="E_Austauschsprache_De" xml:space="preserve"><value>Deutsch</value></data>
+  <data name="E_Austauschsprache_En" xml:space="preserve"><value>English</value></data>
+  <data name="E_Austauschsprache_Es" xml:space="preserve"><value>Español</value></data>
+  <data name="E_Austauschsprache_Fr" xml:space="preserve"><value>Français</value></data>
+  <data name="B_OffeneAnforderungen" xml:space="preserve"><value>Requisitos pendientes</value></data>
+  <data name="B_Steckdosen" xml:space="preserve"><value>Enchufes</value></data>
+  <data name="E_Erfuellung_Erfuellt" xml:space="preserve"><value>cumplido</value></data>
+  <data name="E_Erfuellung_Abweichung" xml:space="preserve"><value>desviación</value></data>
+  <data name="E_Erfuellung_Offen" xml:space="preserve"><value>pendiente</value></data>
+  <data name="U_Herkunft" xml:space="preserve"><value>Objetivo de</value></data>
+  <data name="U_OffeneAnforderungen" xml:space="preserve"><value>{0} sin valor real</value></data>
+  <data name="U_EigenesSollText" xml:space="preserve"><value>Los campos vacíos toman el objetivo de los requisitos (superficie) y del tipo de sala.</value></data>
+  <data name="U_NochNichtGeplant" xml:space="preserve"><value>{0} de ellas sin superficie</value></data>
 </root>

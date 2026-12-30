@@ -575,7 +575,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsConcurrencyToken()
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("Warmwasser")
+                    b.Property<bool?>("Warmwasser")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -773,7 +773,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsConcurrencyToken()
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("Waermegedaemmt")
+                    b.Property<bool?>("Waermegedaemmt")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("WandId")
@@ -1323,6 +1323,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<long>("AbzugLaenge")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Austauschsprache")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Bauherr")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
@@ -1584,7 +1587,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("AbgesenkterBetrieb")
+                    b.Property<bool?>("AbgesenkterBetrieb")
                         .HasColumnType("INTEGER");
 
                     b.Property<long?>("Abluft")
@@ -1624,7 +1627,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("Barrierefrei")
+                    b.Property<bool?>("Barrierefrei")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Bemerkung")
@@ -1721,7 +1724,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("Kuehllast")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("Kuehlung")
+                    b.Property<bool?>("Kuehlung")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Laborsicherheitsstufe")
@@ -1741,9 +1744,54 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<long?>("Luftwechsel")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("MaxFeuchte")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MaxNachhallzeit")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MaxSchallpegel")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MaxTempSommer")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinBeleuchtung")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinDatenanschluesse")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinFeuchte")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MinFlaeche")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinHoeheMm")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MinLuftwechsel")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinSchalldaemmung")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinSteckdosen")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MinTempWinter")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Mindestschutzart")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool?>("MussBarrierefrei")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("MussKuehlung")
+                        .HasColumnType("INTEGER");
 
                     b.Property<long?>("Nachhallzeit")
                         .HasColumnType("INTEGER");
@@ -1767,7 +1815,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("Rollstuhlgerecht")
+                    b.Property<bool?>("Rollstuhlgerecht")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Rutschfestigkeit")
@@ -1780,7 +1828,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("Schallpegel")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("Scharfschaltung")
+                    b.Property<bool?>("Scharfschaltung")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("SchutzBemerkung")
@@ -1810,7 +1858,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("Waermebedarf")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("Wlan")
+                    b.Property<bool?>("Wlan")
                         .HasColumnType("INTEGER");
 
                     b.Property<long?>("Zuluft")
@@ -1936,6 +1984,15 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<long?>("Kostenkennwert")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("MaxFeuchte")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MaxNachhallzeit")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MaxSchallpegel")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long?>("MaxTempSommer")
                         .HasColumnType("INTEGER");
 
@@ -1943,6 +2000,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("MinDatenanschluesse")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinFeuchte")
                         .HasColumnType("INTEGER");
 
                     b.Property<long?>("MinFlaeche")
@@ -1964,6 +2024,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("MussBarrierefrei")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("MussKuehlung")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
@@ -2123,7 +2186,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("Falztreibriegel")
+                    b.Property<bool?>("Falztreibriegel")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Farbe")
@@ -2185,10 +2248,10 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("Panikfunktion")
+                    b.Property<bool?>("Panikfunktion")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("Rahmentuer")
+                    b.Property<bool?>("Rahmentuer")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("Riegelkontakte")
@@ -2205,7 +2268,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("Schliessfolge")
+                    b.Property<bool?>("Schliessfolge")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Schliesswerk")
@@ -2227,13 +2290,13 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("StandfluegelGlas")
+                    b.Property<bool?>("StandfluegelGlas")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("StandfluegelMm")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("StandfluegelPanik")
+                    b.Property<bool?>("StandfluegelPanik")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("StandfluegelSchliesser")
@@ -2244,7 +2307,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("Tuerstopper")
+                    b.Property<bool?>("Tuerstopper")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Tuertyp")
@@ -2299,7 +2362,7 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("AbstandMm")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("Bandseite")
+                    b.Property<bool?>("Bandseite")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Bemerkung")
@@ -2313,16 +2376,16 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("Nutzungsrelevant")
+                    b.Property<bool?>("Nutzungsrelevant")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("Scharfschaltung")
+                    b.Property<bool?>("Scharfschaltung")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("TuerId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("Tueroeffner")
+                    b.Property<bool?>("Tueroeffner")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Version")

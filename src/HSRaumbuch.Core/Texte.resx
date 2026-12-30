@@ -98,7 +98,7 @@
   <data name="F_Knopf" xml:space="preserve"><value>Knob</value></data>
   <data name="F_Kosten" xml:space="preserve"><value>Cost</value></data>
   <data name="F_Kuehllast" xml:space="preserve"><value>Cooling load</value></data>
-  <data name="F_Kuehlung" xml:space="preserve"><value>Cooling required</value></data>
+  <data name="F_Kuehlung" xml:space="preserve"><value>Cooling provided</value></data>
   <data name="F_Kurz" xml:space="preserve"><value>Code</value></data>
   <data name="F_Laborsicherheitsstufe" xml:space="preserve"><value>Biosafety level</value></data>
   <data name="F_LaengeMm" xml:space="preserve"><value>Length</value></data>
@@ -151,7 +151,7 @@
   <data name="F_Rosette" xml:space="preserve"><value>Rose</value></data>
   <data name="F_Rutschfestigkeit" xml:space="preserve"><value>Slip resistance</value></data>
   <data name="F_Schalldaemmung" xml:space="preserve"><value>Sound insulation R′w</value></data>
-  <data name="F_Schallpegel" xml:space="preserve"><value>Sound level, max.</value></data>
+  <data name="F_Schallpegel" xml:space="preserve"><value>Sound level</value></data>
   <data name="F_Scharfschaltung" xml:space="preserve"><value>Alarm arming device</value></data>
   <data name="F_Schlagrichtung" xml:space="preserve"><value>Door handing</value></data>
   <data name="F_Schliessfolge" xml:space="preserve"><value>Closing sequence control</value></data>
@@ -456,7 +456,7 @@
   <data name="U_Benutzername" xml:space="preserve"><value>User name</value></data>
   <data name="U_Berichte" xml:space="preserve"><value>Reports and export</value></data>
   <data name="U_Bim" xml:space="preserve"><value>BIM (IFC 4)</value></data>
-  <data name="U_BimText" xml:space="preserve"><value>Buildings, floors, rooms, doors and windows with properties and quantities. Rooms imported from an IFC model also have 3D geometry.</value></data>
+  <data name="U_BimText" xml:space="preserve"><value>Buildings, storeys, rooms with room type, targets and equipment, doors and windows with properties and quantities. Rooms from an IFC model also have 3D geometry.</value></data>
   <data name="U_Bisher" xml:space="preserve"><value>Current</value></data>
   <data name="U_BittePruefen" xml:space="preserve"><value>Please check:</value></data>
   <data name="U_Blatt" xml:space="preserve"><value>Sheet</value></data>
@@ -589,7 +589,7 @@
   <data name="U_SicherheitText" xml:space="preserve"><value>Access control, contacts and resistance classes of rooms, doors and windows.</value></data>
   <data name="U_Sicherung" xml:space="preserve"><value>Backup</value></data>
   <data name="U_SicherungText" xml:space="preserve"><value>A backup is created daily in {0}. Last daily backup: {1}</value></data>
-  <data name="U_SollErfuellt" xml:space="preserve"><value>All requirements of the room type are met.</value></data>
+  <data name="U_SollErfuellt" xml:space="preserve"><value>All requirements are met.</value></data>
   <data name="U_SollIst" xml:space="preserve"><value>Target/actual comparison</value></data>
   <data name="U_Spalten" xml:space="preserve"><value>Columns</value></data>
   <data name="U_Speichern" xml:space="preserve"><value>Save</value></data>
@@ -646,7 +646,7 @@
   <data name="H_4_Titel" xml:space="preserve"><value>Ventilation</value></data>
   <data name="H_4_Text" xml:space="preserve"><value>You specify either the air change rate or the supply air volume. The other value is calculated from area and height and cannot become outdated.</value></data>
   <data name="H_5_Titel" xml:space="preserve"><value>Room types and target/actual comparison</value></data>
-  <data name="H_5_Text" xml:space="preserve"><value>Room types on the project page contain requirements. If a room has a type, the overview shows all deviations.</value></data>
+  <data name="H_5_Text" xml:space="preserve"><value>Room types on the project page contain requirements. If a room has a type, the overview shows for each requirement whether it is met, not met or still open. A room can also have its own targets.</value></data>
   <data name="H_6_Titel" xml:space="preserve"><value>Working together</value></data>
   <data name="H_6_Text" xml:space="preserve"><value>Changes by others appear immediately. If you both changed the same record, a dialog shows both versions and you choose for each field. The history records every change.</value></data>
   <data name="H_7_Titel" xml:space="preserve"><value>Lists</value></data>
@@ -677,8 +677,7 @@
   <data name="U_RaeumeErzeugen" xml:space="preserve"><value>Create rooms</value></data>
   <data name="U_Nummernanfang" xml:space="preserve"><value>Start of room number</value></data>
   <data name="U_NummernanfangFehlt" xml:space="preserve"><value>Please enter the start of the room number (e.g. 1.2) and the quantity.</value></data>
-  <data name="U_SollflaecheUebernehmen" xml:space="preserve"><value>Target area {0} m² as initial value</value></data>
-  <data name="U_ErzeugenText" xml:space="preserve"><value>The rooms take usage, area type, height, temperatures, air change and sound insulation from the room type. Either all rooms are created or none.</value></data>
+  <data name="U_ErzeugenText" xml:space="preserve"><value>The rooms take name, use and area category from the room type. Area and technical values stay empty until they are planned. Either all rooms are created or none.</value></data>
   <data name="U_RaeumeAnlegen" xml:space="preserve"><value>Create {0} rooms</value></data>
   <data name="U_RaeumeErzeugt" xml:space="preserve"><value>{0} rooms created.</value></data>
   <data name="U_FlaechenartHinweis" xml:space="preserve"><value>The target follows the area type of the room type, the actual value that of the room.</value></data>
@@ -1058,4 +1057,24 @@
   <data name="U_Ausgeblendet" xml:space="preserve"><value>hidden</value></data>
   <data name="U_RaeumeZeigen" xml:space="preserve"><value>Show rooms</value></data>
   <data name="U_RaumOeffnen" xml:space="preserve"><value>Open room</value></data>
+  <data name="F_MinFeuchte" xml:space="preserve"><value>Humidity, min.</value></data>
+  <data name="F_MaxFeuchte" xml:space="preserve"><value>Humidity, max.</value></data>
+  <data name="F_MussKuehlung" xml:space="preserve"><value>Cooling required</value></data>
+  <data name="F_MaxSchallpegel" xml:space="preserve"><value>Sound level, max.</value></data>
+  <data name="F_MaxNachhallzeit" xml:space="preserve"><value>Reverberation time, max.</value></data>
+  <data name="F_Austauschsprache" xml:space="preserve"><value>Language of IFC files</value></data>
+  <data name="G_Austausch" xml:space="preserve"><value>Data exchange</value></data>
+  <data name="E_Austauschsprache_De" xml:space="preserve"><value>Deutsch</value></data>
+  <data name="E_Austauschsprache_En" xml:space="preserve"><value>English</value></data>
+  <data name="E_Austauschsprache_Es" xml:space="preserve"><value>Español</value></data>
+  <data name="E_Austauschsprache_Fr" xml:space="preserve"><value>Français</value></data>
+  <data name="B_OffeneAnforderungen" xml:space="preserve"><value>Open requirements</value></data>
+  <data name="B_Steckdosen" xml:space="preserve"><value>Sockets</value></data>
+  <data name="E_Erfuellung_Erfuellt" xml:space="preserve"><value>met</value></data>
+  <data name="E_Erfuellung_Abweichung" xml:space="preserve"><value>deviation</value></data>
+  <data name="E_Erfuellung_Offen" xml:space="preserve"><value>open</value></data>
+  <data name="U_Herkunft" xml:space="preserve"><value>Target from</value></data>
+  <data name="U_OffeneAnforderungen" xml:space="preserve"><value>{0} without actual value</value></data>
+  <data name="U_EigenesSollText" xml:space="preserve"><value>Empty fields take the target from the requirements (area) and the room type.</value></data>
+  <data name="U_NochNichtGeplant" xml:space="preserve"><value>{0} of them without area</value></data>
 </root>

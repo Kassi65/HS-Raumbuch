@@ -40,39 +40,6 @@ public static class Pruefung
     }
 }
 
-public sealed record Abweichung(string Feld, string? Einheit, object Soll, object? Ist);
-
-/// <summary>Soll-Ist-Vergleich eines Raums gegen seinen Raumtyp. Fehlende Ist-Werte gelten als Abweichung.</summary>
-public static class SollIst
-{
-    public static List<Abweichung> Vergleichen(Raum r, Raumtyp? t)
-    {
-        var a = new List<Abweichung>();
-        if (t is null) return a;
-        void Min(string feld, decimal? soll, decimal? ist) { if (soll is { } s && !(ist >= s)) Neu(feld, s, ist); }
-        void Neu(string feld, object soll, object? ist) => a.Add(new(feld, Feld.Von(typeof(Raumtyp), feld).Angaben.Einheit, soll, ist));
-        Min(nameof(t.MinFlaeche), t.MinFlaeche, r.Flaeche);
-        Min(nameof(t.MinHoeheMm), t.MinHoeheMm, r.HoeheMm);
-        Min(nameof(t.MinTempWinter), t.MinTempWinter, r.TempWinter);
-        if (t.MaxTempSommer is { } max && !(r.TempSommer <= max)) Neu(nameof(t.MaxTempSommer), max, r.TempSommer);
-        Min(nameof(t.MinLuftwechsel), t.MinLuftwechsel, Berechnung.Luftwechsel(r));
-        Min(nameof(t.MinSchalldaemmung), t.MinSchalldaemmung, r.Schalldaemmung);
-        Min(nameof(t.MinBeleuchtung), t.MinBeleuchtung, r.Leuchten.Max(l => l.Beleuchtungsstaerke));
-        Min(nameof(t.MinSteckdosen), t.MinSteckdosen, r.Elektroanschluesse.Sum(Steckdosen));
-        Min(nameof(t.MinDatenanschluesse), t.MinDatenanschluesse, r.Datenanschluesse.Sum(d => d.Anzahl));
-        if (t.MussBarrierefrei && !r.Barrierefrei) Neu(nameof(t.MussBarrierefrei), true, false);
-        return a;
-    }
-
-    /// <summary>Doppelsteckdosen zählen zweifach.</summary>
-    private static int Steckdosen(Elektroanschluss e) => e.Art switch
-    {
-        "Doppel-Steckdose" or "Doppel-Steckdose (EDV)" => 2 * e.Anzahl,
-        "Einfach-Steckdose" => e.Anzahl,
-        _ => 0
-    };
-}
-
 /// <summary>Kopiert benannte Feldgruppen (im Altprogramm: Kopieren nach Spaltenposition).</summary>
 public static class Kopieren
 {

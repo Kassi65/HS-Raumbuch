@@ -68,7 +68,7 @@ public static class Mengen
         var raeume = d.Raeume.ToDictionary(r => r.Id);
         foreach (var t in d.Tueren)
         {
-            var seite = t.Seiten.OrderByDescending(s => s.Bandseite).ThenBy(s => s.Id).FirstOrDefault(s => s.Wand is not null);
+            var seite = t.Seiten.OrderByDescending(s => s.Bandseite == true).ThenBy(s => s.Id).FirstOrDefault(s => s.Wand is not null);
             yield return new(Preisart.Tuer, t.Tuertyp, seite is null ? null : raeume.GetValueOrDefault(seite.Wand!.RaumId) ?? seite.Wand.Raum, t.Gebaeude, $"{Texte.Art(typeof(Tuer))} {t.Nummer}",
                 t.Seiten.Any(s => s.Wand?.Aussenwand == true), Berechnung.FlaecheM2(t.BreiteMm, t.HoeheMm), null, 1);
         }

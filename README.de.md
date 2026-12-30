@@ -47,7 +47,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - Räume duplizieren, Werte aus anderen Räumen übernehmen, Pläne und Fotos anhängen
 
 **Bedarf und Kosten**
-- Raumtypen mit Anforderungen, Soll-Ist-Vergleich, fehlende Räume auf Knopfdruck erzeugen
+- Raumtypen mit Anforderungen, eigenes Soll je Raum, Soll-Ist-Vergleich (erfüllt, Abweichung, offen), fehlende Räume auf Knopfdruck erzeugen
 - Flächen nach DIN 277
 - Kostenrahmen aus dem Bedarf und Kostenberechnung aus Mengen und Preisen, gegliedert nach DIN 276
 - Zentrale Preisliste und eigene Preise je Projekt, Liste fehlender Preise
@@ -89,7 +89,7 @@ Für Raumbücher gibt es eine eigene Richtlinie: [VDI 6070 Blatt 1 „Raumbuch �
 | Planung | Bauteile und Technik je Raum, Mengen, Kosten, Vergleich von Planungsständen | ja |
 | Errichtung | Stand, Termine, Checklisten, Mängel, Abnahme je Raum und Gewerk | ja |
 | Betrieb und Nutzung | Wartungs- und Spültermine, keine vollständige Bewirtschaftung | teilweise |
-| Maschinenlesbare Daten, Bezug zu IFC (DIN EN ISO 16739-1) | IFC 4 mit Räumen, Türen, Fenstern, Merkmalen und Mengen; 3D-Geometrie nur für Räume aus einem IFC-Modell | teilweise |
+| Maschinenlesbare Daten, Bezug zu IFC (DIN EN ISO 16739-1) | IFC 4 mit Räumen, Raumtypen, Soll, Ausstattung, Türen, Fenstern, Merkmalen und Mengen; 3D-Geometrie nur für Räume aus einem IFC-Modell | teilweise |
 | Vorlagen für gedruckte Raumbuchblätter | eigene Raumblätter, nicht die Vorlagen der Richtlinie | teilweise |
 | Gliederungsstruktur und Strukturattribute | feste Gliederung vom Projekt bis zum Raum; Merkmalliste daran orientiert, nicht im Einzelnen abgeglichen | teilweise |
 | Referenzkennzeichen | Nummern für Räume und Türen, aber kein eigenes Kennzeichnungssystem | nein |
@@ -103,7 +103,7 @@ Weitere Regeln, an denen sich HS-Raumbuch orientiert: DIN 276 (Gliederung der Ko
 
 - DWG-Dateien vorher als DXF speichern, alte `.xls`-Dateien als `.xlsx`
 - Die Modellansicht dient nur zum Ansehen: Bauteile lassen sich nicht bearbeiten, und abgelegte Modelle sind nicht in der Sicherung enthalten
-- Die IFC-Ausgabe enthält Räume, Türen und Fenster mit Merkmalen und Mengen. 3D-Geometrie haben nur Räume, die aus einem IFC-Modell eingelesen wurden
+- Die IFC-Ausgabe enthält Räume mit Raumtyp, Soll und Ausstattung sowie Türen und Fenster mit Merkmalen und Mengen. 3D-Geometrie haben nur Räume, die aus einem IFC-Modell eingelesen wurden
 - GAEB nur für die Ausschreibung: keine Aufträge, Nachträge, Abrechnung, Preisspiegel und älteren Formate (GAEB 90, GAEB 2000). Die Dateien sind gegen die Schemas des GAEB geprüft, die Schnittstelle ist aber nicht zertifiziert
 - Die Arbeit braucht eine Verbindung zum Server
 - Die Gliederung ist an VDI 6070, DIN 276 und DIN 277 *orientiert*. Eine Übereinstimmung ist nicht geprüft und wird nicht zugesagt.

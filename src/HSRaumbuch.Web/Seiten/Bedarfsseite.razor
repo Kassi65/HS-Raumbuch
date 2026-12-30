@@ -18,7 +18,7 @@ else
                     @foreach (var z in _zeilen)
                     {
                         <tr><td>@(z.Typ?.Name ?? T("A_OhneRaumtyp"))</td><td>@(z.Gebaeude?.Kurz ?? (z.Bedarf is null ? "" : T("U_AlleGebaeude")))</td><td class="zahl">@z.SollAnzahl.ToString("N0")</td><td class="zahl">@z.IstAnzahl.ToString("N0")</td>
-                            <td>@if (z.Typ is not null) { <span class="hs-status @(z.Fehlend > 0 ? "warnung" : z.IstAnzahl > z.SollAnzahl ? "laeuft" : "ok")">@(z.Fehlend > 0 ? F("U_BedarfFehlt", z.Fehlend) : z.IstAnzahl > z.SollAnzahl ? F("U_BedarfMehr", z.IstAnzahl - z.SollAnzahl) : T("U_BedarfGedeckt"))</span> }</td>
+                            <td>@if (z.Typ is not null) { <span class="hs-status @(z.Fehlend > 0 ? "warnung" : z.IstAnzahl > z.SollAnzahl ? "laeuft" : "ok")">@(z.Fehlend > 0 ? F("U_BedarfFehlt", z.Fehlend) : z.IstAnzahl > z.SollAnzahl ? F("U_BedarfMehr", z.IstAnzahl - z.SollAnzahl) : T("U_BedarfGedeckt"))</span> }@if (z.Ungeplant > 0) { <span class="hs-hinweis"> @F("U_NochNichtGeplant", z.Ungeplant)</span> }</td>
                             <td class="zahl">@(z.SollFlaeche?.ToString("N2") ?? T("U_OhneAngabe"))</td><td class="zahl">@z.IstFlaeche.ToString("N2")</td><td class="zahl">@((z.IstFlaeche - z.SollFlaeche)?.ToString("+#,##0.00;-#,##0.00;0") ?? "–")</td>
                             <td class="tat">@if (z.Typ is not null && Recht.Aendern(typeof(Raum)) && _projekt.Gebaeude.Any(g => g.Geschosse.Count > 0)) { <button class="hs-knopf" aria-label="@($"{T("U_RaeumeErzeugen")}: {z.Typ.Name}")" @onclick="() => Oeffnen(z)">@T("U_RaeumeErzeugen")</button> }</td></tr>
                     }
@@ -42,7 +42,6 @@ else
                 <div class="hs-feld"><label for="eb">@T("Typ_Bereich")</label><select id="eb" @onchange="e => _bereich = int.TryParse(e.Value as string, out var i) ? i : null"><option value=""></option>@foreach (var b in geb.Bereiche) { <option value="@b.Id" selected="@(b.Id == _bereich)">@b.Kurz @b.Name</option> }</select></div>
                 <div class="hs-feld"><label for="ep">@T("U_Nummernanfang") *</label><input id="ep" @bind="_praefix" maxlength="25" autocomplete="off" /></div>
                 <div class="hs-feld"><label for="ea">@T("F_Anzahl") *</label><input id="ea" type="number" min="1" max="500" @bind="_anzahl" /></div>
-                @if (_ziel.JeRaum is { } je) { <div class="hs-feld haken"><input type="checkbox" id="ef" @bind="_mitFlaeche" /><label for="ef">@F("U_SollflaecheUebernehmen", je.ToString("N2"))</label></div> }
             </div>
             <p style="margin-top:14px">@if (nummern.Count > 0) { <strong>@T("U_Vorschau"):</strong> @(nummern.Count <= 12 ? string.Join(", ", nummern) : string.Join(", ", nummern.Take(10)) + " … " + nummern[^1]) } else { @T("U_NummernanfangFehlt") }</p>
             <p class="hs-hinweis">@T("U_ErzeugenText")</p>
@@ -54,7 +53,7 @@ else
 @if (_fertig is not null) { <div class="hs-aktionen"><Status Text="@_fertig" Art="ok" /></div> }
 @code {
     private Projekt? _projekt; private Projektdaten? _daten; private List<Bedarfszeile> _zeilen = []; private List<Auswertung> _auswertungen = [];
-    private Bedarfszeile? _ziel; private int _geschoss, _anzahl = 1; private int? _bereich; private string _praefix = ""; private bool _mitFlaeche = true, _laeuft; private string? _meldung, _fertig; private string _art = "fehler";
+    private Bedarfszeile? _ziel; private int _geschoss, _anzahl = 1; private int? _bereich; private string _praefix = ""; private bool _laeuft; private string? _meldung, _fertig; private string _art = "fehler";
     private IReadOnlyList<Verweis> Verweise => [new("RaumtypId", true, [.. _projekt!.Raumtypen.Select(t => (t.Id, t.Name))]), new("GebaeudeId", false, [.. _projekt.Gebaeude.Select(g => (g.Id, $"{g.Kurz} {g.Name}"))])];
 
     protected override async Task LadenAsync()
@@ -67,7 +66,7 @@ else
     private Gebaeude GebaeudeHier => _projekt!.Gebaeude.First(g => g.Geschosse.Any(e => e.Id == _geschoss));
     private void Oeffnen(Bedarfszeile z)
     {
-        (_ziel, _meldung, _fertig, _bereich, _mitFlaeche, _anzahl) = (z, null, null, null, true, Math.Clamp(z.Fehlend, 1, 500));
+        (_ziel, _meldung, _fertig, _bereich, _anzahl) = (z, null, null, null, Math.Clamp(z.Fehlend, 1, 500));
         _geschoss = (z.Gebaeude ?? _projekt!.Gebaeude.First(g => g.Geschosse.Count > 0)).Geschosse.FirstOrDefault()?.Id ?? 0;
         if (_geschoss == 0) { _ziel = null; _fertig = null; return; }
         Praefix();
@@ -75,7 +74,7 @@ else
     /// <summary>Vorschlag: Anfang der letzten Raumnummer dieses Geschosses.</summary>
     private void Praefix() => _praefix = GebaeudeHier.Raeume.LastOrDefault(r => r.GeschossId == _geschoss)?.Nummer is { } n && n.LastIndexOf('.') is > 0 and var p ? n[..p] : "";
     private List<Raum> Vorschau => _praefix.Trim().TrimEnd('.') is { Length: > 0 } p && _anzahl is >= 1 and <= 500
-        ? Bedarfsrechnung.Erzeugen(_ziel!.Typ!, _mitFlaeche ? _ziel.JeRaum : null, GebaeudeHier.Id, _geschoss, _bereich, p, _anzahl, GebaeudeHier.Raeume.Select(r => r.Nummer)) : [];
+        ? Bedarfsrechnung.Erzeugen(_ziel!.Typ!, GebaeudeHier.Id, _geschoss, _bereich, p, _anzahl, GebaeudeHier.Raeume.Select(r => r.Nummer)) : [];
 
     private async Task Erzeugen()
     {

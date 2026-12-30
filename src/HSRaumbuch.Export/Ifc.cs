@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using HubeSoft.Raumbuch.Fachlogik;
@@ -13,6 +14,7 @@ using Xbim.Ifc4.Kernel;
 using Xbim.Ifc4.MeasureResource;
 using Xbim.Ifc4.ProductExtension;
 using Xbim.Ifc4.ProfileResource;
+using Xbim.Ifc4.DateTimeResource;
 using Xbim.Ifc4.PropertyResource;
 using Xbim.Ifc4.QuantityResource;
 using Xbim.Ifc4.RepresentationResource;
@@ -23,13 +25,23 @@ using Xbim.IO.Memory;
 namespace HubeSoft.Raumbuch.Ausgabe;
 
 /// <summary>
-/// IFC 4: Projekt, Gebäude, Geschosse, Räume, Bereiche (IfcZone) sowie Türen und Fenster,
-/// mit Mengen (Qto) und Eigenschaften. 3D-Geometrie haben nur Räume, deren Umriss und Lage aus einem Gebäudemodell stammen.
+/// IFC 4: Projekt, Gebäude, Geschosse, Räume mit Raumtyp (IfcSpaceType) und Ausstattung, Bereiche (IfcZone) sowie Türen und Fenster,
+/// mit Mengen (Qto) und Eigenschaften. Texte stehen in der Austauschsprache des Projekts, nicht in der des Nutzers. 3D-Geometrie haben nur Räume, deren Umriss und Lage aus einem Gebäudemodell stammen.
 /// Räume behalten ihre GlobalId aus dem Modell; sonst folgt sie aus Art und Id und bleibt bei jedem Export gleich.
 /// </summary>
 public static class Ifc
 {
-    public static byte[] Schreiben(Projektdaten d)
+    public static byte[] Schreiben(Projektdaten d) => InAustauschsprache(d.Projekt, () => Datei(d));
+
+    /// <summary>Führt die Ausgabe in der Austauschsprache aus, damit jeder Nutzer dieselbe Datei erhält.</summary>
+    internal static T InAustauschsprache<T>(Projekt p, Func<T> tun)
+    {
+        var (k, u) = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
+        try { CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(p.Austauschsprache.ToString().ToLowerInvariant()); return tun(); }
+        finally { (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (k, u); }
+    }
+
+    private static byte[] Datei(Projektdaten d)
     {
         using var m = new MemoryModel(new EntityFactoryIfc4());
         m.Header.FileName.Name = d.Projekt.Name; m.Header.FileName.OriginatingSystem = "HS-Raumbuch"; m.Header.FileName.PreprocessorVersion = "HS-Raumbuch";
@@ -54,6 +66,7 @@ public static class Ifc
         private IEntityCollection I => m.Instances;
         private IfcAxis2Placement3D? _null; private IfcGeometricRepresentationContext? _raum3d;
         private readonly Dictionary<int, string> _kennungen = Raumkennungen(d.Raeume);
+        private readonly Dictionary<int, IfcSpace> _raeume = [];
 
         private T Neu<T>(string art, int id, string name, string? lang = null) where T : IfcRoot, IInstantiableEntity =>
             I.New<T>(x => { x.GlobalId = Kennung(art, id); x.Name = name; if (!string.IsNullOrEmpty(lang)) x.Description = lang; });
@@ -90,6 +103,22 @@ public static class Ifc
                 Gebaeude(g, b);
             }
             if (gebaeude.Count > 0) Zerlegt(ort, "Standort", p.Id, gebaeude);
+            Raumtypen(projekt);
+        }
+
+        private void Raumtypen(IfcProject projekt)
+        {
+            if (d.Projekt.Raumtypen.Count == 0) return;
+            var typen = new List<IfcSpaceType>();
+            foreach (var t in d.Projekt.Raumtypen)
+            {
+                var x = Neu<IfcSpaceType>("Raumtyp", t.Id, t.Name, t.Bemerkung); x.PredefinedType = IfcSpaceTypeEnum.INTERNAL; typen.Add(x);
+                if (t.Nutzungsart is { } n) x.ElementType = d.Werte.KatalogText("Nutzungsart", n);
+                if (IfcMerkmale.Raumtyp(t) is { } soll) x.HasPropertySets.Add(Eigenschaftssatz(soll.Art, t.Id, soll.Name, soll.Merkmale.Select(V)));
+                var raeume = d.Raeume.Where(r => r.RaumtypId == t.Id && _raeume.ContainsKey(r.Id)).Select(r => _raeume[r.Id]).ToList();
+                if (raeume.Count > 0) I.New<IfcRelDefinesByType>(r => { r.GlobalId = Kennung("RaumtypRaeume", t.Id); r.RelatingType = x; r.RelatedObjects.AddRange(raeume); });
+            }
+            I.New<IfcRelDeclares>(r => { r.GlobalId = Kennung("Raumtypen", d.Projekt.Id); r.RelatingContext = projekt; r.RelatedDefinitions.AddRange(typen); });
         }
 
         private void Gebaeude(Gebaeude g, IfcBuilding b)
@@ -127,7 +156,7 @@ public static class Ifc
                 var geschoss = t.Seiten[0].Wand?.Raum?.GeschossId; if (geschoss is null) continue;
                 var x = Neu<IfcDoor>("Tuer", t.Id, t.Nummer, t.Bemerkung); x.Tag = t.Nummer; x.ObjectPlacement = Lage(jeGeschoss[geschoss.Value].ObjectPlacement); if (t.BreiteMm is { } tb) x.OverallWidth = tb; if (t.HoeheMm is { } th) x.OverallHeight = th;
                 x.PredefinedType = IfcDoorTypeEnum.DOOR; Dazu(geschoss.Value, x);
-                Saetze(x, t, "Tuer", t.Id, "Pset_DoorCommon", [P("FireRating", t.Brandschutz), P("AcousticRating", t.Schalldaemmung is { } s ? $"{s} dB" : null), P("SecurityRating", t.Einbruchschutz), V("FireExit", new IfcBoolean(t.Panikfunktion))]);
+                Saetze(x, t, "Tuer", t.Id, "Pset_DoorCommon", [P("FireRating", t.Brandschutz), P("AcousticRating", t.Schalldaemmung is { } s ? $"{s} dB" : null), P("SecurityRating", t.Einbruchschutz), J("FireExit", t.Panikfunktion)]);
             }
             foreach (var (id, l) in enthalten) I.New<IfcRelContainedInSpatialStructure>(r => { r.GlobalId = Kennung("Enthalten", id); r.RelatingStructure = jeGeschoss[id]; r.RelatedElements.AddRange(l); });
         }
@@ -148,13 +177,33 @@ public static class Ifc
                 Menge<IfcQuantityLength>("NetPerimeter", Berechnung.UmfangNetto(r, d.Abzug) * 1000, (z, w) => z.LengthValue = w);
                 Menge<IfcQuantityArea>("NetWallArea", r.Waende.Sum(w => Berechnung.WandflaecheNetto(w, d.Abzug)), (z, w) => z.AreaValue = w);
             }
-            if (q.Quantities.Count > 0) Zuordnen(x, q, "RaumMengenZu", r.Id); else m.Delete(q);
-            Saetze(x, r, "Raum", r.Id, "Pset_SpaceCommon", [P("Reference", r.Nummer), V("IsExternal", new IfcBoolean(false)), V("HandicapAccessible", new IfcBoolean(r.Barrierefrei))]);
+            if (q.Quantities.Count > 0) Zuordnen([x], q, "RaumMengenZu", r.Id); else m.Delete(q);
+            Saetze(x, r, "Raum", r.Id, "Pset_SpaceCommon", [P("Reference", r.Nummer), V("IsExternal", new IfcBoolean(false)), J("HandicapAccessible", r.Barrierefrei)]);
+            bool? kuehlung = SollIst.Vergleichen(r, d.Projekt).Any(z => z.Feld == nameof(r.MussKuehlung)) ? true : r.MussKuehlung;
             Satz(x, "RaumAnforderung", r.Id, "Pset_SpaceThermalRequirements", [P("SpaceTemperatureMin", r.TempWinter, v => new IfcThermodynamicTemperatureMeasure(v)), P("SpaceTemperatureMax", r.TempSommer, v => new IfcThermodynamicTemperatureMeasure(v)),
-                P("MechanicalVentilationRate", Berechnung.Luftwechsel(r), v => new IfcCountMeasure(v)), V("AirConditioning", new IfcBoolean(r.Kuehlung))]);
+                P("MechanicalVentilationRate", Berechnung.Luftwechsel(r), v => new IfcCountMeasure(v)), J("AirConditioning", kuehlung)]);
             Satz(x, "RaumBelag", r.Id, "Pset_SpaceCoveringRequirements", [P("FloorCovering", Kat("Bodenaufbau", r.Bodenaufbau)), P("CeilingCovering", Kat("Deckenaufbau", r.Deckenaufbau)), P("WallCovering", Kat("Wandaufbau", r.Waende.Select(w => w.Aufbau).FirstOrDefault(a => a is not null)))]);
             if (r.Brandschutz is not null) Satz(x, "RaumBrand", r.Id, "Pset_SpaceFireSafetyRequirements", [P("FireRiskFactor", r.Brandschutz)]);
+            Ausstattung(x, r); _raeume[r.Id] = x;
             return x;
+        }
+
+        /// <summary>Jedes Stück einzeln, damit Programme die Anzahl durch Zählen erhalten. Die Angaben teilen sich alle Stücke.</summary>
+        private void Ausstattung(IfcSpace x, Raum r)
+        {
+            var alle = new List<IfcProduct>();
+            foreach (var a in r.Ausstattungen)
+            {
+                var stuecke = Enumerable.Range(1, a.Anzahl).Select(i =>
+                {
+                    var s = Neu<IfcFurnishingElement>("Ausstattung|" + i, a.Id, a.Bezeichnung, a.Bemerkung); s.ObjectType = a.Bezeichnung; s.ObjectPlacement = Lage(x.ObjectPlacement);
+                    if (a.Inventarnummer is { } nr) s.Tag = nr;
+                    return s;
+                }).ToList();
+                alle.AddRange(stuecke);
+                foreach (var e in IfcMerkmale.Von(d, a, "Ausstattung")) Zuordnen(stuecke, Eigenschaftssatz(e.Art, a.Id, e.Name, e.Merkmale.Select(V)), e.Art + "Zu", a.Id);
+            }
+            if (alle.Count > 0) I.New<IfcRelContainedInSpatialStructure>(e => { e.GlobalId = Kennung("AusstattungRaum", r.Id); e.RelatingStructure = x; e.RelatedElements.AddRange(alle); });
         }
 
         /// <summary>Grundriss als hochgezogener Körper. Ohne bekannte Lage bleibt der Raum ohne Geometrie, sonst lägen alle übereinander.</summary>
@@ -182,31 +231,35 @@ public static class Ifc
         private void Saetze(IfcObject x, Datensatz satz, string art, int id, string norm, IfcPropertySingleValue?[] p)
         {
             Satz(x, art + "Norm", id, norm, p);
-            foreach (var g in Feld.Von(satz.GetType()).GroupBy(f => f.Gruppe))
-                Satz(x, art + g.Key, id, "HSRaumbuch_" + g.Key, [.. g.Select(f => (IfcPropertySingleValue?)(f.Lesen(satz) switch
-                {
-                    null or "" => null,
-                    bool b => V(f.Name, new IfcBoolean(b)),
-                    int i => V(f.Name, new IfcInteger(i)),
-                    decimal z => V(f.Name, new IfcReal((double)z)),
-                    var w => P(f.Name, d.Werte.Text(f, w))
-                }))]);
+            foreach (var s in satz is Raum r ? IfcMerkmale.Raum(d, r) : IfcMerkmale.Von(d, satz, art)) Satz(x, s.Art, id, s.Name, [.. s.Merkmale.Select(V)]);
         }
 
         private void Satz(IfcObject x, string art, int id, string name, IfcPropertySingleValue?[] p)
         {
             var da = p.OfType<IfcPropertySingleValue>().ToList();
             if (da.Count == 0) return;
-            var s = I.New<IfcPropertySet>(e => { e.GlobalId = Kennung(art, id); e.Name = name; e.HasProperties.AddRange(da); });
-            Zuordnen(x, s, art + "Zu", id);
+            Zuordnen([x], Eigenschaftssatz(art, id, name, da), art + "Zu", id);
         }
+        private IfcPropertySet Eigenschaftssatz(string art, int id, string name, IEnumerable<IfcPropertySingleValue> p) =>
+            I.New<IfcPropertySet>(e => { e.GlobalId = Kennung(art, id); e.Name = name; e.HasProperties.AddRange([.. p]); });
 
         private IfcPropertySingleValue? P(string name, string? text) => string.IsNullOrEmpty(text) ? null : V(name, new IfcLabel(text));
         private IfcPropertySingleValue? P(string name, decimal? wert, Func<double, IfcValue> art) => wert is { } w ? V(name, art((double)w)) : null;
+        /// <summary>Nicht angegeben heißt nicht „nein“ und fehlt deshalb.</summary>
+        private IfcPropertySingleValue? J(string name, bool? wert) => wert is { } w ? V(name, new IfcBoolean(w)) : null;
+        private IfcPropertySingleValue V(IfcMerkmal m)
+        {
+            var p = V(m.Name, m.Wert switch
+            {
+                bool b => new IfcBoolean(b), int i => new IfcInteger(i), decimal z => new IfcReal((double)z), DateOnly t => new IfcDate(t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
+                var w => w.ToString() is { Length: > 255 } lang ? new IfcText(lang) : new IfcLabel(w.ToString())
+            });
+            p.Description = m.Beschreibung; return p;
+        }
         private IfcPropertySingleValue V(string name, IfcValue wert) => I.New<IfcPropertySingleValue>(e => { e.Name = name; e.NominalValue = wert; });
 
-        private void Zuordnen(IfcObject x, IfcPropertySetDefinition s, string art, int id) =>
-            I.New<IfcRelDefinesByProperties>(r => { r.GlobalId = Kennung(art, id); r.RelatingPropertyDefinition = s; r.RelatedObjects.Add(x); });
+        private void Zuordnen(IEnumerable<IfcObject> x, IfcPropertySetDefinition s, string art, int id) =>
+            I.New<IfcRelDefinesByProperties>(r => { r.GlobalId = Kennung(art, id); r.RelatingPropertyDefinition = s; r.RelatedObjects.AddRange(x); });
         private void Zerlegt(IfcObjectDefinition ganzes, string art, int id, IEnumerable<IfcObjectDefinition> teile) =>
             I.New<IfcRelAggregates>(r => { r.GlobalId = Kennung(art + "Teile", id); r.RelatingObject = ganzes; r.RelatedObjects.AddRange(teile); });
     }

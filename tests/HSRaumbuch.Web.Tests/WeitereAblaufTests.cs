@@ -200,6 +200,45 @@ public sealed class WeitereAblaufTests(Server server)
     }
 
     [Fact]
+    public async Task SollUndIst_BleibenGetrennt()
+    {
+        var s = await server.Anmelden();
+        ILocator Soll(string feld) => s.GetByRole(AriaRole.Region, new() { Name = "Soll-Ist-Vergleich" }).Locator("tr", new() { HasText = feld });
+        // Die Übersicht rechnet mit den Raumteilen, auch wenn das Formular geladen ist
+        await s.GotoAsync(server.Adresse + "/projekt/1/raum/2?reiter=uebersicht");
+        await Expect(Soll("Steckdosen mindestens")).ToContainTextAsync("8"); await Expect(Soll("Steckdosen mindestens")).ToContainTextAsync("erfüllt");
+        await s.WaitForTimeoutAsync(500); // nach dem zweiten Zeichnen steht die Arbeitskopie bereit
+        await Expect(Soll("Beleuchtungsstärke mindestens")).ToContainTextAsync("erfüllt"); await Expect(s.Locator("dl.werte")).ToContainTextAsync("1.150 W"); await Expect(s.Locator("[role=tabpanel]")).ToContainTextAsync("Alle Anforderungen sind erfüllt");
+        // Erzeugter Raum: Das Soll kommt aus Bedarf und Raumtyp, das Ist ist offen
+        await s.GotoAsync(server.Adresse + "/projekt/1/bedarf");
+        await s.Locator("button[aria-label='Räume erzeugen: Labor']").ClickAsync();
+        await s.FillAsync("#ep", "9.9"); await s.Keyboard.PressAsync("Tab"); await Expect(s.Locator("dialog")).ToContainTextAsync("9.9.1");
+        await s.Locator("dialog .haupt").ClickAsync(); await Expect(s.Locator("dialog")).ToHaveCountAsync(0);
+        await Expect(s.Locator("tr", new() { HasText = "davon 1 ohne Fläche" })).ToContainTextAsync("Labor");
+        await s.GotoAsync(server.Adresse + "/projekt/1/listen/Raum"); await s.GetByRole(AriaRole.Link, new() { Name = "9.9.1" }).First.ClickAsync(); await s.WaitForSelectorAsync("[role=tabpanel]");
+        var raum = new Uri(s.Url).AbsolutePath;
+        await s.GotoAsync(server.Adresse + raum + "?reiter=uebersicht");
+        await Expect(Soll("Fläche mindestens")).ToContainTextAsync("40,00 m²"); await Expect(Soll("Fläche mindestens")).ToContainTextAsync("Bedarf"); await Expect(Soll("Fläche mindestens")).ToContainTextAsync("offen");
+        await Expect(s.Locator("[role=tabpanel] .hs-status.ok")).ToHaveCountAsync(0);
+
+        // Eigenes Soll geht vor; Ja/Nein kennt „nicht angegeben“
+        await s.GotoAsync(server.Adresse + raum + "?reiter=architektur"); await s.WaitForSelectorAsync("[role=tabpanel]");
+        await s.GetByLabel("Fläche mindestens").FillAsync("20"); await s.GetByLabel("Netto-Raumfläche").FillAsync("25"); await s.Keyboard.PressAsync("Tab");
+        await Knopf(s, "Speichern").ClickAsync(); await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("Gespeichert");
+        await s.GotoAsync(server.Adresse + raum + "?reiter=hls"); await s.WaitForSelectorAsync("[role=tabpanel]");
+        var kuehlung = s.GetByLabel("Kühlung vorhanden"); await Expect(kuehlung).ToHaveValueAsync("");
+        await kuehlung.SelectOptionAsync("False"); await Knopf(s, "Speichern").ClickAsync(); await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("Gespeichert");
+        await s.GotoAsync(server.Adresse + raum + "?reiter=uebersicht");
+        await Expect(Soll("Fläche mindestens")).ToContainTextAsync("erfüllt"); await Expect(Soll("Kühlung gefordert")).ToContainTextAsync("Abweichung");
+        await s.GotoAsync(server.Adresse + raum + "?reiter=hls"); await s.WaitForSelectorAsync("[role=tabpanel]"); await Expect(kuehlung).ToHaveValueAsync("False");
+        await kuehlung.SelectOptionAsync(""); await Knopf(s, "Speichern").ClickAsync(); await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("Gespeichert");
+        await s.GotoAsync(server.Adresse + raum + "?reiter=uebersicht"); await Expect(Soll("Kühlung gefordert")).ToContainTextAsync("offen");
+        // Aufräumen: Andere Tests zählen Räume
+        await Knopf(s, "Löschen").First.ClickAsync(); await s.Locator("dialog .haupt").ClickAsync(); await Expect(s.Locator("dialog")).ToHaveCountAsync(0);
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
     public async Task Ansicht_SpeichernUndLaden()
     {
         var s = await server.Anmelden();

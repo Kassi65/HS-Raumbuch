@@ -38,10 +38,10 @@ public class Raum : Datensatz
     [Feld("Klima", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? TempWinter { get; set; }
     [Feld("Klima", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? TempSommer { get; set; }
     [Feld("Klima", Einheit = "%", Min = 0, Max = 100)] public int? Feuchte { get; set; }
-    [Feld("Klima")] public bool AbgesenkterBetrieb { get; set; }
+    [Feld("Klima")] public bool? AbgesenkterBetrieb { get; set; }
     [Feld("Klima", Einheit = "W", Min = 0, Max = 10000000, Kopierbar = false)] public int? Waermebedarf { get; set; }
     [Feld("Klima", Einheit = "W", Min = 0, Max = 10000000, Kopierbar = false)] public int? Kuehllast { get; set; }
-    [Feld("Klima")] public bool Kuehlung { get; set; }
+    [Feld("Klima")] public bool? Kuehlung { get; set; }
     [Feld("Klima")] public string? InnereLastenArt { get; set; }
     [Feld("Klima", Einheit = "W", Min = 0, Max = 10000000)] public int? InnereLasten { get; set; }
     [Feld("Klima", Mehrzeilig = true, Laenge = 2000)] public string? KlimaBemerkung { get; set; }
@@ -70,8 +70,8 @@ public class Raum : Datensatz
 
     [Feld("Elektro", Katalog = "Schutzart")] public string? Mindestschutzart { get; set; }
     [Feld("Elektro", Min = 0, Max = 1000)] public int? Bewegungsmelder { get; set; }
-    [Feld("Elektro")] public bool Scharfschaltung { get; set; }
-    [Feld("Elektro")] public bool Wlan { get; set; }
+    [Feld("Elektro")] public bool? Scharfschaltung { get; set; }
+    [Feld("Elektro")] public bool? Wlan { get; set; }
     [Feld("Elektro", Mehrzeilig = true, Laenge = 2000)] public string? ElektroBemerkung { get; set; }
 
     [Feld("Schutz", Katalog = "Brandschutzklasse")] public string? Brandschutz { get; set; }
@@ -81,8 +81,8 @@ public class Raum : Datensatz
     [Feld("Schutz", Einheit = "W/(m²·K)", Min = 0, Max = 20, Nachkomma = 3)] public decimal? UWertAussen { get; set; }
     [Feld("Schutz", Mehrzeilig = true, Laenge = 2000)] public string? SchutzBemerkung { get; set; }
 
-    [Feld("Barriere")] public bool Barrierefrei { get; set; }
-    [Feld("Barriere")] public bool Rollstuhlgerecht { get; set; }
+    [Feld("Barriere")] public bool? Barrierefrei { get; set; }
+    [Feld("Barriere")] public bool? Rollstuhlgerecht { get; set; }
     [Feld("Barriere", Einheit = "mm", Min = 0, Max = 100000)] public int? BewegungsflaecheMm { get; set; }
     [Feld("Barriere", Mehrzeilig = true, Laenge = 2000)] public string? BarriereBemerkung { get; set; }
 
@@ -90,6 +90,23 @@ public class Raum : Datensatz
     [Feld("Hygiene", Katalog = "Laborsicherheitsstufe")] public string? Laborsicherheitsstufe { get; set; }
     [Feld("Hygiene", Katalog = "Tierhaltung")] public string? Tierhaltung { get; set; }
     [Feld("Hygiene", Mehrzeilig = true, Laenge = 2000)] public string? HygieneBemerkung { get; set; }
+
+    // Eigenes Soll, gleich benannt wie am Raumtyp. Leer = es gilt der Bedarf bzw. der Raumtyp, siehe Fachlogik.SollIst
+    [Feld("Soll", Einheit = "m²", Min = 0, Max = 100000)] public decimal? MinFlaeche { get; set; }
+    [Feld("Soll", Einheit = "mm", Min = 0, Max = 100000)] public int? MinHoeheMm { get; set; }
+    [Feld("Soll", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? MinTempWinter { get; set; }
+    [Feld("Soll", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? MaxTempSommer { get; set; }
+    [Feld("Soll", Einheit = "%", Min = 0, Max = 100)] public int? MinFeuchte { get; set; }
+    [Feld("Soll", Einheit = "%", Min = 0, Max = 100)] public int? MaxFeuchte { get; set; }
+    [Feld("Soll")] public bool? MussKuehlung { get; set; }
+    [Feld("Soll", Einheit = "1/h", Min = 0, Max = 1000)] public decimal? MinLuftwechsel { get; set; }
+    [Feld("Soll", Einheit = "dB", Min = 0, Max = 120)] public int? MinSchalldaemmung { get; set; }
+    [Feld("Soll", Einheit = "dB(A)", Min = 0, Max = 200)] public int? MaxSchallpegel { get; set; }
+    [Feld("Soll", Einheit = "s", Min = 0, Max = 60)] public decimal? MaxNachhallzeit { get; set; }
+    [Feld("Soll", Einheit = "lx", Min = 0, Max = 100000)] public int? MinBeleuchtung { get; set; }
+    [Feld("Soll", Min = 0, Max = 1000)] public int? MinSteckdosen { get; set; }
+    [Feld("Soll", Min = 0, Max = 1000)] public int? MinDatenanschluesse { get; set; }
+    [Feld("Soll")] public bool? MussBarrierefrei { get; set; }
 
     /// <summary>Umriss aus DXF oder IFC, siehe <see cref="Fachlogik.Grundriss"/>. Nur vom Import gesetzt; ohne ihn folgt die Raumform aus den Wänden.</summary>
     public string? Umriss { get; set; }

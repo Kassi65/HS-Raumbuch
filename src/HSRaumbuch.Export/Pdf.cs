@@ -49,9 +49,9 @@ public static class Pdf
             doc.LastSection.AddParagraph(l.Titel, "Heading2");
             Tabelle(doc.LastSection, sp.Select(s => s.TitelMitEinheit).ToList(), l.Zeilen(d).Where(nur).Select(z => sp.Select(s => s.Text(z, d)).ToArray()), sp.Select(s => s.IstZahl).ToArray(), 267);
         }
-        Teil(nameof(Raum), ["Gebaeude", "Nummer", "Bezeichnung", "Bewegungsmelder", "Scharfschaltung"], z => z.Raum!.Scharfschaltung || z.Raum.Bewegungsmelder > 0);
-        Teil(nameof(Tuer), ["Gebaeude", "Nummer", "Raeume", "Brandschutz", "Einbruchschutz", "Magnetkontakte", "Riegelkontakte", "Sperrelemente", "Panikfunktion"], z => z.Satz is Tuer t && Echt(t.Einbruchschutz) | Echt(t.Brandschutz) | t.Magnetkontakte > 0 | t.Riegelkontakte > 0 | t.Sperrelemente > 0 | t.Panikfunktion);
-        Teil(nameof(Tuerseite), ["Gebaeude", "RaumNummer", "RaumBezeichnung", "Wand", "Tuer", "Zugangskontrolle", "Bandseite", "Tueroeffner", "Scharfschaltung"], z => z.Satz is Tuerseite t && (Echt(t.Zugangskontrolle) || t.Tueroeffner || t.Scharfschaltung));
+        Teil(nameof(Raum), ["Gebaeude", "Nummer", "Bezeichnung", "Bewegungsmelder", "Scharfschaltung"], z => z.Raum!.Scharfschaltung == true || z.Raum.Bewegungsmelder > 0);
+        Teil(nameof(Tuer), ["Gebaeude", "Nummer", "Raeume", "Brandschutz", "Einbruchschutz", "Magnetkontakte", "Riegelkontakte", "Sperrelemente", "Panikfunktion"], z => z.Satz is Tuer t && Echt(t.Einbruchschutz) | Echt(t.Brandschutz) | t.Magnetkontakte > 0 | t.Riegelkontakte > 0 | t.Sperrelemente > 0 | t.Panikfunktion == true);
+        Teil(nameof(Tuerseite), ["Gebaeude", "RaumNummer", "RaumBezeichnung", "Wand", "Tuer", "Zugangskontrolle", "Bandseite", "Tueroeffner", "Scharfschaltung"], z => z.Satz is Tuerseite t && (Echt(t.Zugangskontrolle) || t.Tueroeffner == true || t.Scharfschaltung == true));
         Teil(nameof(Fenster), ["Gebaeude", "RaumNummer", "Nummer", "Einbruchschutz", "Brandschutz", "Magnetkontakte", "Riegelkontakte", "Glasbruchmelder"], z => z.Satz is Fenster f && Echt(f.Einbruchschutz) | Echt(f.Brandschutz) | f.Magnetkontakte > 0 | f.Riegelkontakte > 0 | f.Glasbruchmelder > 0);
         return Bytes(doc);
         static bool Echt(string? s) => s is not null && !s.StartsWith("kein", StringComparison.OrdinalIgnoreCase);

@@ -175,7 +175,7 @@ main .hs-tabelle-rahmen { margin: 0 0 14px; max-height: none; } main .hs-tabelle
 </style></head>
 <body class="handbuch">
 <a class="hs-sprung" href="#inhalt">Zum Inhalt springen</a>
-<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">Bedienhandbuch · 1.5.2</div></div><nav class="rechts" aria-label="Sprache"><a lang="de" href="Manual.de.html" aria-current="true">Deutsch</a><a lang="en" href="Manual.en.html">English</a><a lang="es" href="Manual.es.html">Español</a><a lang="fr" href="Manual.fr.html">Français</a></nav></header>
+<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">Bedienhandbuch · 1.6.0</div></div><nav class="rechts" aria-label="Sprache"><a lang="de" href="Manual.de.html" aria-current="true">Deutsch</a><a lang="en" href="Manual.en.html">English</a><a lang="es" href="Manual.es.html">Español</a><a lang="fr" href="Manual.fr.html">Français</a></nav></header>
 <div class="buch">
 <nav class="hs-karte verzeichnis" aria-label="Inhalt"><details open><summary>Inhalt</summary><ul><li><a href="#installation">Installation</a><ul><li><a href="#voraussetzungen">Voraussetzungen</a></li><li><a href="#setup">Installationsprogramm ausf&#252;hren</a></li><li><a href="#ersteinrichtung">Erster Start</a></li><li><a href="#ausprobieren">Ohne Installation ausprobieren</a></li><li><a href="#datenordner">Datenordner und Einstellungen</a></li><li><a href="#sicherung">Sichern und zur&#252;ckspielen</a></li><li><a href="#aktualisieren">Aktualisieren und entfernen</a></li><li><a href="#befehlszeile">Befehlszeile</a></li></ul></li><li><a href="#zertifikat">Zertifikat f&#252;r die Webseite</a><ul><li><a href="#zertifikat-grundlagen">Worum es geht</a></li><li><a href="#zertifikat-selbst">Weg A: Selbst erzeugtes Zertifikat eintragen</a></li><li><a href="#zertifikat-powershell">Weg B: Selbst signiertes Zertifikat mit eigenem Namen</a></li><li><a href="#zertifikat-firma">Weg C: Zertifizierungsstelle der Firma</a></li><li><a href="#zertifikat-gekauft">Weg D: Zertifikat einer &#246;ffentlichen Stelle</a></li><li><a href="#zertifikat-einbinden">Zertifikat einbinden</a></li><li><a href="#zertifikat-probleme">Wenn es nicht klappt</a></li></ul></li><li><a href="#grundlagen">Grundlagen der Bedienung</a><ul><li><a href="#anmelden">Anmelden</a></li><li><a href="#speichern">Speichern und gleichzeitig arbeiten</a></li><li><a href="#tabellen">Tabellen und Dialoge</a></li><li><a href="#rollen">Rollen</a></li></ul></li><li><a href="#projekte">Projekt und R&#228;ume</a><ul><li><a href="#projekt">Projekte</a></li><li><a href="#gebaeude">Geb&#228;ude, Geschosse und Bereiche</a></li><li><a href="#raum">Der Raum</a></li><li><a href="#raum-uebersicht">Reiter &#220;bersicht</a></li><li><a href="#raum-3d">Reiter 3D</a></li><li><a href="#raum-architektur">Reiter Architektur</a></li><li><a href="#raum-waende">Reiter W&#228;nde</a></li><li><a href="#raum-fenster">Reiter Fenster</a></li><li><a href="#raum-tueren">Reiter T&#252;ren</a></li><li><a href="#raum-hls">Reiter HLS</a></li><li><a href="#raum-elt">Reiter ELT/IT</a></li><li><a href="#raum-schutz">Reiter Schutz &amp; Hygiene</a></li><li><a href="#raum-ausstattung">Reiter Ausstattung</a></li><li><a href="#raum-abnahme">Reiter Abnahme</a></li><li><a href="#raum-verlauf">Reiter Verlauf</a></li></ul></li><li><a href="#modell">Modell</a><ul></ul></li><li><a href="#bedarf">Bedarf</a><ul></ul></li><li><a href="#kosten">Kosten</a><ul><li><a href="#kosten-sichten">Zwei Sichten auf die Kosten</a></li><li><a href="#kosten-preise">Preise pflegen</a></li><li><a href="#kosten-ausgaben">Ausgaben</a></li><li><a href="#kosten-ausschreibung">Ausschreibung mit GAEB</a></li></ul></li><li><a href="#entwicklung">Entwicklung</a><ul></ul></li><li><a href="#baustelle">Baustelle</a><ul><li><a href="#baustelle-bauablauf">Bauablauf</a></li><li><a href="#baustelle-termine">Termine</a></li><li><a href="#baustelle-maengel">M&#228;ngel</a></li></ul></li><li><a href="#wartung">Wartungen</a><ul></ul></li><li><a href="#listen">Fachlisten</a><ul></ul></li><li><a href="#ausgabe">Berichte und Export</a><ul></ul></li><li><a href="#import">Import</a><ul><li><a href="#import-vorlage">Excel-Vorlage</a></li><li><a href="#import-liste">Eigene Liste (Excel, CSV)</a></li><li><a href="#import-dxf">CAD-Plan (DXF)</a></li><li><a href="#import-ifc">Geb&#228;udemodell (IFC)</a></li></ul></li><li><a href="#verwaltung">Verwaltung</a><ul><li><a href="#preise">Zentrale Preise</a></li><li><a href="#kataloge">Kataloge</a></li><li><a href="#benutzer">Benutzer</a></li></ul></li><li><a href="#fragen">H&#228;ufige Fragen</a><ul></ul></li></ul></details></nav>
 <main class="hs-karte" id="inhalt" tabindex="-1"><h1>HS-Raumbuch – Bedienhandbuch</h1>
@@ -308,6 +308,7 @@ net start HS-Raumbuch
 <p>Der bisherige Stand wird vorher selbst gesichert.</p>
 <h3 id="aktualisieren">Aktualisieren und entfernen</h3>
 <p><strong>Aktualisieren:</strong> Starte das neue Installationsprogramm auf dem Server. Es hält den Dienst an, ersetzt das Programm und startet ihn wieder. Daten und Einstellungen bleiben erhalten. Wähle eine Zeit, in der niemand arbeitet.</p>
+<p><strong>Von einer Version vor 1.6.0:</strong> Ein „Nein“ war früher nicht von „nicht angegeben“ zu unterscheiden. Beim Aktualisieren wird deshalb jedes „Nein“ zu „nicht angegeben“, jedes „Ja“ bleibt. „Kühlung erforderlich“ und „Schallpegel höchstens“ stehen danach im eigenen Soll des Raums (Reiter Architektur). Vorher heruntergeladene Excel-Vorlagen lade bitte neu herunter. Räume, die eine frühere Version aus dem Bedarf erzeugt hat, enthalten weiterhin Sollwerte als Istwerte. Das Programm kann sie nicht von geplanten Werten unterscheiden, prüfe sie bitte selbst.</p>
 <p><strong>Entfernen:</strong> unter <strong>Einstellungen › Apps</strong>. Der Datenordner bleibt bestehen, bis du ihn selbst löschst.</p>
 <h3 id="befehlszeile">Befehlszeile</h3>
 <div class="hs-tabelle-rahmen"><table class="hs-tabelle">
@@ -526,6 +527,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$ordner\raumbuch-ca.cer&quot;
 </ul>
 <h3 id="tabellen">Tabellen und Dialoge</h3>
 <p>In allen Tabellen legst du mit dem Knopf <strong>+</strong> einen Eintrag an. <strong>Bearbeiten</strong> öffnet das Formular, das Symbol mit zwei Blättern kopiert einen Eintrag, das Kreuz löscht ihn nach Rückfrage. Die Rückfrage nennt alles, was mit gelöscht wird. Felder mit Stern sind Pflicht.</p>
+<p>Bei Ja/Nein-Angaben bedeutet der Strich „nicht angegeben“. Wähle <strong>nein</strong> nur, wenn es wirklich nicht vorgesehen ist.</p>
 <p>Alles lässt sich mit der Tastatur bedienen: Tabulator zum nächsten Feld, Pfeiltasten zwischen den Reitern, Esc schließt Dialoge.</p>
 <h3 id="rollen">Rollen</h3>
 <p>Was du siehst und ändern darfst, hängt von deiner Rolle im Projekt ab:</p>
@@ -565,6 +567,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$ordner\raumbuch-ca.cer&quot;
 <li><strong>Anschrift und Bauherr.</strong></li>
 <li><strong>Abzugsregeln für Massen:</strong> Fenster- und Türöffnungen werden erst ab der eingestellten Größe von der Wandfläche abgezogen, Unterbrechungen erst ab der eingestellten Länge von der Sockelleiste.</li>
 <li><strong>Kosten:</strong> Mehrwertsteuer, Preisanpassung und Unvorhergesehenes in Prozent. Ändern können sie nur Administratoren.</li>
+<li><strong>Datenaustausch:</strong> Sprache der Texte in IFC-Dateien. Sie gilt für das ganze Projekt, damit alle dieselbe Datei erhalten.</li>
 <li><strong>Raumtypen:</strong> Vorlagen mit Anforderungen, zum Beispiel „Büro Standard“ mit Temperatur, Beleuchtungsstärke und Zahl der Steckdosen. Sie sind die Grundlage für den Soll-Ist-Vergleich, den Bedarf und den Kostenrahmen.</li>
 </ul>
 <p><strong>Empfohlene Reihenfolge für ein neues Projekt:</strong> Gebäude und Geschosse anlegen, Raumtypen festlegen, Bedarf eintragen, Räume erzeugen oder importieren, dann Fachplanung.</p>
@@ -578,7 +581,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$ordner\raumbuch-ca.cer&quot;
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/de/raum-uebersicht.png" alt="Übersicht eines Raums mit berechneten Werten und Soll-Ist-Vergleich" /></p>
 <ul>
 <li><strong>Berechnete Werte:</strong> Volumen, Luftmengen, Wandflächen und Umfang. Das Programm rechnet sie immer neu aus, du kannst sie nicht überschreiben.</li>
-<li><strong>Soll-Ist-Vergleich:</strong> Abweichungen von den Anforderungen des Raumtyps.</li>
+<li><strong>Soll-Ist-Vergleich:</strong> alle Anforderungen an den Raum mit Soll, Herkunft des Solls, Ist und Zustand. <strong>offen</strong> heißt, dass es noch keinen Istwert gibt.</li>
 <li><strong>Anhänge:</strong> Grundrisse, Fotos und Datenblätter zum Raum.</li>
 </ul>
 <h3 id="raum-3d">Reiter 3D</h3>
@@ -600,6 +603,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$ordner\raumbuch-ca.cer&quot;
 <h3 id="raum-architektur">Reiter Architektur</h3>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/de/raum-architektur.png" alt="Reiter Architektur mit Raumangaben, Boden und Decke" /></p>
 <p>Hier stehen Nummer, Bezeichnung, Raumtyp, Nutzungsart, Flächenart nach DIN 277, Fläche und Höhe sowie Boden- und Deckenaufbau mit Farbe. Die Aufbauten kommen aus den <a href="#kataloge">Katalogen</a>. Nach ihnen richten sich später auch die Mengen und Preise.</p>
+<p>Unter <strong>Soll-Anforderungen</strong> gibst du dem Raum ein eigenes Soll. Es geht dem Soll aus dem Bedarf (Fläche) und aus dem Raumtyp vor. Leere Felder übernehmen das Soll von dort.</p>
 <h3 id="raum-waende">Reiter Wände</h3>
 <p>Lege zuerst die Wände an: Fenster, Türen, Heizkörper und Sanitärobjekte gehören immer zu einer Wand. Hake <strong>Außenwand</strong> an, wo es zutrifft. Davon hängt die Kostengruppe ab.</p>
 <h3 id="raum-fenster">Reiter Fenster</h3>
@@ -650,7 +654,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$ordner\raumbuch-ca.cer&quot;
 <h2 id="bedarf">Bedarf</h2>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/de/bedarf.png" alt="Bedarf mit Soll-Ist-Vergleich" /></p>
 <p>Hier legst du fest, wie viele Räume welchen Typs gebraucht werden, wenn gewünscht je Gebäude und mit Sollfläche. Der <strong>Soll-Ist-Vergleich</strong> zeigt, wie viele Räume es schon gibt. Gezählt werden nur Räume mit zugeordnetem Raumtyp. Darunter stehen die Flächen nach DIN 277.</p>
-<p><strong>Räume erzeugen</strong> legt fehlende Räume an. Wähle Geschoss, Bereich, Anfang der Raumnummer und Anzahl. Vor dem Anlegen siehst du die Nummern. Die Räume erhalten die Vorgaben des Raumtyps. Ist eine Nummer schon vergeben, wird kein Raum angelegt.</p>
+<p><strong>Räume erzeugen</strong> legt fehlende Räume an. Wähle Geschoss, Bereich, Anfang der Raumnummer und Anzahl. Vor dem Anlegen siehst du die Nummern. Die Räume erhalten Bezeichnung, Nutzungsart und Flächenart des Raumtyps. Fläche und technische Werte bleiben leer, bis sie geplant sind oder aus einem <a href="#import">Import</a> kommen. Solange zeigt die Tabelle, wie viele Räume noch keine Fläche haben. Ist eine Nummer schon vergeben, wird kein Raum angelegt.</p>
 <h2 id="kosten">Kosten</h2>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/de/kosten.png" alt="Kostenberechnung mit Summen je Kostengruppe" /></p>
 <p>Die Seite siehst du nur mit dem Kostenrecht. Alle Einzelpreise sind netto. Die Kostengruppen sind nach DIN 276 gegliedert.</p>
@@ -800,7 +804,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$ordner\raumbuch-ca.cer&quot;
 </tr>
 <tr>
 <td><strong>BIM (IFC 4)</strong></td>
-<td>Räume, Türen und Fenster mit Merkmalen und Mengen für BIM-Programme, 3D-Geometrie nur für <a href="#import-ifc">Räume aus einem IFC-Modell</a></td>
+<td>Räume mit Raumtyp, Soll und Ausstattung, Türen und Fenster, jeweils mit Merkmalen und Mengen für BIM-Programme. Nicht Angegebenes fehlt, Kosten sind nie enthalten. 3D-Geometrie nur für <a href="#import-ifc">Räume aus einem IFC-Modell</a></td>
 </tr>
 <tr>
 <td><strong>Datenaustausch</strong> (JSON)</td>

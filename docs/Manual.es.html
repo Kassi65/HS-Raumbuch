@@ -175,7 +175,7 @@ main .hs-tabelle-rahmen { margin: 0 0 14px; max-height: none; } main .hs-tabelle
 </style></head>
 <body class="handbuch">
 <a class="hs-sprung" href="#inhalt">Ir al contenido</a>
-<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">Manual de uso · 1.5.2</div></div><nav class="rechts" aria-label="Idioma"><a lang="de" href="Manual.de.html">Deutsch</a><a lang="en" href="Manual.en.html">English</a><a lang="es" href="Manual.es.html" aria-current="true">Español</a><a lang="fr" href="Manual.fr.html">Français</a></nav></header>
+<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">Manual de uso · 1.6.0</div></div><nav class="rechts" aria-label="Idioma"><a lang="de" href="Manual.de.html">Deutsch</a><a lang="en" href="Manual.en.html">English</a><a lang="es" href="Manual.es.html" aria-current="true">Español</a><a lang="fr" href="Manual.fr.html">Français</a></nav></header>
 <div class="buch">
 <nav class="hs-karte verzeichnis" aria-label="Contenido"><details open><summary>Contenido</summary><ul><li><a href="#installation">Instalaci&#243;n</a><ul><li><a href="#voraussetzungen">Requisitos</a></li><li><a href="#setup">Ejecutar el instalador</a></li><li><a href="#ersteinrichtung">Primer inicio</a></li><li><a href="#ausprobieren">Probar sin instalar</a></li><li><a href="#datenordner">Carpeta de datos y ajustes</a></li><li><a href="#sicherung">Copias de seguridad y restauraci&#243;n</a></li><li><a href="#aktualisieren">Actualizar y desinstalar</a></li><li><a href="#befehlszeile">L&#237;nea de comandos</a></li></ul></li><li><a href="#zertifikat">Certificado para el sitio web</a><ul><li><a href="#zertifikat-grundlagen">De qu&#233; se trata</a></li><li><a href="#zertifikat-selbst">V&#237;a A: instalar el certificado generado</a></li><li><a href="#zertifikat-powershell">V&#237;a B: certificado autofirmado con nombre propio</a></li><li><a href="#zertifikat-firma">V&#237;a C: entidad de certificaci&#243;n de la empresa</a></li><li><a href="#zertifikat-gekauft">V&#237;a D: certificado de una entidad p&#250;blica</a></li><li><a href="#zertifikat-einbinden">Usar el certificado</a></li><li><a href="#zertifikat-probleme">Si no funciona</a></li></ul></li><li><a href="#grundlagen">Conceptos b&#225;sicos</a><ul><li><a href="#anmelden">Iniciar sesi&#243;n</a></li><li><a href="#speichern">Guardar y trabajar a la vez</a></li><li><a href="#tabellen">Tablas y di&#225;logos</a></li><li><a href="#rollen">Funciones</a></li></ul></li><li><a href="#projekte">Proyecto y salas</a><ul><li><a href="#projekt">Proyectos</a></li><li><a href="#gebaeude">Edificios, plantas y zonas</a></li><li><a href="#raum">La sala</a></li><li><a href="#raum-uebersicht">Pesta&#241;a Resumen</a></li><li><a href="#raum-3d">Pesta&#241;a 3D</a></li><li><a href="#raum-architektur">Pesta&#241;a Arquitectura</a></li><li><a href="#raum-waende">Pesta&#241;a Paredes</a></li><li><a href="#raum-fenster">Pesta&#241;a Ventanas</a></li><li><a href="#raum-tueren">Pesta&#241;a Puertas</a></li><li><a href="#raum-hls">Pesta&#241;a Climatizaci&#243;n</a></li><li><a href="#raum-elt">Pesta&#241;a Electricidad/TI</a></li><li><a href="#raum-schutz">Pesta&#241;a Protecci&#243;n e higiene</a></li><li><a href="#raum-ausstattung">Pesta&#241;a Equipamiento</a></li><li><a href="#raum-abnahme">Pesta&#241;a Recepci&#243;n</a></li><li><a href="#raum-verlauf">Pesta&#241;a Historial</a></li></ul></li><li><a href="#modell">Modelo</a><ul></ul></li><li><a href="#bedarf">Requisitos</a><ul></ul></li><li><a href="#kosten">Costes</a><ul><li><a href="#kosten-sichten">Dos formas de ver los costes</a></li><li><a href="#kosten-preise">Mantener los precios</a></li><li><a href="#kosten-ausgaben">Exportaciones</a></li><li><a href="#kosten-ausschreibung">Licitaci&#243;n con GAEB</a></li></ul></li><li><a href="#entwicklung">Evoluci&#243;n</a><ul></ul></li><li><a href="#baustelle">Obra</a><ul><li><a href="#baustelle-bauablauf">Estado de obra</a></li><li><a href="#baustelle-termine">Plazos</a></li><li><a href="#baustelle-maengel">Defectos</a></li></ul></li><li><a href="#wartung">Mantenimientos</a><ul></ul></li><li><a href="#listen">Listados</a><ul></ul></li><li><a href="#ausgabe">Informes y exportaci&#243;n</a><ul></ul></li><li><a href="#import">Importar</a><ul><li><a href="#import-vorlage">Plantilla de Excel</a></li><li><a href="#import-liste">Lista propia (Excel, CSV)</a></li><li><a href="#import-dxf">Plano CAD (DXF)</a></li><li><a href="#import-ifc">Modelo de edificio (IFC)</a></li></ul></li><li><a href="#verwaltung">Administraci&#243;n</a><ul><li><a href="#preise">Precios centrales</a></li><li><a href="#kataloge">Cat&#225;logos</a></li><li><a href="#benutzer">Usuarios</a></li></ul></li><li><a href="#fragen">Preguntas frecuentes</a><ul></ul></li></ul></details></nav>
 <main class="hs-karte" id="inhalt" tabindex="-1"><h1>HS-Raumbuch – Manual de uso</h1>
@@ -308,6 +308,7 @@ net start HS-Raumbuch
 <p>Antes se guarda una copia del estado actual.</p>
 <h3 id="aktualisieren">Actualizar y desinstalar</h3>
 <p><strong>Actualizar:</strong> Inicie el nuevo instalador en el servidor. Detiene el servicio, sustituye el programa y lo vuelve a iniciar. Los datos y ajustes se conservan. Elija un momento en que nadie trabaje.</p>
+<p><strong>Desde una versión anterior a la 1.6.0:</strong> antes, un «No» no se distinguía de «sin indicar». Por eso, al actualizar cada «No» pasa a «sin indicar» y cada «Sí» se conserva. «Requiere refrigeración» y «Nivel sonoro máx.» figuran después en los objetivos propios de la sala (pestaña Arquitectura). Descargue de nuevo las plantillas de Excel que tuviera descargadas. Las salas que una versión anterior creó a partir de los requisitos siguen conteniendo valores previstos como valores reales. El programa no puede distinguirlos de los planificados; revíselos usted mismo.</p>
 <p><strong>Desinstalar:</strong> en <strong>Configuración › Aplicaciones</strong>. La carpeta de datos permanece hasta que usted la elimine.</p>
 <h3 id="befehlszeile">Línea de comandos</h3>
 <div class="hs-tabelle-rahmen"><table class="hs-tabelle">
@@ -526,6 +527,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$carpeta\raumbuch-ca.cer&quot;
 </ul>
 <h3 id="tabellen">Tablas y diálogos</h3>
 <p>En todas las tablas, el botón <strong>+</strong> crea una entrada. <strong>Editar</strong> abre el formulario, el símbolo con dos hojas copia una entrada y la cruz la elimina tras confirmar. La confirmación indica todo lo que se eliminará con ella. Los campos con asterisco son obligatorios.</p>
+<p>En los campos de sí o no, el guion significa «sin indicar». Elija <strong>no</strong> solo si realmente no está previsto.</p>
 <p>Todo se puede manejar con el teclado: tabulador para el campo siguiente, flechas entre pestañas y Esc para cerrar los diálogos.</p>
 <h3 id="rollen">Funciones</h3>
 <p>Lo que puede ver y cambiar depende de su función en el proyecto:</p>
@@ -565,6 +567,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$carpeta\raumbuch-ca.cer&quot;
 <li><strong>Dirección y promotor.</strong></li>
 <li><strong>Reglas de descuento para mediciones:</strong> los huecos de ventanas y puertas solo se descuentan de la superficie de pared a partir del tamaño indicado, y las interrupciones del rodapié a partir de la longitud indicada.</li>
 <li><strong>Costes:</strong> IVA, ajuste de precios e imprevistos en porcentaje. Solo los administradores pueden cambiarlos.</li>
+<li><strong>Intercambio de datos:</strong> idioma de los textos en los archivos IFC. Vale para todo el proyecto, para que todos reciban el mismo archivo.</li>
 <li><strong>Tipos de sala:</strong> plantillas con requisitos, por ejemplo «oficina estándar» con temperatura, iluminancia y número de enchufes. Son la base de la comparación entre previsto y real, de los requisitos y del marco de costes.</li>
 </ul>
 <p><strong>Orden recomendado para un proyecto nuevo:</strong> crear edificios y plantas, definir tipos de sala, indicar los requisitos, generar o importar salas y, después, las especialidades.</p>
@@ -578,7 +581,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$carpeta\raumbuch-ca.cer&quot;
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/es/raum-uebersicht.png" alt="Resumen de una sala con valores calculados y comparación" /></p>
 <ul>
 <li><strong>Valores calculados:</strong> volumen, caudales de aire, superficies de pared y perímetro. El programa siempre los calcula de nuevo; no se pueden sobrescribir.</li>
-<li><strong>Comparación objetivo/real:</strong> diferencias respecto a los requisitos del tipo de sala.</li>
+<li><strong>Comparación objetivo/real:</strong> todos los requisitos de la sala con objetivo, origen del objetivo, valor real y estado. <strong>pendiente</strong> significa que aún no hay valor real.</li>
 <li><strong>Adjuntos:</strong> planos, fotos y fichas técnicas de la sala.</li>
 </ul>
 <h3 id="raum-3d">Pestaña 3D</h3>
@@ -600,6 +603,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$carpeta\raumbuch-ca.cer&quot;
 <h3 id="raum-architektur">Pestaña Arquitectura</h3>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/es/raum-architektur.png" alt="Pestaña Arquitectura con datos de la sala, suelo y techo" /></p>
 <p>Aquí figuran número, nombre, tipo de sala, uso, tipo de superficie según DIN 277, superficie y altura, así como la composición de suelo y techo con su color. Las composiciones proceden de los <a href="#kataloge">catálogos</a>. De ellas dependen después también las mediciones y los precios.</p>
+<p>En <strong>Requisitos objetivo</strong> puede dar a la sala objetivos propios. Prevalecen sobre el objetivo de los requisitos (superficie) y del tipo de sala. Los campos vacíos toman el objetivo de allí.</p>
 <h3 id="raum-waende">Pestaña Paredes</h3>
 <p>Cree primero las paredes: ventanas, puertas, radiadores y aparatos sanitarios pertenecen siempre a una pared. Marque <strong>Muro exterior</strong> donde corresponda. De ello depende el grupo de costes.</p>
 <h3 id="raum-fenster">Pestaña Ventanas</h3>
@@ -650,7 +654,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$carpeta\raumbuch-ca.cer&quot;
 <h2 id="bedarf">Requisitos</h2>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/es/bedarf.png" alt="Requisitos con comparación entre previsto y real" /></p>
 <p>Aquí define cuántas salas de cada tipo se necesitan, si lo desea por edificio y con superficie prevista. La <strong>Comparación objetivo/real</strong> muestra cuántas salas existen ya. Solo se cuentan las salas con tipo asignado. Debajo están las superficies según DIN 277.</p>
-<p><strong>Crear salas</strong> crea las salas que faltan. Elija planta, zona, comienzo del número de sala y cantidad. Antes de crearlas ve los números. Las salas reciben los valores del tipo de sala. Si un número ya existe, no se crea ninguna.</p>
+<p><strong>Crear salas</strong> crea las salas que faltan. Elija planta, zona, comienzo del número de sala y cantidad. Antes de crearlas ve los números. Las salas reciben el nombre, el uso y la clase de superficie del tipo de sala. La superficie y los valores técnicos quedan vacíos hasta que se planifiquen o lleguen de una <a href="#import">importación</a>. Mientras tanto, la tabla muestra cuántas salas aún no tienen superficie. Si un número ya existe, no se crea ninguna.</p>
 <h2 id="kosten">Costes</h2>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/es/kosten.png" alt="Cálculo de costes con sumas por grupo de costes" /></p>
 <p>Solo ve esta página si tiene permiso para ver los costes. Todos los precios unitarios son netos. Los grupos de costes se ordenan según la norma alemana DIN 276.</p>
@@ -800,7 +804,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$carpeta\raumbuch-ca.cer&quot;
 </tr>
 <tr>
 <td><strong>BIM (IFC 4)</strong></td>
-<td>salas, puertas y ventanas con características y mediciones para programas BIM, geometría 3D solo en <a href="#import-ifc">salas procedentes de un modelo IFC</a></td>
+<td>salas con tipo, objetivos y equipamiento, puertas y ventanas, con características y mediciones para programas BIM. Lo no indicado se omite y los costes nunca se incluyen. Geometría 3D solo en <a href="#import-ifc">salas procedentes de un modelo IFC</a></td>
 </tr>
 <tr>
 <td><strong>Intercambio de datos</strong> (JSON)</td>

@@ -175,7 +175,7 @@ main .hs-tabelle-rahmen { margin: 0 0 14px; max-height: none; } main .hs-tabelle
 </style></head>
 <body class="handbuch">
 <a class="hs-sprung" href="#inhalt">Skip to content</a>
-<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">User manual · 1.5.2</div></div><nav class="rechts" aria-label="Language"><a lang="de" href="Manual.de.html">Deutsch</a><a lang="en" href="Manual.en.html" aria-current="true">English</a><a lang="es" href="Manual.es.html">Español</a><a lang="fr" href="Manual.fr.html">Français</a></nav></header>
+<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">User manual · 1.6.0</div></div><nav class="rechts" aria-label="Language"><a lang="de" href="Manual.de.html">Deutsch</a><a lang="en" href="Manual.en.html" aria-current="true">English</a><a lang="es" href="Manual.es.html">Español</a><a lang="fr" href="Manual.fr.html">Français</a></nav></header>
 <div class="buch">
 <nav class="hs-karte verzeichnis" aria-label="Contents"><details open><summary>Contents</summary><ul><li><a href="#installation">Installation</a><ul><li><a href="#voraussetzungen">Requirements</a></li><li><a href="#setup">Running Setup</a></li><li><a href="#ersteinrichtung">First start</a></li><li><a href="#ausprobieren">Trying it without installation</a></li><li><a href="#datenordner">Data folder and settings</a></li><li><a href="#sicherung">Backing up and restoring</a></li><li><a href="#aktualisieren">Updating and removing</a></li><li><a href="#befehlszeile">Command line</a></li></ul></li><li><a href="#zertifikat">Certificate for the website</a><ul><li><a href="#zertifikat-grundlagen">What it is about</a></li><li><a href="#zertifikat-selbst">Way A: install the generated certificate</a></li><li><a href="#zertifikat-powershell">Way B: self-signed certificate with your own name</a></li><li><a href="#zertifikat-firma">Way C: your company’s certification authority</a></li><li><a href="#zertifikat-gekauft">Way D: certificate from a public authority</a></li><li><a href="#zertifikat-einbinden">Using the certificate</a></li><li><a href="#zertifikat-probleme">If it does not work</a></li></ul></li><li><a href="#grundlagen">Basics</a><ul><li><a href="#anmelden">Signing in</a></li><li><a href="#speichern">Saving and working at the same time</a></li><li><a href="#tabellen">Tables and dialogs</a></li><li><a href="#rollen">Roles</a></li></ul></li><li><a href="#projekte">Project and rooms</a><ul><li><a href="#projekt">Projects</a></li><li><a href="#gebaeude">Buildings, storeys and zones</a></li><li><a href="#raum">The room</a></li><li><a href="#raum-uebersicht">Overview tab</a></li><li><a href="#raum-3d">3D tab</a></li><li><a href="#raum-architektur">Architecture tab</a></li><li><a href="#raum-waende">Walls tab</a></li><li><a href="#raum-fenster">Windows tab</a></li><li><a href="#raum-tueren">Doors tab</a></li><li><a href="#raum-hls">HVAC tab</a></li><li><a href="#raum-elt">Electrical/IT tab</a></li><li><a href="#raum-schutz">Protection &amp; hygiene tab</a></li><li><a href="#raum-ausstattung">Equipment tab</a></li><li><a href="#raum-abnahme">Acceptance tab</a></li><li><a href="#raum-verlauf">History tab</a></li></ul></li><li><a href="#modell">Model</a><ul></ul></li><li><a href="#bedarf">Requirements</a><ul></ul></li><li><a href="#kosten">Costs</a><ul><li><a href="#kosten-sichten">Two views of the costs</a></li><li><a href="#kosten-preise">Maintaining prices</a></li><li><a href="#kosten-ausgaben">Exports</a></li><li><a href="#kosten-ausschreibung">Tendering with GAEB</a></li></ul></li><li><a href="#entwicklung">Development</a><ul></ul></li><li><a href="#baustelle">Site</a><ul><li><a href="#baustelle-bauablauf">Construction status</a></li><li><a href="#baustelle-termine">Schedule</a></li><li><a href="#baustelle-maengel">Defects</a></li></ul></li><li><a href="#wartung">Maintenance</a><ul></ul></li><li><a href="#listen">Lists</a><ul></ul></li><li><a href="#ausgabe">Reports and export</a><ul></ul></li><li><a href="#import">Import</a><ul><li><a href="#import-vorlage">Excel template</a></li><li><a href="#import-liste">Your own list (Excel, CSV)</a></li><li><a href="#import-dxf">CAD drawing (DXF)</a></li><li><a href="#import-ifc">Building model (IFC)</a></li></ul></li><li><a href="#verwaltung">Administration</a><ul><li><a href="#preise">Central prices</a></li><li><a href="#kataloge">Catalogues</a></li><li><a href="#benutzer">Users</a></li></ul></li><li><a href="#fragen">Common questions</a><ul></ul></li></ul></details></nav>
 <main class="hs-karte" id="inhalt" tabindex="-1"><h1>HS-Raumbuch – user manual</h1>
@@ -308,6 +308,7 @@ net start HS-Raumbuch
 <p>The current state is backed up first.</p>
 <h3 id="aktualisieren">Updating and removing</h3>
 <p><strong>Updating:</strong> Start the new Setup on the server. It stops the service, replaces the program and starts it again. Data and settings are kept. Choose a time when nobody is working.</p>
+<p><strong>From a version before 1.6.0:</strong> A “No” used to be indistinguishable from “not specified”. Updating therefore turns every “No” into “not specified”; every “Yes” is kept. “Cooling required” and “Sound level, max.” then appear in the room’s own targets (Architecture tab). Please download Excel templates again if you downloaded them earlier. Rooms that an earlier version created from the requirements still contain target values as actual values. The program cannot tell them from planned values, so please check them yourself.</p>
 <p><strong>Removing:</strong> under <strong>Settings › Apps</strong>. The data folder remains until you delete it yourself.</p>
 <h3 id="befehlszeile">Command line</h3>
 <div class="hs-tabelle-rahmen"><table class="hs-tabelle">
@@ -526,6 +527,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$folder\raumbuch-ca.cer&quot;
 </ul>
 <h3 id="tabellen">Tables and dialogs</h3>
 <p>In all tables, the <strong>+</strong> button creates an entry. <strong>Edit</strong> opens the form, the symbol with two sheets copies an entry, the cross deletes it after confirmation. The confirmation names everything that will be deleted with it. Fields with an asterisk are mandatory.</p>
+<p>In yes/no fields, the dash means “not specified”. Choose <strong>no</strong> only if the item is really not intended.</p>
 <p>Everything can be operated with the keyboard: Tab to the next field, arrow keys between tabs, Esc closes dialogs.</p>
 <h3 id="rollen">Roles</h3>
 <p>What you can see and change depends on your role in the project:</p>
@@ -565,6 +567,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$folder\raumbuch-ca.cer&quot;
 <li><strong>Address and client.</strong></li>
 <li><strong>Deduction rules for quantities:</strong> Window and door openings are deducted from the wall area only above the set size, interruptions from the skirting only above the set length.</li>
 <li><strong>Costs:</strong> VAT, price adjustment and contingency in per cent. Only administrators can change them.</li>
+<li><strong>Data exchange:</strong> language of the texts in IFC files. It applies to the whole project so that everybody receives the same file.</li>
 <li><strong>Room types:</strong> Templates with requirements, for example “standard office” with temperature, illuminance and number of sockets. They are the basis for the target/actual comparison, the brief and the cost framework.</li>
 </ul>
 <p><strong>Recommended order for a new project:</strong> create building and storeys, define room types, enter the required rooms, generate or import rooms, then the specialist design.</p>
@@ -578,7 +581,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$folder\raumbuch-ca.cer&quot;
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/en/raum-uebersicht.png" alt="Overview of a room with calculated values and target/actual comparison" /></p>
 <ul>
 <li><strong>Calculated values:</strong> volume, air flows, wall areas and perimeter. The program always calculates them afresh; you cannot overwrite them.</li>
-<li><strong>Target/actual comparison:</strong> deviations from the requirements of the room type.</li>
+<li><strong>Target/actual comparison:</strong> all requirements for the room with target, origin of the target, actual value and state. <strong>open</strong> means that there is no actual value yet.</li>
 <li><strong>Attachments:</strong> floor plans, photos and data sheets for the room.</li>
 </ul>
 <h3 id="raum-3d">3D tab</h3>
@@ -600,6 +603,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$folder\raumbuch-ca.cer&quot;
 <h3 id="raum-architektur">Architecture tab</h3>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/en/raum-architektur.png" alt="Architecture tab with room details, floor and ceiling" /></p>
 <p>This holds number, name, room type, use, area type according to DIN 277, area and height, and the floor and ceiling structure with colour. The structures come from the <a href="#kataloge">catalogues</a>. Quantities and prices later depend on them.</p>
+<p>Under <strong>Target requirements</strong> you can give the room its own targets. They take precedence over the target from the requirements (area) and from the room type. Empty fields take the target from there.</p>
 <h3 id="raum-waende">Walls tab</h3>
 <p>Create the walls first: windows, doors, radiators and sanitary items always belong to a wall. Tick <strong>External wall</strong> where it applies. The cost group depends on it.</p>
 <h3 id="raum-fenster">Windows tab</h3>
@@ -650,7 +654,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$folder\raumbuch-ca.cer&quot;
 <h2 id="bedarf">Requirements</h2>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/en/bedarf.png" alt="Room requirements with target/actual comparison" /></p>
 <p>Here you define how many rooms of each type are needed, per building and with a target area if you like. The <strong>Target/actual comparison</strong> shows how many rooms already exist. Only rooms with an assigned room type are counted. Below are the areas according to DIN 277.</p>
-<p><strong>Create rooms</strong> creates missing rooms. Choose storey, zone, start of the room number and quantity. You see the numbers before creating them. The rooms receive the values of the room type. If a number is already taken, no room is created.</p>
+<p><strong>Create rooms</strong> creates missing rooms. Choose storey, zone, start of the room number and quantity. You see the numbers before creating them. The rooms receive name, use and area category of the room type. Area and technical values stay empty until they are planned or come from an <a href="#import">import</a>. Until then the table shows how many rooms have no area yet. If a number is already taken, no room is created.</p>
 <h2 id="kosten">Costs</h2>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/en/kosten.png" alt="Cost calculation with totals per cost group" /></p>
 <p>You only see this page with the right to view costs. All unit prices are net. The cost groups are structured according to the German standard DIN 276.</p>
@@ -800,7 +804,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$folder\raumbuch-ca.cer&quot;
 </tr>
 <tr>
 <td><strong>BIM (IFC 4)</strong></td>
-<td>rooms, doors and windows with attributes and quantities for BIM programs, 3D geometry only for <a href="#import-ifc">rooms from an IFC model</a></td>
+<td>rooms with room type, targets and equipment, doors and windows, each with attributes and quantities for BIM programs. Anything not specified is left out, costs are never included. 3D geometry only for <a href="#import-ifc">rooms from an IFC model</a></td>
 </tr>
 <tr>
 <td><strong>Data exchange</strong> (JSON)</td>

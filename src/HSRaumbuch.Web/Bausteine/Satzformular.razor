@@ -10,6 +10,7 @@
         {
             <fieldset class="gruppe">
                 <legend>@Texte.Gruppe(g.Key)</legend>
+                @if (_arbeit is Raum && g.Key == "Soll") { <p class="hs-hinweis">@T("U_EigenesSollText")</p> }
                 <div class="hs-felder">
                     @if (g.Key == ErsteGruppe)
                     {

@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.5.2
+﻿HS-Raumbuch 1.6.0
 =================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -89,8 +89,8 @@ Hinweise
   ein.
 - Die Gliederung der Ausgabe ist an VDI 6070 orientiert. Eine Übereinstimmung
   mit der Richtlinie ist nicht geprüft und wird nicht zugesagt.
-- Die IFC-Datei enthält Räume mit Merkmalen und Mengen. 3D-Geometrie haben
-  nur Räume, die aus einem IFC-Modell eingelesen wurden.
+- Die IFC-Datei enthält Räume mit Raumtyp, Soll, Ausstattung, Merkmalen und
+  Mengen. 3D-Geometrie haben nur Räume, die aus einem IFC-Modell eingelesen wurden.
 - Beim Deinstallieren bleibt der Datenordner erhalten.
 
 Lizenz
@@ -100,6 +100,18 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.6.0  Neu: Soll und Ist sind getrennt. Anforderungen sind erfüllt, weichen ab
+       oder sind offen; Räume können ein eigenes Soll haben, Raumtypen auch
+       Vorgaben zu Feuchte, Kühlung, Schallpegel und Nachhallzeit. Erzeugte
+       Räume enthalten keine Sollwerte als Istwerte mehr. Früher erzeugte
+       Räume bleiben unverändert, bitte prüfen.
+       Neu: IFC-Dateien enthalten Raumtyp, Soll, Technik und Ausstattung.
+       Geändert: Ja/Nein-Angaben kennen „nicht angegeben“. Beim Update wird
+       jedes „Nein“ zu „nicht angegeben“. „Kühlung erforderlich“ und
+       „Schallpegel höchstens“ stehen jetzt im Soll des Raums. Excel-Vorlagen
+       bitte neu herunterladen.
+       Behoben: Die Raumübersicht rechnet wieder mit Wänden, Heizkörpern,
+       Leuchten und Anschlüssen.
 1.5.2  Geändert: Mehrwertsteuer, Preisanpassung und Unvorhergesehenes eines
        Projekts können nur noch Administratoren ändern.
 1.5.1  Neu: Mehrwertsteuer, Preisanpassung und Unvorhergesehenes lassen sich

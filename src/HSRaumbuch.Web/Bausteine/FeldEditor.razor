@@ -1,6 +1,6 @@
 @* Ein Eingabefeld, vollständig aus den Feldangaben erzeugt. *@
 @{ var id = $"f-{Praefix}-{Feld.Name}"; var a = Feld.Angaben; var titel = Texte.Feld(Satz.GetType(), Feld.Name); var ungueltig = Fehler is null ? null : "true"; var fehlerId = Fehler is null ? null : id + "-f"; }
-@if (Feld.Typ == typeof(bool))
+@if (Feld.Eigenschaft.PropertyType == typeof(bool))
 {
     <div class="hs-feld haken">
         <input type="checkbox" id="@id" checked="@(Feld.Lesen(Satz) is true)" disabled="@Gesperrt" @onchange="e => Melden(e.Value is true, null)" />
@@ -30,6 +30,14 @@ else
             <select id="@id" disabled="@Gesperrt" value="@wert" @onchange="Gewaehlt">
                 @if (Nullable.GetUnderlyingType(Feld.Eigenschaft.PropertyType) is not null) { <option value=""></option> }
                 @foreach (Enum e in Enum.GetValues(Feld.Typ)) { <option value="@e" selected="@(e.ToString() == wert)">@Texte.Wert(e)</option> }
+            </select>
+        }
+        else if (Feld.Typ == typeof(bool))
+        {
+            var wert = Feld.Lesen(Satz)?.ToString();
+            <select id="@id" disabled="@Gesperrt" value="@wert" @onchange="Gewaehlt">
+                <option value="">–</option>
+                @foreach (var b in new[] { true, false }) { <option value="@b.ToString()" selected="@(b.ToString() == wert)">@T(b ? "A_Ja" : "A_Nein")</option> }
             </select>
         }
         else if (Feld.Typ == typeof(DateOnly))
@@ -71,7 +79,7 @@ else
     {
         var s = e.Value as string;
         if (string.IsNullOrEmpty(s)) return Melden(Feld.Angaben.Pflicht ? "" : null, null);
-        return Melden(Feld.Typ.IsEnum ? Enum.Parse(Feld.Typ, s) : s, null);
+        return Melden(Feld.Typ.IsEnum ? Enum.Parse(Feld.Typ, s) : Feld.Typ == typeof(bool) ? bool.Parse(s) : s, null);
     }
 
     private Task Text(ChangeEventArgs e)

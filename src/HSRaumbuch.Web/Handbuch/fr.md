@@ -101,6 +101,8 @@ L’état actuel est d’abord sauvegardé.
 
 **Mettre à jour :** lancez le nouveau programme d’installation sur le serveur. Il arrête le service, remplace le programme et le redémarre. Les données et réglages sont conservés. Choisissez un moment où personne ne travaille.
 
+**Depuis une version antérieure à la 1.6.0 :** un « Non » ne se distinguait pas de « non renseigné ». Lors de la mise à jour, chaque « Non » devient donc « non renseigné », chaque « Oui » est conservé. « Refroidissement requis » et « Niveau sonore max. » figurent ensuite dans les exigences propres au local (onglet Architecture). Téléchargez de nouveau les modèles Excel déjà téléchargés. Les locaux créés à partir des besoins par une version antérieure contiennent toujours des valeurs cibles comme valeurs réelles. Le programme ne peut pas les distinguer des valeurs étudiées ; vérifiez-les vous-même.
+
 **Désinstaller :** sous **Paramètres › Applications**. Le dossier de données reste en place jusqu’à ce que vous le supprimiez.
 
 ### Ligne de commande {#befehlszeile}
@@ -247,6 +249,8 @@ Sous **en ligne**, vous voyez qui est connecté et quel local chacun a ouvert.
 
 Dans tous les tableaux, le bouton **+** crée une entrée. **{{U_Bearbeiten}}** ouvre le formulaire, le symbole à deux feuilles copie une entrée, la croix la supprime après confirmation. La confirmation indique tout ce qui sera supprimé avec elle. Les champs marqués d’un astérisque sont obligatoires.
 
+Pour les champs oui/non, le tiret signifie « non renseigné ». Choisissez **{{A_Nein}}** seulement si ce n’est vraiment pas prévu.
+
 Tout peut se faire au clavier : tabulation vers le champ suivant, flèches entre les onglets, Échap pour fermer les fenêtres.
 
 ### Rôles {#rollen}
@@ -275,6 +279,7 @@ Dans un projet, l’arborescence se trouve à gauche : bâtiments, niveaux, zone
 - **Adresse et maître d’ouvrage.**
 - **{{G_Abzug}} :** les ouvertures de fenêtres et de portes ne sont déduites de la surface des murs qu’à partir de la taille indiquée, les interruptions de la plinthe qu’à partir de la longueur indiquée.
 - **{{G_Kosten}} :** TVA, ajustement des prix et imprévus en pour cent. Seuls les administrateurs peuvent les modifier.
+- **{{G_Austausch}} :** langue des textes dans les fichiers IFC. Elle vaut pour tout le projet, afin que chacun reçoive le même fichier.
 - **{{Typen_Raumtyp}} :** modèles avec des exigences, par exemple « bureau standard » avec température, éclairement et nombre de prises. Ils servent de base à la comparaison entre prévu et réel, aux besoins et au cadre des coûts.
 
 **Ordre conseillé pour un nouveau projet :** créer les bâtiments et les niveaux, définir les types de locaux, saisir les besoins, générer ou importer les locaux, puis les études techniques.
@@ -296,7 +301,7 @@ Chaque local a des onglets pour les spécialités. En haut à droite, vous expor
 ![Aperçu d’un local avec valeurs calculées et comparaison](bild:raum-uebersicht)
 
 - **{{A_Berechnet}} :** volume, débits d’air, surfaces de murs et périmètre. Le programme les recalcule toujours ; vous ne pouvez pas les écraser.
-- **{{U_SollIst}} :** écarts par rapport aux exigences du type de local.
+- **{{U_SollIst}} :** toutes les exigences du local avec valeur cible, origine de la cible, valeur réelle et état. **{{E_Erfuellung_Offen}}** signifie qu’il n’y a pas encore de valeur réelle.
 - **{{Typen_Anhang}} :** plans, photos et fiches techniques du local.
 
 ### Onglet 3D {#raum-3d}
@@ -323,6 +328,8 @@ Le programme recalcule toujours la forme à partir des données du local :
 ![Onglet Architecture avec données du local, sol et plafond](bild:raum-architektur)
 
 On y trouve le numéro, le nom, le type de local, l’usage, le type de surface selon DIN 277, la surface et la hauteur, ainsi que la composition du sol et du plafond avec leur couleur. Les compositions proviennent des [catalogues](#kataloge). Les métrés et les prix en dépendent ensuite aussi.
+
+Sous **{{G_Soll}}**, vous pouvez donner au local ses propres exigences. Elles priment sur celles des besoins (surface) et du type de local. Les champs vides reprennent l’exigence de ceux-ci.
 
 ### Onglet Murs {#raum-waende}
 
@@ -402,7 +409,7 @@ La maquette est calculée dans le navigateur. Avec de gros fichiers, cela prend 
 
 Vous définissez ici combien de locaux de chaque type sont nécessaires, si vous le souhaitez par bâtiment et avec une surface cible. La **{{U_SollIst}}** montre combien de locaux existent déjà. Seuls les locaux auxquels un type est attribué sont comptés. Les surfaces selon DIN 277 figurent en dessous.
 
-**{{U_RaeumeErzeugen}}** crée les locaux manquants. Choisissez le niveau, la zone, le début du numéro et la quantité. Vous voyez les numéros avant la création. Les locaux reçoivent les valeurs du type de local. Si un numéro existe déjà, aucun local n’est créé.
+**{{U_RaeumeErzeugen}}** crée les locaux manquants. Choisissez le niveau, la zone, le début du numéro et la quantité. Vous voyez les numéros avant la création. Les locaux reçoivent la désignation, l’usage et la catégorie de surface du type de local. La surface et les valeurs techniques restent vides jusqu’à leur étude ou jusqu’à un [import](#import). En attendant, le tableau indique combien de locaux n’ont pas encore de surface. Si un numéro existe déjà, aucun local n’est créé.
 
 ## Coûts {#kosten}
 
@@ -523,7 +530,7 @@ Choisissez d’abord l’étendue : tout le projet, un bâtiment ou un niveau.
 | **{{A_Sicherheit}}** (PDF) | contrôles d’accès, contacts et classes de résistance |
 | **{{A_Merkmalliste}}** (Excel) | toutes les caractéristiques les unes sous les autres. La structure s’inspire de VDI 6070 ; la conformité n’est pas garantie. |
 | **{{U_Vorlage}}** (Excel) | à remplir et à réimporter |
-| **{{U_Bim}}** | locaux, portes et fenêtres avec caractéristiques et métrés pour les logiciels BIM, géométrie 3D seulement pour les [locaux issus d’une maquette IFC](#import-ifc) |
+| **{{U_Bim}}** | locaux avec type, exigences et équipement, portes et fenêtres, avec caractéristiques et métrés pour les logiciels BIM. Ce qui n’est pas renseigné est omis, les coûts ne figurent jamais. Géométrie 3D seulement pour les [locaux issus d’une maquette IFC](#import-ifc) |
 | **{{U_Austausch}}** (JSON) | toutes les données pour d’autres programmes |
 
 ## Import {#import}

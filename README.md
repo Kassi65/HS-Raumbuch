@@ -47,7 +47,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - Duplicate rooms, copy values from other rooms, attach plans and photos
 
 **Requirements and costs**
-- Room types with requirements, target/actual comparison, create missing rooms at the click of a button
+- Room types with requirements, own targets per room, target/actual comparison (met, deviation, open), create missing rooms at the click of a button
 - Areas according to the German standard DIN 277
 - Cost framework from the requirements and cost calculation from quantities and prices, structured by DIN 276
 - Central price list and separate prices for each project, list of missing prices
@@ -89,7 +89,7 @@ There is a dedicated German guideline for room books: [VDI 6070 Part 1 “Room b
 | Planning | Components and services for each room, quantities, costs, comparison of planning states | yes |
 | Construction | Status, schedule, checklists, defects, acceptance per room and trade | yes |
 | Operation and use | Maintenance and flushing dates, no complete facility management | partly |
-| Machine-readable data, reference to IFC (DIN EN ISO 16739-1) | IFC 4 with rooms, doors, windows, properties and quantities; 3D geometry only for rooms from an IFC model | partly |
+| Machine-readable data, reference to IFC (DIN EN ISO 16739-1) | IFC 4 with rooms, room types, targets, equipment, doors, windows, properties and quantities; 3D geometry only for rooms from an IFC model | partly |
 | Templates for printed room book sheets | Own room data sheets, not the templates of the guideline | partly |
 | Organisational structure and structure attributes | Fixed structure from project to room; property list oriented towards it, not checked in detail | partly |
 | Reference indicators | Numbers for rooms and doors, but no separate designation system | no |
@@ -103,7 +103,7 @@ Other rules HS-Raumbuch is oriented towards: DIN 276 (cost structure), DIN 277 (
 
 - Save DWG files as DXF first, and old `.xls` files as `.xlsx`
 - The model view is for viewing only: components cannot be edited, and saved models are not part of the backup
-- The IFC output contains rooms, doors and windows with properties and quantities. Only rooms imported from an IFC model have 3D geometry
+- The IFC output contains rooms with room type, targets and equipment, doors and windows with properties and quantities. Only rooms imported from an IFC model have 3D geometry
 - GAEB for tendering only: no orders, variations, billing, bid comparison tables or older formats (GAEB 90, GAEB 2000). The files are checked against the GAEB schemas, but the interface is not certified
 - Working requires a connection to the server
 - The structure is *oriented* towards VDI 6070, DIN 276 and DIN 277. Conformity has not been checked and is not claimed.

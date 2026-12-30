@@ -21,6 +21,9 @@ public interface IWartbar
     List<Wartung> Wartungen { get; }
 }
 
+/// <summary>Namen sind die zweistelligen Sprachkürzel.</summary>
+public enum Austauschsprache { De, En, Es, Fr }
+
 [Datensatzart(Fachbereich.Keiner)]
 public class Projekt : Datensatz
 {
@@ -38,6 +41,8 @@ public class Projekt : Datensatz
     /// <summary>Fortschreibung der Preise auf den Baupreisstand oder die Region.</summary>
     [Feld("Kosten", Einheit = "%", Min = -90, Max = 1000, Kosten = true, NurAdmin = true)] public decimal? Preisanpassung { get; set; }
     [Feld("Kosten", Einheit = "%", Min = 0, Max = 100, Kosten = true, NurAdmin = true)] public decimal? Unvorhergesehenes { get; set; }
+    /// <summary>Sprache von Katalogtexten und Beschreibungen in IFC-Dateien. Sie hängt nicht am Nutzer, damit alle dieselbe Datei erhalten.</summary>
+    [Feld("Austausch")] public Austauschsprache Austauschsprache { get; set; }
     [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
     public List<Gebaeude> Gebaeude { get; set; } = [];
     public List<Raumtyp> Raumtypen { get; set; } = [];
@@ -114,8 +119,13 @@ public class Raumtyp : Datensatz
     [Feld("Soll", Einheit = "mm", Min = 0, Max = 100000)] public int? MinHoeheMm { get; set; }
     [Feld("Soll", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? MinTempWinter { get; set; }
     [Feld("Soll", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? MaxTempSommer { get; set; }
+    [Feld("Soll", Einheit = "%", Min = 0, Max = 100)] public int? MinFeuchte { get; set; }
+    [Feld("Soll", Einheit = "%", Min = 0, Max = 100)] public int? MaxFeuchte { get; set; }
+    [Feld("Soll")] public bool MussKuehlung { get; set; }
     [Feld("Soll", Einheit = "1/h", Min = 0, Max = 1000)] public decimal? MinLuftwechsel { get; set; }
     [Feld("Soll", Einheit = "dB", Min = 0, Max = 120)] public int? MinSchalldaemmung { get; set; }
+    [Feld("Soll", Einheit = "dB(A)", Min = 0, Max = 200)] public int? MaxSchallpegel { get; set; }
+    [Feld("Soll", Einheit = "s", Min = 0, Max = 60)] public decimal? MaxNachhallzeit { get; set; }
     [Feld("Soll", Einheit = "lx", Min = 0, Max = 100000)] public int? MinBeleuchtung { get; set; }
     [Feld("Soll", Min = 0, Max = 1000)] public int? MinSteckdosen { get; set; }
     [Feld("Soll", Min = 0, Max = 1000)] public int? MinDatenanschluesse { get; set; }

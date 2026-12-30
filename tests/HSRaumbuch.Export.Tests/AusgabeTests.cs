@@ -193,6 +193,33 @@ public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
     }
 
     [Fact]
+    public async Task Ifc_InhaltHaengtNichtAnDerSpracheUndNenntNurAngegebenes()
+    {
+        var d = await b.Daten();
+        string Text(string sprache) { Sprache(sprache); var t = Encoding.UTF8.GetString(Ifc.Schreiben(d)); Assert.Equal(sprache, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName); return t[t.IndexOf("DATA;", StringComparison.Ordinal)..]; }
+        var de = Text("de"); Assert.Equal(de, Text("en"));
+        d.Projekt.Austauschsprache = Austauschsprache.En;
+        try { Assert.NotEqual(de, Text("de")); } finally { d.Projekt.Austauschsprache = Austauschsprache.De; }
+
+        Sprache("de"); var inhalt = Ifc.Schreiben(d); using var m = new MemoryModel(new EntityFactoryIfc4()); m.LoadStep21(new MemoryStream(inhalt), inhalt.Length);
+        Dictionary<string, IIfcPropertySingleValue> Satz(IIfcObject o, string name) => o.IsDefinedBy.Select(x => x.RelatingPropertyDefinition).OfType<IIfcPropertySet>().Where(s => s.Name == name).SelectMany(s => s.HasProperties).OfType<IIfcPropertySingleValue>().ToDictionary(e => e.Name.ToString());
+        var raeume = m.Instances.OfType<IIfcSpace>().ToDictionary(x => x.Name.ToString()!);
+        var buero = raeume["0.1.2"];
+        Assert.False(Satz(buero, "HSRaumbuch_Elektro").ContainsKey("Wlan")); Assert.Equal(true, Satz(buero, "HSRaumbuch_Barriere")["Barrierefrei"].NominalValue.Value);
+        Assert.Equal(false, Satz(raeume["U.1.1"], "Pset_SpaceCommon")["HandicapAccessible"].NominalValue.Value); // ausdrücklich „Nein“
+        Assert.Equal("Lichte Höhe [mm]", Satz(buero, "HSRaumbuch_Stamm")["HoeheMm"].Description.ToString());
+        Assert.Equal(8L, Satz(buero, "HSRaumbuch_Technik")["Steckdosen"].NominalValue.Value);
+        var soll = Satz(buero, "HSRaumbuch_Soll"); Assert.Equal((15d, 2500L), (soll["MinFlaeche"].NominalValue.Value, soll["MinHoeheMm"].NominalValue.Value)); // Fläche aus dem Bedarf, nicht aus dem Raumtyp
+        Assert.Equal(true, Satz(raeume["1.1.2"], "Pset_SpaceThermalRequirements")["AirConditioning"].NominalValue.Value); Assert.False(Satz(buero, "Pset_SpaceThermalRequirements").ContainsKey("AirConditioning"));
+        Assert.Equal("Büro Standard", Assert.Single(buero.IsTypedBy).RelatingType.Name.ToString()); Assert.Empty(raeume["U.1.1"].IsTypedBy);
+        Assert.Equal(d.Raeume.Sum(r => r.Ausstattungen.Sum(a => a.Anzahl)), m.Instances.OfType<IIfcFurnishingElement>().Count());
+        Assert.DoesNotContain("Kosten", de); Assert.DoesNotContain("Mehrwertsteuer", de);
+
+        var datei = Path.GetTempFileName(); // Ausstattung kommt beim Einlesen wieder an
+        try { await File.WriteAllBytesAsync(datei, inhalt); Assert.Contains(IfcLesen.Raeume(datei, d.Werte), f => f.Nummer == "1.1.2" && f.Ausstattung.GetValueOrDefault("Laborabzug") == 1); } finally { File.Delete(datei); }
+    }
+
+    [Fact]
     public async Task FilterUndSortierung_GeltenAuchNumerisch()
     {
         Sprache("de"); var d = await b.Daten(); var l = Liste.Von("Raum");

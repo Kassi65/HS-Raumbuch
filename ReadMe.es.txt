@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.5.2
+﻿HS-Raumbuch 1.6.0
 =================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
@@ -89,8 +89,8 @@ Notas
   a la derecha.
 - La estructura de la salida se orienta a la VDI 6070. No se ha comprobado ni
   se garantiza la conformidad con la directriz.
-- El archivo IFC contiene salas con propiedades y cantidades. Solo las salas
-  importadas de un modelo IFC tienen geometría 3D.
+- El archivo IFC contiene salas con tipo, objetivos, equipamiento,
+  propiedades y cantidades. Solo las salas importadas de un modelo IFC tienen geometría 3D.
 - Al desinstalar se conserva la carpeta de datos.
 
 Licencia
@@ -100,6 +100,20 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.6.0  Novedades: los valores previstos y reales están separados. Los
+       requisitos se cumplen, se desvían o están pendientes; las salas pueden
+       tener objetivos propios y los tipos de sala incluyen humedad,
+       refrigeración, nivel sonoro y reverberación. Las salas creadas ya no
+       contienen valores previstos como reales. Las creadas antes no cambian;
+       revíselas.
+       Los archivos IFC contienen tipo de sala, objetivos, instalaciones y
+       equipamiento.
+       Cambio: los campos de sí o no admiten «sin indicar». Al actualizar,
+       cada «No» pasa a «sin indicar». «Requiere refrigeración» y «Nivel
+       sonoro máx.» figuran ahora en los objetivos de la sala. Descargue de
+       nuevo las plantillas de Excel.
+       Corregido: el resumen de la sala vuelve a tener en cuenta paredes,
+       radiadores, luminarias y conexiones.
 1.5.2  Cambio: solo los administradores pueden modificar el IVA, el ajuste
        de precios y los imprevistos de un proyecto.
 1.5.1  Novedades: el IVA, el ajuste de precios y los imprevistos se cambian

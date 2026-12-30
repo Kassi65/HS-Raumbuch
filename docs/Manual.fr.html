@@ -175,7 +175,7 @@ main .hs-tabelle-rahmen { margin: 0 0 14px; max-height: none; } main .hs-tabelle
 </style></head>
 <body class="handbuch">
 <a class="hs-sprung" href="#inhalt">Aller au contenu</a>
-<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">Manuel d’utilisation · 1.5.2</div></div><nav class="rechts" aria-label="Langue"><a lang="de" href="Manual.de.html">Deutsch</a><a lang="en" href="Manual.en.html">English</a><a lang="es" href="Manual.es.html">Español</a><a lang="fr" href="Manual.fr.html" aria-current="true">Français</a></nav></header>
+<header class="hs-kopf"><div><span class="titel">HS-Raumbuch</span><div class="untertitel">Manuel d’utilisation · 1.6.0</div></div><nav class="rechts" aria-label="Langue"><a lang="de" href="Manual.de.html">Deutsch</a><a lang="en" href="Manual.en.html">English</a><a lang="es" href="Manual.es.html">Español</a><a lang="fr" href="Manual.fr.html" aria-current="true">Français</a></nav></header>
 <div class="buch">
 <nav class="hs-karte verzeichnis" aria-label="Sommaire"><details open><summary>Sommaire</summary><ul><li><a href="#installation">Installation</a><ul><li><a href="#voraussetzungen">Configuration requise</a></li><li><a href="#setup">Lancer l’installation</a></li><li><a href="#ersteinrichtung">Premier d&#233;marrage</a></li><li><a href="#ausprobieren">Essayer sans installer</a></li><li><a href="#datenordner">Dossier de donn&#233;es et r&#233;glages</a></li><li><a href="#sicherung">Sauvegarder et restaurer</a></li><li><a href="#aktualisieren">Mettre &#224; jour et d&#233;sinstaller</a></li><li><a href="#befehlszeile">Ligne de commande</a></li></ul></li><li><a href="#zertifikat">Certificat du site web</a><ul><li><a href="#zertifikat-grundlagen">De quoi s’agit-il ?</a></li><li><a href="#zertifikat-selbst">Voie A : installer le certificat g&#233;n&#233;r&#233;</a></li><li><a href="#zertifikat-powershell">Voie B : certificat autosign&#233; avec votre propre nom</a></li><li><a href="#zertifikat-firma">Voie C : autorit&#233; de certification de l’entreprise</a></li><li><a href="#zertifikat-gekauft">Voie D : certificat d’une autorit&#233; publique</a></li><li><a href="#zertifikat-einbinden">Utiliser le certificat</a></li><li><a href="#zertifikat-probleme">En cas de probl&#232;me</a></li></ul></li><li><a href="#grundlagen">Notions de base</a><ul><li><a href="#anmelden">Se connecter</a></li><li><a href="#speichern">Enregistrer et travailler &#224; plusieurs</a></li><li><a href="#tabellen">Tableaux et fen&#234;tres</a></li><li><a href="#rollen">R&#244;les</a></li></ul></li><li><a href="#projekte">Projet et locaux</a><ul><li><a href="#projekt">Projets</a></li><li><a href="#gebaeude">B&#226;timents, niveaux et zones</a></li><li><a href="#raum">Le local</a></li><li><a href="#raum-uebersicht">Onglet Aper&#231;u</a></li><li><a href="#raum-3d">Onglet 3D</a></li><li><a href="#raum-architektur">Onglet Architecture</a></li><li><a href="#raum-waende">Onglet Murs</a></li><li><a href="#raum-fenster">Onglet Fen&#234;tres</a></li><li><a href="#raum-tueren">Onglet Portes</a></li><li><a href="#raum-hls">Onglet CVC</a></li><li><a href="#raum-elt">Onglet &#201;lectricit&#233;/IT</a></li><li><a href="#raum-schutz">Onglet Protection et hygi&#232;ne</a></li><li><a href="#raum-ausstattung">Onglet &#201;quipements</a></li><li><a href="#raum-abnahme">Onglet R&#233;ception</a></li><li><a href="#raum-verlauf">Onglet Historique</a></li></ul></li><li><a href="#modell">Maquette</a><ul></ul></li><li><a href="#bedarf">Besoins</a><ul></ul></li><li><a href="#kosten">Co&#251;ts</a><ul><li><a href="#kosten-sichten">Deux approches des co&#251;ts</a></li><li><a href="#kosten-preise">G&#233;rer les prix</a></li><li><a href="#kosten-ausgaben">Exports</a></li><li><a href="#kosten-ausschreibung">Appel d’offres avec GAEB</a></li></ul></li><li><a href="#entwicklung">&#201;volution</a><ul></ul></li><li><a href="#baustelle">Chantier</a><ul><li><a href="#baustelle-bauablauf">Avancement</a></li><li><a href="#baustelle-termine">Planning</a></li><li><a href="#baustelle-maengel">R&#233;serves</a></li></ul></li><li><a href="#wartung">Maintenances</a><ul></ul></li><li><a href="#listen">Listes</a><ul></ul></li><li><a href="#ausgabe">Rapports et export</a><ul></ul></li><li><a href="#import">Import</a><ul><li><a href="#import-vorlage">Mod&#232;le Excel</a></li><li><a href="#import-liste">Liste libre (Excel, CSV)</a></li><li><a href="#import-dxf">Plan CAO (DXF)</a></li><li><a href="#import-ifc">Maquette num&#233;rique (IFC)</a></li></ul></li><li><a href="#verwaltung">Administration</a><ul><li><a href="#preise">Prix centraux</a></li><li><a href="#kataloge">Catalogues</a></li><li><a href="#benutzer">Utilisateurs</a></li></ul></li><li><a href="#fragen">Questions fr&#233;quentes</a><ul></ul></li></ul></details></nav>
 <main class="hs-karte" id="inhalt" tabindex="-1"><h1>HS-Raumbuch – Manuel d’utilisation</h1>
@@ -308,6 +308,7 @@ net start HS-Raumbuch
 <p>L’état actuel est d’abord sauvegardé.</p>
 <h3 id="aktualisieren">Mettre à jour et désinstaller</h3>
 <p><strong>Mettre à jour :</strong> lancez le nouveau programme d’installation sur le serveur. Il arrête le service, remplace le programme et le redémarre. Les données et réglages sont conservés. Choisissez un moment où personne ne travaille.</p>
+<p><strong>Depuis une version antérieure à la 1.6.0 :</strong> un « Non » ne se distinguait pas de « non renseigné ». Lors de la mise à jour, chaque « Non » devient donc « non renseigné », chaque « Oui » est conservé. « Refroidissement requis » et « Niveau sonore max. » figurent ensuite dans les exigences propres au local (onglet Architecture). Téléchargez de nouveau les modèles Excel déjà téléchargés. Les locaux créés à partir des besoins par une version antérieure contiennent toujours des valeurs cibles comme valeurs réelles. Le programme ne peut pas les distinguer des valeurs étudiées ; vérifiez-les vous-même.</p>
 <p><strong>Désinstaller :</strong> sous <strong>Paramètres › Applications</strong>. Le dossier de données reste en place jusqu’à ce que vous le supprimiez.</p>
 <h3 id="befehlszeile">Ligne de commande</h3>
 <div class="hs-tabelle-rahmen"><table class="hs-tabelle">
@@ -526,6 +527,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$dossier\raumbuch-ca.cer&quot;
 </ul>
 <h3 id="tabellen">Tableaux et fenêtres</h3>
 <p>Dans tous les tableaux, le bouton <strong>+</strong> crée une entrée. <strong>Modifier</strong> ouvre le formulaire, le symbole à deux feuilles copie une entrée, la croix la supprime après confirmation. La confirmation indique tout ce qui sera supprimé avec elle. Les champs marqués d’un astérisque sont obligatoires.</p>
+<p>Pour les champs oui/non, le tiret signifie « non renseigné ». Choisissez <strong>non</strong> seulement si ce n’est vraiment pas prévu.</p>
 <p>Tout peut se faire au clavier : tabulation vers le champ suivant, flèches entre les onglets, Échap pour fermer les fenêtres.</p>
 <h3 id="rollen">Rôles</h3>
 <p>Ce que vous voyez et pouvez modifier dépend de votre rôle dans le projet :</p>
@@ -565,6 +567,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$dossier\raumbuch-ca.cer&quot;
 <li><strong>Adresse et maître d’ouvrage.</strong></li>
 <li><strong>Règles de déduction pour les métrés :</strong> les ouvertures de fenêtres et de portes ne sont déduites de la surface des murs qu’à partir de la taille indiquée, les interruptions de la plinthe qu’à partir de la longueur indiquée.</li>
 <li><strong>Coûts :</strong> TVA, ajustement des prix et imprévus en pour cent. Seuls les administrateurs peuvent les modifier.</li>
+<li><strong>Échange de données :</strong> langue des textes dans les fichiers IFC. Elle vaut pour tout le projet, afin que chacun reçoive le même fichier.</li>
 <li><strong>Types de local :</strong> modèles avec des exigences, par exemple « bureau standard » avec température, éclairement et nombre de prises. Ils servent de base à la comparaison entre prévu et réel, aux besoins et au cadre des coûts.</li>
 </ul>
 <p><strong>Ordre conseillé pour un nouveau projet :</strong> créer les bâtiments et les niveaux, définir les types de locaux, saisir les besoins, générer ou importer les locaux, puis les études techniques.</p>
@@ -578,7 +581,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$dossier\raumbuch-ca.cer&quot;
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/raum-uebersicht.png" alt="Aperçu d’un local avec valeurs calculées et comparaison" /></p>
 <ul>
 <li><strong>Valeurs calculées :</strong> volume, débits d’air, surfaces de murs et périmètre. Le programme les recalcule toujours ; vous ne pouvez pas les écraser.</li>
-<li><strong>Comparaison cible/réel :</strong> écarts par rapport aux exigences du type de local.</li>
+<li><strong>Comparaison cible/réel :</strong> toutes les exigences du local avec valeur cible, origine de la cible, valeur réelle et état. <strong>en attente</strong> signifie qu’il n’y a pas encore de valeur réelle.</li>
 <li><strong>Pièces jointes :</strong> plans, photos et fiches techniques du local.</li>
 </ul>
 <h3 id="raum-3d">Onglet 3D</h3>
@@ -600,6 +603,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$dossier\raumbuch-ca.cer&quot;
 <h3 id="raum-architektur">Onglet Architecture</h3>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/raum-architektur.png" alt="Onglet Architecture avec données du local, sol et plafond" /></p>
 <p>On y trouve le numéro, le nom, le type de local, l’usage, le type de surface selon DIN 277, la surface et la hauteur, ainsi que la composition du sol et du plafond avec leur couleur. Les compositions proviennent des <a href="#kataloge">catalogues</a>. Les métrés et les prix en dépendent ensuite aussi.</p>
+<p>Sous <strong>Exigences cibles</strong>, vous pouvez donner au local ses propres exigences. Elles priment sur celles des besoins (surface) et du type de local. Les champs vides reprennent l’exigence de ceux-ci.</p>
 <h3 id="raum-waende">Onglet Murs</h3>
 <p>Créez d’abord les murs : fenêtres, portes, radiateurs et appareils sanitaires appartiennent toujours à un mur. Cochez <strong>Mur extérieur</strong> le cas échéant. Le groupe de coûts en dépend.</p>
 <h3 id="raum-fenster">Onglet Fenêtres</h3>
@@ -650,7 +654,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$dossier\raumbuch-ca.cer&quot;
 <h2 id="bedarf">Besoins</h2>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/bedarf.png" alt="Besoins avec comparaison entre prévu et réel" /></p>
 <p>Vous définissez ici combien de locaux de chaque type sont nécessaires, si vous le souhaitez par bâtiment et avec une surface cible. La <strong>Comparaison cible/réel</strong> montre combien de locaux existent déjà. Seuls les locaux auxquels un type est attribué sont comptés. Les surfaces selon DIN 277 figurent en dessous.</p>
-<p><strong>Créer des locaux</strong> crée les locaux manquants. Choisissez le niveau, la zone, le début du numéro et la quantité. Vous voyez les numéros avant la création. Les locaux reçoivent les valeurs du type de local. Si un numéro existe déjà, aucun local n’est créé.</p>
+<p><strong>Créer des locaux</strong> crée les locaux manquants. Choisissez le niveau, la zone, le début du numéro et la quantité. Vous voyez les numéros avant la création. Les locaux reçoivent la désignation, l’usage et la catégorie de surface du type de local. La surface et les valeurs techniques restent vides jusqu’à leur étude ou jusqu’à un <a href="#import">import</a>. En attendant, le tableau indique combien de locaux n’ont pas encore de surface. Si un numéro existe déjà, aucun local n’est créé.</p>
 <h2 id="kosten">Coûts</h2>
 <p><img loading="lazy" width="1280" height="800" src="../src/HSRaumbuch.Web/wwwroot/handbuch/fr/kosten.png" alt="Calcul des coûts avec totaux par groupe de coûts" /></p>
 <p>Vous ne voyez cette page que si vous avez le droit de voir les coûts. Tous les prix unitaires sont hors taxes. Les groupes de coûts suivent la structure de la norme allemande DIN 276.</p>
@@ -800,7 +804,7 @@ Export-Certificate -Cert $ca -FilePath &quot;$dossier\raumbuch-ca.cer&quot;
 </tr>
 <tr>
 <td><strong>BIM (IFC 4)</strong></td>
-<td>locaux, portes et fenêtres avec caractéristiques et métrés pour les logiciels BIM, géométrie 3D seulement pour les <a href="#import-ifc">locaux issus d’une maquette IFC</a></td>
+<td>locaux avec type, exigences et équipement, portes et fenêtres, avec caractéristiques et métrés pour les logiciels BIM. Ce qui n’est pas renseigné est omis, les coûts ne figurent jamais. Géométrie 3D seulement pour les <a href="#import-ifc">locaux issus d’une maquette IFC</a></td>
 </tr>
 <tr>
 <td><strong>Échange de données</strong> (JSON)</td>

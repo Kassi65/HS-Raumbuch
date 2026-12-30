@@ -101,6 +101,8 @@ Der bisherige Stand wird vorher selbst gesichert.
 
 **Aktualisieren:** Starte das neue Installationsprogramm auf dem Server. Es hält den Dienst an, ersetzt das Programm und startet ihn wieder. Daten und Einstellungen bleiben erhalten. Wähle eine Zeit, in der niemand arbeitet.
 
+**Von einer Version vor 1.6.0:** Ein „Nein“ war früher nicht von „nicht angegeben“ zu unterscheiden. Beim Aktualisieren wird deshalb jedes „Nein“ zu „nicht angegeben“, jedes „Ja“ bleibt. „Kühlung erforderlich“ und „Schallpegel höchstens“ stehen danach im eigenen Soll des Raums (Reiter Architektur). Vorher heruntergeladene Excel-Vorlagen lade bitte neu herunter. Räume, die eine frühere Version aus dem Bedarf erzeugt hat, enthalten weiterhin Sollwerte als Istwerte. Das Programm kann sie nicht von geplanten Werten unterscheiden, prüfe sie bitte selbst.
+
 **Entfernen:** unter **Einstellungen › Apps**. Der Datenordner bleibt bestehen, bis du ihn selbst löschst.
 
 ### Befehlszeile {#befehlszeile}
@@ -247,6 +249,8 @@ Unter **online** siehst du, wer gerade angemeldet ist und welchen Raum er geöff
 
 In allen Tabellen legst du mit dem Knopf **+** einen Eintrag an. **{{U_Bearbeiten}}** öffnet das Formular, das Symbol mit zwei Blättern kopiert einen Eintrag, das Kreuz löscht ihn nach Rückfrage. Die Rückfrage nennt alles, was mit gelöscht wird. Felder mit Stern sind Pflicht.
 
+Bei Ja/Nein-Angaben bedeutet der Strich „nicht angegeben“. Wähle **{{A_Nein}}** nur, wenn es wirklich nicht vorgesehen ist.
+
 Alles lässt sich mit der Tastatur bedienen: Tabulator zum nächsten Feld, Pfeiltasten zwischen den Reitern, Esc schließt Dialoge.
 
 ### Rollen {#rollen}
@@ -275,6 +279,7 @@ Im Projekt steht links der Baum: Gebäude, Geschosse, Bereiche und Räume. Mit *
 - **Anschrift und Bauherr.**
 - **{{G_Abzug}}:** Fenster- und Türöffnungen werden erst ab der eingestellten Größe von der Wandfläche abgezogen, Unterbrechungen erst ab der eingestellten Länge von der Sockelleiste.
 - **{{G_Kosten}}:** Mehrwertsteuer, Preisanpassung und Unvorhergesehenes in Prozent. Ändern können sie nur Administratoren.
+- **{{G_Austausch}}:** Sprache der Texte in IFC-Dateien. Sie gilt für das ganze Projekt, damit alle dieselbe Datei erhalten.
 - **{{Typen_Raumtyp}}:** Vorlagen mit Anforderungen, zum Beispiel „Büro Standard“ mit Temperatur, Beleuchtungsstärke und Zahl der Steckdosen. Sie sind die Grundlage für den Soll-Ist-Vergleich, den Bedarf und den Kostenrahmen.
 
 **Empfohlene Reihenfolge für ein neues Projekt:** Gebäude und Geschosse anlegen, Raumtypen festlegen, Bedarf eintragen, Räume erzeugen oder importieren, dann Fachplanung.
@@ -296,7 +301,7 @@ Jeder Raum hat Reiter für die Fachbereiche. Oben rechts gibst du das **{{A_Raum
 ![Übersicht eines Raums mit berechneten Werten und Soll-Ist-Vergleich](bild:raum-uebersicht)
 
 - **{{A_Berechnet}}:** Volumen, Luftmengen, Wandflächen und Umfang. Das Programm rechnet sie immer neu aus, du kannst sie nicht überschreiben.
-- **{{U_SollIst}}:** Abweichungen von den Anforderungen des Raumtyps.
+- **{{U_SollIst}}:** alle Anforderungen an den Raum mit Soll, Herkunft des Solls, Ist und Zustand. **{{E_Erfuellung_Offen}}** heißt, dass es noch keinen Istwert gibt.
 - **{{Typen_Anhang}}:** Grundrisse, Fotos und Datenblätter zum Raum.
 
 ### Reiter 3D {#raum-3d}
@@ -323,6 +328,8 @@ Die Form berechnet das Programm immer neu aus den Raumdaten:
 ![Reiter Architektur mit Raumangaben, Boden und Decke](bild:raum-architektur)
 
 Hier stehen Nummer, Bezeichnung, Raumtyp, Nutzungsart, Flächenart nach DIN 277, Fläche und Höhe sowie Boden- und Deckenaufbau mit Farbe. Die Aufbauten kommen aus den [Katalogen](#kataloge). Nach ihnen richten sich später auch die Mengen und Preise.
+
+Unter **{{G_Soll}}** gibst du dem Raum ein eigenes Soll. Es geht dem Soll aus dem Bedarf (Fläche) und aus dem Raumtyp vor. Leere Felder übernehmen das Soll von dort.
 
 ### Reiter Wände {#raum-waende}
 
@@ -402,7 +409,7 @@ Das Modell wird im Browser berechnet. Bei großen Dateien dauert das einige Seku
 
 Hier legst du fest, wie viele Räume welchen Typs gebraucht werden, wenn gewünscht je Gebäude und mit Sollfläche. Der **{{U_SollIst}}** zeigt, wie viele Räume es schon gibt. Gezählt werden nur Räume mit zugeordnetem Raumtyp. Darunter stehen die Flächen nach DIN 277.
 
-**{{U_RaeumeErzeugen}}** legt fehlende Räume an. Wähle Geschoss, Bereich, Anfang der Raumnummer und Anzahl. Vor dem Anlegen siehst du die Nummern. Die Räume erhalten die Vorgaben des Raumtyps. Ist eine Nummer schon vergeben, wird kein Raum angelegt.
+**{{U_RaeumeErzeugen}}** legt fehlende Räume an. Wähle Geschoss, Bereich, Anfang der Raumnummer und Anzahl. Vor dem Anlegen siehst du die Nummern. Die Räume erhalten Bezeichnung, Nutzungsart und Flächenart des Raumtyps. Fläche und technische Werte bleiben leer, bis sie geplant sind oder aus einem [Import](#import) kommen. Solange zeigt die Tabelle, wie viele Räume noch keine Fläche haben. Ist eine Nummer schon vergeben, wird kein Raum angelegt.
 
 ## Kosten {#kosten}
 
@@ -523,7 +530,7 @@ Wähle zuerst den Umfang: ganzes Projekt, ein Gebäude oder ein Geschoss.
 | **{{A_Sicherheit}}** (PDF) | Zugangskontrollen, Kontakte und Widerstandsklassen |
 | **{{A_Merkmalliste}}** (Excel) | alle Merkmale untereinander. Die Gliederung ist an VDI 6070 orientiert, eine Konformität wird nicht zugesagt. |
 | **{{U_Vorlage}}** (Excel) | zum Ausfüllen und Wiedereinlesen |
-| **{{U_Bim}}** | Räume, Türen und Fenster mit Merkmalen und Mengen für BIM-Programme, 3D-Geometrie nur für [Räume aus einem IFC-Modell](#import-ifc) |
+| **{{U_Bim}}** | Räume mit Raumtyp, Soll und Ausstattung, Türen und Fenster, jeweils mit Merkmalen und Mengen für BIM-Programme. Nicht Angegebenes fehlt, Kosten sind nie enthalten. 3D-Geometrie nur für [Räume aus einem IFC-Modell](#import-ifc) |
 | **{{U_Austausch}}** (JSON) | alle Daten für andere Programme |
 
 ## Import {#import}

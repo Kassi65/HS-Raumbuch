@@ -47,7 +47,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - Dupliquer des locaux, reprendre des valeurs d’autres locaux, joindre plans et photos
 
 **Besoins et coûts**
-- Types de locaux avec exigences, comparaison prévu/réel, création des locaux manquants en un clic
+- Types de locaux avec exigences, exigences propres à chaque local, comparaison prévu/réel (respectée, écart, en attente), création des locaux manquants en un clic
 - Surfaces selon la norme allemande DIN 277
 - Cadre des coûts issu des besoins et calcul à partir des métrés et des prix, structurés selon DIN 276
 - Liste de prix centrale et prix propres à chaque projet, liste des prix manquants
@@ -89,7 +89,7 @@ Il existe une directive allemande consacrée aux livres des locaux : [VDI 6070 p
 | Planification | Éléments et équipements techniques de chaque local, métrés, coûts, comparaison d’états du projet | oui |
 | Construction | Avancement, planning, listes de contrôle, réserves et réception par local et corps d’état | oui |
 | Exploitation et utilisation | Dates de maintenance et de rinçage, sans gestion complète du patrimoine | en partie |
-| Données lisibles par machine, lien avec IFC (DIN EN ISO 16739-1) | IFC 4 avec locaux, portes, fenêtres, caractéristiques et métrés ; géométrie 3D seulement pour les locaux issus d’une maquette IFC | en partie |
+| Données lisibles par machine, lien avec IFC (DIN EN ISO 16739-1) | IFC 4 avec locaux, types de locaux, exigences, équipements, portes, fenêtres, caractéristiques et métrés ; géométrie 3D seulement pour les locaux issus d’une maquette IFC | en partie |
 | Modèles de feuilles imprimées | Fiches de local propres, pas les modèles de la directive | en partie |
 | Structure et attributs de structure | Structure fixe du projet au local ; liste de caractéristiques qui s’en inspire, non comparée en détail | en partie |
 | Identifiants de référence | Numéros des locaux et des portes, mais pas de système d’identification propre | non |
@@ -103,7 +103,7 @@ Autres règles dont s’inspire HS-Raumbuch : DIN 276 (structure des coûts), DI
 
 - Enregistrez d’abord les fichiers DWG en DXF et les anciens `.xls` en `.xlsx`
 - La vue de la maquette sert uniquement à consulter : les éléments ne sont pas modifiables et les maquettes enregistrées ne font pas partie de la sauvegarde
-- Le fichier IFC contient les locaux, portes et fenêtres avec caractéristiques et métrés. Seuls les locaux importés d’une maquette IFC ont une géométrie 3D
+- Le fichier IFC contient les locaux avec type, exigences et équipements, les portes et fenêtres avec caractéristiques et métrés. Seuls les locaux importés d’une maquette IFC ont une géométrie 3D
 - GAEB uniquement pour l’appel d’offres : ni commandes, ni avenants, ni facturation, ni tableaux comparatifs, ni anciens formats (GAEB 90, GAEB 2000). Les fichiers sont contrôlés avec les schémas GAEB, mais l’interface n’est pas certifiée
 - Une connexion au serveur est nécessaire pour travailler
 - La structure *s’inspire* de VDI 6070, DIN 276 et DIN 277. La conformité n’a pas été vérifiée et n’est pas garantie.

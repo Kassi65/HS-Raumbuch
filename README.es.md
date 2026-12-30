@@ -47,7 +47,7 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - Duplicar salas, tomar valores de otras salas, adjuntar planos y fotos
 
 **Requisitos y costes**
-- Tipos de sala con requisitos, comparación entre previsto y real, creación de las salas que faltan con un clic
+- Tipos de sala con requisitos, objetivos propios por sala, comparación entre previsto y real (cumplido, desviación, pendiente), creación de las salas que faltan con un clic
 - Superficies según la norma alemana DIN 277
 - Marco de costes a partir de los requisitos y cálculo a partir de mediciones y precios, estructurados según DIN 276
 - Lista de precios central y precios propios de cada proyecto, lista de precios que faltan
@@ -89,7 +89,7 @@ Existe una directriz alemana propia para los libros de salas: [VDI 6070 parte 1 
 | Planificación | Elementos e instalaciones de cada sala, mediciones, costes, comparación de estados del proyecto | sí |
 | Construcción | Estado, plazos, listas de control, defectos y recepción por sala y oficio | sí |
 | Operación y uso | Fechas de mantenimiento y purga, sin gestión completa del inmueble | en parte |
-| Datos legibles por máquina, relación con IFC (DIN EN ISO 16739-1) | IFC 4 con salas, puertas, ventanas, características y mediciones; geometría 3D solo en salas procedentes de un modelo IFC | en parte |
+| Datos legibles por máquina, relación con IFC (DIN EN ISO 16739-1) | IFC 4 con salas, tipos de sala, objetivos, equipamiento, puertas, ventanas, características y mediciones; geometría 3D solo en salas procedentes de un modelo IFC | en parte |
 | Plantillas para hojas impresas | Fichas de sala propias, no las plantillas de la directriz | en parte |
 | Estructura y atributos estructurales | Estructura fija del proyecto a la sala; lista de características orientada a ella, no comparada en detalle | en parte |
 | Identificadores de referencia | Números de salas y puertas, pero sin sistema de identificación propio | no |
@@ -103,7 +103,7 @@ Otras reglas en las que se orienta HS-Raumbuch: DIN 276 (estructura de costes), 
 
 - Guarde antes los archivos DWG como DXF y los `.xls` antiguos como `.xlsx`
 - La vista del modelo es solo de consulta: los elementos no se pueden editar y los modelos guardados no se incluyen en la copia de seguridad
-- El archivo IFC contiene salas, puertas y ventanas con características y mediciones. Solo las salas importadas de un modelo IFC tienen geometría 3D
+- El archivo IFC contiene salas con tipo, objetivos y equipamiento, puertas y ventanas con características y mediciones. Solo las salas importadas de un modelo IFC tienen geometría 3D
 - GAEB solo para la licitación: sin pedidos, modificaciones, facturación, cuadros comparativos ni formatos antiguos (GAEB 90, GAEB 2000). Los archivos se comprueban con los esquemas de GAEB, pero la interfaz no está certificada
 - Se necesita conexión con el servidor para trabajar
 - La estructura se *orienta* a VDI 6070, DIN 276 y DIN 277. No se ha comprobado ni se garantiza la conformidad.
