@@ -25,6 +25,11 @@ public static class Ausgabeendpunkte
         return $"/ausgabe/{projekt}/{art}{(q.Count > 0 ? "?" + string.Join('&', q) : "")}";
     }
 
+    /// <summary>phase = 81, 82 oder 83.</summary>
+    public static string Gaebadresse(int projekt, int ausschreibung, int phase, string fassung) => $"/ausschreibung/{projekt}/{ausschreibung}/{phase}?fassung={fassung}";
+
+    private static string Dateiname(string name) => string.Concat(name.Select(z => Path.GetInvalidFileNameChars().Contains(z) ? '-' : z));
+
     public static void Zuordnen(WebApplication app)
     {
         app.MapGet("/handbuch", (string? sprache) => Results.Content(Handbuch.Seite(sprache is not null && Texte.Sprachen.Contains(sprache) ? sprache : Texte.Sprache), "text/html; charset=utf-8")).AllowAnonymous();
@@ -123,7 +128,20 @@ public static class Ausgabeendpunkte
                 };
                 if (e is not { } x) return Results.NotFound();
                 var name = $"{d.Projekt.Nummer ?? d.Projekt.Name} {x.Name} {DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}{Path.GetExtension(art)}";
-                return Results.File(x.Inhalt, x.Typ, string.Concat(name.Select(z => Path.GetInvalidFileNameChars().Contains(z) ? '-' : z)));
+                return Results.File(x.Inhalt, x.Typ, Dateiname(name));
+            }
+            catch (KeinZugriffException) { return Results.Forbid(); }
+            catch (NichtGefundenException) { return Results.NotFound(); }
+        }).RequireAuthorization();
+
+        app.MapGet("/ausschreibung/{projekt:int}/{id:int}/{phase:int}", async (int projekt, int id, int phase, string? fassung, ClaimsPrincipal p, Raumbuchdienst dienst) =>
+        {
+            fassung ??= Gaeb.Fassungen[0];
+            if (!Enum.IsDefined((Gaebphase)phase) || !Gaeb.Fassungen.Contains(fassung)) return Results.NotFound();
+            try
+            {
+                var n = Sitzung.Nutzer(p); var (a, gruppen) = await dienst.AusschreibungAsync(n, projekt, id); var pr = await dienst.ProjektAsync(n, projekt);
+                return Results.File(Gaeb.Schreiben(pr, a, gruppen, (Gaebphase)phase, fassung, typeof(Ausgabeendpunkte).Assembly.GetName().Version!.ToString(3)), "application/octet-stream", Dateiname($"{pr.Nummer ?? pr.Name} {a.Name}.x{phase}"));
             }
             catch (KeinZugriffException) { return Results.Forbid(); }
             catch (NichtGefundenException) { return Results.NotFound(); }

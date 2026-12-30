@@ -73,15 +73,21 @@ public sealed partial class Raumbuchdienst
         return neu;
     }
 
-    private static async Task<Projektstand> Erfassen(RaumbuchKontext db, int projektId)
+    /// <summary>Vollständige Daten mit Preisen; das Recht dazu prüft der Aufrufer.</summary>
+    private static async Task<Projektdaten> Gesamt(RaumbuchKontext db, int projektId)
     {
         var p = await db.Projekte.AsNoTracking().Include(x => x.Preise).FirstOrDefaultAsync(x => x.Id == projektId) ?? throw new NichtGefundenException();
         var raeume = await Vollstaendig(db.Raeume.Where(r => r.Gebaeude!.ProjektId == projektId)).ToListAsync();
         var tueren = await db.Tueren.AsNoTrackingWithIdentityResolution().AsSplitQuery().Include(t => t.Gebaeude).Include(t => t.Seiten).ThenInclude(s => s.Wand!).ThenInclude(w => w.Raum).Where(t => t.Gebaeude!.ProjektId == projektId).ToListAsync();
-        var d = new Projektdaten(p, raeume, tueren, new(await db.Katalog.AsNoTracking().ToListAsync()), true); var b = Kostenrechnung.Berechnen(d);
+        return new(p, raeume, tueren, new(await db.Katalog.AsNoTracking().ToListAsync()), true);
+    }
+
+    private static async Task<Projektstand> Erfassen(RaumbuchKontext db, int projektId)
+    {
+        var d = await Gesamt(db, projektId); var b = Kostenrechnung.Berechnen(d);
         return new()
         {
-            ProjektId = projektId, ZeitUtc = DateTime.UtcNow, Raeume = raeume.Count, Flaeche = raeume.Sum(r => r.Flaeche ?? 0), Einzelkosten = b.Summe.Einzelkosten, Netto = b.Summe.Netto, Brutto = b.Summe.Brutto,
+            ProjektId = projektId, ZeitUtc = DateTime.UtcNow, Raeume = d.Raeume.Count, Flaeche = d.Raeume.Sum(r => r.Flaeche ?? 0), Einzelkosten = b.Summe.Einzelkosten, Netto = b.Summe.Netto, Brutto = b.Summe.Brutto,
             Inhalt = new() { Daten = Entwicklung.Erfassen(d, b).Packen() }
         };
     }

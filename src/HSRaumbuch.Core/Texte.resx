@@ -986,4 +986,46 @@
   <data name="H_10_Text" xml:space="preserve"><value>Under “Requirements” you define how many rooms of each type are needed and create them. “Costs” shows the cost framework from the requirements and the cost calculation from quantities and prices separately. Elements without a price are listed separately.</value></data>
   <data name="H_11_Titel" xml:space="preserve"><value>Site and maintenance</value></data>
   <data name="H_11_Text" xml:space="preserve"><value>In the room tab “Acceptance” you tick off check items and record defects with photos. “Site” shows status, schedule and defects of all rooms, “Maintenance” the work that is due.</value></data>
+  <data name="Pruef_KeineLeistungen" xml:space="preserve"><value>There are no items with a price and quantity. Create prices first.</value></data>
+  <data name="E_Angebotsart_Uebernehmbar" xml:space="preserve"><value>new price</value></data>
+  <data name="E_Angebotsart_Unveraendert" xml:space="preserve"><value>unchanged</value></data>
+  <data name="E_Angebotsart_NichtAngeboten" xml:space="preserve"><value>not offered</value></data>
+  <data name="E_Angebotsart_Abweichend" xml:space="preserve"><value>quantity or unit differs</value></data>
+  <data name="E_Angebotsart_Widerspruch" xml:space="preserve"><value>several prices for the same item</value></data>
+  <data name="E_Angebotsart_PreisGeloescht" xml:space="preserve"><value>price deleted in the project</value></data>
+  <data name="E_Angebotsart_Unbekannt" xml:space="preserve"><value>not in the tender</value></data>
+  <data name="I_GaebAlt" xml:space="preserve"><value>This is an older GAEB file (GAEB 90 or GAEB 2000). Please ask for the bid as GAEB DA XML 3.3 or 3.4 (X84).</value></data>
+  <data name="I_GaebUngueltig" xml:space="preserve"><value>The file is not a readable GAEB bid.</value></data>
+  <data name="I_GaebFassung" xml:space="preserve"><value>This GAEB version is not supported. GAEB DA XML 3.3 and 3.4 can be read.</value></data>
+  <data name="I_GaebPhase" xml:space="preserve"><value>The file is not a bid. A bid submission (X84) is required.</value></data>
+  <data name="I_GaebWaehrung" xml:space="preserve"><value>The bid is not in euros.</value></data>
+  <data name="U_Ausschreibung" xml:space="preserve"><value>Tender</value></data>
+  <data name="U_Ausschreibungen" xml:space="preserve"><value>Tenders</value></data>
+  <data name="U_AusschreibungText" xml:space="preserve"><value>Bills of quantities with fixed item numbers, quantities and texts</value></data>
+  <data name="U_AusschreibungNeu" xml:space="preserve"><value>New tender</value></data>
+  <data name="U_AusschreibungNeuText" xml:space="preserve"><value>Freezes today’s quantities and texts of the selected trades. Later changes to the project no longer affect them, so bids always match the documents the bidders received.</value></data>
+  <data name="U_AusschreibungAnlegen" xml:space="preserve"><value>Create tender</value></data>
+  <data name="U_AusschreibungAngelegt" xml:space="preserve"><value>Tender created.</value></data>
+  <data name="U_AusschreibungGeloescht" xml:space="preserve"><value>Tender deleted.</value></data>
+  <data name="U_AusschreibungLoeschenText" xml:space="preserve"><value>Delete “{0}”? Bids for it can then no longer be imported. Prices and room data remain unchanged.</value></data>
+  <data name="U_AusschreibungUnvollstaendig" xml:space="preserve"><value>{0} components without a price and {1} items without a quantity are missing from the tender. The “Missing information” tab lists them.</value></data>
+  <data name="U_KeineAusschreibungen" xml:space="preserve"><value>No tender created yet.</value></data>
+  <data name="U_GewerkeAusschreiben" xml:space="preserve"><value>Trades (number of items)</value></data>
+  <data name="U_Positionen" xml:space="preserve"><value>Items</value></data>
+  <data name="U_OhneLangtext" xml:space="preserve"><value>{0} items have no full description. The name is used instead, which is usually too brief for bidders.</value></data>
+  <data name="U_GaebFassung" xml:space="preserve"><value>GAEB version</value></data>
+  <data name="U_GaebHinweis" xml:space="preserve"><value>X83 goes to the bidders, X81 to tendering software. Neither contains prices. X82 contains your prices and is for internal use only. Use version 3.4 only if the recipient’s software can read it.</value></data>
+  <data name="U_X81" xml:space="preserve"><value>Specification without prices</value></data>
+  <data name="U_X82" xml:space="preserve"><value>Cost estimate, contains your prices</value></data>
+  <data name="U_X83" xml:space="preserve"><value>Request for bids without prices</value></data>
+  <data name="U_MitPreisen" xml:space="preserve"><value>with prices</value></data>
+  <data name="U_AngebotEinlesen" xml:space="preserve"><value>Import bid</value></data>
+  <data name="U_AngebotText" xml:space="preserve"><value>Import a bidder’s offer and select which prices should replace the project prices. Nothing changes before that.</value></data>
+  <data name="U_AngebotWaehlen" xml:space="preserve"><value>GAEB bid (.x84)</value></data>
+  <data name="U_Angebotspreis" xml:space="preserve"><value>Bid</value></data>
+  <data name="U_BieterUnbekannt" xml:space="preserve"><value>Bidder not named</value></data>
+  <data name="U_AngebotFremd" xml:space="preserve"><value>Caution: the bid carries the key of a different tender. Only accept prices if you are sure that the items belong together.</value></data>
+  <data name="U_AngebotOhneSchluessel" xml:space="preserve"><value>The bid carries no tender key. Check that it belongs to this tender.</value></data>
+  <data name="U_AngebotNachlass" xml:space="preserve"><value>The bid contains discounts, a cash discount or a lump sum. The prices shown here do not include them.</value></data>
+  <data name="U_AngebotPreisanpassung" xml:space="preserve"><value>The project has a price adjustment of {0} %. It is also applied to accepted bid prices.</value></data>
 </root>

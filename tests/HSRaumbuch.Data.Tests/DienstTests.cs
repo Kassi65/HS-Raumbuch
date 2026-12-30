@@ -392,6 +392,39 @@ public sealed class DienstTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Ausschreibung_BleibtEingefroren_UndBrauchtKostenrecht()
+    {
+        var preise = (await _dienst.ProjektAsync(_admin, _projekt)).Preise; var p = preise.Single(x => x.Bezeichnung == "Sockelleiste");
+        var id = await _dienst.AusschreibungAnlegenAsync(_admin, _projekt, " Boden ", [Baustelle.Bodenbelag]);
+        var (kopf, gruppen) = await _dienst.AusschreibungAsync(_admin, _projekt, id);
+        Assert.Equal(("Boden", 32, gruppen.Single().Positionen.Count), (kopf.Name, kopf.Kennung.Length, kopf.Positionen)); Assert.Equal(Baustelle.Bodenbelag, gruppen.Single().Gewerk);
+        var vorher = gruppen.Single().Positionen.Single(l => l.PreisId == p.Id); Assert.Equal(p.Einheitspreis, vorher.Preis);
+        // Angebotspreis übernehmen: das Projekt ändert sich, die Ausschreibung nicht
+        var angebot = new Angebot("Muster", new(2026, 5, 4), [kopf.Kennung], false, [new(vorher.Oz, p.Einheitspreis + 1.125m)]);
+        var zeilen = Angebotsabgleich.Vergleichen(gruppen, angebot, preise);
+        await _dienst.AlleSpeichernAsync(_admin, Angebotsabgleich.Uebernehmen(zeilen, angebot.Datum!.Value));
+        var neu = (await _dienst.ProjektAsync(_admin, _projekt)).Preise.Single(x => x.Id == p.Id);
+        Assert.Equal((p.Einheitspreis + 1.125m, new DateOnly(2026, 5, 4), p.Langtext, p.Kostengruppe), (neu.Einheitspreis, neu.Preisstand, neu.Langtext, neu.Kostengruppe));
+        Assert.Equal(vorher, (await _dienst.AusschreibungAsync(_admin, _projekt, id)).Gruppen.Single().Positionen.Single(l => l.PreisId == p.Id));
+        // Derselbe Vergleich ein zweites Mal: der Preis wurde inzwischen geändert
+        await Assert.ThrowsAsync<KonfliktException>(() => _dienst.AlleSpeichernAsync(_admin, Angebotsabgleich.Uebernehmen(zeilen, new(2026, 6, 1))));
+
+        foreach (var n in new[] { _hls, _leser, _fremd })
+        {
+            await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.AusschreibungenAsync(n, _projekt)); await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.AusschreibungAsync(n, _projekt, id));
+            await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.AusschreibungAnlegenAsync(n, _projekt, "x", [""])); await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.AusschreibungLoeschenAsync(n, _projekt, id));
+        }
+        // Mit Kostenhaken: Lesen darf laden, Planung auch anlegen, löschen nur die Verwaltung
+        await _dienst.RolleSetzenAsync(_admin, "l", _projekt, Rolle.Lesen, Fachbereich.Alle, true); await _dienst.RolleSetzenAsync(_admin, "h", _projekt, Rolle.Planung, Fachbereich.HLS, true);
+        Assert.Single(await _dienst.AusschreibungenAsync(_leser, _projekt)); await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.AusschreibungAnlegenAsync(_leser, _projekt, "x", [Baustelle.Bodenbelag]));
+        await _dienst.AusschreibungAnlegenAsync(_hls, _projekt, "x", [Baustelle.Bodenbelag]); await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.AusschreibungLoeschenAsync(_hls, _projekt, id));
+        Assert.Equal("Pruef_KeineLeistungen", (await Assert.ThrowsAsync<PruefException>(() => _dienst.AusschreibungAnlegenAsync(_admin, _projekt, "x", ["gibt es nicht"]))).Meldungen[0].Schluessel);
+        await _dienst.AusschreibungLoeschenAsync(_admin, _projekt, id); await Assert.ThrowsAsync<NichtGefundenException>(() => _dienst.AusschreibungAsync(_admin, _projekt, id));
+        var pr = await _dienst.ProjektAsync(_admin, _projekt); await _dienst.LoeschenAsync(_admin, typeof(Projekt), pr.Id, pr.Version);
+        await using var db = _fabrik.CreateDbContext(); Assert.Equal(0, await db.Ausschreibungen.CountAsync() + await db.Set<AusschreibungInhalt>().CountAsync());
+    }
+
+    [Fact]
     public async Task Projektstand_AutomatischNurNachAenderungenUndAusgeduennt()
     {
         var tag = DateTime.Today.AddHours(12).ToUniversalTime();

@@ -1,0 +1,37 @@
+@* Gewerke wählen und das Leistungsverzeichnis für eine Ausschreibung einfrieren. *@
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+<Dialog Titel="@T("U_AusschreibungNeu")" Schliessen="Schliessen">
+    <ChildContent>
+        <p>@T("U_AusschreibungNeuText")</p>
+        <div class="hs-feld"><label for="an">@T("F_Name") *</label><input id="an" maxlength="60" @bind="_name" @bind:event="oninput" /></div>
+        @if (_gruppen.Count == 0) { <p class="leer">@T("Pruef_KeineLeistungen")</p> }
+        else
+        {
+            <fieldset class="gruppe"><legend>@T("U_GewerkeAusschreiben")</legend><div class="haken-liste">
+                @foreach (var g in _gruppen) { <label><input type="checkbox" checked="@_wahl.Contains(g.Gewerk)" @onchange="e => { if (e.Value is true) _wahl.Add(g.Gewerk); else _wahl.Remove(g.Gewerk); }" /> @g.Titel <span class="hs-hinweis">(@g.Positionen.Count.ToString("N0"))</span></label> }
+            </div></fieldset>
+        }
+        @if (OhneLangtext is > 0 and var n) { <p class="hs-status warnung">@F("U_OhneLangtext", n)</p> }
+        @if (Berechnung.OhnePreis.Count + Berechnung.OhneMenge.Count > 0) { <p class="hs-status warnung">@F("U_AusschreibungUnvollstaendig", Berechnung.OhnePreis.Sum(x => x.Bauteile), Berechnung.OhneMenge.Count)</p> }
+        <Status Text="@_fehler" Art="fehler" />
+    </ChildContent>
+    <Fuss><button class="hs-knopf" @onclick="Schliessen">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@(_laeuft || _wahl.Count == 0 || string.IsNullOrWhiteSpace(_name))" @onclick="Anlegen">@T("U_AusschreibungAnlegen")</button></Fuss>
+</Dialog>
+@code {
+    [Parameter, EditorRequired] public int ProjektId { get; set; }
+    [Parameter, EditorRequired] public Kostenberechnung Berechnung { get; set; } = default!;
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    [Parameter] public EventCallback Schliessen { get; set; }
+    [Parameter] public EventCallback Fertig { get; set; }
+    private List<Leistungsgruppe> _gruppen = []; private readonly HashSet<string> _wahl = []; private string _name = ""; private string? _fehler; private bool _laeuft;
+    private int OhneLangtext => _gruppen.Where(g => _wahl.Contains(g.Gewerk)).Sum(g => g.Positionen.Count(p => string.IsNullOrWhiteSpace(p.Langtext)));
+    protected override void OnInitialized() => _gruppen = Leistungsverzeichnis.Von(Berechnung, Werte);
+    private async Task Anlegen()
+    {
+        _laeuft = true;
+        try { await Dienst.AusschreibungAnlegenAsync(await Sitzung.NutzerAsync(), ProjektId, _name, _wahl); await Fertig.InvokeAsync(); }
+        catch (Exception ex) { _fehler = Sitzung.Meldung(ex) + " " + T("U_NichtsGespeichert"); }
+        finally { _laeuft = false; }
+    }
+}

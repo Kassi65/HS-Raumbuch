@@ -406,14 +406,36 @@ Les champs les plus importants d’un prix :
 |---|---|
 | **{{F_Preisposition_Schluessel}}** | Composition, type ou genre auquel s’applique le prix. Vide signifie : tous les éléments de ce genre sans prix propre. |
 | **{{F_Kostengruppe}}** | classement selon DIN 276 |
-| **{{F_Gewerk}}**, **{{F_Langtext}}** | pour l’export **{{A_Lv}}** |
+| **{{F_Gewerk}}**, **{{F_Langtext}}** | pour **{{A_Lv}}** et l’appel d’offres |
 | **{{F_Zaehlweise}}** | « Par face » pour l’enduit et la peinture. « Élément partagé » pour l’âme d’un mur intérieur : il est saisi dans les deux locaux et compte donc pour moitié dans chacun. |
 
 Un élément peut avoir plusieurs prix, par exemple le vantail et l’huisserie. Chaque porte compte une fois. Chiffrez le gros œuvre d’un plancher **seulement dans le sol ou seulement dans le plafond**, sinon il compte deux fois.
 
 ### Exports {#kosten-ausgaben}
 
-Le PDF et le fichier Excel contiennent les totaux et les métrés détaillés. **{{A_Lv}}** est un classeur Excel avec métrés et textes par corps d’état et une colonne de prix vide. Il sert de base à l’appel d’offres. Vos prix n’y figurent pas. HS-Raumbuch ne crée pas de fichier GAEB (le format d’échange allemand pour les appels d’offres).
+Le PDF et le fichier Excel contiennent les totaux et les métrés détaillés. **{{A_Lv}}** est un classeur Excel avec métrés et textes par corps d’état et une colonne de prix vide. Il sert de base à l’appel d’offres. Vos prix n’y figurent pas. Pour obtenir des fichiers GAEB, créez un [appel d’offres](#kosten-ausschreibung).
+
+### Appel d’offres avec GAEB {#kosten-ausschreibung}
+
+GAEB est le format habituel en Allemagne pour échanger des bordereaux entre concepteurs, logiciels d’appel d’offres et soumissionnaires.
+
+1. Saisissez dans les prix un texte complet sous **{{F_Langtext}}**. Il décrit les travaux aux soumissionnaires. S’il manque, seule la désignation y figure.
+2. Dans l’onglet **{{U_Ausschreibung}}**, créez un bordereau avec **{{U_AusschreibungNeu}}** et choisissez les corps d’état. Seuls les éléments ayant un prix et un métré y figurent.
+3. Téléchargez le fichier voulu :
+
+| Fichier | Usage | Prix |
+|---|---|---|
+| **X83** | demande d’offre, pour les soumissionnaires | aucun |
+| **X81** | descriptif, à poursuivre dans un logiciel d’appel d’offres | aucun |
+| **X82** | estimation des coûts, à usage interne uniquement | vos prix |
+
+Un appel d’offres est figé : les modifications ultérieures des locaux ou des prix n’ont plus d’effet sur lui. Si les métrés ont changé, créez-en un nouveau.
+
+**{{U_GaebFassung}} :** La valeur par défaut est 3.3. La version 3.4 de septembre 2026 est plus récente, mais n’est pas compatible avec la 3.3. En cas de doute, demandez au destinataire.
+
+**{{U_AngebotEinlesen}} :** Choisissez à côté de l’appel d’offres le fichier X84 du soumissionnaire. Pour chaque poste, vous voyez le prix actuel et le prix proposé, et vous cochez les prix que le projet doit reprendre. Les postes présentant une divergence ne peuvent pas être choisis ; la raison est indiquée à côté. Les remises ne sont pas prises en compte. Vous pouvez consulter plusieurs offres l’une après l’autre, mais il n’y a pas de tableau comparatif des prix.
+
+Les commandes, les avenants, les métrés de chantier et les factures relèvent toujours d’un logiciel spécialisé.
 
 ## Évolution {#entwicklung}
 

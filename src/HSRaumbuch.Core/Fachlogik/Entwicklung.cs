@@ -9,16 +9,23 @@ public sealed record Standmenge(int RaumId, string Gebaeude, string Geschoss, st
 public sealed record Standkosten(int RaumId, string Gebaeude, string Geschoss, string Raum, string Kostengruppe, string? Gewerk, string Position, Einheit Einheit, decimal Menge, decimal Preis, decimal Betrag);
 public sealed record Standdaten(List<Standmenge> Mengen, List<Standkosten> Kosten)
 {
-    public byte[] Packen()
+    public byte[] Packen() => Packung.Packen(this);
+    public static Standdaten Entpacken(byte[] daten) => Packung.Entpacken<Standdaten>(daten) ?? new([], []);
+}
+
+/// <summary>Speicherform eingefrorener Daten: JSON, mit Brotli gepackt.</summary>
+public static class Packung
+{
+    public static byte[] Packen<T>(T wert)
     {
         using var ziel = new MemoryStream();
-        using (var b = new BrotliStream(ziel, CompressionLevel.Optimal)) JsonSerializer.Serialize(b, this);
+        using (var b = new BrotliStream(ziel, CompressionLevel.Optimal)) JsonSerializer.Serialize(b, wert);
         return ziel.ToArray();
     }
-    public static Standdaten Entpacken(byte[] daten)
+    public static T? Entpacken<T>(byte[] daten)
     {
         using var b = new BrotliStream(new MemoryStream(daten), CompressionMode.Decompress);
-        return JsonSerializer.Deserialize<Standdaten>(b) ?? new([], []);
+        return JsonSerializer.Deserialize<T>(b);
     }
 }
 

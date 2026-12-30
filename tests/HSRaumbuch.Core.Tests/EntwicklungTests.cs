@@ -42,7 +42,7 @@ public class EntwicklungTests
         var d = new Projektdaten(new() { Preise = [p, maler] }, [new() { Id = 1, Nummer = "1", Gebaeude = Haus, Waende = [W()] }, new() { Id = 2, Nummer = "2", Gebaeude = Haus, Waende = [W()] }], [], Werte, true);
         var l = Leistungsverzeichnis.Von(Kostenrechnung.Berechnen(d), Werte);
         Assert.Equal(["Maler", Baustelle.Mauerwerk], l.Select(g => g.Gewerk));
-        Assert.Equal(new Leistung("02.0010", "Putz", "lang", 24, Einheit.M2), Assert.Single(l[1].Positionen));
+        Assert.Equal(new Leistung("02.0010", "Putz", "lang", 24, Einheit.M2, 1, 10), Assert.Single(l[1].Positionen));
     }
 
     [Fact]

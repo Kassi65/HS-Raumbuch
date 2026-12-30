@@ -51,6 +51,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - Cost framework from the requirements and cost calculation from quantities and prices, structured by DIN 276
 - Central price list and separate prices for each project, list of missing prices
 - Quantities per trade for Excel as a basis for tenders
+- Tendering with GAEB DA XML 3.3 and 3.4 (German exchange format): export specification (X81), cost estimate (X82) and request for bids (X83), import bids (X84) and take over prices
 
 **Project development**
 - Record and compare planning states, with a chart and differences in quantities and costs
@@ -67,7 +68,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 **Lists, import and output**
 - Lists across all rooms with filters, sorting, saved views and bulk edits
 - Import with preview: Excel template, your own room lists (Excel, CSV), CAD drawings (DXF), building models (IFC), radiator data according to VDI 3805 part 6
-- Output: room data sheets (PDF, Word), quantities, property lists, security equipment, Excel, CSV, JSON and IFC 4
+- Output: room data sheets (PDF, Word), quantities, property lists, security equipment, Excel, CSV, JSON, GAEB and IFC 4
 
 **Administration and security**
 - Roles per project: read, planning (per discipline), site management, administration; separate right for costs
@@ -102,7 +103,7 @@ Other rules HS-Raumbuch is oriented towards: DIN 276 (cost structure), DIN 277 (
 - Save DWG files as DXF first, and old `.xls` files as `.xlsx`
 - 3D view for single rooms only, not for storeys or whole buildings
 - The IFC output contains rooms, doors and windows with properties and quantities, but no geometry
-- No GAEB files (German tender exchange format)
+- GAEB for tendering only: no orders, variations, billing, bid comparison tables or older formats (GAEB 90, GAEB 2000). The files are checked against the GAEB schemas, but the interface is not certified
 - Working requires a connection to the server
 - The structure is *oriented* towards VDI 6070, DIN 276 and DIN 277. Conformity has not been checked and is not claimed.
 

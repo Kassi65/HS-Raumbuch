@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.2.0
+﻿HS-Raumbuch 1.3.0
 =================
 HubeSoft – Licence MIT – https://hubesoft.de
 
@@ -101,6 +101,9 @@ Composants inclus : voir THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.3.0  Nouveau : appel d’offres avec GAEB DA XML 3.3 et 3.4. Exporter les
+       fichiers X81, X82 et X83, importer les offres (X84) et reprendre
+       les prix.
 1.2.0  Nouveau : vue 3D de chaque local, à tourner et zoomer. L’import DXF et
        IFC conserve désormais le contour ; fenêtres, portes et radiateurs
        ont un champ pour leur position dans le mur.

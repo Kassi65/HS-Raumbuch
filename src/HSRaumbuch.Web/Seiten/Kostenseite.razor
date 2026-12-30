@@ -1,4 +1,5 @@
 @page "/projekt/{ProjektId:int}/kosten"
+@using HubeSoft.Raumbuch.Ausgabe
 @inherits Projektbasis
 <PageTitle>@T("U_Kosten") – HS-Raumbuch</PageTitle>
 <div class="kopfzeile"><h1 tabindex="-1">@T("U_Kosten")</h1><span class="hs-hinweis">@T("U_KostenHinweis")</span>@if (Bereit && Fehler is null) { <div class="werkzeuge"><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "lv.xlsx")" title="@T("U_LvText")" download>@T("A_Lv") (Excel)</a><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "kosten.pdf")" download>PDF</a><a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(ProjektId, "kosten.xlsx")" download>Excel</a></div> }</div>
@@ -46,6 +47,31 @@ else
                 <Status Text="@_meldung" Art="ok" />
                 <p class="hs-hinweis">@T("U_PreisText")</p>
                 break;
+            case "ausschreibung":
+                <Karte Titel="@T("U_Ausschreibungen")" Hinweis="@T("U_AusschreibungText")">
+                    <Werkzeuge>
+                        <label><span class="hs-nur-vorlesen">@T("U_GaebFassung")</span><select id="fassung" title="@T("U_GaebFassung")" @bind="_fassung">@foreach (var f in Gaeb.Fassungen) { <option value="@f">GAEB @f</option> }</select></label>
+                        @if (Recht.KostenAendern) { <button class="hs-knopf klein" @onclick="() => _ausschreiben = true">@T("U_AusschreibungNeu") …</button> }
+                    </Werkzeuge>
+                    <ChildContent>
+                        @if (_ausschreibungen.Count == 0) { <p class="leer">@T("U_KeineAusschreibungen")</p> }
+                        else
+                        {
+                            <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_Ausschreibungen")"><table class="hs-tabelle">
+                                <thead><tr><th>@T("F_Name")</th><th>@T("U_Zeit")</th><th>@T("U_Wer")</th><th class="zahl">@T("U_Positionen")</th><th>GAEB</th><th></th></tr></thead>
+                                <tbody>@foreach (var a in _ausschreibungen)
+                                {
+                                    <tr><td class="umbruch">@a.Name</td><td>@a.ZeitUtc.ToLocalTime().ToString("g")</td><td>@a.Benutzer</td><td class="zahl">@a.Positionen.ToString("N0")</td>
+                                        <td>@foreach (var (phase, text) in new[] { (83, "U_X83"), (81, "U_X81"), (82, "U_X82") }) { <a class="hs-knopf klein" href="@Ausgabeendpunkte.Gaebadresse(ProjektId, a.Id, phase, _fassung)" title="@T(text)" aria-label="@($"X{phase} – {T(text)}: {a.Name}")" download>X@(phase)@(phase == 82 ? $" ({T("U_MitPreisen")})" : "")</a> @(" ") }</td>
+                                        <td class="tat">@if (Recht.KostenAendern) { <button class="hs-knopf" aria-label="@($"{T("U_AngebotEinlesen")}: {a.Name}")" @onclick="() => _angebot = a">@T("U_AngebotEinlesen") …</button> } @if (Recht.Verwalten) { <button class="hs-knopf" aria-label="@($"{T("U_Loeschen")}: {a.Name}")" @onclick="() => (_loeschen, _loeschfehler) = (a, null)">✕</button> }</td></tr>
+                                }</tbody>
+                            </table></div>
+                        }
+                    </ChildContent>
+                </Karte>
+                <Status Text="@_meldung" Art="ok" />
+                <p class="hs-hinweis">@T("U_GaebHinweis")</p>
+                break;
             case "fehlend":
                 <Karte Titel="@T("A_OhnePreis")" Hinweis="@T("U_OhnePreisText")">
                     @if (_b!.OhnePreis.Count == 0) { <p class="hs-status ok">@T("U_AllesBepreist")</p> }
@@ -67,24 +93,43 @@ else
         }
     </div>
     @if (_neu is not null) { <Dialog Titel="@T("Typ_Preisposition")" Schliessen="() => _neu = null"><Satzformular Satz="_neu" Rechte="Recht" Werte="_daten!.Werte" ImDialog Abbrechen="() => _neu = null" Gespeichert="async _ => { _neu = null; await NeuAsync(); }" /></Dialog> }
+    @if (_ausschreiben) { <Ausschreibungsdialog ProjektId="ProjektId" Berechnung="_b!" Werte="_daten!.Werte" Schliessen="() => _ausschreiben = false" Fertig="Ausgeschrieben" /> }
+    @if (_angebot is { } gewaehlt) { <Angebotsdialog Ausschreibung="gewaehlt" Projekt="_daten!.Projekt" Schliessen="() => _angebot = null" Fertig="AngebotUebernommen" /> }
+    @if (_loeschen is { } weg)
+    {
+        <Dialog Titel="@T("U_Loeschen")" Schliessen="() => _loeschen = null">
+            <ChildContent><p>@F("U_AusschreibungLoeschenText", weg.Name)</p><Status Text="@_loeschfehler" Art="fehler" /></ChildContent>
+            <Fuss><button class="hs-knopf" data-fokus @onclick="() => _loeschen = null">@T("U_Abbrechen")</button><button class="hs-knopf haupt" @onclick="Loeschen">@T("U_EndgueltigLoeschen")</button></Fuss>
+        </Dialog>
+    }
     @if (_abgleich == 1) { <Preisabgleichdialog Titel="@T("U_ZentraleUebernehmen")" Quelle="_zentral" Ziel="_daten!.Projekt.Preise" ZielProjekt="ProjektId" Schliessen="() => _abgleich = 0" Fertig="Abgeglichen" /> }
     @if (_abgleich == 2) { <Preisabgleichdialog Titel="@T("U_InZentraleUebernehmen")" Quelle="_daten!.Projekt.Preise" Ziel="_zentral" Schliessen="() => _abgleich = 0" Fertig="Abgeglichen" /> }
 }
 @code {
     [SupplyParameterFromQuery] private string? Reiter { get; set; }
     private Projektdaten? _daten; private Kostenberechnung? _b; private Kostenrahmen? _r; private List<Kostenknoten> _baum = []; private List<Preisposition> _zentral = []; private Gliederung _gliederung; private readonly HashSet<string> _offen = []; private Preisposition? _neu; private int _abgleich; private string? _meldung;
+    private List<Ausschreibung> _ausschreibungen = []; private Ausschreibung? _angebot, _loeschen; private bool _ausschreiben; private string _fassung = Gaeb.Fassungen[0]; private string? _loeschfehler;
     protected override bool Erlaubt => Recht.Kosten;
-    private string Hier => Reiter is "rahmen" or "preise" or "fehlend" ? Reiter : "berechnung";
-    private (string, string, int)[] Reiterliste => [("berechnung", "A_Kostenberechnung", 0), ("fehlend", "U_FehlendeAngaben", _b!.OhnePreis.Count + _b.OhneMenge.Count), ("preise", "Typen_Preisposition", 0), ("rahmen", "A_Kostenrahmen", 0)];
+    private string Hier => Reiter is "rahmen" or "preise" or "fehlend" or "ausschreibung" ? Reiter : "berechnung";
+    private (string, string, int)[] Reiterliste => [("berechnung", "A_Kostenberechnung", 0), ("fehlend", "U_FehlendeAngaben", _b!.OhnePreis.Count + _b.OhneMenge.Count), ("preise", "Typen_Preisposition", 0), ("ausschreibung", "U_Ausschreibung", 0), ("rahmen", "A_Kostenrahmen", 0)];
 
     protected override async Task LadenAsync()
     {
         _daten = new(await Dienst.ProjektAsync(Ich, ProjektId), await Dienst.RaeumeAsync(Ich, ProjektId), await Dienst.TuerenAsync(Ich, ProjektId), await Katalog.WerteAsync(), true);
         _zentral = Recht.KostenAendern ? await Dienst.ZentralpreiseAsync(Ich, ProjektId) : [];
+        _ausschreibungen = await Dienst.AusschreibungenAsync(Ich, ProjektId);
         (_b, _r) = (Kostenrechnung.Berechnen(_daten), Kostenrechnung.Rahmen(_daten.Projekt)); Aufbauen();
     }
     private void Aufbauen() => _baum = Kostenrechnung.Baum(_b!.Zeilen, _gliederung, _daten!.Werte);
     private async Task Abgeglichen(int n) { _abgleich = 0; _meldung = F("U_PreiseUebernommen", n); await NeuAsync(); }
+
+    private async Task Ausgeschrieben() { (_ausschreiben, _meldung) = (false, T("U_AusschreibungAngelegt")); await NeuAsync(); }
+    private async Task AngebotUebernommen(int n) { _angebot = null; await Abgeglichen(n); }
+    private async Task Loeschen()
+    {
+        try { await Dienst.AusschreibungLoeschenAsync(Ich, ProjektId, _loeschen!.Id); (_loeschen, _meldung) = (null, T("U_AusschreibungGeloescht")); await NeuAsync(); }
+        catch (Exception ex) { _loeschfehler = Sitzung.Meldung(ex); }
+    }
 
     private RenderFragment Summen(Kostensumme s) => @<Auswertungstabelle Daten="@Kostenrechnung.Zusammenfassung(T("U_Kosten"), s, _daten!.Projekt)" Werte="_daten!.Werte" />;
 

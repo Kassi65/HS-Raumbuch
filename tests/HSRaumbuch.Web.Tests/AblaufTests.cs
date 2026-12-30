@@ -78,9 +78,9 @@ public sealed class AblaufTests(Server server)
         await s.GotoAsync(server.Adresse + "/projekt/1/kosten"); await Expect(s.Locator("main")).ToContainTextAsync("Berechtigung");
         await Expect(s.Locator("a[href='/projekt/1/kosten']")).ToHaveCountAsync(0);
         await s.GotoAsync(server.Adresse + "/preise"); await Expect(s.Locator("main")).ToContainTextAsync("Berechtigung");
-        foreach (var a in new[] { "kosten.pdf", "kosten.xlsx", "liste.xlsx?liste=Preisposition" })
+        foreach (var a in new[] { "ausgabe/1/kosten.pdf", "ausgabe/1/kosten.xlsx", "ausgabe/1/lv.xlsx", "ausgabe/1/liste.xlsx?liste=Preisposition", "ausschreibung/1/1/82", "ausschreibung/1/1/83" })
         {
-            var r = await s.APIRequest.GetAsync($"{server.Adresse}/ausgabe/1/{a}", new() { MaxRedirects = 0 });
+            var r = await s.APIRequest.GetAsync($"{server.Adresse}/{a}", new() { MaxRedirects = 0 });
             Assert.True(r.Status is 302 or 303 or 403, $"{a}: {r.Status}"); Assert.DoesNotContain("attachment", r.Headers.GetValueOrDefault("content-disposition") ?? "");
         }
         await s.Context.CloseAsync();

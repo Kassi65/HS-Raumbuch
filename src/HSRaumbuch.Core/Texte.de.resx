@@ -986,4 +986,46 @@
   <data name="H_10_Text" xml:space="preserve"><value>Unter „Bedarf“ legst du fest, wie viele Räume je Typ gebraucht werden, und erzeugst sie. Unter „Kosten“ stehen der Kostenrahmen aus dem Bedarf und die Kostenberechnung aus Mengen und Preisen getrennt nebeneinander. Bauteile ohne Preis werden gesondert aufgeführt.</value></data>
   <data name="H_11_Titel" xml:space="preserve"><value>Baustelle und Wartung</value></data>
   <data name="H_11_Text" xml:space="preserve"><value>Im Raumreiter „Abnahme“ hakst du Prüfpunkte ab und erfasst Mängel mit Fotos. „Baustelle“ zeigt Stand, Termine und Mängel aller Räume, „Wartung“ die fälligen Arbeiten.</value></data>
+  <data name="Pruef_KeineLeistungen" xml:space="preserve"><value>Es gibt keine Positionen mit Preis und Menge. Lege zuerst Preise an.</value></data>
+  <data name="E_Angebotsart_Uebernehmbar" xml:space="preserve"><value>neuer Preis</value></data>
+  <data name="E_Angebotsart_Unveraendert" xml:space="preserve"><value>unverändert</value></data>
+  <data name="E_Angebotsart_NichtAngeboten" xml:space="preserve"><value>nicht angeboten</value></data>
+  <data name="E_Angebotsart_Abweichend" xml:space="preserve"><value>Menge oder Einheit weicht ab</value></data>
+  <data name="E_Angebotsart_Widerspruch" xml:space="preserve"><value>mehrere Preise für dieselbe Position</value></data>
+  <data name="E_Angebotsart_PreisGeloescht" xml:space="preserve"><value>Preis im Projekt gelöscht</value></data>
+  <data name="E_Angebotsart_Unbekannt" xml:space="preserve"><value>nicht ausgeschrieben</value></data>
+  <data name="I_GaebAlt" xml:space="preserve"><value>Das ist eine ältere GAEB-Datei (GAEB 90 oder GAEB 2000). Bitte das Angebot als GAEB DA XML 3.3 oder 3.4 (X84) anfordern.</value></data>
+  <data name="I_GaebUngueltig" xml:space="preserve"><value>Die Datei ist kein lesbares GAEB-Angebot.</value></data>
+  <data name="I_GaebFassung" xml:space="preserve"><value>Diese GAEB-Fassung wird nicht gelesen. Möglich sind GAEB DA XML 3.3 und 3.4.</value></data>
+  <data name="I_GaebPhase" xml:space="preserve"><value>Die Datei ist kein Angebot. Gebraucht wird eine Angebotsabgabe (X84).</value></data>
+  <data name="I_GaebWaehrung" xml:space="preserve"><value>Das Angebot ist nicht in Euro.</value></data>
+  <data name="U_Ausschreibung" xml:space="preserve"><value>Ausschreibung</value></data>
+  <data name="U_Ausschreibungen" xml:space="preserve"><value>Ausschreibungen</value></data>
+  <data name="U_AusschreibungText" xml:space="preserve"><value>Leistungsverzeichnisse mit festen Positionsnummern, Mengen und Texten</value></data>
+  <data name="U_AusschreibungNeu" xml:space="preserve"><value>Neue Ausschreibung</value></data>
+  <data name="U_AusschreibungNeuText" xml:space="preserve"><value>Hält die heutigen Mengen und Texte der gewählten Gewerke fest. Spätere Änderungen am Projekt wirken nicht mehr darauf, damit Angebote immer zu den Unterlagen der Bieter passen.</value></data>
+  <data name="U_AusschreibungAnlegen" xml:space="preserve"><value>Ausschreibung anlegen</value></data>
+  <data name="U_AusschreibungAngelegt" xml:space="preserve"><value>Ausschreibung angelegt.</value></data>
+  <data name="U_AusschreibungGeloescht" xml:space="preserve"><value>Ausschreibung gelöscht.</value></data>
+  <data name="U_AusschreibungLoeschenText" xml:space="preserve"><value>„{0}“ löschen? Angebote dazu lassen sich dann nicht mehr einlesen. Preise und Raumdaten bleiben unverändert.</value></data>
+  <data name="U_AusschreibungUnvollstaendig" xml:space="preserve"><value>{0} Bauteile ohne Preis und {1} Positionen ohne Menge fehlen in der Ausschreibung. Der Reiter „Fehlende Angaben“ nennt sie.</value></data>
+  <data name="U_KeineAusschreibungen" xml:space="preserve"><value>Noch keine Ausschreibung angelegt.</value></data>
+  <data name="U_GewerkeAusschreiben" xml:space="preserve"><value>Gewerke (Anzahl der Positionen)</value></data>
+  <data name="U_Positionen" xml:space="preserve"><value>Positionen</value></data>
+  <data name="U_OhneLangtext" xml:space="preserve"><value>{0} Positionen haben keinen Langtext. Dort steht dann die Bezeichnung, für Bieter ist das meist zu knapp.</value></data>
+  <data name="U_GaebFassung" xml:space="preserve"><value>GAEB-Fassung</value></data>
+  <data name="U_GaebHinweis" xml:space="preserve"><value>X83 geht an die Bieter, X81 an ein AVA-Programm. Beide enthalten keine Preise. X82 enthält deine Preise und ist nur für den eigenen Gebrauch. Nimm Fassung 3.4 nur, wenn das Programm des Empfängers sie lesen kann.</value></data>
+  <data name="U_X81" xml:space="preserve"><value>Leistungsbeschreibung ohne Preise</value></data>
+  <data name="U_X82" xml:space="preserve"><value>Kostenanschlag, enthält deine Preise</value></data>
+  <data name="U_X83" xml:space="preserve"><value>Angebotsaufforderung ohne Preise</value></data>
+  <data name="U_MitPreisen" xml:space="preserve"><value>mit Preisen</value></data>
+  <data name="U_AngebotEinlesen" xml:space="preserve"><value>Angebot einlesen</value></data>
+  <data name="U_AngebotText" xml:space="preserve"><value>Lies das Angebot eines Bieters ein und wähle, welche Preise die Projektpreise ersetzen sollen. Vorher ändert sich nichts.</value></data>
+  <data name="U_AngebotWaehlen" xml:space="preserve"><value>GAEB-Angebot (.x84)</value></data>
+  <data name="U_Angebotspreis" xml:space="preserve"><value>Angebot</value></data>
+  <data name="U_BieterUnbekannt" xml:space="preserve"><value>Bieter nicht genannt</value></data>
+  <data name="U_AngebotFremd" xml:space="preserve"><value>Achtung: Das Angebot nennt den Schlüssel einer anderen Ausschreibung. Übernimm Preise nur, wenn du sicher bist, dass die Positionen zusammengehören.</value></data>
+  <data name="U_AngebotOhneSchluessel" xml:space="preserve"><value>Das Angebot nennt keinen Vergabeschlüssel. Prüfe, ob es zu dieser Ausschreibung gehört.</value></data>
+  <data name="U_AngebotNachlass" xml:space="preserve"><value>Das Angebot enthält Nachlässe, Skonto oder eine Pauschale. In den Preisen hier ist das nicht eingerechnet.</value></data>
+  <data name="U_AngebotPreisanpassung" xml:space="preserve"><value>Im Projekt gilt eine Preisanpassung von {0} %. Sie wird auch auf übernommene Angebotspreise gerechnet.</value></data>
 </root>

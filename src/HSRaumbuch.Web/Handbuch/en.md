@@ -406,14 +406,36 @@ The most important fields of a price:
 |---|---|
 | **{{F_Preisposition_Schluessel}}** | Structure, type or kind the price applies to. Empty means: all components of this kind without a price of their own. |
 | **{{F_Kostengruppe}}** | classification according to DIN 276 |
-| **{{F_Gewerk}}**, **{{F_Langtext}}** | for the export **{{A_Lv}}** |
+| **{{F_Gewerk}}**, **{{F_Langtext}}** | for **{{A_Lv}}** and the tender |
 | **{{F_Zaehlweise}}** | “Per room side” for plaster and paint. “Shared component” for the core of an internal wall: it is recorded in both rooms and therefore counts half in each. |
 
 Several prices per component are possible, such as door leaf and frame. Each door counts once. Price the structural slab of a storey **only in the floor or only in the ceiling**, otherwise it counts twice.
 
 ### Exports {#kosten-ausgaben}
 
-PDF and Excel contain totals and individual quantities. **{{A_Lv}}** is an Excel workbook with quantities and texts per trade and an empty price column. It serves as a basis for tendering. Your prices are not included. HS-Raumbuch does not create GAEB files (the German tender exchange format).
+PDF and Excel contain totals and individual quantities. **{{A_Lv}}** is an Excel workbook with quantities and texts per trade and an empty price column. It serves as a basis for tendering. Your prices are not included. For GAEB files, create a [tender](#kosten-ausschreibung).
+
+### Tendering with GAEB {#kosten-ausschreibung}
+
+GAEB is the usual format in Germany for exchanging bills of quantities between planners, tendering software and bidders.
+
+1. Enter a detailed text under **{{F_Langtext}}** for the prices. It describes the work to the bidders. If it is missing, only the name appears there.
+2. On the tab **{{U_Ausschreibung}}**, create a bill of quantities with **{{U_AusschreibungNeu}}** and select the trades. Only components with a price and a quantity are included.
+3. Download the file you need:
+
+| File | Purpose | Prices |
+|---|---|---|
+| **X83** | request for bids, for the bidders | none |
+| **X81** | specification, for further work in tendering software | none |
+| **X82** | cost estimate, for internal use only | your prices |
+
+A tender is frozen: later changes to rooms or prices no longer affect it. If the quantities have changed, create a new one.
+
+**{{U_GaebFassung}}:** The default is 3.3. Version 3.4 of September 2026 is newer but not compatible with 3.3. If in doubt, ask the recipient.
+
+**{{U_AngebotEinlesen}}:** Choose the bidder’s X84 file next to the tender. For each item you see the current and the offered price, and you tick the prices the project should take over. Items with discrepancies cannot be selected; the reason is shown next to them. Discounts are not included. You can look at several bids one after the other, but there is no price comparison table.
+
+Orders, variations, site measurement and invoices still belong in tendering software.
 
 ## Development {#entwicklung}
 

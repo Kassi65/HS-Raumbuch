@@ -65,6 +65,38 @@ public sealed class WeitereAblaufTests(Server server)
     }
 
     [Fact]
+    public async Task Ausschreibung_AnlegenHerunterladenUndAngebotUebernehmen()
+    {
+        var s = await server.Anmelden(); await Oeffnen(s, server.Adresse + "/projekt/1/kosten?reiter=ausschreibung");
+        await Knopf(s, "Neue Ausschreibung …").ClickAsync(); await s.Locator("#an").FillAsync("Bodenbelag Los 1");
+        await s.Locator("dialog label", new() { HasText = "Boden" }).First.Locator("input").CheckAsync(); await Bild(s, "d-ausschreibung");
+        await Knopf(s, "Ausschreibung anlegen").ClickAsync(); await Expect(s.Locator("dialog")).ToHaveCountAsync(0);
+        var zeile = s.Locator("tbody tr", new() { HasText = "Bodenbelag Los 1" }); await Expect(zeile).ToBeVisibleAsync();
+        await s.SelectOptionAsync("#fassung", "3.4"); await Expect(zeile.Locator("a").First).ToHaveAttributeAsync("href", new Regex(@"/83\?fassung=3\.4$"));
+        await s.SelectOptionAsync("#fassung", "3.3"); await Expect(zeile.Locator("a").First).ToHaveAttributeAsync("href", new Regex(@"/83\?fassung=3\.3$"));
+        var laden = await s.RunAndWaitForDownloadAsync(() => zeile.Locator("a").First.ClickAsync()); Assert.EndsWith("Bodenbelag Los 1.x83", laden.SuggestedFilename);
+        var x83 = await File.ReadAllTextAsync((await laden.PathAsync())!); Assert.DoesNotContain("<UP>", x83);
+        var adresse = server.Adresse + await zeile.Locator("a").First.GetAttributeAsync("href");
+        Assert.Contains("<UP>", await (await s.APIRequest.GetAsync(adresse.Replace("/83?", "/82?"))).TextAsync()); Assert.Equal(404, (await s.APIRequest.GetAsync(adresse.Replace("/83?", "/84?"))).Status);
+
+        // Aus der Anfrage ein Angebot machen: erste Position 77,77 €, die übrigen nicht angeboten
+        var i = 0; var x84 = Regex.Replace(x83.Replace("DA83/", "DA84/").Replace("<DP>83<", "<DP>84<"), "<QU>[^<]*</QU>", m => m.Value + (i++ == 0 ? "<UP>77.770</UP>" : ""));
+        async Task Waehlen(string name, string inhalt)
+        {
+            for (var n = 0; n < 100 && !await s.EvaluateAsync<bool>("document.querySelector('#x84')?._blazorInputFileNextFileId !== undefined"); n++) await s.WaitForTimeoutAsync(50);
+            await s.SetInputFilesAsync("#x84", new FilePayload { Name = name, MimeType = "application/xml", Buffer = System.Text.Encoding.UTF8.GetBytes(inhalt) });
+        }
+        await zeile.GetByText("Angebot einlesen …").ClickAsync(); await Waehlen("falsch.x83", x83); await Expect(s.Locator("dialog")).ToContainTextAsync("kein Angebot");
+        await Waehlen("angebot.x84", x84); await Expect(s.Locator("dialog tbody tr").First).ToContainTextAsync("77,77"); await Bild(s, "d-angebot");
+        await Expect(s.Locator("dialog .haupt")).ToBeDisabledAsync(); await Expect(s.Locator("dialog tbody input")).ToHaveCountAsync(1); // nichts ist vorgewählt
+        await s.Locator("dialog tbody input").CheckAsync(); await s.Locator("dialog .haupt").ClickAsync(); await Expect(s.Locator("dialog")).ToHaveCountAsync(0);
+        await Oeffnen(s, server.Adresse + "/projekt/1/kosten?reiter=preise"); await Expect(s.Locator("tbody")).ToContainTextAsync("77,77");
+        await Oeffnen(s, server.Adresse + "/projekt/1/kosten?reiter=ausschreibung"); await zeile.GetByRole(AriaRole.Button, new() { NameRegex = new("^Löschen") }).ClickAsync(); await Knopf(s, "Endgültig löschen").ClickAsync(); await Expect(zeile).ToHaveCountAsync(0);
+        Assert.Equal(404, (await s.APIRequest.GetAsync(adresse)).Status);
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
     public async Task NeueTuer_WirdGleichEinerWandZugeordnet()
     {
         var s = await server.Anmelden();

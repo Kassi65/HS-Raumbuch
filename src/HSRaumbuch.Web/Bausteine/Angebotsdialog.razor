@@ -1,0 +1,70 @@
+@* Angebot (X84) einlesen, mit der Ausschreibung vergleichen und ausgewählte Preise ins Projekt übernehmen. *@
+@using HubeSoft.Raumbuch.Ausgabe
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+<Dialog Titel="@($"{T("U_AngebotEinlesen")}: {Ausschreibung.Name}")" Schliessen="Schliessen">
+    <ChildContent>
+        <p>@T("U_AngebotText")</p>
+        <div class="hs-feld" style="max-width:460px"><label for="x84">@T("U_AngebotWaehlen")</label><InputFile id="x84" accept=".x84,.xml" OnChange="Lesen" disabled="@_laeuft" /></div>
+        @if (_angebot is { } a)
+        {
+            <p><strong>@(a.Bieter.Length > 0 ? a.Bieter : T("U_BieterUnbekannt"))</strong>@(a.Datum is { } t ? $" · {t:d}" : "")</p>
+            @switch (Angebotsabgleich.Gehoert(a, Ausschreibung.Kennung))
+            {
+                case false: <div class="hinweisband">@T("U_AngebotFremd")</div> break;
+                case null: <div class="hinweisband">@T("U_AngebotOhneSchluessel")</div> break;
+            }
+            @if (a.Nachlass || a.Positionen.Any(p => p.NachlassProzent is not null)) { <div class="hinweisband">@T("U_AngebotNachlass")</div> }
+            @if (Projekt.Preisanpassung is { } pa && pa != 0) { <div class="hinweisband">@F("U_AngebotPreisanpassung", pa.ToString("0.##"))</div> }
+            <div class="hs-tabelle-rahmen" style="max-height:46vh" tabindex="0" role="region" aria-label="@T("U_AngebotEinlesen")"><table class="hs-tabelle">
+                <thead><tr><th><input type="checkbox" aria-label="@T("U_AlleWaehlen")" disabled="@(Moeglich == 0)" checked="@(Moeglich > 0 && _wahl.Count == Moeglich)" @onchange="e => { _wahl.Clear(); if (e.Value is true) _wahl.UnionWith(_zeilen.Where(Waehlbar)); }" /></th><th>@T("A_Oz")</th><th>@T("F_Bezeichnung")</th><th class="zahl">@T("U_Bisher") [€]</th><th class="zahl">@T("U_Angebotspreis") [€]</th><th>@T("U_Zustand")</th></tr></thead>
+                <tbody>@foreach (var z in _zeilen)
+                {
+                    <tr><td>@if (Waehlbar(z)) { <input type="checkbox" aria-label="@($"{z.Oz} {z.Bezeichnung}")" checked="@_wahl.Contains(z)" @onchange="e => { if (e.Value is true) _wahl.Add(z); else _wahl.Remove(z); }" /> }</td>
+                        <td>@z.Oz</td><td class="umbruch">@z.Bezeichnung</td><td class="zahl">@z.Ziel?.Einheitspreis.ToString("N2")</td><td class="zahl">@z.Preis?.ToString("#,##0.00#")@(z.NachlassProzent is { } n ? $" (−{n:0.##} %)" : "")</td>
+                        <td><span class="hs-status @(z.Art is Angebotsart.Uebernehmbar or Angebotsart.Unveraendert ? "ok" : "warnung")">@Texte.Wert(z.Art)</span></td></tr>
+                }</tbody>
+            </table></div>
+        }
+        <Status Text="@_fehler" Art="fehler" />
+    </ChildContent>
+    <Fuss><button class="hs-knopf" @onclick="Schliessen">@T("U_Abbrechen")</button><button class="hs-knopf haupt" disabled="@(_laeuft || _wahl.Count == 0)" @onclick="Uebernehmen">@F("U_PreiseUebernehmen", _wahl.Count)</button></Fuss>
+</Dialog>
+@code {
+    [Parameter, EditorRequired] public Ausschreibung Ausschreibung { get; set; } = default!;
+    /// <summary>Projekt mit seinen heutigen Preisen.</summary>
+    [Parameter, EditorRequired] public Projekt Projekt { get; set; } = default!;
+    [Parameter] public EventCallback Schliessen { get; set; }
+    [Parameter] public EventCallback<int> Fertig { get; set; }
+    private Angebot? _angebot; private List<Angebotszeile> _zeilen = []; private readonly HashSet<Angebotszeile> _wahl = []; private string? _fehler; private bool _laeuft;
+    private static bool Waehlbar(Angebotszeile z) => z.Art == Angebotsart.Uebernehmbar;
+    private int Moeglich => _zeilen.Count(Waehlbar);
+
+    private async Task Lesen(InputFileChangeEventArgs e)
+    {
+        (_angebot, _zeilen, _fehler) = (null, [], null); _wahl.Clear();
+        if (e.File.Size > GaebLesen.HoechstensMb * 1024L * 1024) { _fehler = F("U_DateiZuGross", GaebLesen.HoechstensMb); return; }
+        _laeuft = true;
+        try
+        {
+            using var s = new MemoryStream(); await using (var q = e.File.OpenReadStream(GaebLesen.HoechstensMb * 1024L * 1024)) await q.CopyToAsync(s);
+            var a = await Task.Run(() => GaebLesen.Lesen(s.ToArray()));
+            var (_, gruppen) = await Dienst.AusschreibungAsync(await Sitzung.NutzerAsync(), Ausschreibung.ProjektId, Ausschreibung.Id);
+            // Vorgewählt ist nichts: Angebotspreise ersetzen eigene Preise und müssen bewusst gewählt werden
+            (_angebot, _zeilen) = (a, Angebotsabgleich.Vergleichen(gruppen, a, Projekt.Preise));
+        }
+        catch (Exception ex) { _fehler = Sitzung.Meldung(ex); }
+        finally { _laeuft = false; }
+    }
+    private async Task Uebernehmen()
+    {
+        _laeuft = true;
+        try
+        {
+            var saetze = Angebotsabgleich.Uebernehmen(_wahl, _angebot!.Datum ?? DateOnly.FromDateTime(DateTime.Today));
+            await Dienst.AlleSpeichernAsync(await Sitzung.NutzerAsync(), saetze); await Fertig.InvokeAsync(saetze.Count);
+        }
+        catch (Exception ex) { _fehler = Sitzung.Meldung(ex) + " " + T("U_NichtsGespeichert"); }
+        finally { _laeuft = false; }
+    }
+}

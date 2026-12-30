@@ -406,14 +406,36 @@ Die wichtigsten Felder eines Preises:
 |---|---|
 | **{{F_Preisposition_Schluessel}}** | Aufbau, Typ oder Art, für die der Preis gilt. Leer heißt: für alle Bauteile dieser Art ohne eigenen Preis. |
 | **{{F_Kostengruppe}}** | Zuordnung nach DIN 276 |
-| **{{F_Gewerk}}**, **{{F_Langtext}}** | für die Ausgabe **{{A_Lv}}** |
+| **{{F_Gewerk}}**, **{{F_Langtext}}** | für **{{A_Lv}}** und die Ausschreibung |
 | **{{F_Zaehlweise}}** | „Je Raumseite“ für Putz und Farbe. „Geteiltes Bauteil“ für den Kern einer Innenwand: Sie ist in beiden Räumen erfasst und zählt deshalb je Raum zur Hälfte. |
 
 Mehrere Preise je Bauteil sind möglich, etwa Türblatt und Zarge. Türen zählen einmal je Tür. Setze den Rohbau einer Geschossdecke **nur beim Boden oder nur bei der Decke** an, sonst zählt er doppelt.
 
 ### Ausgaben {#kosten-ausgaben}
 
-PDF und Excel enthalten Summen und Einzelmengen. **{{A_Lv}}** ist eine Excel-Mappe mit Mengen und Texten je Gewerk und leerer Preisspalte. Sie dient als Grundlage für die Ausschreibung. Deine Preise stehen nicht darin. Eine GAEB-Datei erzeugt HS-Raumbuch nicht.
+PDF und Excel enthalten Summen und Einzelmengen. **{{A_Lv}}** ist eine Excel-Mappe mit Mengen und Texten je Gewerk und leerer Preisspalte. Sie dient als Grundlage für die Ausschreibung. Deine Preise stehen nicht darin. Für GAEB-Dateien lege eine [Ausschreibung](#kosten-ausschreibung) an.
+
+### Ausschreibung mit GAEB {#kosten-ausschreibung}
+
+GAEB ist in Deutschland das übliche Format, um Leistungsverzeichnisse zwischen Planern, AVA-Programmen und Bietern auszutauschen.
+
+1. Trage bei den Preisen einen ausführlichen Text unter **{{F_Langtext}}** ein. Er beschreibt für Bieter die Leistung. Fehlt er, steht dort nur die Bezeichnung.
+2. Lege auf dem Reiter **{{U_Ausschreibung}}** mit **{{U_AusschreibungNeu}}** ein Leistungsverzeichnis an und wähle die Gewerke. Nur Bauteile mit Preis und Menge kommen hinein.
+3. Lade die passende Datei herunter:
+
+| Datei | Zweck | Preise |
+|---|---|---|
+| **X83** | Aufforderung zum Angebot, für die Bieter | keine |
+| **X81** | Leistungsbeschreibung, zum Weiterbearbeiten in einem AVA-Programm | keine |
+| **X82** | Kostenanschlag, nur für den eigenen Gebrauch | deine Preise |
+
+Eine Ausschreibung ist eingefroren: Spätere Änderungen an Räumen oder Preisen wirken nicht mehr darauf. Haben sich die Mengen geändert, lege eine neue an.
+
+**{{U_GaebFassung}}:** Voreingestellt ist 3.3. Fassung 3.4 vom September 2026 ist neuer, aber nicht mit 3.3 verträglich. Frage im Zweifel den Empfänger.
+
+**{{U_AngebotEinlesen}}:** Wähle bei der Ausschreibung die X84-Datei des Bieters. Du siehst je Position den bisherigen und den angebotenen Preis und hakst an, welche Preise das Projekt übernehmen soll. Positionen mit Unstimmigkeiten lassen sich nicht auswählen, der Grund steht daneben. Nachlässe rechnet das Programm nicht ein. Mehrere Angebote kannst du nacheinander ansehen, einen Preisspiegel gibt es nicht.
+
+Aufträge, Nachträge, Aufmaß und Rechnungen gehören weiterhin in ein AVA-Programm.
 
 ## Entwicklung {#entwicklung}
 

@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.2.0
+﻿HS-Raumbuch 1.3.0
 =================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -97,6 +97,8 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.3.0  Neu: Ausschreibung mit GAEB DA XML 3.3 und 3.4. Dateien X81, X82
+       und X83 ausgeben, Angebote (X84) einlesen und Preise übernehmen.
 1.2.0  Neu: 3D-Ansicht jedes Raums zum Drehen und Zoomen. Der Import aus DXF
        und IFC behält jetzt den Umriss; Fenster, Türen und Heizkörper haben
        ein Feld für ihre Lage in der Wand.

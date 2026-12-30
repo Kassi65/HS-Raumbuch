@@ -986,4 +986,46 @@
   <data name="H_10_Text" xml:space="preserve"><value>En «Requisitos» define cuántas salas de cada tipo se necesitan y las crea. «Costes» muestra por separado el marco de costes según los requisitos y el cálculo a partir de mediciones y precios. Los elementos sin precio figuran aparte.</value></data>
   <data name="H_11_Titel" xml:space="preserve"><value>Obra y mantenimiento</value></data>
   <data name="H_11_Text" xml:space="preserve"><value>En la pestaña «Recepción» de la sala responde a los puntos de control y registra defectos con fotos. «Obra» muestra estado, plazos y defectos de todas las salas, y «Mantenimientos», los trabajos pendientes.</value></data>
+  <data name="Pruef_KeineLeistungen" xml:space="preserve"><value>No hay partidas con precio y medición. Cree primero los precios.</value></data>
+  <data name="E_Angebotsart_Uebernehmbar" xml:space="preserve"><value>precio nuevo</value></data>
+  <data name="E_Angebotsart_Unveraendert" xml:space="preserve"><value>sin cambios</value></data>
+  <data name="E_Angebotsart_NichtAngeboten" xml:space="preserve"><value>no ofertado</value></data>
+  <data name="E_Angebotsart_Abweichend" xml:space="preserve"><value>medición o unidad distinta</value></data>
+  <data name="E_Angebotsart_Widerspruch" xml:space="preserve"><value>varios precios para la misma partida</value></data>
+  <data name="E_Angebotsart_PreisGeloescht" xml:space="preserve"><value>precio eliminado en el proyecto</value></data>
+  <data name="E_Angebotsart_Unbekannt" xml:space="preserve"><value>no figura en la licitación</value></data>
+  <data name="I_GaebAlt" xml:space="preserve"><value>Es un archivo GAEB antiguo (GAEB 90 o GAEB 2000). Solicite la oferta como GAEB DA XML 3.3 o 3.4 (X84).</value></data>
+  <data name="I_GaebUngueltig" xml:space="preserve"><value>El archivo no es una oferta GAEB legible.</value></data>
+  <data name="I_GaebFassung" xml:space="preserve"><value>Esta versión de GAEB no se admite. Se pueden leer GAEB DA XML 3.3 y 3.4.</value></data>
+  <data name="I_GaebPhase" xml:space="preserve"><value>El archivo no es una oferta. Se necesita la presentación de una oferta (X84).</value></data>
+  <data name="I_GaebWaehrung" xml:space="preserve"><value>La oferta no está en euros.</value></data>
+  <data name="U_Ausschreibung" xml:space="preserve"><value>Licitación</value></data>
+  <data name="U_Ausschreibungen" xml:space="preserve"><value>Licitaciones</value></data>
+  <data name="U_AusschreibungText" xml:space="preserve"><value>Presupuestos con números de partida, mediciones y textos fijos</value></data>
+  <data name="U_AusschreibungNeu" xml:space="preserve"><value>Nueva licitación</value></data>
+  <data name="U_AusschreibungNeuText" xml:space="preserve"><value>Fija las mediciones y los textos actuales de los oficios elegidos. Los cambios posteriores en el proyecto ya no influyen, de modo que las ofertas siempre coinciden con la documentación de los licitadores.</value></data>
+  <data name="U_AusschreibungAnlegen" xml:space="preserve"><value>Crear licitación</value></data>
+  <data name="U_AusschreibungAngelegt" xml:space="preserve"><value>Licitación creada.</value></data>
+  <data name="U_AusschreibungGeloescht" xml:space="preserve"><value>Licitación eliminada.</value></data>
+  <data name="U_AusschreibungLoeschenText" xml:space="preserve"><value>¿Eliminar «{0}»? Ya no se podrán importar ofertas para ella. Los precios y los datos de las salas no cambian.</value></data>
+  <data name="U_AusschreibungUnvollstaendig" xml:space="preserve"><value>Faltan en la licitación {0} elementos sin precio y {1} partidas sin medición. Figuran en la pestaña «Datos que faltan».</value></data>
+  <data name="U_KeineAusschreibungen" xml:space="preserve"><value>Aún no se ha creado ninguna licitación.</value></data>
+  <data name="U_GewerkeAusschreiben" xml:space="preserve"><value>Oficios (número de partidas)</value></data>
+  <data name="U_Positionen" xml:space="preserve"><value>Partidas</value></data>
+  <data name="U_OhneLangtext" xml:space="preserve"><value>{0} partidas no tienen descripción completa. En su lugar se usa la denominación, normalmente demasiado escueta para los licitadores.</value></data>
+  <data name="U_GaebFassung" xml:space="preserve"><value>Versión GAEB</value></data>
+  <data name="U_GaebHinweis" xml:space="preserve"><value>X83 es para los licitadores y X81 para un programa de licitación. Ninguno contiene precios. X82 contiene sus precios y es solo para uso interno. Use la versión 3.4 solo si el programa del destinatario puede leerla.</value></data>
+  <data name="U_X81" xml:space="preserve"><value>Descripción de prestaciones sin precios</value></data>
+  <data name="U_X82" xml:space="preserve"><value>Estimación de costes, contiene sus precios</value></data>
+  <data name="U_X83" xml:space="preserve"><value>Solicitud de ofertas sin precios</value></data>
+  <data name="U_MitPreisen" xml:space="preserve"><value>con precios</value></data>
+  <data name="U_AngebotEinlesen" xml:space="preserve"><value>Importar oferta</value></data>
+  <data name="U_AngebotText" xml:space="preserve"><value>Importe la oferta de un licitador y elija qué precios sustituirán a los del proyecto. Antes no cambia nada.</value></data>
+  <data name="U_AngebotWaehlen" xml:space="preserve"><value>Oferta GAEB (.x84)</value></data>
+  <data name="U_Angebotspreis" xml:space="preserve"><value>Oferta</value></data>
+  <data name="U_BieterUnbekannt" xml:space="preserve"><value>Licitador no indicado</value></data>
+  <data name="U_AngebotFremd" xml:space="preserve"><value>Atención: la oferta indica la clave de otra licitación. Acepte precios solo si está seguro de que las partidas se corresponden.</value></data>
+  <data name="U_AngebotOhneSchluessel" xml:space="preserve"><value>La oferta no indica la clave de licitación. Compruebe que pertenece a esta licitación.</value></data>
+  <data name="U_AngebotNachlass" xml:space="preserve"><value>La oferta contiene descuentos, descuento por pronto pago o un precio global. Los precios mostrados no los incluyen.</value></data>
+  <data name="U_AngebotPreisanpassung" xml:space="preserve"><value>El proyecto tiene un ajuste de precios del {0} %. También se aplica a los precios de oferta aceptados.</value></data>
 </root>

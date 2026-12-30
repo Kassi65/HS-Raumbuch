@@ -986,4 +986,46 @@
   <data name="H_10_Text" xml:space="preserve"><value>Sous « Besoins », vous définissez combien de locaux de chaque type sont nécessaires et vous les créez. « Coûts » présente séparément le cadre des coûts issu des besoins et le calcul à partir des métrés et des prix. Les éléments sans prix sont énumérés à part.</value></data>
   <data name="H_11_Titel" xml:space="preserve"><value>Chantier et maintenance</value></data>
   <data name="H_11_Text" xml:space="preserve"><value>Dans l’onglet « Réception » du local, vous renseignez les points de contrôle et saisissez les réserves avec photos. « Chantier » montre l’avancement, le planning et les réserves de tous les locaux, « Maintenances » les travaux à effectuer.</value></data>
+  <data name="Pruef_KeineLeistungen" xml:space="preserve"><value>Aucun poste n’a à la fois un prix et un métré. Créez d’abord des prix.</value></data>
+  <data name="E_Angebotsart_Uebernehmbar" xml:space="preserve"><value>nouveau prix</value></data>
+  <data name="E_Angebotsart_Unveraendert" xml:space="preserve"><value>inchangé</value></data>
+  <data name="E_Angebotsart_NichtAngeboten" xml:space="preserve"><value>non proposé</value></data>
+  <data name="E_Angebotsart_Abweichend" xml:space="preserve"><value>quantité ou unité différente</value></data>
+  <data name="E_Angebotsart_Widerspruch" xml:space="preserve"><value>plusieurs prix pour le même poste</value></data>
+  <data name="E_Angebotsart_PreisGeloescht" xml:space="preserve"><value>prix supprimé dans le projet</value></data>
+  <data name="E_Angebotsart_Unbekannt" xml:space="preserve"><value>absent de l’appel d’offres</value></data>
+  <data name="I_GaebAlt" xml:space="preserve"><value>C’est un ancien fichier GAEB (GAEB 90 ou GAEB 2000). Demandez l’offre au format GAEB DA XML 3.3 ou 3.4 (X84).</value></data>
+  <data name="I_GaebUngueltig" xml:space="preserve"><value>Le fichier n’est pas une offre GAEB lisible.</value></data>
+  <data name="I_GaebFassung" xml:space="preserve"><value>Cette version de GAEB n’est pas prise en charge. GAEB DA XML 3.3 et 3.4 sont lisibles.</value></data>
+  <data name="I_GaebPhase" xml:space="preserve"><value>Le fichier n’est pas une offre. Il faut une remise d’offre (X84).</value></data>
+  <data name="I_GaebWaehrung" xml:space="preserve"><value>L’offre n’est pas en euros.</value></data>
+  <data name="U_Ausschreibung" xml:space="preserve"><value>Appel d’offres</value></data>
+  <data name="U_Ausschreibungen" xml:space="preserve"><value>Appels d’offres</value></data>
+  <data name="U_AusschreibungText" xml:space="preserve"><value>Bordereaux avec numéros de poste, quantités et textes figés</value></data>
+  <data name="U_AusschreibungNeu" xml:space="preserve"><value>Nouvel appel d’offres</value></data>
+  <data name="U_AusschreibungNeuText" xml:space="preserve"><value>Fige les quantités et les textes actuels des corps d’état choisis. Les modifications ultérieures du projet n’ont plus d’effet : les offres correspondent toujours aux documents remis aux soumissionnaires.</value></data>
+  <data name="U_AusschreibungAnlegen" xml:space="preserve"><value>Créer l’appel d’offres</value></data>
+  <data name="U_AusschreibungAngelegt" xml:space="preserve"><value>Appel d’offres créé.</value></data>
+  <data name="U_AusschreibungGeloescht" xml:space="preserve"><value>Appel d’offres supprimé.</value></data>
+  <data name="U_AusschreibungLoeschenText" xml:space="preserve"><value>Supprimer « {0} » ? Les offres correspondantes ne pourront plus être importées. Les prix et les données des locaux restent inchangés.</value></data>
+  <data name="U_AusschreibungUnvollstaendig" xml:space="preserve"><value>{0} éléments sans prix et {1} postes sans métré manquent dans l’appel d’offres. L’onglet « Données manquantes » les énumère.</value></data>
+  <data name="U_KeineAusschreibungen" xml:space="preserve"><value>Aucun appel d’offres pour l’instant.</value></data>
+  <data name="U_GewerkeAusschreiben" xml:space="preserve"><value>Corps d’état (nombre de postes)</value></data>
+  <data name="U_Positionen" xml:space="preserve"><value>Postes</value></data>
+  <data name="U_OhneLangtext" xml:space="preserve"><value>{0} postes n’ont pas de texte détaillé. La désignation est utilisée à la place, ce qui est en général trop succinct pour les soumissionnaires.</value></data>
+  <data name="U_GaebFassung" xml:space="preserve"><value>Version GAEB</value></data>
+  <data name="U_GaebHinweis" xml:space="preserve"><value>X83 est destiné aux soumissionnaires, X81 à un logiciel d’appel d’offres. Aucun ne contient de prix. X82 contient vos prix et reste à usage interne. N’utilisez la version 3.4 que si le logiciel du destinataire sait la lire.</value></data>
+  <data name="U_X81" xml:space="preserve"><value>Descriptif sans prix</value></data>
+  <data name="U_X82" xml:space="preserve"><value>Estimation des coûts, contient vos prix</value></data>
+  <data name="U_X83" xml:space="preserve"><value>Demande d’offre sans prix</value></data>
+  <data name="U_MitPreisen" xml:space="preserve"><value>avec prix</value></data>
+  <data name="U_AngebotEinlesen" xml:space="preserve"><value>Importer une offre</value></data>
+  <data name="U_AngebotText" xml:space="preserve"><value>Importez l’offre d’un soumissionnaire et choisissez les prix qui remplaceront ceux du projet. Rien ne change avant cela.</value></data>
+  <data name="U_AngebotWaehlen" xml:space="preserve"><value>Offre GAEB (.x84)</value></data>
+  <data name="U_Angebotspreis" xml:space="preserve"><value>Offre</value></data>
+  <data name="U_BieterUnbekannt" xml:space="preserve"><value>Soumissionnaire non indiqué</value></data>
+  <data name="U_AngebotFremd" xml:space="preserve"><value>Attention : l’offre porte la clé d’un autre appel d’offres. Ne reprenez des prix que si vous êtes sûr que les postes correspondent.</value></data>
+  <data name="U_AngebotOhneSchluessel" xml:space="preserve"><value>L’offre ne porte pas de clé d’appel d’offres. Vérifiez qu’elle se rapporte bien à celui-ci.</value></data>
+  <data name="U_AngebotNachlass" xml:space="preserve"><value>L’offre comprend des remises, un escompte ou un forfait. Les prix affichés ici n’en tiennent pas compte.</value></data>
+  <data name="U_AngebotPreisanpassung" xml:space="preserve"><value>Le projet comporte un ajustement de prix de {0} %. Il s’applique aussi aux prix d’offre repris.</value></data>
 </root>

@@ -51,6 +51,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - Kostenrahmen aus dem Bedarf und Kostenberechnung aus Mengen und Preisen, gegliedert nach DIN 276
 - Zentrale Preisliste und eigene Preise je Projekt, Liste fehlender Preise
 - Mengenliste je Gewerk für Excel als Grundlage für Leistungsverzeichnisse
+- Ausschreibung mit GAEB DA XML 3.3 und 3.4: Leistungsbeschreibung (X81), Kostenanschlag (X82) und Angebotsaufforderung (X83) ausgeben, Angebote (X84) einlesen und Preise übernehmen
 
 **Entwicklung des Projekts**
 - Planungsstände festhalten und vergleichen, mit Diagramm und Unterschieden bei Mengen und Kosten
@@ -67,7 +68,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 **Listen, Import und Ausgabe**
 - Fachlisten über alle Räume mit Filter, Sortierung, gespeicherten Ansichten und Sammeländerung
 - Import mit Vorschau: Excel-Vorlage, eigene Raumlisten (Excel, CSV), CAD-Pläne (DXF), Gebäudemodelle (IFC), Heizkörperdaten nach VDI 3805 Blatt 6
-- Ausgabe: Raumblätter (PDF, Word), Massen, Merkmallisten, Sicherheitstechnik, Excel, CSV, JSON und IFC 4
+- Ausgabe: Raumblätter (PDF, Word), Massen, Merkmallisten, Sicherheitstechnik, Excel, CSV, JSON, GAEB und IFC 4
 
 **Verwaltung und Sicherheit**
 - Rollen je Projekt: Lesen, Planung (je Fachbereich), Bauleitung, Verwaltung; eigenes Recht für Kosten
@@ -102,7 +103,7 @@ Weitere Regeln, an denen sich HS-Raumbuch orientiert: DIN 276 (Gliederung der Ko
 - DWG-Dateien vorher als DXF speichern, alte `.xls`-Dateien als `.xlsx`
 - 3D-Ansicht nur für einzelne Räume, nicht für Geschosse oder ganze Gebäude
 - Die IFC-Ausgabe enthält Räume, Türen und Fenster mit Merkmalen und Mengen, aber keine Geometrie
-- Keine GAEB-Dateien
+- GAEB nur für die Ausschreibung: keine Aufträge, Nachträge, Abrechnung, Preisspiegel und älteren Formate (GAEB 90, GAEB 2000). Die Dateien sind gegen die Schemas des GAEB geprüft, die Schnittstelle ist aber nicht zertifiziert
 - Die Arbeit braucht eine Verbindung zum Server
 - Die Gliederung ist an VDI 6070, DIN 276 und DIN 277 *orientiert*. Eine Übereinstimmung ist nicht geprüft und wird nicht zugesagt.
 

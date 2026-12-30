@@ -406,14 +406,36 @@ Los campos más importantes de un precio:
 |---|---|
 | **{{F_Preisposition_Schluessel}}** | Composición, tipo o clase a la que se aplica el precio. Vacío significa: todos los elementos de esta clase sin precio propio. |
 | **{{F_Kostengruppe}}** | clasificación según DIN 276 |
-| **{{F_Gewerk}}**, **{{F_Langtext}}** | para la exportación **{{A_Lv}}** |
+| **{{F_Gewerk}}**, **{{F_Langtext}}** | para **{{A_Lv}}** y la licitación |
 | **{{F_Zaehlweise}}** | «Por cara» para enlucido y pintura. «Elemento compartido» para el núcleo de una pared interior: está registrada en ambas salas y, por tanto, cuenta la mitad en cada una. |
 
 Un elemento puede tener varios precios, por ejemplo hoja y marco de la puerta. Cada puerta se cuenta una vez. Valore la estructura de un forjado **solo en el suelo o solo en el techo**; de lo contrario se cuenta dos veces.
 
 ### Exportaciones {#kosten-ausgaben}
 
-El PDF y el Excel contienen sumas y mediciones individuales. **{{A_Lv}}** es un libro de Excel con mediciones y textos por oficio y la columna de precios vacía. Sirve de base para la licitación. Sus precios no están incluidos. HS-Raumbuch no genera archivos GAEB (el formato alemán de intercambio para licitaciones).
+El PDF y el Excel contienen sumas y mediciones individuales. **{{A_Lv}}** es un libro de Excel con mediciones y textos por oficio y la columna de precios vacía. Sirve de base para la licitación. Sus precios no están incluidos. Para obtener archivos GAEB, cree una [licitación](#kosten-ausschreibung).
+
+### Licitación con GAEB {#kosten-ausschreibung}
+
+GAEB es el formato habitual en Alemania para intercambiar mediciones y partidas entre proyectistas, programas de licitación y licitadores.
+
+1. Escriba en los precios un texto detallado en **{{F_Langtext}}**. Describe el trabajo a los licitadores. Si falta, solo aparece la denominación.
+2. En la pestaña **{{U_Ausschreibung}}**, cree la relación de partidas con **{{U_AusschreibungNeu}}** y elija los oficios. Solo se incluyen los elementos con precio y medición.
+3. Descargue el archivo que necesite:
+
+| Archivo | Finalidad | Precios |
+|---|---|---|
+| **X83** | solicitud de ofertas, para los licitadores | ninguno |
+| **X81** | descripción de prestaciones, para seguir trabajando en un programa de licitación | ninguno |
+| **X82** | estimación de costes, solo para uso interno | sus precios |
+
+Una licitación queda fijada: los cambios posteriores en salas o precios ya no influyen en ella. Si las mediciones han cambiado, cree una nueva.
+
+**{{U_GaebFassung}}:** El valor predeterminado es 3.3. La versión 3.4, de septiembre de 2026, es más reciente, pero no es compatible con la 3.3. En caso de duda, pregunte al destinatario.
+
+**{{U_AngebotEinlesen}}:** Elija junto a la licitación el archivo X84 del licitador. Para cada partida verá el precio actual y el ofertado, y marcará los precios que debe adoptar el proyecto. Las partidas con discrepancias no se pueden elegir; el motivo figura al lado. Los descuentos no se incluyen. Puede consultar varias ofertas una tras otra, pero no hay cuadro comparativo de precios.
+
+Los pedidos, las modificaciones, la medición en obra y las facturas siguen siendo tarea de un programa de licitación.
 
 ## Evolución {#entwicklung}
 

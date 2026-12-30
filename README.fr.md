@@ -51,6 +51,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - Cadre des coûts issu des besoins et calcul à partir des métrés et des prix, structurés selon DIN 276
 - Liste de prix centrale et prix propres à chaque projet, liste des prix manquants
 - Métrés par corps d’état pour Excel, base des appels d’offres
+- Appel d’offres avec GAEB DA XML 3.3 et 3.4 (format d’échange allemand) : exporter le descriptif (X81), l’estimation des coûts (X82) et la demande d’offre (X83), importer les offres (X84) et reprendre les prix
 
 **Évolution du projet**
 - Conserver et comparer des états du projet, avec graphique et écarts de métrés et de coûts
@@ -67,7 +68,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 **Listes, import et export**
 - Listes sur tous les locaux avec filtres, tri, vues enregistrées et modification groupée
 - Import avec aperçu : modèle Excel, vos propres listes (Excel, CSV), plans CAO (DXF), maquettes numériques (IFC), données de radiateurs selon VDI 3805 partie 6
-- Export : fiches de local (PDF, Word), métrés, listes de caractéristiques, sécurité, Excel, CSV, JSON et IFC 4
+- Export : fiches de local (PDF, Word), métrés, listes de caractéristiques, sécurité, Excel, CSV, JSON, GAEB et IFC 4
 
 **Administration et sécurité**
 - Rôles par projet : lecture, planification (par discipline), direction de travaux, administration ; droit distinct pour les coûts
@@ -102,7 +103,7 @@ Autres règles dont s’inspire HS-Raumbuch : DIN 276 (structure des coûts), DI
 - Enregistrez d’abord les fichiers DWG en DXF et les anciens `.xls` en `.xlsx`
 - Vue 3D des locaux individuels seulement, pas des niveaux ni des bâtiments entiers
 - Le fichier IFC contient les locaux, portes et fenêtres avec caractéristiques et métrés, mais sans géométrie
-- Pas de fichiers GAEB (format allemand pour les appels d’offres)
+- GAEB uniquement pour l’appel d’offres : ni commandes, ni avenants, ni facturation, ni tableaux comparatifs, ni anciens formats (GAEB 90, GAEB 2000). Les fichiers sont contrôlés avec les schémas GAEB, mais l’interface n’est pas certifiée
 - Une connexion au serveur est nécessaire pour travailler
 - La structure *s’inspire* de VDI 6070, DIN 276 et DIN 277. La conformité n’a pas été vérifiée et n’est pas garantie.
 

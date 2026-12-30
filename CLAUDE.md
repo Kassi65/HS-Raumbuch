@@ -18,7 +18,7 @@ dotnet run --project src/HSRaumbuch.Web -- /data:D:\Temp\rb /demo               
 dotnet ef migrations add <Name> --project src/HSRaumbuch.Data                    # vorher einmal: dotnet tool restore
 ```
 
-Umgebungsvariablen für die Tests: `HSRB_EXE` prüft ein fertiges Paket statt des Entwicklungsstands, `HSRB_BILDER` legt Bildschirmfotos aller Seiten ab, `HSRB_AUSGABE` die erzeugten Excel-, PDF- und IFC-Dateien, `HSRB_DOKUBILDER=<docs>` erneuert mit dem Test `Dokubilder` die Bilder für README und Handbuch und mit `HandbuchTests` die Dateien `docs/Manual.*.html` und `.pdf`. Letzteres ist nach jeder Änderung an Handbuch, Oberflächentexten, Design oder Version nötig, sonst schlagen Test und `build.ps1` fehl.
+Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit den Schemapaketen „Leistungsverzeichnis“ von gaeb.de (3.3 und 3.4, wahlweise mit der X84-Prüfdatei des BVBS) und schaltet die Schemaprüfung ein; ohne sie werden diese Tests übersprungen. Schemas und Prüfdateien haben keine geklärte Lizenz und gehören nicht ins Repository. `HSRB_EXE` prüft ein fertiges Paket statt des Entwicklungsstands, `HSRB_BILDER` legt Bildschirmfotos aller Seiten ab, `HSRB_AUSGABE` die erzeugten Excel-, PDF- und IFC-Dateien, `HSRB_DOKUBILDER=<docs>` erneuert mit dem Test `Dokubilder` die Bilder für README und Handbuch und mit `HandbuchTests` die Dateien `docs/Manual.*.html` und `.pdf`. Letzteres ist nach jeder Änderung an Handbuch, Oberflächentexten, Design oder Version nötig, sonst schlagen Test und `build.ps1` fehl.
 
 ## Architektur
 
@@ -27,6 +27,8 @@ Umgebungsvariablen für die Tests: `HSRB_EXE` prüft ein fertiges Paket statt de
 **Feldangaben steuern alles.** Das Attribut `[Feld(...)]` an den Modelleigenschaften ist die einzige Quelle für Formulare, Fachlisten, Excel-Vorlage und -Import, PDF, IFC-Merkmale, Rechte, „Werte übernehmen“, Verlauf und Konfliktdialog. Ein neues Feld braucht: Eigenschaft mit `[Feld]`, Texte `F_<Name>` in vier Sprachen, Migration. Eigene Masken nur, wo das nicht reicht.
 
 **Kosten** (`Kostenrechnung.cs`) sind ein eigenes Recht (`Projektrolle.Kosten`), das der Dienst prüft: Preise dürfen ohne dieses Recht auch in Ausgaben, Verlauf und JSON nicht erscheinen. Kostenrahmen und Kostenberechnung werden nie addiert.
+
+**GAEB** (`Gaeb.cs`, `GaebLesen.cs`): Dateien entstehen nur aus einer gespeicherten `Ausschreibung`, einem eingefrorenen Leistungsverzeichnis (gepacktes JSON aus `Leistungsgruppe`/`Leistung`, Eigenschaften nie umbenennen). Ein Angebot enthält nur Ordnungszahlen und Preise und ist ohne diesen Stand nicht zuzuordnen. Eigene Preise stehen ausschließlich in X82.
 
 **Handbuch:** `Web/Handbuch/<sprache>.md`, online unter `/handbuch`. `{{Schluessel}}` setzt den Oberflächentext ein, `bild:name` ein Bild aus `wwwroot/handbuch/<sprache>/`. Überschriften brauchen `{#kennung}`, in allen Sprachen dieselbe; der Knopf „?“ verweist darauf (`Kapitel` in `Hauptlayout.razor`).
 

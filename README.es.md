@@ -51,6 +51,7 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - Marco de costes a partir de los requisitos y cálculo a partir de mediciones y precios, estructurados según DIN 276
 - Lista de precios central y precios propios de cada proyecto, lista de precios que faltan
 - Mediciones por oficio para Excel como base de licitaciones
+- Licitación con GAEB DA XML 3.3 y 3.4 (formato de intercambio alemán): exportar la descripción de prestaciones (X81), la estimación de costes (X82) y la solicitud de ofertas (X83), importar ofertas (X84) y adoptar precios
 
 **Evolución del proyecto**
 - Guardar y comparar estados del proyecto, con gráfico y diferencias de mediciones y costes
@@ -67,7 +68,7 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 **Listados, importación y exportación**
 - Listados de todas las salas con filtros, orden, vistas guardadas y cambio conjunto
 - Importación con vista previa: plantilla de Excel, listas propias (Excel, CSV), planos CAD (DXF), modelos de edificio (IFC), datos de radiadores según VDI 3805 parte 6
-- Exportación: fichas de sala (PDF, Word), mediciones, listas de características, seguridad, Excel, CSV, JSON e IFC 4
+- Exportación: fichas de sala (PDF, Word), mediciones, listas de características, seguridad, Excel, CSV, JSON, GAEB e IFC 4
 
 **Administración y seguridad**
 - Funciones por proyecto: lectura, planificación (por especialidad), dirección de obra y administración; permiso propio para los costes
@@ -102,7 +103,7 @@ Otras reglas en las que se orienta HS-Raumbuch: DIN 276 (estructura de costes), 
 - Guarde antes los archivos DWG como DXF y los `.xls` antiguos como `.xlsx`
 - Vista 3D solo de salas individuales, no de plantas ni edificios completos
 - El archivo IFC contiene salas, puertas y ventanas con características y mediciones, pero sin geometría
-- Sin archivos GAEB (formato alemán para licitaciones)
+- GAEB solo para la licitación: sin pedidos, modificaciones, facturación, cuadros comparativos ni formatos antiguos (GAEB 90, GAEB 2000). Los archivos se comprueban con los esquemas de GAEB, pero la interfaz no está certificada
 - Se necesita conexión con el servidor para trabajar
 - La estructura se *orienta* a VDI 6070, DIN 276 y DIN 277. No se ha comprobado ni se garantiza la conformidad.
 

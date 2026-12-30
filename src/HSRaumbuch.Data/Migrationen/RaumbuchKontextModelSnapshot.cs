@@ -153,6 +153,56 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.ToTable("AnhangInhalt");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Ausschreibung", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Benutzer")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kennung")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Positionen")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ProjektId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ZeitUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjektId", "ZeitUtc");
+
+                    b.ToTable("Ausschreibungen");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.AusschreibungInhalt", b =>
+                {
+                    b.Property<int>("AusschreibungId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte[]>("Daten")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.HasKey("AusschreibungId");
+
+                    b.ToTable("AusschreibungInhalt");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Ausstattung", b =>
                 {
                     b.Property<int>("Id")
@@ -2580,6 +2630,24 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Ausschreibung", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Projekt", null)
+                        .WithMany()
+                        .HasForeignKey("ProjektId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.AusschreibungInhalt", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Ausschreibung", null)
+                        .WithOne("Inhalt")
+                        .HasForeignKey("HubeSoft.Raumbuch.Modell.AusschreibungInhalt", "AusschreibungId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Ausstattung", b =>
                 {
                     b.HasOne("HubeSoft.Raumbuch.Modell.Raum", "Raum")
@@ -3022,6 +3090,11 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Anhang", b =>
+                {
+                    b.Navigation("Inhalt");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Ausschreibung", b =>
                 {
                     b.Navigation("Inhalt");
                 });
