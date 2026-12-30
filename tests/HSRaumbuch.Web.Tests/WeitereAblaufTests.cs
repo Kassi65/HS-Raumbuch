@@ -286,6 +286,25 @@ public sealed class Dokubilder(Server server)
             await dunkel.GotoAsync(server.Adresse + "/projekt/1/listen/Raum"); await dunkel.WaitForSelectorAsync("tbody a");
             await dunkel.ScreenshotAsync(new() { Path = Path.Combine(ordner, $"screenshot-{sprache}-dunkel.png") }); await dunkel.Context.CloseAsync();
         }));
+        await Modellbilder(ordner); // zuletzt, der Import ändert das Beispielprojekt
+    }
+
+    /// <summary>Modellansicht mit dem erfundenen Musterhaus, dessen Räume zum Beispielprojekt passen. Die Webseite des Projekts zeigt diese Bilder.</summary>
+    private async Task Modellbilder(string ordner)
+    {
+        var s = await server.Anmelden(); await s.GotoAsync(server.Adresse + "/projekt/1/import?reiter=ifc"); await s.WaitForSelectorAsync("#xl");
+        await Server.DateiWaehlen(s, new FilePayload { Name = "Musterhaus.ifc", MimeType = "application/octet-stream", Buffer = await File.ReadAllBytesAsync(Path.Combine(HandbuchTests.Wurzel, "tests", "HSRaumbuch.Web.Tests", "Daten", "Musterhaus.ifc")) });
+        await s.GetByRole(AriaRole.Button, new() { Name = "Für die Modellansicht speichern" }).ClickAsync(); await Assertions.Expect(s.Locator("main")).ToContainTextAsync("Das Modell ist gespeichert.");
+        await s.GetByRole(AriaRole.Button, new() { Name = "Vorschau erstellen" }).ClickAsync(); await s.GetByRole(AriaRole.Button, new() { Name = "Übernehmen", Exact = true }).ClickAsync();
+        await Assertions.Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("übernommen"); await s.Context.CloseAsync();
+        await Task.WhenAll(new[] { "de", "en", "es", "fr" }.Select(async sprache =>
+        {
+            var m = await server.Anmelden(sprache, breite: 1280, hoehe: 960); await m.GotoAsync(server.Adresse + "/projekt/1/modell");
+            await Assertions.Expect(m.Locator("#raum option")).ToHaveCountAsync(16, new() { Timeout = 60000 });
+            for (var i = 0; i < 2; i++) await m.Locator(".knoepfe button").Nth(2).ClickAsync(); // vergrößern
+            foreach (var art in new[] { "deckend", "durchsichtig" }) { await m.SelectOptionAsync("#bauteile", art); await m.WaitForTimeoutAsync(500); await m.ScreenshotAsync(new() { Path = Path.Combine(ordner, $"modell-{sprache}-{art}.png") }); }
+            await m.Context.CloseAsync();
+        }));
     }
 
     private async Task Handbuchseiten(IPage s, string sprache)
