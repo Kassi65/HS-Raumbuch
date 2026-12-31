@@ -32,6 +32,21 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - **Nachvollziehbar.** Der Verlauf zeigt, wer wann was geändert hat, mit altem und neuem Wert.
 - **Viersprachig und barrierearm.** Deutsch, Englisch, Spanisch und Französisch, jeder in seiner Sprache am selben Projekt. Vollständig per Tastatur bedienbar, mit heller, dunkler und Kontrastdarstellung.
 
+## 3D-Ansichten
+
+Beide Ansichten laufen im Browser und entstehen aus den Raumdaten und der IFC-Datei. Die Bilder zeigen das Beispielprojekt mit einem erfundenen Gebäude.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="src/HSRaumbuch.Web/wwwroot/handbuch/de/raum-3d.png"><img src="src/HSRaumbuch.Web/wwwroot/handbuch/de/raum-3d.png" alt="Einzelner Raum in 3D mit Maßen, Fenstern, Tür und Heizkörper"></a><br>Ein einzelner Raum, gezeichnet aus Wänden, Fenstern, Türen und Heizkörpern</td>
+    <td width="50%" valign="top"><a href="docs/modell-de-deckend.png"><img src="docs/modell-de-deckend.png" alt="Ganzes Gebäude in 3D mit deckenden Bauteilen"></a><br>Das ganze Gebäude aus einer IFC-Datei</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/modell-de-durchsichtig.png"><img src="docs/modell-de-durchsichtig.png" alt="Durchsichtiges Gebäude mit seinen Räumen und einer hervorgehobenen Tür"></a><br>Die Räume im Gebäude; die orange Tür steht im Raumbuch, fehlt aber im Modell</td>
+    <td width="50%" valign="top"><a href="docs/modell-de-geschoss.png"><img src="docs/modell-de-geschoss.png" alt="Erdgeschoss des Gebäudes mit einem gewählten Raum"></a><br>Ein einzelnes Geschoss mit gewähltem Raum</td>
+  </tr>
+</table>
+
 ## Funktionen
 
 **Räume und Bauteile**

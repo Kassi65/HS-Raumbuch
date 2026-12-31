@@ -32,6 +32,21 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - **Traçable.** L’historique montre qui a modifié quoi et quand, avec l’ancienne et la nouvelle valeur.
 - **Quatre langues, accessible.** Allemand, anglais, espagnol et français ; chacun utilise sa langue dans le même projet. Entièrement utilisable au clavier, apparence claire, sombre et contrastée.
 
+## Vues 3D
+
+Les deux vues fonctionnent dans le navigateur et sont dessinées à partir des données des locaux et du fichier IFC. Les images montrent le projet d’exemple avec un bâtiment inventé.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="src/HSRaumbuch.Web/wwwroot/handbuch/fr/raum-3d.png"><img src="src/HSRaumbuch.Web/wwwroot/handbuch/fr/raum-3d.png" alt="Local en 3D avec cotes, fenêtres, porte et radiateur"></a><br>Un local, dessiné à partir de ses murs, fenêtres, portes et radiateurs</td>
+    <td width="50%" valign="top"><a href="docs/modell-fr-deckend.png"><img src="docs/modell-fr-deckend.png" alt="Bâtiment entier en 3D avec éléments opaques"></a><br>Le bâtiment entier d’un fichier IFC</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/modell-fr-durchsichtig.png"><img src="docs/modell-fr-durchsichtig.png" alt="Bâtiment transparent avec ses locaux et une porte mise en évidence"></a><br>Les locaux dans le bâtiment ; la porte orange figure dans le livre des locaux mais manque dans la maquette</td>
+    <td width="50%" valign="top"><a href="docs/modell-fr-geschoss.png"><img src="docs/modell-fr-geschoss.png" alt="Rez-de-chaussée du bâtiment avec un local sélectionné"></a><br>Un seul niveau avec un local sélectionné</td>
+  </tr>
+</table>
+
 ## Fonctions
 
 **Locaux et éléments**

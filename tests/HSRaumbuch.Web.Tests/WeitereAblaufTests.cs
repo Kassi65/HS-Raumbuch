@@ -438,6 +438,10 @@ public sealed class Dokubilder(Server server)
             await Assertions.Expect(m.Locator("#raum option")).ToHaveCountAsync(16, new() { Timeout = 60000 });
             for (var i = 0; i < 2; i++) await m.Locator(".knoepfe button").Nth(2).ClickAsync(); // vergrößern
             foreach (var art in new[] { "deckend", "durchsichtig" }) { await m.SelectOptionAsync("#bauteile", art); await m.WaitForTimeoutAsync(500); await m.ScreenshotAsync(new() { Path = Path.Combine(ordner, $"modell-{sprache}-{art}.png") }); }
+            // Ein Geschoss mit gewähltem Raum
+            await m.SelectOptionAsync("#geschoss", new SelectOptionValue { Index = 2 }); await m.SelectOptionAsync("#raum", new SelectOptionValue { Index = 3 }); await m.Locator(".knoepfe button").Nth(5).ClickAsync();
+            for (var i = 0; i < 2; i++) await m.Locator(".knoepfe button").Nth(2).ClickAsync();
+            await m.WaitForTimeoutAsync(500); await m.ScreenshotAsync(new() { Path = Path.Combine(ordner, $"modell-{sprache}-geschoss.png") });
             await m.Context.CloseAsync();
         }));
     }

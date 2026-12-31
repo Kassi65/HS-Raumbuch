@@ -32,6 +32,21 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - **Todo queda registrado.** El historial muestra quién cambió qué y cuándo, con el valor anterior y el nuevo.
 - **Cuatro idiomas y accesible.** Alemán, inglés, español y francés; cada persona usa su idioma en el mismo proyecto. Manejo completo con el teclado y apariencia clara, oscura y de contraste.
 
+## Vistas 3D
+
+Ambas vistas funcionan en el navegador y se generan a partir de los datos de las salas y del archivo IFC. Las imágenes muestran el proyecto de ejemplo con un edificio inventado.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="src/HSRaumbuch.Web/wwwroot/handbuch/es/raum-3d.png"><img src="src/HSRaumbuch.Web/wwwroot/handbuch/es/raum-3d.png" alt="Sala en 3D con medidas, ventanas, puerta y radiador"></a><br>Una sala, dibujada a partir de sus paredes, ventanas, puertas y radiadores</td>
+    <td width="50%" valign="top"><a href="docs/modell-es-deckend.png"><img src="docs/modell-es-deckend.png" alt="Edificio completo en 3D con elementos opacos"></a><br>El edificio completo de un archivo IFC</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/modell-es-durchsichtig.png"><img src="docs/modell-es-durchsichtig.png" alt="Edificio transparente con sus salas y una puerta resaltada"></a><br>Las salas dentro del edificio; la puerta naranja está en el libro de salas, pero falta en el modelo</td>
+    <td width="50%" valign="top"><a href="docs/modell-es-geschoss.png"><img src="docs/modell-es-geschoss.png" alt="Planta baja del edificio con una sala seleccionada"></a><br>Una sola planta con una sala seleccionada</td>
+  </tr>
+</table>
+
 ## Funciones
 
 **Salas y elementos**

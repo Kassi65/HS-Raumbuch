@@ -32,6 +32,21 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - **Traceable.** The history shows who changed what and when, with old and new values.
 - **Four languages, accessible.** German, English, Spanish and French, with everyone using their own language in the same project. Fully keyboard operable, with light, dark and contrast themes.
 
+## 3D views
+
+Both views run in the browser and are drawn from the room data and the IFC file. The pictures show the demo project with an invented building.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="src/HSRaumbuch.Web/wwwroot/handbuch/en/raum-3d.png"><img src="src/HSRaumbuch.Web/wwwroot/handbuch/en/raum-3d.png" alt="Single room in 3D with dimensions, windows, door and radiator"></a><br>A single room, drawn from its walls, windows, doors and radiators</td>
+    <td width="50%" valign="top"><a href="docs/modell-en-deckend.png"><img src="docs/modell-en-deckend.png" alt="Whole building in 3D with solid components"></a><br>The whole building from an IFC file</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/modell-en-durchsichtig.png"><img src="docs/modell-en-durchsichtig.png" alt="Transparent building with its rooms and a highlighted door"></a><br>Rooms inside the building; the door in orange is in the room book but missing from the model</td>
+    <td width="50%" valign="top"><a href="docs/modell-en-geschoss.png"><img src="docs/modell-en-geschoss.png" alt="Ground floor of the building with a selected room"></a><br>A single storey with a selected room</td>
+  </tr>
+</table>
+
 ## Features
 
 **Rooms and components**
