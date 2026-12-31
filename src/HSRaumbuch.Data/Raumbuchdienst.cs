@@ -349,7 +349,11 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         }
         await BezuegePruefen(db, satz);
         foreach (var p in spalten) p.SetValue(ziel, p.GetValue(satz));
-        if (neu && satz is Anhang { Inhalt: { } inhalt }) ((Anhang)ziel).Inhalt = new() { Daten = inhalt.Daten };
+        if (neu && ziel is Anhang anhang)
+        {
+            var daten = (satz as Anhang)?.Inhalt?.Daten; if (daten is not null) anhang.Inhalt = new() { Daten = daten };
+            anhang.Inhaltstyp = Bildformat.Erkennen(daten) ?? "application/octet-stream"; // nie die Angabe des Browsers
+        }
 
         ziel.Version++; ziel.GeaendertUtc = DateTime.UtcNow; ziel.GeaendertVon = n.Name;
         if (neu) db.Add(ziel);

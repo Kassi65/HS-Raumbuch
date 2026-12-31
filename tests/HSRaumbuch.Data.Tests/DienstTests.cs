@@ -220,6 +220,11 @@ public sealed class DienstTests : IAsyncLifetime
         await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_fremd, Foto(null, r.Id)));  // allgemeine Anhänge bleiben der Planung
         var anderer = (await Raum("0.1.2")).Id; await Assert.ThrowsAsync<PruefException>(() => _dienst.SpeichernAsync(_admin, Foto(c.Id, anderer)));
         Assert.Single((await Raum("1.1.2")).Maengel.Single(m => m.Id == c.Id).Fotos);
+        foreach (var (daten, typ) in new[] { (new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }, "image/jpeg"), ("<html>"u8.ToArray(), "application/octet-stream") }) // der Inhalt zählt, nicht die Angabe
+        {
+            var x = new Anhang { RaumId = r.Id, Dateiname = "f.png", Inhaltstyp = "image/png", Inhalt = new() { Daten = daten } }; await _dienst.SpeichernAsync(_admin, x);
+            Assert.Equal(typ, (await _dienst.AnhangAsync(_admin, x.Id)).Inhaltstyp);
+        }
         Assert.Single((await _dienst.MangelfotosAsync(_leser, _projekt, [c.Id]))[c.Id]);
         Assert.Equal(1, (await _dienst.LoeschvorschauAsync(_admin, typeof(Mangel), c.Id))["Anhang"]);
 

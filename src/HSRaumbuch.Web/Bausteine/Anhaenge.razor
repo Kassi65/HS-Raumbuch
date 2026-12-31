@@ -31,7 +31,7 @@
             using var s = new MemoryStream();
             await using (var q = e.File.OpenReadStream(Hoechstens)) await q.CopyToAsync(s);
             var name = Path.GetFileName(e.File.Name);
-            await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), new Anhang { RaumId = Raum.Id, Dateiname = name.Length > 200 ? name[^200..] : name, Inhaltstyp = Ausgabeendpunkte.Bilder.Contains(e.File.ContentType) ? e.File.ContentType : "application/octet-stream", Groesse = s.Length, Inhalt = new() { Daten = s.ToArray() } });
+            await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), new Anhang { RaumId = Raum.Id, Dateiname = name.Length > 200 ? name[^200..] : name, Groesse = s.Length, Inhalt = new() { Daten = s.ToArray() } });
             _meldung = null; await Geaendert.InvokeAsync();
         }
         catch (Exception ex) { _meldung = Sitzung.Meldung(ex); }

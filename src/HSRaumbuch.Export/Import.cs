@@ -7,7 +7,11 @@ namespace HubeSoft.Raumbuch.Ausgabe;
 
 public enum Importart { Neu, Geaendert, Unveraendert, Fehler }
 
-public sealed record Importzeile(string Blatt, int Zeile, Importart Art, string Titel, IReadOnlyList<string> Einzelheiten, Datensatz? Satz);
+public sealed record Importzeile(string Blatt, int Zeile, Importart Art, string Titel, IReadOnlyList<string> Einzelheiten, Datensatz? Satz)
+{
+    /// <summary>Zu speichernder Satz. Fehlerhafte und unveränderte Zeilen haben nie einen, die Übernahme speichert alles, was hier steht.</summary>
+    public Datensatz? Satz { get; } = Art is Importart.Neu or Importart.Geaendert ? Satz : null;
+}
 
 /// <summary>
 /// Liest eine ausgefüllte Vorlage und vergleicht sie mit dem aktuellen Stand. Gespeichert wird hier nichts:

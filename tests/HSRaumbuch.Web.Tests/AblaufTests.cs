@@ -305,6 +305,11 @@ public sealed class AblaufTests(Server server)
         var link = s.GetByRole(AriaRole.Link, new() { Name = "böse.html" }); await Expect(link).ToBeVisibleAsync();
         var antwort = await s.APIRequest.GetAsync(server.Adresse + await link.GetAttributeAsync("href"));
         Assert.Equal("application/octet-stream", antwort.Headers["content-type"]); Assert.StartsWith("attachment", antwort.Headers["content-disposition"]);
+        // Als Bild ausgegeben, aber keines: wird nicht angezeigt und nur zum Herunterladen ausgeliefert
+        await s.SetInputFilesAsync("#datei", new FilePayload { Name = "falsch.png", MimeType = "image/png", Buffer = "<script>alert(1)</script>"u8.ToArray() });
+        link = s.GetByRole(AriaRole.Link, new() { Name = "falsch.png" }); await Expect(link).ToBeVisibleAsync(); await Expect(s.Locator("img.bild")).ToHaveCountAsync(1);
+        antwort = await s.APIRequest.GetAsync(server.Adresse + await link.GetAttributeAsync("href") + "?bild=true");
+        Assert.Equal("application/octet-stream", antwort.Headers["content-type"]); Assert.StartsWith("attachment", antwort.Headers["content-disposition"]);
         await s.Context.CloseAsync();
     }
 

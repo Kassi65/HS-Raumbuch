@@ -186,7 +186,8 @@ public static class Ausgabeendpunkte
             {
                 var a = await dienst.AnhangAsync(Sitzung.Nutzer(p), id);
                 var daten = a.Inhalt?.Daten ?? [];
-                return bild == true && Bilder.Contains(a.Inhaltstyp) ? Results.File(daten, a.Inhaltstyp) : Results.File(daten, "application/octet-stream", a.Dateiname);
+                // Am Inhalt erkannt, damit es auch für früher gespeicherte Anhänge gilt
+                return bild == true && Bildformat.Erkennen(daten) is { } typ ? Results.File(daten, typ) : Results.File(daten, "application/octet-stream", a.Dateiname);
             }
             catch (KeinZugriffException) { return Results.Forbid(); }
             catch (NichtGefundenException) { return Results.NotFound(); }

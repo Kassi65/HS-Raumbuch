@@ -77,7 +77,7 @@
             using var s = new MemoryStream(); await using (var q = bild.OpenReadStream(hoechstens)) await q.CopyToAsync(s);
             if (s.Length == 0) { _meldung = T("U_FotoNurBild"); return; }
             var name = Path.GetFileNameWithoutExtension(e.File.Name);
-            await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), new Anhang { RaumId = Raum.Id, MangelId = m.Id, Dateiname = $"{(name.Length > 150 ? name[..150] : name)}.jpg", Inhaltstyp = "image/jpeg", Groesse = s.Length, Inhalt = new() { Daten = s.ToArray() } });
+            await Dienst.SpeichernAsync(await Sitzung.NutzerAsync(), new Anhang { RaumId = Raum.Id, MangelId = m.Id, Dateiname = $"{(name.Length > 150 ? name[..150] : name)}.jpg", Groesse = s.Length, Inhalt = new() { Daten = s.ToArray() } });
             _meldung = null; await Geaendert.InvokeAsync();
         }
         catch (Exception ex) { _meldung = Sitzung.Meldung(ex); }

@@ -98,6 +98,9 @@ public sealed class UebernahmeTests(Bestand b) : IClassFixture<Bestand>
     }
 
     // ---- Abgleich ----
+    [Theory, InlineData(Importart.Neu, true), InlineData(Importart.Geaendert, true), InlineData(Importart.Unveraendert, false), InlineData(Importart.Fehler, false)]
+    public void Importzeile_NurGueltigeZeilenTragenEinenSatz(Importart art, bool satz) => Assert.Equal(satz, new Importzeile("x", 1, art, "x", [], new Raum()).Satz is not null);
+
     [Fact]
     public async Task Abgleich_NeuGeaendertDoppeltUndOhneRecht()
     {
