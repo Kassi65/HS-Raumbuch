@@ -61,6 +61,7 @@ Ambas vistas funcionan en el navegador y se generan a partir de los datos de las
 - Vista del edificio completo a partir de un archivo IFC: mostrar plantas por separado, hacer clic en una sala y abrir sus datos
 - Ver diferencias: las puertas y ventanas que están en el libro de salas pero faltan en el modelo IFC se resaltan y aparecen en una lista
 - Datos de salas de vuelta al modelo: copia del archivo IFC cuyas salas llevan los datos del libro de salas como propiedades; el resto no cambia
+- Escaleras, patinillos y atrios que abarcan varias plantas: requisitos, evacuación de humos y equipamiento común una vez para toda la unidad, superficies y elementos por planta
 - Identificador de referencia y código de clasificación para edificios, salas y elementos, también con Excel y en IFC
 - Características propias de salas, por ejemplo según exija el cliente: texto, número, sí/no o selección, con objetivo en el tipo de sala, en listados, Excel e IFC
 - Duplicar salas, tomar valores de otras salas, adjuntar planos y fotos
@@ -112,7 +113,7 @@ Existe una directriz alemana propia para los libros de salas: [VDI 6070 parte 1 
 | Plantillas para hojas impresas | Fichas de sala propias, no las plantillas de la directriz | en parte |
 | Estructura y atributos estructurales | Estructura fija del proyecto a la sala; lista de características orientada a ella, no comparada en detalle | en parte |
 | Identificadores de referencia | Un identificador por edificio, planta, zona, sala y elemento, único en el proyecto. El proyecto define su estructura; las reglas de la directriz no están incorporadas | en parte |
-| Clasificación (DIN EN ISO 12006) | Código de un sistema a elegir por edificio, planta, zona, sala, tipo de sala y elemento, en IFC como referencia de clasificación. No se incluye ningún sistema y los códigos no se comprueban | en parte |
+| Clasificación (DIN EN ISO 12006) | Código de un sistema a elegir por edificio, planta, zona, unidad de salas, sala, tipo de sala y elemento, en IFC como referencia de clasificación. No se incluye ningún sistema y los códigos no se comprueban | en parte |
 
 La base es la [parte de la directriz accesible al público](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf), con índice, introducción y ámbito de aplicación. No se ha evaluado el texto completo. La comparación es una valoración propia, no una comprobación ni una garantía de conformidad.
 

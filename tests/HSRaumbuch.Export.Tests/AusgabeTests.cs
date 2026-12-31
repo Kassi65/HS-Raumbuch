@@ -41,6 +41,62 @@ public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
     private static string? Ablage => Environment.GetEnvironmentVariable("HSRB_AUSGABE");
     private static void Ablegen(string name, byte[] inhalt) { if (Ablage is { } o) File.WriteAllBytes(Path.Combine(o, name), inhalt); }
 
+    [Fact]
+    public async Task Raumeinheit_InIfcJsonUndRaumblatt()
+    {
+        Sprache("de"); var d = await b.Daten(kosten: false); var inhalt = Ifc.Schreiben(d); using var m = new MemoryModel(new EntityFactoryIfc4()); m.LoadStep21(new MemoryStream(inhalt), inhalt.Length);
+        Dictionary<string, object> Satz(IIfcObject o, string name) => o.IsDefinedBy.Select(x => x.RelatingPropertyDefinition).OfType<IIfcPropertySet>().Single(s => s.Name == name).HasProperties.OfType<IIfcPropertySingleValue>().ToDictionary(e => e.Name.ToString(), e => e.NominalValue.Value);
+        var zone = m.Instances.OfType<IIfcZone>().Single(z => z.Name == "TH-01"); Assert.Equal(("Treppenhaus Nord", "Treppenhaus"), (zone.LongName.ToString(), zone.ObjectType.ToString()));
+        Assert.Equal(["TH-01-EG", "TH-01-OG1", "TH-01-UG"], zone.IsGroupedBy.SelectMany(g => g.RelatedObjects).OfType<IIfcSpace>().Select(x => x.Name.ToString()!).Order(StringComparer.Ordinal));
+        Assert.Equal("Öffnung an der obersten Stelle", Satz(zone, "HSRaumbuch_Rauch")["SollRauchableitung"]); Assert.Equal(9700L, Satz(zone, "HSRaumbuch_Stamm")["GesamthoeheMm"]); Assert.Equal("F 90", Satz(zone, "HSRaumbuch_Soll")["SollBrandschutz"]);
+        var raum = m.Instances.OfType<IIfcSpace>().Single(x => x.Name == "TH-01-EG"); Assert.Equal("TH-01", Satz(raum, "HSRaumbuch_Raumeinheit")["Kurz"]); Assert.Equal("F 90", Satz(raum, "HSRaumbuch_Soll")["SollBrandschutz"]);
+        var anlage = m.Instances.OfType<IIfcFurnishingElement>().Single(x => x.Name == "Rauchabzugsanlage"); Assert.IsAssignableFrom<IIfcBuilding>(Assert.Single(anlage.ContainedInStructure).RelatingStructure);
+
+        using var j = JsonDocument.Parse(Textausgabe.Json(d)); var g = j.RootElement.GetProperty("Gebaeude")[0]; var e = g.GetProperty("Raumeinheiten")[0]; Assert.Equal("Rauchabzugsanlage", e.GetProperty("Ausstattungen")[0].GetProperty("Bezeichnung").GetString());
+        var og = g.GetProperty("Raeume").EnumerateArray().Single(r => r.GetProperty("Nummer").GetString() == "TH-01-OG1"); Assert.Equal(e.GetProperty("Id").GetInt32(), og.GetProperty("RaumeinheitId").GetInt32());
+        Assert.Contains(og.GetProperty("GeltendesSoll").EnumerateArray(), x => (x.GetProperty("Feld").GetString(), x.GetProperty("Soll").ToString(), x.GetProperty("Herkunft").GetString(), x.GetProperty("Zustand").GetString()) == ("SollBrandschutz", "F 90", "Raumeinheit", "Abweichung"));
+        Assert.DoesNotContain("240", e.GetRawText()); // Kosten der Wartung ohne Recht
+
+        var r1 = d.Raeume.Single(r => r.Nummer == "TH-01-OG1"); Assert.Contains("TH-01 Treppenhaus Nord", Merkmale.Ort(r1, true)); Assert.Contains(Merkmale.Solltabelle(d, r1).Zeilen, z => z.SequenceEqual(["Brandschutz gefordert", "F 90", "Raumeinheit", "F 30", "Abweichung"]));
+        Ablegen("raumblatt-einheit.pdf", Pdf.Raumblatt(d with { Raeume = [r1], Einheiten = [] })); Ablegen("raumblatt-einheit.docx", Word.Raumblatt(d with { Raeume = [r1], Einheiten = [] }));
+    }
+
+    [Fact]
+    public async Task Vorlage_RaumeinheitMitRaeumenUndAusstattung()
+    {
+        Sprache("de"); var d = await b.Daten(); byte[] Mappe(Action<Func<string, IXLWorksheet>, Func<IXLWorksheet, string, int>> tun)
+        {
+            using var wb = new XLWorkbook(new MemoryStream(Excel.Vorlage(d, leer: false))); tun(n => wb.Worksheets.Single(w => w.Cell(1, 1).GetString() == "#" + n), (w, n) => w.Row(1).CellsUsed().Single(c => c.GetString() == n).Address.ColumnNumber);
+            using var s = new MemoryStream(); wb.SaveAs(s); return s.ToArray();
+        }
+        List<Importzeile> Lesen(byte[] x) => [.. Import.Lesen(new MemoryStream(x), d, Raumbuchdienst.Klon).Where(z => z.Art != Importart.Unveraendert)];
+        var z = Lesen(Mappe((blatt, sp) =>
+        {
+            void Neu(string name, params (string Spalte, string Wert)[] werte) { var w = blatt(name); var zeile = w.LastRowUsed()!.RowNumber() + 1; foreach (var (s, t) in werte) w.Cell(zeile, sp(w, s)).SetValue(t); }
+            Neu("Raumeinheit", ("Kurz", "AU-1"), ("Name", "Aufzug"), ("Art", "Aufzugsschacht"), ("SollBrandschutz", "F 90"));
+            Neu("Raum", ("Geschoss", "EG"), ("Raumeinheit", "AU-1"), ("Nummer", "AU-1-EG"), ("Bezeichnung", "Aufzug"));
+            Neu("Ausstattung", ("Raumeinheit", "Aufzug"), ("Bezeichnung", "Antrieb"));
+            Neu("Wartung", ("Raumeinheit", "AU-1"), ("Bauteil", "Antrieb"), ("Datum", "01.02.2026"), ("Beschreibung", "Prüfung"));
+            Neu("Ausstattung", ("Raumeinheit", "TH-01"), ("RaumNummer", "0.1.2"), ("Bezeichnung", "beides"));
+            Neu("Raum", ("Geschoss", "EG"), ("Raumeinheit", "TH-99"), ("Nummer", "x"), ("Bezeichnung", "x"));
+            var w = blatt("Raum"); var flur = w.Column(sp(w, "Nummer")).CellsUsed().Single(c => c.GetString() == "0.1.1").Address.RowNumber; w.Cell(flur, sp(w, "Raumeinheit")).SetValue("AU-1");
+            var og = w.Column(sp(w, "Nummer")).CellsUsed().Single(c => c.GetString() == "TH-01-OG1").Address.RowNumber; w.Cell(og, sp(w, "Raumeinheit")).Clear();
+        }));
+        Assert.Equal((4, 2, 2), (z.Count(x => x.Art == Importart.Neu), z.Count(x => x.Art == Importart.Geaendert), z.Count(x => x.Art == Importart.Fehler)));
+        Assert.Contains(z, x => x.Einzelheiten.Contains(Texte.T("Pruef_RaumOderEinheit"))); Assert.Contains(z, x => x.Einzelheiten.Contains(Texte.F("I_VerweisFehlt", "TH-99")));
+        var frisch = new Bestand(); await frisch.InitializeAsync(); // eigener Bestand, damit die übrigen Tests ihre Zahlen behalten
+        try
+        {
+            await frisch.Dienst.AlleSpeichernAsync(frisch.Admin, [.. z.Select(x => x.Satz).OfType<Datensatz>()]); var n = await frisch.Daten(); var e = n.Einheiten.Single(x => x.Kurz == "AU-1");
+            Assert.Equal(["0.1.1", "AU-1-EG"], Raumeinheiten.Masse(n.Projekt, e).Raeume.Select(r => r.Nummer)); Assert.Equal("Prüfung", e.Ausstattungen.Single().Wartungen.Single().Beschreibung);
+            Assert.Null(n.Raeume.Single(r => r.Nummer == "TH-01-OG1").RaumeinheitId);
+        }
+        finally { await frisch.DisposeAsync(); }
+
+        // Eine ältere Vorlage kennt weder Blatt noch Spalten: Die Zuordnung bleibt
+        Assert.Empty(Lesen(Mappe((blatt, sp) => { foreach (var n in new[] { "Raum", "Ausstattung", "Wartung" }) { var w = blatt(n); w.Column(sp(w, "Raumeinheit")).Delete(); } blatt("Raumeinheit").Delete(); })));
+    }
+
     [Theory, InlineData("de"), InlineData("en"), InlineData("es"), InlineData("fr")]
     public async Task UnveraenderteVorlage_ErgibtKeineAenderungen(string sprache)
     {
@@ -212,7 +268,7 @@ public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
         var soll = Satz(buero, "HSRaumbuch_Soll"); Assert.Equal((15d, 2500L), (soll["MinFlaeche"].NominalValue.Value, soll["MinHoeheMm"].NominalValue.Value)); // Fläche aus dem Bedarf, nicht aus dem Raumtyp
         Assert.Equal(true, Satz(raeume["1.1.2"], "Pset_SpaceThermalRequirements")["AirConditioning"].NominalValue.Value); Assert.False(Satz(buero, "Pset_SpaceThermalRequirements").ContainsKey("AirConditioning"));
         Assert.Equal("Büro Standard", Assert.Single(buero.IsTypedBy).RelatingType.Name.ToString()); Assert.Empty(raeume["U.1.1"].IsTypedBy);
-        Assert.Equal(d.Raeume.Sum(r => r.Ausstattungen.Sum(a => a.Anzahl)), m.Instances.OfType<IIfcFurnishingElement>().Count());
+        Assert.Equal(d.Raeume.Sum(r => r.Ausstattungen.Sum(a => a.Anzahl)) + d.Einheiten.Sum(e => e.Ausstattungen.Sum(a => a.Anzahl)), m.Instances.OfType<IIfcFurnishingElement>().Count());
         Assert.DoesNotContain("Kosten", de); Assert.DoesNotContain("Mehrwertsteuer", de);
 
         var datei = Path.GetTempFileName(); // Ausstattung kommt beim Einlesen wieder an

@@ -274,7 +274,7 @@ Preise und Kosten sieht nur, wer den Haken **{{U_KostenSehen}}** hat, und die Ve
 
 Die Startseite zeigt alle Projekte, für die du Rechte hast. Administratoren legen mit **{{U_ProjektAnlegen}}** neue an.
 
-Im Projekt steht links der Baum: Gebäude, Geschosse, Bereiche und Räume. Mit **{{U_RaumSuchen}}** findest du einen Raum über Nummer oder Bezeichnung. Rechts bearbeitest du, was im Baum gewählt ist. Auf der Projektseite selbst sind das:
+Im Projekt steht links der Baum: Gebäude, Geschosse, Bereiche, [Raumeinheiten](#raumeinheiten) und Räume. Mit **{{U_RaumSuchen}}** findest du einen Raum über Nummer oder Bezeichnung. Rechts bearbeitest du, was im Baum gewählt ist. Auf der Projektseite selbst sind das:
 
 - **Anschrift und Bauherr.**
 - **{{G_Abzug}}:** Fenster- und Türöffnungen werden erst ab der eingestellten Größe von der Wandfläche abgezogen, Unterbrechungen erst ab der eingestellten Länge von der Sockelleiste.
@@ -290,18 +290,39 @@ Im Projekt steht links der Baum: Gebäude, Geschosse, Bereiche und Räume. Mit *
 
 Wähle im Baum ein Gebäude, um dessen Geschosse, Bereiche und Türen zu bearbeiten. Die Höhenlage bestimmt die Reihenfolge der Geschosse. Bereiche sind frei wählbar, etwa Gebäudeflügel oder Abteilungen. Wähle ein Geschoss, um seine Räume zu sehen und neue anzulegen. Die nächste freie Raumnummer wird vorgeschlagen.
 
-Gebäude und Geschosse lassen sich erst löschen, wenn keine Räume mehr zugeordnet sind.
+Geschosse, Bereiche und Raumeinheiten lassen sich erst löschen, wenn keine Räume mehr zugeordnet sind. Mit einem Gebäude werden auch seine Räume gelöscht; der Dialog nennt vorher, was alles verschwindet.
+
+### Raumeinheiten: Treppenhäuser, Schächte, Atrien {#raumeinheiten}
+
+![Raumeinheit mit ihren Räumen von unten nach oben](bild:raumeinheit)
+
+Ein Raum gehört zu genau einem Geschoss. Ein Treppenhaus reicht über mehrere. Dafür fasst eine **{{Typ_Raumeinheit}}** die Räume zusammen: „TH-01“ steht für das ganze Treppenhaus, „TH-01-EG“ für den Teil im Erdgeschoss. Genauso gehst du bei Aufzugs- und Installationsschächten und Atrien vor. Bereiche wie „Nordflügel“ bleiben davon unberührt, ein Raum kann beides haben.
+
+1. Wähle im Baum das Gebäude und lege unter **{{Typen_Raumeinheit}}** eine neue an.
+2. Mit **{{U_JeGeschossAnlegen}}** entsteht je angekreuztem Geschoss ein Raum. Gibt es die Räume schon, nimm **{{U_RaeumeZuordnen}}** oder wähle die Einheit am Raum im Reiter Architektur.
+3. Trage Fläche, Höhe, Wände, Leuchten und alles Übrige wie gewohnt am einzelnen Raum ein.
+
+**Was gehört wohin?**
+
+- **{{G_Soll}}** gelten für alle Räume der Einheit, etwa „F 90“ bei **{{F_SollBrandschutz}}**. Im [Soll-Ist-Vergleich](#raum-uebersicht) geht das eigene Soll des Raums vor, dann folgt die Raumeinheit, dann der Raumtyp. Die Mindestfläche gibt es nur am Raum, am Raumtyp und im Bedarf.
+- **Brandschutz** wird auf Gleichheit geprüft. Das Programm weiß nicht, welche Klasse eine andere ersetzt: „F 120“ statt „F 90“ erscheint als Abweichung. Prüfe solche Fälle selbst.
+- **{{G_Rauch}}:** Soll und geplanter Stand stehen an der Einheit, weil sie das ganze Treppenhaus betreffen. Ob das Bauordnungsrecht erfüllt ist, prüft das Programm nicht.
+- **{{U_GemeinsameAusstattung}}**, zum Beispiel eine Rauchabzugsanlage mit ihrer Wartung, gehört zur Einheit. Sie zählt in Kosten, Mengen und Wartungen genau einmal. In den Kosten nach Geschoss steht sie unter „{{A_OhneGeschoss}}“. Wertest du nur ein Geschoss aus, fehlt sie.
+
+Das Programm berechnet die Geschosse von–bis, die Fläche aller Räume und die **{{B_Gesamthoehe}}**: vom Boden des untersten bis zur Decke des obersten Raums. Dafür braucht es die Höhenlage der Geschosse und die lichte Höhe des obersten Raums. Fehlt eine davon, bleibt der Wert leer. Hat ein Geschoss dazwischen keinen Raum der Einheit, erscheint ein Hinweis.
+
+Die [Excel-Vorlage](#import-vorlage) hat ein Blatt für Raumeinheiten und bei Räumen, Ausstattung und Wartungen eine Spalte dafür. Gib bei Ausstattung entweder einen Raum oder eine Raumeinheit an. In IFC-Dateien ist die Einheit eine Zone (`IfcZone`) mit allen ihren Räumen.
 
 ### Kennzeichen und Klassifizierung {#kennzeichen}
 
-Gebäude, Geschosse, Bereiche, Räume, Wände und alle Bauteile haben die Gruppe **{{G_Kennzeichen}}**, beim Raum im Reiter Architektur. Beide Angaben sind freiwillig.
+Gebäude, Geschosse, Bereiche, Raumeinheiten, Räume, Wände und alle Bauteile haben die Gruppe **{{G_Kennzeichen}}**, beim Raum im Reiter Architektur. Beide Angaben sind freiwillig.
 
 - **{{F_Kennzeichen}}:** benennt genau ein Objekt, zum Beispiel `+A.EG.0.1.2`. Es kommt im ganzen Projekt nur einmal vor. Ist es vergeben, nennt die Meldung das Objekt, das es schon trägt. Wie die Kennzeichen aufgebaut sind, legt ihr im Projekt fest.
 - **{{F_Klasse}}:** ordnet das Objekt einer Klasse zu, zum Beispiel „Büroraum“. Viele Objekte können denselben Code haben, auch Raumtypen. Trage auf der Projektseite unter **{{G_Klassifizierung}}** ein, aus welchem System die Codes stammen.
 
 Bei vielen Räumen und Bauteilen geht es schneller über die [Excel-Vorlage](#import-vorlage). Den Klassifizierungscode kannst du auch in den [Fachlisten](#listen) für mehrere Zeilen auf einmal setzen. Beim Duplizieren wird der Code übernommen, das Kennzeichen nicht.
 
-In der [IFC-Ausgabe](#ausgabe) stehen die Codes als Klassifikationsverweise und die Kennzeichen als Merkmale. Das gilt für alles, was die Datei als eigenes Objekt enthält: Gebäude, Geschosse, Bereiche, Räume, Türen, Fenster und Ausstattung, bei Raumtypen nur der Code.
+In der [IFC-Ausgabe](#ausgabe) stehen die Codes als Klassifikationsverweise und die Kennzeichen als Merkmale. Das gilt für alles, was die Datei als eigenes Objekt enthält: Gebäude, Geschosse, Bereiche, Raumeinheiten, Räume, Türen, Fenster und Ausstattung, bei Raumtypen nur der Code.
 
 Das Programm liefert keine Klassifikation mit und prüft weder Codes noch den Aufbau der Kennzeichen. Die Regeln von VDI 6070 zu Referenzkennzeichen sind nicht hinterlegt.
 
@@ -313,7 +334,7 @@ Verlangt der Auftraggeber Raumdaten, für die es kein Feld gibt, etwa die Nutzla
 - **{{F_Kennung}}:** fester Kurzname für Dateien. Bleibt das Feld leer, entsteht er aus dem Namen. Später lässt er sich nicht mehr ändern.
 - **{{F_Art}}:** {{E_Merkmalart_Text}}, {{E_Merkmalart_Zahl}}, {{E_Merkmalart_JaNein}} oder {{E_Merkmalart_Auswahl}} aus einer eigenen Liste.
 - **{{F_Fach}}:** Wer diesen Fachbereich bearbeiten darf, trägt die Werte ein.
-- **{{F_Vergleich}}:** Mit „mindestens“, „höchstens“ oder „gleich“ gibst du am Raumtyp ein Soll vor. Der [Soll-Ist-Vergleich](#raum-uebersicht) prüft es an jedem Raum dieses Typs.
+- **{{F_Vergleich}}:** Mit „mindestens“, „höchstens“ oder „gleich“ gibst du am Raumtyp oder an der [Raumeinheit](#raumeinheiten) ein Soll vor. Der [Soll-Ist-Vergleich](#raum-uebersicht) prüft es an jedem zugehörigen Raum.
 - **{{G_IfcZiel}}:** Eigenschaftssatz und Name, wenn der Auftraggeber sie vorgibt. Sonst steht das Merkmal unter seiner Kennung im Satz `HSRaumbuch_Merkmale`.
 
 Die Werte trägst du im Reiter **{{G_Merkmale}}** des Raums ein, für viele Räume schneller über die [Fachliste](#listen) oder die [Excel-Vorlage](#import-vorlage). Sie stehen auch in Raumblatt, Merkmalliste, JSON und IFC. Der Import eigener Listen und der IFC-Import lesen sie nicht ein.
@@ -391,7 +412,7 @@ Brand-, Schall- und Wärmeschutz, Barrierefreiheit, Hygiene und Trinkwasser-Entn
 
 ### Reiter Ausstattung {#raum-ausstattung}
 
-Möbel, Geräte und Laborausstattung mit Hersteller und Wartung.
+Möbel, Geräte und Laborausstattung mit Hersteller und Wartung. Ausstattung der [Raumeinheit](#raumeinheiten) steht darunter nur zum Lesen.
 
 ### Reiter Eigene Merkmale {#raum-merkmale}
 

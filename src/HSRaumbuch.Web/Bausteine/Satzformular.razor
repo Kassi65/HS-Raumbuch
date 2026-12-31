@@ -11,6 +11,7 @@
             <fieldset class="gruppe">
                 <legend>@Texte.Gruppe(g.Key)</legend>
                 @if (_arbeit is Raum && g.Key == "Soll") { <p class="hs-hinweis">@T("U_EigenesSollText")</p> }
+                @if (_arbeit is Raumeinheit && g.Key is "Soll" or "Rauch") { <p class="hs-hinweis">@T(g.Key == "Soll" ? "U_EinheitSollText" : "U_EinheitRauchText")</p> }
                 @if (_arbeit is Merkmaldefinition && g.Key is "Stamm" or "IfcZiel") { <p class="hs-hinweis">@T(g.Key == "Stamm" ? "U_FestlegungText" : "U_IfcZielText")</p> }
                 @if (_arbeit is Raumtyp && g.Key == Eigenmerkmale.Gruppe) { <p class="hs-hinweis">@T("U_MerkmalSollText")</p> }
                 <div class="hs-felder">
@@ -79,7 +80,7 @@
     [Parameter, EditorRequired] public Datensatz Satz { get; set; } = default!;
     [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
     [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
-    /// <summary>Für die eigenen Merkmale von Räumen und Raumtypen.</summary>
+    /// <summary>Für die eigenen Merkmale von Räumen, Raumeinheiten und Raumtypen.</summary>
     [Parameter] public Projekt? Projekt { get; set; }
     /// <summary>Angezeigte Feldgruppen, null = alle.</summary>
     [Parameter] public IReadOnlyList<string>? Gruppen { get; set; }

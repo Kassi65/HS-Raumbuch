@@ -104,5 +104,58 @@ public sealed class UpdateTests : IDisposable
         }
     }
 
+    /// <summary>SQLite baut dabei die Tabellen Raeume und Ausstattungen neu auf. Was an ihnen hängt, darf nicht mit der alten Tabelle verschwinden.</summary>
+    [Fact]
+    public async Task Stand110_NeuaufbauDerTabellenVerliertNichts()
+    {
+        var datei = Path.Combine(_ordner, "raumbuch.db");
+        RaumbuchKontext Neu() => new(new DbContextOptionsBuilder<RaumbuchKontext>().UseSqlite(RaumbuchKontext.Verbindung(datei)).Options);
+        string[] tabellen = ["Projekte", "Gebaeude", "Geschosse", "Bereiche", "Raeume", "Waende", "Fenster", "Tueren", "Tuerseiten", "Heizkoerper", "Brandmelder", "Entnahmestelle", "Leuchte", "Ausstattungen", "Wartung", "Raumstaende", "Maengel", "Pruefergebnisse", "Anhaenge", "AnhangInhalt"];
+        async Task<List<string>> Inhalt()
+        {
+            var l = new List<string>();
+            await using var c = new SqliteConnection(RaumbuchKontext.Verbindung(datei)); await c.OpenAsync();
+            foreach (var t in tabellen)
+            {
+                await using var b = c.CreateCommand(); b.CommandText = $"SELECT * FROM \"{t}\""; await using var r = await b.ExecuteReaderAsync(); var zeilen = 0;
+                // Neue Spalten sind leer und zählen nicht mit
+                while (await r.ReadAsync()) { zeilen++; l.Add(t + ": " + string.Join("|", Enumerable.Range(0, r.FieldCount).Where(i => !r.IsDBNull(i)).Select(i => $"{r.GetName(i)}={r.GetValue(i)}").Order(StringComparer.Ordinal))); }
+                Assert.True(zeilen > 0, t);
+            }
+            return l;
+        }
+        await using (var db = Neu())
+        {
+            await db.GetService<IMigrator>().MigrateAsync("EigeneMerkmale");
+            await Ein(datei, "Projekte", ("Id", 1L), ("Name", "Alt")); await Ein(datei, "Gebaeude", ("Id", 1L), ("ProjektId", 1L), ("Kurz", "A"), ("Name", "A"));
+            await Ein(datei, "Geschosse", ("Id", 1L), ("GebaeudeId", 1L), ("Kurz", "EG"), ("Name", "EG")); await Ein(datei, "Bereiche", ("Id", 1L), ("GebaeudeId", 1L), ("Kurz", "1"), ("Name", "Nord"));
+            for (var i = 1L; i <= 3; i++) await Ein(datei, "Raeume", ("Id", i), ("GebaeudeId", 1L), ("GeschossId", 1L), ("BereichId", 1L), ("Nummer", $"{i}"), ("Bezeichnung", "Raum"), ("Zusatzwerte", "{\"Nutzlast\":2}"), ("IfcId", "abc" + i), ("MinFlaeche", 12500L), ("Version", i));
+            await Ein(datei, "Waende", ("Id", 1L), ("RaumId", 1L), ("Nummer", "N")); await Ein(datei, "Fenster", ("Id", 1L), ("WandId", 1L), ("Nummer", "F"));
+            await Ein(datei, "Tueren", ("Id", 1L), ("GebaeudeId", 1L), ("Nummer", "T")); await Ein(datei, "Tuerseiten", ("Id", 1L), ("TuerId", 1L), ("WandId", 1L));
+            await Ein(datei, "Heizkoerper", ("Id", 1L), ("WandId", 1L)); await Ein(datei, "Brandmelder", ("Id", 1L), ("RaumId", 2L), ("Art", "x")); await Ein(datei, "Entnahmestelle", ("Id", 1L), ("RaumId", 2L), ("Art", "x")); await Ein(datei, "Leuchte", ("Id", 1L), ("RaumId", 2L), ("Art", "x"));
+            for (var i = 1L; i <= 4; i++) await Ein(datei, "Ausstattungen", ("Id", i), ("RaumId", 1 + i % 3), ("Bezeichnung", $"Gerät {i}"), ("Anzahl", 1L), ("Kennzeichen", $"K{i}"), ("WartungsintervallTage", 100L));
+            for (var i = 1L; i <= 9; i++) await Ein(datei, "Wartung", ("Id", i), ("AusstattungId", 1 + i % 4), ("Datum", $"2026-02-0{i}"), ("Beschreibung", $"Nr. {i}"), ("Kosten", 1000 * i));
+            await Ein(datei, "Wartung", ("Id", 10L), ("HeizkoerperId", 1L), ("Datum", "2026-03-01"), ("Beschreibung", "H")); await Ein(datei, "Wartung", ("Id", 11L), ("TuerId", 1L), ("Datum", "2026-03-01"), ("Beschreibung", "T")); await Ein(datei, "Wartung", ("Id", 12L), ("BrandmelderId", 1L), ("Datum", "2026-03-01"), ("Beschreibung", "B"));
+            await Ein(datei, "Raumstaende", ("Id", 1L), ("RaumId", 3L), ("Gewerk", "Maler")); await Ein(datei, "Maengel", ("Id", 1L), ("RaumId", 3L), ("ProjektId", 1L), ("Nummer", 1L), ("Gewerk", "Maler"), ("Beschreibung", "x")); await Ein(datei, "Pruefergebnisse", ("Id", 1L), ("RaumId", 3L), ("Gewerk", "Maler"), ("Pruefpunkt", "p"));
+            await Ein(datei, "Anhaenge", ("Id", 1L), ("RaumId", 3L), ("Dateiname", "a.pdf")); await Ein(datei, "AnhangInhalt", ("AnhangId", 1L), ("Daten", new byte[] { 1, 2 }));
+        }
+        SqliteConnection.ClearAllPools(); var vorher = await Inhalt();
+        await using (var db = Neu()) await Datenbankpflege.VorbereitenAsync(db, datei, _ordner);
+        Assert.Equal(vorher, await Inhalt());
+        await using (var c = new SqliteConnection(RaumbuchKontext.Verbindung(datei)))
+        {
+            await c.OpenAsync(); await using var b = c.CreateCommand();
+            b.CommandText = "SELECT COUNT(*) FROM pragma_foreign_key_check"; Assert.Equal(0L, await b.ExecuteScalarAsync());
+            b.CommandText = "PRAGMA integrity_check"; Assert.Equal("ok", await b.ExecuteScalarAsync());
+        }
+        // Das Löschen eines Raums nimmt seine Ausstattung und deren Wartungen auch danach noch mit
+        await using (var db = Neu())
+        {
+            await db.Raeume.Where(r => r.Id == 2).ExecuteDeleteAsync();
+            Assert.Equal([2, 3], await db.Ausstattungen.Select(a => a.Id).Order().ToListAsync());
+            Assert.Equal(0, await db.Set<Wartung>().CountAsync(w => w.AusstattungId == 1 || w.AusstattungId == 4 || w.BrandmelderId != null));
+        }
+    }
+
     private sealed class Fabrik(Func<RaumbuchKontext> neu) : IDbContextFactory<RaumbuchKontext> { public RaumbuchKontext CreateDbContext() => neu(); }
 }

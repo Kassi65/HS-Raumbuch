@@ -274,7 +274,7 @@ Los precios y costes solo los ven quienes tienen marcada la casilla **{{U_Kosten
 
 La página inicial muestra todos los proyectos para los que tiene permisos. Los administradores crean otros con **{{U_ProjektAnlegen}}**.
 
-Dentro del proyecto, a la izquierda está el árbol: edificios, plantas, zonas y salas. Con **{{U_RaumSuchen}}** encuentra una sala por número o nombre. A la derecha se edita lo seleccionado en el árbol. En la propia página del proyecto son:
+Dentro del proyecto, a la izquierda está el árbol: edificios, plantas, zonas, [unidades de salas](#raumeinheiten) y salas. Con **{{U_RaumSuchen}}** encuentra una sala por número o nombre. A la derecha se edita lo seleccionado en el árbol. En la propia página del proyecto son:
 
 - **Dirección y promotor.**
 - **{{G_Abzug}}:** los huecos de ventanas y puertas solo se descuentan de la superficie de pared a partir del tamaño indicado, y las interrupciones del rodapié a partir de la longitud indicada.
@@ -290,18 +290,39 @@ Dentro del proyecto, a la izquierda está el árbol: edificios, plantas, zonas y
 
 Seleccione un edificio en el árbol para editar sus plantas, zonas y puertas. La cota determina el orden de las plantas. Las zonas son libres, por ejemplo alas del edificio o departamentos. Seleccione una planta para ver sus salas y crear otras. Se propone el siguiente número de sala libre.
 
-Los edificios y las plantas solo se pueden eliminar cuando ya no tienen salas asignadas.
+Las plantas, zonas y unidades de salas solo se pueden eliminar cuando ya no tienen salas asignadas. Al eliminar un edificio se eliminan también sus salas; el cuadro de diálogo indica antes todo lo que desaparecerá.
+
+### Unidades de salas: escaleras, patinillos, atrios {#raumeinheiten}
+
+![Unidad de salas con sus salas de abajo arriba](bild:raumeinheit)
+
+Una sala pertenece a una sola planta. Una caja de escalera abarca varias. Por eso, una **{{Typ_Raumeinheit}}** agrupa las salas: «TH-01» es toda la caja de escalera y «TH-01-EG», su parte en la planta baja. Lo mismo vale para huecos de ascensor, patinillos y atrios. Las zonas, como «ala norte», son independientes; una sala puede tener ambas.
+
+1. Seleccione el edificio en el árbol y cree una entrada en **{{Typen_Raumeinheit}}**.
+2. **{{U_JeGeschossAnlegen}}** crea una sala por cada planta marcada. Si las salas ya existen, use **{{U_RaeumeZuordnen}}** o elija la unidad en la pestaña Arquitectura de la sala.
+3. Introduzca superficie, altura, paredes, luminarias y todo lo demás en cada sala, como siempre.
+
+**¿Qué va en cada sitio?**
+
+- **{{G_Soll}}** valen para todas las salas de la unidad, por ejemplo «F 90» en **{{F_SollBrandschutz}}**. En la [comparación entre previsto y real](#raum-uebersicht) tiene prioridad el objetivo propio de la sala, después la unidad de salas y después el tipo de sala. La superficie mínima solo existe en la sala, en el tipo de sala y en los requisitos.
+- **La protección contra incendios** se comprueba por igualdad. El programa no sabe qué clase puede sustituir a otra: «F 120» en lugar de «F 90» aparece como desviación. Compruebe usted esos casos.
+- **{{G_Rauch}}:** el objetivo y el estado previsto se indican en la unidad porque afectan a toda la caja de escalera. El programa no comprueba el cumplimiento de la normativa de edificación.
+- **{{U_GemeinsameAusstattung}}**, por ejemplo un sistema de evacuación de humos con su mantenimiento, pertenece a la unidad. Cuenta una sola vez en costes, mediciones y mantenimientos. En los costes por planta figura en «{{A_OhneGeschoss}}». Si se evalúa una sola planta, no se incluye.
+
+El programa calcula las plantas abarcadas, la superficie de todas las salas y la **{{B_Gesamthoehe}}**: desde el suelo de la sala más baja hasta el techo de la más alta. Para ello necesita la cota de las plantas y la altura libre de la sala más alta. Si falta alguna, el valor queda vacío. Si una planta intermedia no tiene ninguna sala de la unidad, aparece un aviso.
+
+La [plantilla de Excel](#import-vorlage) tiene una hoja para las unidades de salas y una columna para ellas en salas, equipamiento y mantenimientos. En el equipamiento, indique una sala o una unidad de salas. En los archivos IFC, la unidad es una zona (`IfcZone`) con todas sus salas.
 
 ### Identificadores y clasificación {#kennzeichen}
 
-Los edificios, plantas, zonas, salas, paredes y todos los elementos tienen el grupo **{{G_Kennzeichen}}**; en las salas está en la pestaña Arquitectura. Ambos datos son opcionales.
+Los edificios, plantas, zonas, unidades de salas, salas, paredes y todos los elementos tienen el grupo **{{G_Kennzeichen}}**; en las salas está en la pestaña Arquitectura. Ambos datos son opcionales.
 
 - **{{F_Kennzeichen}}:** designa un único objeto, por ejemplo `+A.EG.0.1.2`. Solo aparece una vez en todo el proyecto. Si ya está ocupado, el mensaje indica qué objeto lo tiene. El equipo del proyecto decide cómo se forman los identificadores.
 - **{{F_Klasse}}:** asigna el objeto a una clase, por ejemplo «despacho». Muchos objetos pueden tener el mismo código, también los tipos de sala. En la página del proyecto, indique en **{{G_Klassifizierung}}** de qué sistema proceden los códigos.
 
 Con muchas salas y elementos es más rápida la [plantilla de Excel](#import-vorlage). El código de clasificación también se puede asignar a varias filas a la vez en los [listados](#listen). Al duplicar se copia el código, pero no el identificador.
 
-En el [archivo IFC](#ausgabe), los códigos figuran como referencias de clasificación y los identificadores como características. Esto vale para todo lo que el archivo contiene como objeto propio: edificios, plantas, zonas, salas, puertas, ventanas y equipamiento; los tipos de sala solo llevan el código.
+En el [archivo IFC](#ausgabe), los códigos figuran como referencias de clasificación y los identificadores como características. Esto vale para todo lo que el archivo contiene como objeto propio: edificios, plantas, zonas, unidades de salas, salas, puertas, ventanas y equipamiento; los tipos de sala solo llevan el código.
 
 El programa no incluye ninguna clasificación y no comprueba los códigos ni la estructura de los identificadores. Las reglas de VDI 6070 sobre identificadores de referencia no están incorporadas.
 
@@ -313,7 +334,7 @@ Si el cliente exige datos de salas que no tienen campo, por ejemplo la sobrecarg
 - **{{F_Kennung}}:** nombre corto fijo para los archivos. Si el campo queda vacío, se forma a partir del nombre. Después ya no se puede cambiar.
 - **{{F_Art}}:** {{E_Merkmalart_Text}}, {{E_Merkmalart_Zahl}}, {{E_Merkmalart_JaNein}} o {{E_Merkmalart_Auswahl}} de una lista propia.
 - **{{F_Fach}}:** quien puede editar esta especialidad introduce los valores.
-- **{{F_Vergleich}}:** con «como mínimo», «como máximo» o «igual» se fija un objetivo en el tipo de sala. La [comparación entre previsto y real](#raum-uebersicht) lo comprueba en cada sala de ese tipo.
+- **{{F_Vergleich}}:** con «como mínimo», «como máximo» o «igual» se fija un objetivo en el tipo de sala o en la [unidad de salas](#raumeinheiten). La [comparación entre previsto y real](#raum-uebersicht) lo comprueba en cada sala correspondiente.
 - **{{G_IfcZiel}}:** conjunto de propiedades y nombre, si el cliente los prescribe. De lo contrario, la característica figura con su identificador en el conjunto `HSRaumbuch_Merkmale`.
 
 Los valores se introducen en la pestaña **{{G_Merkmale}}** de la sala; con muchas salas son más rápidos el [listado](#listen) o la [plantilla de Excel](#import-vorlage). También figuran en la ficha de sala, la lista de características, JSON e IFC. La importación de listas propias y la de IFC no los leen.
@@ -391,7 +412,7 @@ Protección contra incendios, acústica y térmica, accesibilidad, higiene y pun
 
 ### Pestaña Equipamiento {#raum-ausstattung}
 
-Muebles, aparatos y equipamiento de laboratorio con fabricante y mantenimiento.
+Muebles, aparatos y equipamiento de laboratorio con fabricante y mantenimiento. El equipamiento de la [unidad de salas](#raumeinheiten) aparece debajo, solo para consulta.
 
 ### Pestaña Características propias {#raum-merkmale}
 

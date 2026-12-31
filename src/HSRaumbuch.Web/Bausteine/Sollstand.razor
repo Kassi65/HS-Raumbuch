@@ -1,0 +1,12 @@
+@* Kurzfassung eines Soll-Ist-Vergleichs: Abweichungen, offene Anforderungen oder „erfüllt“. *@
+@if (Zeilen.Count > 0)
+{
+    var (abw, offen) = (Zeilen.Where(z => z.Zustand == Erfuellung.Abweichung).ToList(), Zeilen.Where(z => z.Zustand == Erfuellung.Offen).ToList());
+    @if (abw.Count > 0) { <span class="hs-status warnung" title="@Titel(abw)">@F("U_Abweichungen", abw.Count)</span> }
+    @if (offen.Count > 0) { <text> </text><span class="hs-status laeuft" title="@Titel(offen)">@F("U_OffeneAnforderungen", offen.Count)</span> }
+    @if (abw.Count + offen.Count == 0) { <span class="hs-status ok">@T("U_SollErfuellt")</span> }
+}
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Sollzeile> Zeilen { get; set; } = [];
+    private static string Titel(IEnumerable<Sollzeile> z) => string.Join(", ", z.Select(x => x.Titel));
+}

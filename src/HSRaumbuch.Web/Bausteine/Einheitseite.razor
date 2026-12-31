@@ -1,0 +1,113 @@
+@inject Raumbuchdienst Dienst
+@inject Sitzung Sitzung
+@* Seite einer Raumeinheit: berechnete Werte, Räume von unten nach oben, Angaben und gemeinsame Ausstattung. *@
+@if (_masse.Fehlend.Count > 0) { <div class="hinweisband">@F("U_EinheitFehlend", string.Join(", ", _masse.Fehlend.Select(g => $"{g.Kurz} {g.Name}")))</div> }
+<Karte Titel="@T("A_Berechnet")">
+    <dl class="werte">
+        <div><dt>@T("B_Geschosse")</dt><dd>@(_masse.VonBis is { Length: > 0 } v ? v : "–")</dd></div>
+        <div><dt>@T("Typen_Raum")</dt><dd>@_masse.Raeume.Count</dd></div>
+        <div><dt>@T("B_Gesamthoehe")</dt><dd>@(_masse.HoeheMm is { } h ? $"{h:N0} mm" : "–")</dd></div>
+        <div><dt>@T("B_Gesamtflaeche")</dt><dd>@(_masse.Flaeche is { } f ? $"{f:N2} m²" : "–")@if (_masse.OhneFlaeche > 0) { <span class="hs-hinweis"> @F("U_OhneFlaeche", _masse.OhneFlaeche)</span> }</dd></div>
+    </dl>
+    @if (_masse.Raeume.Count > 0 && _masse.HoeheMm is null) { <p class="hs-hinweis">@T("U_HoeheOffen")</p> }
+    @if (SollIst.Vergleichen(Einheit) is { Count: > 0 } rauch) { <h3>@T("G_Rauch")</h3><Solltabelle Zeilen="rauch" Werte="Daten.Werte" /> }
+</Karte>
+<Karte Titel="@T("U_EinheitRaeume")" Hinweis="@(_masse.Raeume.Count > 0 ? _masse.Raeume.Count.ToString() : null)">
+    <Werkzeuge>
+        @if (Darf)
+        {
+            @if (Frei.Count > 0) { <button type="button" class="hs-knopf klein" @onclick="ZuordnenOeffnen">@T("U_RaeumeZuordnen")</button> }
+            @if (Haus.Geschosse.Count > 0) { <button type="button" class="hs-knopf klein" @onclick="AnlegenOeffnen">@T("U_JeGeschossAnlegen")</button> }
+        }
+    </Werkzeuge>
+    <ChildContent>
+        @if (_masse.Raeume.Count == 0) { <p class="leer">@T("U_EinheitLeer")</p> }
+        else
+        {
+            <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_EinheitRaeume")"><table class="hs-tabelle">
+                <thead><tr><th>@T("Typ_Geschoss")</th><th>@T("F_Raum_Nummer")</th><th>@T("F_Bezeichnung")</th><th class="zahl">@T("F_Flaeche") [m²]</th><th class="zahl">@T("F_Raum_HoeheMm") [mm]</th><th>@T("F_Brandschutz")</th><th>@T("U_EinheitZustand")</th></tr></thead>
+                <tbody>@foreach (var r in _masse.Raeume)
+                {
+                    <tr @key="r.Id"><td>@Haus.Geschosse.First(g => g.Id == r.GeschossId).Kurz</td><td><a href="/projekt/@Daten.Projekt.Id/raum/@r.Id">@r.Nummer</a></td><td>@r.Bezeichnung</td><td class="zahl">@Daten.Werte.Text(r.Flaeche)</td><td class="zahl">@Daten.Werte.Text(r.HoeheMm)</td><td>@Daten.Werte.Text(r.Brandschutz, "Brandschutzklasse")</td>
+                        <td>@if (_voll.GetValueOrDefault(r.Id) is { } voll) { <Sollstand Zeilen="SollIst.Vergleichen(voll, Daten.Projekt)" /> }</td></tr>
+                }</tbody>
+            </table></div>
+        }
+        <Status Text="@_fertig" Art="@_fertigArt" />
+    </ChildContent>
+</Karte>
+<Karte><Satzformular @key="Einheit.Id" Satz="Einheit" Projekt="Daten.Projekt" Rechte="Rechte" Werte="Daten.Werte" Gespeichert="_ => Geaendert.InvokeAsync()" /></Karte>
+<Listenkarte Typ="typeof(Ausstattung)" Titel="@T("U_GemeinsameAusstattung")" Zeilen="@(Einheit.Ausstattungen.Select(a => new Zeile(a, null, null)).ToList())" Daten="Daten" Rechte="Rechte" Neu="@(() => new Ausstattung { RaumeinheitId = Einheit.Id })" Geaendert="_ => Geaendert.InvokeAsync()" />
+<Wartungskarte Bauteile="Einheit.Ausstattungen" Bauteilart="typeof(Ausstattung)" Daten="Daten" Rechte="Rechte" Immer="@(Einheit.Ausstattungen.Count > 0)" Geaendert="Geaendert" />
+
+@if (_plan is not null)
+{
+    var gewaehlt = _plan.Where(p => p.An).ToList();
+    <Dialog Titel="@T("U_JeGeschossAnlegen")" Schliessen="() => _plan = null">
+        <ChildContent>
+            <p>@T("U_JeGeschossText")</p>
+            <div class="hs-tabelle-rahmen"><table class="hs-tabelle">
+                <thead><tr><th>@T("Typ_Geschoss")</th><th>@T("F_Raum_Nummer")</th></tr></thead>
+                <tbody>@foreach (var p in _plan)
+                {
+                    var name = $"{p.Geschoss.Kurz} {p.Geschoss.Name}";
+                    <tr @key="p.Geschoss.Id"><td><label class="haken"><input type="checkbox" @bind="p.An" /> @name</label>@if (p.Belegt) { <span class="hs-hinweis"> @T("U_GeschossBelegt")</span> }</td>
+                        <td><input type="text" aria-label="@($"{T("F_Raum_Nummer")} {name}")" maxlength="30" @bind="p.Nummer" disabled="@(!p.An)" autocomplete="off" /></td></tr>
+                }</tbody>
+            </table></div>
+            <Status Text="@_meldung" Art="@_art" />
+        </ChildContent>
+        <Fuss><button type="button" class="hs-knopf" @onclick="() => _plan = null">@T("U_Abbrechen")</button><button type="button" class="hs-knopf haupt" disabled="@(_laeuft || gewaehlt.Count == 0 || gewaehlt.Any(p => string.IsNullOrWhiteSpace(p.Nummer)))" @onclick="@(() => Speichern([.. Raumeinheiten.Erzeugen(Einheit, gewaehlt.Select(p => (p.Geschoss, p.Nummer)))], "U_RaeumeErzeugt"))">@F("U_RaeumeAnlegen", gewaehlt.Count)</button></Fuss>
+    </Dialog>
+}
+@if (_wahl is not null)
+{
+    <Dialog Titel="@T("U_RaeumeZuordnen")" Schliessen="() => _wahl = null">
+        <ChildContent>
+            <p>@T("U_RaeumeZuordnenText")</p>
+            <div class="hs-feld"><label for="eisuche">@T("U_RaumSuchen")</label><input id="eisuche" type="search" @bind="_suche" @bind:event="oninput" autocomplete="off" /></div>
+            <div class="haken-liste" style="max-height:44vh;overflow:auto;margin-top:10px">@foreach (var r in Frei.Where(Passt).Take(300)) { <label @key="r.Id"><input type="checkbox" checked="@_wahl.Contains(r.Id)" @onchange="e => { if (e.Value is true) _wahl.Add(r.Id); else _wahl.Remove(r.Id); }" /> @Haus.Geschosse.FirstOrDefault(g => g.Id == r.GeschossId)?.Kurz · @r.Nummer @r.Bezeichnung</label> }</div>
+            <Status Text="@_meldung" Art="@_art" />
+        </ChildContent>
+        <Fuss><button type="button" class="hs-knopf" @onclick="() => _wahl = null">@T("U_Abbrechen")</button><button type="button" class="hs-knopf haupt" disabled="@(_laeuft || _wahl.Count == 0)" @onclick="@(() => Speichern([.. Frei.Where(r => _wahl.Contains(r.Id)).Select(r => { var k = (Raum)Raumbuchdienst.Klon(r); k.RaumeinheitId = Einheit.Id; return k; })], "U_RaeumeZugeordnet"))">@F("U_ZuordnenAnzahl", _wahl.Count)</button></Fuss>
+    </Dialog>
+}
+@code {
+    private sealed class Geschossplan(Geschoss g, string nummer, bool belegt) { public Geschoss Geschoss { get; } = g; public bool Belegt { get; } = belegt; public bool An { get; set; } = !belegt; public string Nummer { get; set; } = nummer; }
+    [Parameter, EditorRequired] public Raumeinheit Einheit { get; set; } = default!;
+    [Parameter, EditorRequired] public Projektdaten Daten { get; set; } = default!;
+    [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
+    [Parameter] public EventCallback Geaendert { get; set; }
+    private Einheitsmasse _masse = new([], [], [], null, null, 0); private Dictionary<int, Raum> _voll = []; private Projektdaten? _von;
+    private List<Geschossplan>? _plan; private HashSet<int>? _wahl; private string _suche = ""; private bool _laeuft; private string? _meldung, _fertig; private string _art = "fehler", _fertigArt = "ok";
+    private Gebaeude Haus => Daten.Projekt.Gebaeude.First(g => g.Id == Einheit.GebaeudeId);
+    private bool Darf => Rechte.Aendern(typeof(Raum));
+    private List<Raum> Frei => [.. Haus.Raeume.Where(r => r.RaumeinheitId is null)];
+    private bool Passt(Raum r) => $"{r.Nummer} {r.Bezeichnung}".Contains(_suche.Trim(), StringComparison.CurrentCultureIgnoreCase);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _masse = Raumeinheiten.Masse(Daten.Projekt, Einheit);
+        if (ReferenceEquals(_von, Daten)) return;
+        _von = Daten;
+        // Der Vergleich braucht auch Leuchten und Anschlüsse, die im Projektbaum fehlen
+        try { _voll = _masse.Raeume.Count == 0 ? [] : (await Dienst.RaeumeAsync(await Sitzung.NutzerAsync(), Daten.Projekt.Id, [.. _masse.Raeume.Select(r => r.Id)])).ToDictionary(r => r.Id); }
+        catch (Exception ex) { (_fertig, _fertigArt) = (Sitzung.Meldung(ex), "fehler"); }
+    }
+
+    private void AnlegenOeffnen()
+    {
+        var belegt = _masse.Geschosse.Select(g => g.Id).ToHashSet();
+        (_meldung, _fertig, _plan) = (null, null, [.. Haus.Geschosse.Select(g => new Geschossplan(g, Raumeinheiten.Nummer(Einheit, g), belegt.Contains(g.Id)))]);
+    }
+    private void ZuordnenOeffnen() => (_meldung, _fertig, _suche, _wahl) = (null, null, "", []);
+
+    private async Task Speichern(List<Raum> raeume, string text)
+    {
+        _laeuft = true; (_meldung, _art) = (T("U_Speichert"), "laeuft"); StateHasChanged();
+        try { await Dienst.AlleSpeichernAsync(await Sitzung.NutzerAsync(), raeume); (_plan, _wahl) = (null, null); (_fertig, _fertigArt) = (F(text, raeume.Count), "ok"); await Geaendert.InvokeAsync(); }
+        catch (PruefException ex) { (_meldung, _art) = ($"{(ex.Satz is Raum r ? r.Nummer + ": " : "")}{Sitzung.Meldung(ex)} {T("U_NichtsGespeichert")}", "fehler"); }
+        catch (Exception ex) { (_meldung, _art) = ($"{Sitzung.Meldung(ex)} {T("U_NichtsGespeichert")}", "fehler"); }
+        finally { _laeuft = false; }
+    }
+}

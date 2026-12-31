@@ -61,6 +61,7 @@ Both views run in the browser and are drawn from the room data and the IFC file.
 - Model view of the whole building from an IFC file: show single storeys, click a room and open its data
 - See differences: doors and windows that are in the room book but missing from the IFC model are highlighted and listed
 - Room data back into the model: a copy of the IFC file whose rooms carry the room book data as properties; everything else stays unchanged
+- Stairwells, shafts and atria across several storeys: requirements, smoke extraction and shared equipment once for the whole unit, areas and components per storey
 - Reference indicator and classification code for buildings, rooms and components, also via Excel and in IFC
 - Own properties for rooms, for example as required by the client: text, number, yes/no or selection, with targets on the room type, in lists, Excel and IFC
 - Duplicate rooms, copy values from other rooms, attach plans and photos
@@ -112,7 +113,7 @@ There is a dedicated German guideline for room books: [VDI 6070 Part 1 “Room b
 | Templates for printed room book sheets | Own room data sheets, not the templates of the guideline | partly |
 | Organisational structure and structure attributes | Fixed structure from project to room; property list oriented towards it, not checked in detail | partly |
 | Reference indicators | One indicator per building, storey, zone, room and component, unique within the project. The project defines the structure; the rules of the guideline are not built in | partly |
-| Classification (DIN EN ISO 12006) | Code from a system of your choice per building, storey, zone, room, room type and component, written to IFC as a classification reference. No system is included, codes are not checked | partly |
+| Classification (DIN EN ISO 12006) | Code from a system of your choice per building, storey, zone, room unit, room, room type and component, written to IFC as a classification reference. No system is included, codes are not checked | partly |
 
 The basis is the [publicly available part of the guideline](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf) with table of contents, introduction and scope. The full text was not evaluated. The comparison is our own assessment, not a check and not a claim of conformity.
 

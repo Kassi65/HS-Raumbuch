@@ -71,3 +71,4 @@ strong.fehler { color: var(--error); } strong.warnung { color: var(--warn); } st
 :root { --nur-raumbuch: rgb(235 110 0); } .nurraumbuch { width: 14px; height: 14px; box-sizing: border-box; background: var(--nur-raumbuch); border: 1px solid var(--text); } @media (forced-colors: active) { .nurraumbuch { forced-color-adjust: none; background: LinkText; border-color: CanvasText; } }
 .nichtimmodell { margin: 10px 0; } .nichtimmodell summary { cursor: pointer; min-height: 32px; } .nichtimmodell ul { max-height: 260px; overflow: auto; } .nichtimmodell li { padding: 4px 0; overflow-wrap: anywhere; }
 .modellraum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hs-status::before { flex: none; } .werte + h3 { margin: 16px 0 8px; }

@@ -98,11 +98,14 @@ public class Entnahmestelle : Datensatz, IRaumteil, IGekennzeichnet
     [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 }
 
+/// <summary>Steht entweder in einem Raum oder gehört zu einer Raumeinheit, nie zu beiden.</summary>
 [Datensatzart(Fachbereich.Labor)]
-public class Ausstattung : Datensatz, IRaumteil, IWartbar, IGekennzeichnet
+public class Ausstattung : Datensatz, IWartbar, IGekennzeichnet
 {
-    public int RaumId { get; set; }
+    public int? RaumId { get; set; }
     public Raum? Raum { get; set; }
+    public int? RaumeinheitId { get; set; }
+    public Raumeinheit? Raumeinheit { get; set; }
     [Feld("Stamm", Pflicht = true)] public string Bezeichnung { get; set; } = "";
     [Feld("Stamm", Min = 1, Max = 10000)] public int Anzahl { get; set; } = 1;
     [Feld("Stamm")] public string? Hersteller { get; set; }

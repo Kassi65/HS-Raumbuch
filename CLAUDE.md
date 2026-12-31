@@ -26,7 +26,9 @@ Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit de
 
 **Feldangaben steuern alles.** Das Attribut `[Feld(...)]` an den Modelleigenschaften ist die einzige Quelle für Formulare, Fachlisten, Excel-Vorlage und -Import, PDF, IFC-Merkmale, Rechte, „Werte übernehmen“, Verlauf und Konfliktdialog. Ein neues Feld braucht: Eigenschaft mit `[Feld]`, Texte `F_<Name>` in vier Sprachen, Migration. Eigene Masken nur, wo das nicht reicht.
 
-**Soll und Ist** (`SollIst.cs`): Die Liste `Anforderungen` ist die einzige Quelle für Vergleich, Anzeige und IFC. Sollfelder heißen an `Raum` und `Raumtyp` gleich (Gruppe `Soll`), es gilt Raum vor Bedarf (nur Fläche) vor Raumtyp. Ohne Istwert ist eine Anforderung offen, nie erfüllt. Sollwerte werden nie als Istwerte eingetragen.
+**Soll und Ist** (`SollIst.cs`): Die Liste `Anforderungen` ist die einzige Quelle für Vergleich, Anzeige und IFC. Sollfelder heißen an `Raum`, `Raumeinheit` und `Raumtyp` gleich (Gruppe `Soll`), es gilt Raum vor Raumeinheit vor Bedarf (nur Fläche) vor Raumtyp. Brandschutzklassen werden nur auf Gleichheit verglichen, eine Rangfolge nie angenommen. Ohne Istwert ist eine Anforderung offen, nie erfüllt. Sollwerte werden nie als Istwerte eingetragen.
+
+**Raumeinheiten** (`Raumeinheiten.cs`): Treppenhäuser, Schächte und Atrien fassen Räume eines Gebäudes über Geschosse zusammen, unabhängig vom Bereich. Gesamthöhe, Geschosse und Fläche sind nur berechnet; fehlt ein Maß, bleibt die Höhe leer. `Ausstattung` gehört zu genau einem Raum **oder** einer Raumeinheit (`RaumId`/`RaumeinheitId`) und ist deshalb kein `IRaumteil`. Die gemeinsame Ausstattung kommt über `Projektdaten.Einheiten` genau einmal in Mengen, Kosten und Fristen; bei einer Auswahl einzelner Räume oder Geschosse ist diese Liste leer.
 
 **Ja/Nein-Felder** sind `bool?`: leer heißt „nicht angegeben“ und wird nirgends als „Nein“ ausgegeben. Einfaches `bool` nur für Schalter der Fachlogik.
 
@@ -40,7 +42,7 @@ Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit de
 
 **Rückweg ins Modell** (`IfcAnreichern.cs`, `StepText.cs`): Die Raumdaten werden in den Text der IFC-Datei eingefügt, nie über xbim gespeichert, denn xbim rundet Zahlen und lässt Unbekanntes weg. Alles Fremde bleibt bytegleich, ersetzt werden nur eigene Sätze `HSRaumbuch_…`, die abgelegte Datei bleibt unverändert. GlobalIds bildet nur `Kennungen.cs`; die Berechnung nie ändern.
 
-**Eigene Merkmale** (`Merkmaldefinition.cs`, `Eigenmerkmale.cs`): Ein Merkmal ist ein `Feld` mit dem Namen `M_<Kennung>`, Werte stehen als sortiertes JSON in `Zusatzwerte` an `Raum` (Ist) und `Raumtyp` (Soll). Wer Felder von Räumen oder Raumtypen durchläuft, nimmt neben `Feld.Von` auch `Eigenmerkmale.Felder(projekt, typ)`. Rechte, Prüfung, Verlauf und Konflikte gelten je Merkmal, nie für die ganze Spalte. Die Kennung ist unveränderlich; belegte Merkmale werden stillgelegt, nicht gelöscht.
+**Eigene Merkmale** (`Merkmaldefinition.cs`, `Eigenmerkmale.cs`): Ein Merkmal ist ein `Feld` mit dem Namen `M_<Kennung>`, Werte stehen als sortiertes JSON in `Zusatzwerte` an `Raum` (Ist), `Raumtyp` und `Raumeinheit` (Soll). Wer Felder dieser Arten durchläuft, nimmt neben `Feld.Von` auch `Eigenmerkmale.Felder(projekt, typ)`. Rechte, Prüfung, Verlauf und Konflikte gelten je Merkmal, nie für die ganze Spalte. Die Kennung ist unveränderlich; belegte Merkmale werden stillgelegt, nicht gelöscht.
 
 **Handbuch:** `Web/Handbuch/<sprache>.md`, online unter `/handbuch`. `{{Schluessel}}` setzt den Oberflächentext ein, `bild:name` ein Bild aus `wwwroot/handbuch/<sprache>/`. Überschriften brauchen `{#kennung}`, in allen Sprachen dieselbe; der Knopf „?“ verweist darauf (`Kapitel` in `Hauptlayout.razor`).
 
@@ -50,7 +52,7 @@ Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit de
 
 **Unterschiede zum Modell** (`Modelloeffnungen.cs`, `modell-abgleich.js`): Türen und Fenster aus dem Raumbuch werden im Browser über Art, Wand, Lage und Höhe mit `IfcDoor`/`IfcWindow` verglichen, nie gespeichert und nie in die Datei geschrieben. Ist die Lage in der Wand nicht erfasst, genügt ein freies Bauteil derselben Art in derselben Wand; ein gemeldeter Unterschied muss stimmen. Das Beispielprojekt passt zu `Musterhaus.ifc`, nur die Tür „T U.1“ fehlt dort mit Absicht.
 
-**`Liste.Alle`** (`Core/Fachlogik/Listen.cs`) beschreibt die Fachlisten. Die Reihenfolge ist zugleich die Importreihenfolge (Räume vor Wänden vor Fenstern).
+**`Liste.Alle`** (`Core/Fachlogik/Listen.cs`) beschreibt die Fachlisten. Die Reihenfolge ist zugleich die Importreihenfolge (Raumeinheiten vor Räumen vor Wänden vor Fenstern).
 
 **Berechnete Werte werden nie gespeichert** (`Berechnung.cs`). Bei der Lüftung ist je nach `Luftvorgabe` entweder Luftwechsel oder Zuluft führend.
 

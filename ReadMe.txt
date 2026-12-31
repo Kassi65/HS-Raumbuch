@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.10.0
+﻿HS-Raumbuch 1.11.0
 ==================
 HubeSoft - MIT License - https://hubesoft.de
 
@@ -96,6 +96,11 @@ Included components: see THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.11.0 New: room units group rooms across several storeys, such as
+       stairwells, shafts and atria. Requirements, smoke extraction and
+       shared equipment are entered once on the unit, areas and components
+       still on the room. Also in lists, Excel, JSON and IFC.
+       New: fire protection as a requirement in the target/actual comparison.
 1.10.0 New: the model view shows doors and windows that are in the room book
        but missing from the IFC model: highlighted, optional and listed with
        a link to the room.

@@ -90,6 +90,7 @@ public class Gebaeude : Datensatz, IGekennzeichnet
     [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
     public List<Geschoss> Geschosse { get; set; } = [];
     public List<Bereich> Bereiche { get; set; } = [];
+    public List<Raumeinheit> Raumeinheiten { get; set; } = [];
     public List<Raum> Raeume { get; set; } = [];
     public List<Tuer> Tueren { get; set; } = [];
 }
@@ -120,6 +121,51 @@ public class Bereich : Datensatz, IGekennzeichnet
     [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 }
 
+public enum Raumeinheitsart { Treppenhaus, Aufzugsschacht, Installationsschacht, Atrium, Sonstige }
+
+/// <summary>
+/// Fasst Räume mehrerer Geschosse zusammen, z. B. ein Treppenhaus. Ihr Soll gilt für alle zugeordneten Räume; Flächen und Bauteile bleiben an den Räumen.
+/// Unabhängig vom Bereich: Ein Raum kann zugleich zum „Nordflügel“ und zu „TH-01“ gehören.
+/// </summary>
+[Datensatzart(Fachbereich.Architektur)]
+public class Raumeinheit : Datensatz, IGekennzeichnet, IMerkmaltraeger
+{
+    public int GebaeudeId { get; set; }
+    public Gebaeude? Gebaeude { get; set; }
+    [Feld("Stamm", Pflicht = true, Laenge = 20)] public string Kurz { get; set; } = "";
+    [Feld("Stamm", Pflicht = true)] public string Name { get; set; } = "";
+    [Feld("Stamm")] public Raumeinheitsart Art { get; set; }
+    // Soll wie am Raumtyp, aber ohne Mindestfläche: Die gilt je Raum. Leer = es gilt der Raumtyp
+    [Feld("Soll", Einheit = "mm", Min = 0, Max = 100000)] public int? MinHoeheMm { get; set; }
+    [Feld("Soll", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? MinTempWinter { get; set; }
+    [Feld("Soll", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? MaxTempSommer { get; set; }
+    [Feld("Soll", Einheit = "%", Min = 0, Max = 100)] public int? MinFeuchte { get; set; }
+    [Feld("Soll", Einheit = "%", Min = 0, Max = 100)] public int? MaxFeuchte { get; set; }
+    [Feld("Soll")] public bool? MussKuehlung { get; set; }
+    [Feld("Soll", Einheit = "1/h", Min = 0, Max = 1000)] public decimal? MinLuftwechsel { get; set; }
+    [Feld("Soll", Einheit = "dB", Min = 0, Max = 120)] public int? MinSchalldaemmung { get; set; }
+    [Feld("Soll", Einheit = "dB(A)", Min = 0, Max = 200)] public int? MaxSchallpegel { get; set; }
+    [Feld("Soll", Einheit = "s", Min = 0, Max = 60)] public decimal? MaxNachhallzeit { get; set; }
+    [Feld("Soll", Einheit = "lx", Min = 0, Max = 100000)] public int? MinBeleuchtung { get; set; }
+    [Feld("Soll", Min = 0, Max = 1000)] public int? MinSteckdosen { get; set; }
+    [Feld("Soll", Min = 0, Max = 1000)] public int? MinDatenanschluesse { get; set; }
+    [Feld("Soll")] public bool? MussBarrierefrei { get; set; }
+    [Feld("Soll", Katalog = "Brandschutzklasse")] public string? SollBrandschutz { get; set; }
+    // Die Rauchableitung betrifft die ganze Einheit, deshalb stehen Soll und Ist hier und nicht an den Räumen
+    [Feld("Rauch", Katalog = "Rauchableitung")] public string? SollRauchableitung { get; set; }
+    [Feld("Rauch", Katalog = "Rauchableitung")] public string? Rauchableitung { get; set; }
+    /// <summary>Freier Querschnitt der Rauchableitung.</summary>
+    [Feld("Rauch", Einheit = "m²", Min = 0, Max = 10000)] public decimal? MinRauchquerschnitt { get; set; }
+    [Feld("Rauch", Einheit = "m²", Min = 0, Max = 10000)] public decimal? Rauchquerschnitt { get; set; }
+    [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
+    /// <summary>Soll eigener Merkmale.</summary>
+    public string? Zusatzwerte { get; set; }
+    /// <summary>Ausstattung, die der ganzen Einheit dient, z. B. eine Rauchabzugsanlage.</summary>
+    public List<Ausstattung> Ausstattungen { get; set; } = [];
+}
+
 /// <summary>Vorlage mit Soll-Anforderungen, gegen die Räume geprüft werden.</summary>
 [Datensatzart(Fachbereich.Architektur)]
 public class Raumtyp : Datensatz, IKlassifiziert, IMerkmaltraeger
@@ -144,6 +190,7 @@ public class Raumtyp : Datensatz, IKlassifiziert, IMerkmaltraeger
     [Feld("Soll", Min = 0, Max = 1000)] public int? MinSteckdosen { get; set; }
     [Feld("Soll", Min = 0, Max = 1000)] public int? MinDatenanschluesse { get; set; }
     [Feld("Soll")] public bool MussBarrierefrei { get; set; }
+    [Feld("Soll", Katalog = "Brandschutzklasse")] public string? SollBrandschutz { get; set; }
     /// <summary>Soll eigener Merkmale.</summary>
     public string? Zusatzwerte { get; set; }
     /// <summary>Netto je m² Sollfläche, für den Kostenrahmen.</summary>

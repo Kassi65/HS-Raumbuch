@@ -3,8 +3,10 @@ using HubeSoft.Raumbuch.Modell;
 namespace HubeSoft.Raumbuch.Fachlogik;
 
 /// <summary>Ein bepreisbares Bauteil mit seinen Mengen. null = Menge aus den Raumdaten nicht bestimmbar.</summary>
-public sealed record Mengenposten(Preisart Art, string? Schluessel, Raum? Raum, Gebaeude? Gebaeude, string Bauteil, bool Aussen, decimal? M2 = null, decimal? M = null, int? Stueck = null)
+public sealed record Mengenposten(Preisart Art, string? Schluessel, Raum? Raum, Gebaeude? Gebaeude, string Bauteil, bool Aussen, decimal? M2 = null, decimal? M = null, int? Stueck = null, Raumeinheit? Raumeinheit = null)
 {
+    /// <summary>Raumnummer oder Kurzzeichen der Raumeinheit.</summary>
+    public string? Ort => Raum?.Nummer ?? Raumeinheit?.Kurz;
     public decimal? Menge(Einheit e) => e switch { Einheit.M2 => M2, Einheit.M => M, _ => Stueck };
 }
 
@@ -64,6 +66,9 @@ public static class Mengen
             foreach (var x in r.Entnahmestellen) yield return P(Preisart.Entnahmestelle, x.Art, Kat("Entnahmestelle", x.Art), stueck: x.Anzahl);
             foreach (var x in r.Ausstattungen) yield return P(Preisart.Ausstattung, x.Bezeichnung, x.Bezeichnung, stueck: x.Anzahl);
         }
+        // Gemeinsame Ausstattung einmal je Einheit, gleich wie viele Räume dazugehören
+        foreach (var e in d.Einheiten)
+            foreach (var x in e.Ausstattungen) yield return new(Preisart.Ausstattung, x.Bezeichnung.Trim(), null, e.Gebaeude, x.Bezeichnung, false, Stueck: x.Anzahl, Raumeinheit: e);
         // Türen einmal je Tür, nicht je Türseite. Zugeordnet werden sie dem Raum auf der Bandseite.
         var raeume = d.Raeume.ToDictionary(r => r.Id);
         foreach (var t in d.Tueren)

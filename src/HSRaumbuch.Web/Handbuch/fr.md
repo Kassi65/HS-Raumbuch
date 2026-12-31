@@ -274,7 +274,7 @@ Seules les personnes ayant la case **{{U_KostenSehen}}** et l’administration d
 
 La page d’accueil affiche tous les projets pour lesquels vous avez des droits. Les administrateurs en créent de nouveaux avec **{{U_ProjektAnlegen}}**.
 
-Dans un projet, l’arborescence se trouve à gauche : bâtiments, niveaux, zones et locaux. **{{U_RaumSuchen}}** trouve un local par numéro ou par nom. À droite, vous modifiez ce qui est sélectionné dans l’arborescence. Sur la page du projet elle-même, il s’agit de :
+Dans un projet, l’arborescence se trouve à gauche : bâtiments, niveaux, zones, [unités de locaux](#raumeinheiten) et locaux. **{{U_RaumSuchen}}** trouve un local par numéro ou par nom. À droite, vous modifiez ce qui est sélectionné dans l’arborescence. Sur la page du projet elle-même, il s’agit de :
 
 - **Adresse et maître d’ouvrage.**
 - **{{G_Abzug}} :** les ouvertures de fenêtres et de portes ne sont déduites de la surface des murs qu’à partir de la taille indiquée, les interruptions de la plinthe qu’à partir de la longueur indiquée.
@@ -290,18 +290,39 @@ Dans un projet, l’arborescence se trouve à gauche : bâtiments, niveaux, zone
 
 Sélectionnez un bâtiment dans l’arborescence pour modifier ses niveaux, zones et portes. L’altitude détermine l’ordre des niveaux. Les zones sont libres, par exemple des ailes ou des services. Sélectionnez un niveau pour voir ses locaux et en créer de nouveaux. Le prochain numéro libre est proposé.
 
-Les bâtiments et les niveaux ne peuvent être supprimés que lorsqu’aucun local ne leur est plus attribué.
+Les niveaux, zones et unités de locaux ne peuvent être supprimés que lorsqu’aucun local ne leur est plus attribué. Supprimer un bâtiment supprime aussi ses locaux ; la boîte de dialogue indique auparavant tout ce qui disparaîtra.
+
+### Unités de locaux : cages d’escalier, gaines, atriums {#raumeinheiten}
+
+![Unité de locaux avec ses locaux de bas en haut](bild:raumeinheit)
+
+Un local appartient à un seul niveau. Une cage d’escalier en traverse plusieurs. Une **{{Typ_Raumeinheit}}** regroupe donc les locaux : « TH-01 » désigne toute la cage d’escalier, « TH-01-EG » sa partie au rez-de-chaussée. Il en va de même pour les gaines d’ascenseur, les gaines techniques et les atriums. Les zones comme « aile nord » en sont indépendantes ; un local peut avoir les deux.
+
+1. Sélectionnez le bâtiment dans l’arborescence et créez une entrée sous **{{Typen_Raumeinheit}}**.
+2. **{{U_JeGeschossAnlegen}}** crée un local pour chaque niveau coché. Si les locaux existent déjà, utilisez **{{U_RaeumeZuordnen}}** ou choisissez l’unité dans l’onglet Architecture du local.
+3. Saisissez surface, hauteur, murs, luminaires et tout le reste dans chaque local, comme d’habitude.
+
+**Que saisir à quel endroit ?**
+
+- **{{G_Soll}}** : valables pour tous les locaux de l’unité, par exemple « F 90 » pour **{{F_SollBrandschutz}}**. Dans la [comparaison entre prévu et réel](#raum-uebersicht), l’exigence propre au local est prioritaire, puis vient l’unité de locaux, puis le type de local. La surface minimale n’existe que pour le local, le type de local et les besoins.
+- **La protection incendie** est contrôlée par égalité. Le programme ne sait pas quelle classe peut en remplacer une autre : « F 120 » au lieu de « F 90 » apparaît comme un écart. Vérifiez vous-même ces cas.
+- **{{G_Rauch}} :** l’exigence et l’état prévu se saisissent dans l’unité, car ils concernent toute la cage d’escalier. Le programme ne vérifie pas la conformité à la réglementation de la construction.
+- **{{U_GemeinsameAusstattung}}**, par exemple une installation de désenfumage avec sa maintenance : il appartient à l’unité et compte une seule fois dans les coûts, les métrés et les maintenances. Dans les coûts par niveau, il figure sous « {{A_OhneGeschoss}} ». Si vous n’évaluez qu’un seul niveau, il n’est pas compris.
+
+Le programme calcule les niveaux couverts, la surface de tous les locaux et la **{{B_Gesamthoehe}}** : du sol du local le plus bas au plafond du plus haut. Il lui faut pour cela l’altitude des niveaux et la hauteur libre du local le plus haut. S’il en manque une, la valeur reste vide. Si un niveau intermédiaire n’a aucun local de l’unité, une remarque apparaît.
+
+Le [modèle Excel](#import-vorlage) contient une feuille pour les unités de locaux et une colonne correspondante pour les locaux, les équipements et les maintenances. Pour un équipement, indiquez soit un local, soit une unité de locaux. Dans les fichiers IFC, l’unité est une zone (`IfcZone`) avec tous ses locaux.
 
 ### Identifiants et classification {#kennzeichen}
 
-Les bâtiments, niveaux, zones, locaux, murs et tous les éléments ont le groupe **{{G_Kennzeichen}}** ; pour un local, il se trouve dans l’onglet Architecture. Les deux indications sont facultatives.
+Les bâtiments, niveaux, zones, unités de locaux, locaux, murs et tous les éléments ont le groupe **{{G_Kennzeichen}}** ; pour un local, il se trouve dans l’onglet Architecture. Les deux indications sont facultatives.
 
 - **{{F_Kennzeichen}} :** désigne un seul objet, par exemple `+A.EG.0.1.2`. Il n’existe qu’une fois dans tout le projet. S’il est déjà pris, le message indique l’objet qui le porte. L’équipe du projet décide de la structure des identifiants.
 - **{{F_Klasse}} :** rattache l’objet à une classe, par exemple « bureau ». Plusieurs objets peuvent porter le même code, y compris les types de locaux. Sur la page du projet, indiquez sous **{{G_Klassifizierung}}** de quel système proviennent les codes.
 
 Pour de nombreux locaux et éléments, le [modèle Excel](#import-vorlage) est plus rapide. Le code de classification peut aussi être attribué à plusieurs lignes à la fois dans les [listes](#listen). La duplication reprend le code, mais pas l’identifiant.
 
-Dans le [fichier IFC](#ausgabe), les codes figurent comme références de classification et les identifiants comme caractéristiques. Cela vaut pour tout ce que le fichier contient comme objet propre : bâtiments, niveaux, zones, locaux, portes, fenêtres et équipements ; les types de locaux n’ont que le code.
+Dans le [fichier IFC](#ausgabe), les codes figurent comme références de classification et les identifiants comme caractéristiques. Cela vaut pour tout ce que le fichier contient comme objet propre : bâtiments, niveaux, zones, unités de locaux, locaux, portes, fenêtres et équipements ; les types de locaux n’ont que le code.
 
 Le programme ne fournit aucune classification et ne vérifie ni les codes ni la structure des identifiants. Les règles de VDI 6070 relatives aux identifiants de référence ne sont pas intégrées.
 
@@ -313,7 +334,7 @@ Si le maître d’ouvrage exige des données pour lesquelles il n’y a pas de c
 - **{{F_Kennung}} :** nom court fixe pour les fichiers. Si le champ reste vide, il est formé à partir du nom. Il n’est plus modifiable ensuite.
 - **{{F_Art}} :** {{E_Merkmalart_Text}}, {{E_Merkmalart_Zahl}}, {{E_Merkmalart_JaNein}} ou {{E_Merkmalart_Auswahl}} dans une liste propre.
 - **{{F_Fach}} :** les personnes autorisées à modifier cette spécialité saisissent les valeurs.
-- **{{F_Vergleich}} :** avec « au moins », « au plus » ou « égal », vous fixez une exigence sur le type de local. La [comparaison entre prévu et réel](#raum-uebersicht) la vérifie pour chaque local de ce type.
+- **{{F_Vergleich}} :** avec « au moins », « au plus » ou « égal », vous fixez une exigence sur le type de local ou l’[unité de locaux](#raumeinheiten). La [comparaison entre prévu et réel](#raum-uebersicht) la vérifie pour chaque local concerné.
 - **{{G_IfcZiel}} :** jeu de propriétés et nom, si le maître d’ouvrage les impose. Sinon, la caractéristique figure sous son identifiant dans le jeu `HSRaumbuch_Merkmale`.
 
 Les valeurs se saisissent dans l’onglet **{{G_Merkmale}}** du local ; pour de nombreux locaux, la [liste](#listen) ou le [modèle Excel](#import-vorlage) est plus rapide. Elles figurent aussi dans la fiche de local, la liste des caractéristiques, JSON et IFC. L’import de listes libres et l’import IFC ne les lisent pas.
@@ -391,7 +412,7 @@ Protection incendie, acoustique et thermique, accessibilité, hygiène et points
 
 ### Onglet Équipements {#raum-ausstattung}
 
-Mobilier, appareils et équipements de laboratoire avec fabricant et maintenance.
+Mobilier, appareils et équipements de laboratoire avec fabricant et maintenance. Les équipements de l’[unité de locaux](#raumeinheiten) figurent en dessous, en lecture seule.
 
 ### Onglet Caractéristiques propres {#raum-merkmale}
 

@@ -10,7 +10,7 @@ namespace HubeSoft.Raumbuch.Fachlogik;
 
 /// <summary>
 /// Eigene Merkmale eines Projekts. Jedes erscheint als <see cref="Feld"/> „M_Kennung“ und läuft damit durch dieselben Formulare, Listen, Importe und Ausgaben wie die festen Felder.
-/// Am Raum steht der Istwert, am Raumtyp das Soll. Gespeichert wird beides als JSON mit sortierten Kennungen; Werte sind string, decimal oder bool.
+/// Am Raum steht der Istwert, an Raumeinheit und Raumtyp das Soll. Gespeichert wird beides als JSON mit sortierten Kennungen; Werte sind string, decimal oder bool.
 /// </summary>
 public static partial class Eigenmerkmale
 {
@@ -22,9 +22,11 @@ public static partial class Eigenmerkmale
 
     // ---------- Felder ----------
 
-    /// <summary>Aktive Merkmale als Felder: am Raum alle, am Raumtyp die mit Vergleich, sonst keine.</summary>
-    public static IReadOnlyList<Feld> Felder(Projekt? p, Type typ) => typ != typeof(Raum) && typ != typeof(Raumtyp) || p is null ? [] :
-        [.. Geordnet(p.Merkmale).Where(m => m.Aktiv && (typ == typeof(Raum) || m.Vergleich != Merkmalvergleich.Keiner)).Select(m => new Feld(m, typ == typeof(Raumtyp)))];
+    /// <summary>Aktive Merkmale als Felder: am Raum alle, an Raumeinheit und Raumtyp die mit Vergleich, sonst keine.</summary>
+    public static IReadOnlyList<Feld> Felder(Projekt? p, Type typ) => typ != typeof(Raum) && !Soll(typ) || p is null ? [] :
+        [.. Geordnet(p.Merkmale).Where(m => m.Aktiv && (typ == typeof(Raum) || m.Vergleich != Merkmalvergleich.Keiner)).Select(m => new Feld(m, Soll(typ)))];
+
+    private static bool Soll(Type typ) => typ == typeof(Raumtyp) || typ == typeof(Raumeinheit);
 
     /// <summary>Feste Felder und eigene Merkmale.</summary>
     public static IEnumerable<Feld> Alle(Projekt? p, Type typ) => Feld.Von(typ).Concat(Felder(p, typ));
@@ -32,7 +34,7 @@ public static partial class Eigenmerkmale
     /// <summary>Auch stillgelegte, für den Verlauf.</summary>
     public static Feld? Finden(IEnumerable<Merkmaldefinition> l, Type? typ, string? feld) => feld is null || typ is null ? null
         : !feld.StartsWith(Vorsatz, StringComparison.Ordinal) ? Feld.Von(typ).FirstOrDefault(f => f.Name == feld)
-        : l.FirstOrDefault(m => Vorsatz + m.Kennung == feld) is { } d ? new Feld(d, typ == typeof(Raumtyp)) : null;
+        : l.FirstOrDefault(m => Vorsatz + m.Kennung == feld) is { } d ? new Feld(d, Soll(typ)) : null;
 
     /// <summary>Titel eines Felds aus Verlauf oder Vergleich; ist die Festlegung gelöscht, bleibt die Kennung.</summary>
     public static string Titel(IEnumerable<Merkmaldefinition> l, Type typ, string feld) => Finden(l, typ, feld) is { Merkmal: not null } f ? f.Titel(typ) : Texte.Feld(typ, feld);

@@ -8,8 +8,8 @@
 else if (_raum is null || _daten is null) { <p>@T("U_Laedt")</p> }
 else
 {
-    var stand = Stand;
-    <div class="kopfzeile"><h1 tabindex="-1">@_raum.Nummer @_raum.Bezeichnung</h1><span class="hs-hinweis">@_raum.Geschoss?.Name@(_raum.Bereich is null ? "" : " · " + _raum.Bereich.Name)@(_raum.Raumtyp is null ? "" : " · " + _raum.Raumtyp.Name)</span>
+    var stand = Stand; var einheit = Raumeinheiten.Von(Projekt, stand);
+    <div class="kopfzeile"><h1 tabindex="-1">@_raum.Nummer @_raum.Bezeichnung</h1><span class="hs-hinweis">@_raum.Geschoss?.Name@(_raum.Bereich is null ? "" : " · " + _raum.Bereich.Name)@if (einheit is not null) { <text> · </text><a href="/projekt/@Projekt.Id/raumeinheit/@einheit.Id">@einheit.Kurz @einheit.Name</a> }@(_raum.Raumtyp is null ? "" : " · " + _raum.Raumtyp.Name)</span>
         <div class="werkzeuge">
             <a class="hs-knopf klein" href="@Ausgabeendpunkte.Adresse(Projekt.Id, "raumblatt.pdf", raeume: [RaumId])" download>@T("A_Raumblatt") (PDF)</a>
             @if (Rechte.Aendern(Fachbereich.Architektur)) { <button class="hs-knopf klein" @onclick="DuplikatOeffnen">@T("U_Duplizieren")</button><button class="hs-knopf klein" @onclick="() => _loeschen = true">@T("U_Loeschen")</button> }
@@ -28,19 +28,12 @@ else
             </dl></Karte>
             @if (SollIst.Vergleichen(stand, Projekt) is { Count: > 0 } soll)
             {
-                var (abw, offen) = (soll.Count(z => z.Zustand == Erfuellung.Abweichung), soll.Count(z => z.Zustand == Erfuellung.Offen));
                 <Karte Titel="@T("U_SollIst")" Hinweis="@_raum.Raumtyp?.Name">
-                    <p>@if (abw > 0) { <span class="hs-status warnung">@F("U_Abweichungen", abw)</span> } @if (offen > 0) { <span class="hs-status laeuft">@F("U_OffeneAnforderungen", offen)</span> } @if (abw + offen == 0) { <span class="hs-status ok">@T("U_SollErfuellt")</span> }</p>
-                    <div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_SollIst")"><table class="hs-tabelle"><thead><tr><th>@T("A_Merkmal")</th><th class="zahl">@T("A_Soll")</th><th>@T("U_Herkunft")</th><th class="zahl">@T("A_Ist")</th><th>@T("U_Zustand")</th></tr></thead><tbody>
-                        @foreach (var z in soll)
-                        {
-                            <tr><td>@z.Titel</td><td class="zahl">@Werte.Text(z.Soll, null, z.Angaben.Nachkomma) @z.Angaben.Einheit</td><td>@T("Typ_" + z.Herkunft)</td>
-                                <td class="zahl">@(z.Ist is null ? T("U_OhneAngabe") : $"{Werte.Text(z.Ist, null, z.Angaben.Nachkomma)} {z.Angaben.Einheit}")</td>
-                                <td><span class="hs-status @(z.Zustand switch { Erfuellung.Erfuellt => "ok", Erfuellung.Abweichung => "warnung", _ => "laeuft" })">@Texte.Wert(z.Zustand)</span></td></tr>
-                        }
-                    </tbody></table></div>
+                    <p><Sollstand Zeilen="soll" /></p>
+                    <Solltabelle Zeilen="soll" Werte="Werte" />
                 </Karte>
             }
+            @if (einheit is not null && SollIst.Vergleichen(einheit) is { Count: > 0 } rauch) { <Karte Titel="@T("G_Rauch")" Hinweis="@($"{einheit.Kurz} {einheit.Name}")"><Solltabelle Zeilen="rauch" Werte="Werte" /></Karte> }
             @if (Berechnung.Luftbilanz(stand) is { } lb && Math.Abs(lb) > 0.05m * Math.Max(1, Berechnung.Zuluft(stand) ?? 1)) { <div class="hinweisband">@F("U_LuftbilanzHinweis", lb.ToString("+#,##0.#;-#,##0.#"))</div> }
             <Anhaenge Raum="_raum" Rechte="Rechte" Geaendert="Laden" />
         }
@@ -76,6 +69,11 @@ else
             case "ausstattung":
                 <Listenkarte Typ="typeof(Ausstattung)" Zeilen="@R(_raum.Ausstattungen)" Daten="_daten" Rechte="Rechte" Neu="@(() => new Ausstattung { RaumId = RaumId })" Geaendert="_ => Gespeichert()" />
                 <Wartungskarte Bauteile="_raum.Ausstattungen" Bauteilart="typeof(Ausstattung)" Daten="_daten" Rechte="Rechte" Immer Geaendert="Gespeichert" />
+                @if (einheit is { Ausstattungen.Count: > 0 })
+                {
+                    <Listenkarte @key="einheit.Id" Typ="typeof(Ausstattung)" Titel="@T("U_GemeinsameAusstattung")" Zeilen="@(einheit.Ausstattungen.Select(a => new Zeile(a, null, null)).ToList())" Daten="_daten" Rechte="Rechte.NurLesen" />
+                    <p class="hs-hinweis"><a href="/projekt/@Projekt.Id/raumeinheit/@einheit.Id">@F("U_GemeinsamVon", $"{einheit.Kurz} {einheit.Name}")</a></p>
+                }
                 break;
             case "abnahme": <Abnahmekarte @key="Gewerk" Raum="_raum" Werte="Werte" Rechte="Rechte" Start="@Gewerk" Geaendert="Gespeichert" /> break;
             case "verlauf": <Verlauf Merkmale="Projekt.Merkmale" ProjektId="Projekt.Id" RaumId="RaumId" Stand="_stand" Werte="Werte" /> break;

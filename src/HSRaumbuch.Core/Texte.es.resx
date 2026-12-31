@@ -465,7 +465,7 @@
   <data name="U_DateiZuGross" xml:space="preserve"><value>El archivo es demasiado grande (máximo {0} MB).</value></data>
   <data name="U_Dunkel" xml:space="preserve"><value>Oscuro</value></data>
   <data name="U_Duplizieren" xml:space="preserve"><value>Duplicar</value></data>
-  <data name="U_DuplizierenText" xml:space="preserve"><value>Se copian los datos de la sala, paredes, ventanas y equipamiento. No se copian puertas, adjuntos, mantenimientos ni valores propios como superficie o demanda de calor.</value></data>
+  <data name="U_DuplizierenText" xml:space="preserve"><value>Se copian los datos de la sala, paredes, ventanas y equipamiento. No se copian puertas, adjuntos, mantenimientos, la unidad de salas ni valores propios como superficie o demanda de calor.</value></data>
   <data name="U_Einrichtung" xml:space="preserve"><value>Configuración inicial</value></data>
   <data name="U_EinrichtungText" xml:space="preserve"><value>Cree la primera cuenta de administrador. Las demás cuentas se crean después en «Usuarios».</value></data>
   <data name="U_Einzelheiten" xml:space="preserve"><value>Detalles</value></data>
@@ -1090,7 +1090,7 @@
   <data name="E_Erfuellung_Offen" xml:space="preserve"><value>pendiente</value></data>
   <data name="U_Herkunft" xml:space="preserve"><value>Objetivo de</value></data>
   <data name="U_OffeneAnforderungen" xml:space="preserve"><value>{0} sin valor real</value></data>
-  <data name="U_EigenesSollText" xml:space="preserve"><value>Los campos vacíos toman el objetivo de los requisitos (superficie) y del tipo de sala.</value></data>
+  <data name="U_EigenesSollText" xml:space="preserve"><value>Los campos vacíos toman el objetivo de la unidad de salas, de los requisitos (superficie) y del tipo de sala.</value></data>
   <data name="U_NochNichtGeplant" xml:space="preserve"><value>{0} de ellas sin superficie</value></data>
   <data name="F_Kennzeichen" xml:space="preserve"><value>Identificador de referencia</value></data>
   <data name="F_Klasse" xml:space="preserve"><value>Código de clasificación</value></data>
@@ -1128,4 +1128,42 @@
   <data name="Pruef_IfcSatz" xml:space="preserve"><value>Estos prefijos están reservados: {0}</value></data>
   <data name="Pruef_MerkmalBelegt" xml:space="preserve"><value>No es posible: ya hay valores guardados ({0}). En su lugar puede desactivar la característica.</value></data>
   <data name="Pruef_AuswahlBelegt" xml:space="preserve"><value>Esta opción todavía se utiliza y debe mantenerse: {0}</value></data>
+  <data name="Typ_Raumeinheit" xml:space="preserve"><value>Unidad de salas</value></data>
+  <data name="Typen_Raumeinheit" xml:space="preserve"><value>Unidades de salas</value></data>
+  <data name="F_RaumeinheitId" xml:space="preserve"><value>Unidad de salas</value></data>
+  <data name="F_SollBrandschutz" xml:space="preserve"><value>Protección contra incendios exigida</value></data>
+  <data name="F_SollRauchableitung" xml:space="preserve"><value>Evacuación de humos exigida</value></data>
+  <data name="F_Rauchableitung" xml:space="preserve"><value>Evacuación de humos prevista</value></data>
+  <data name="F_MinRauchquerschnitt" xml:space="preserve"><value>Sección libre mín.</value></data>
+  <data name="F_Rauchquerschnitt" xml:space="preserve"><value>Sección libre prevista</value></data>
+  <data name="G_Rauch" xml:space="preserve"><value>Evacuación de humos de la unidad</value></data>
+  <data name="K_Rauchableitung" xml:space="preserve"><value>Evacuación de humos</value></data>
+  <data name="E_Raumeinheitsart_Treppenhaus" xml:space="preserve"><value>Caja de escalera</value></data>
+  <data name="E_Raumeinheitsart_Aufzugsschacht" xml:space="preserve"><value>Hueco de ascensor</value></data>
+  <data name="E_Raumeinheitsart_Installationsschacht" xml:space="preserve"><value>Patinillo de instalaciones</value></data>
+  <data name="E_Raumeinheitsart_Atrium" xml:space="preserve"><value>Atrio</value></data>
+  <data name="E_Raumeinheitsart_Sonstige" xml:space="preserve"><value>Otra</value></data>
+  <data name="B_Geschosse" xml:space="preserve"><value>Plantas</value></data>
+  <data name="B_Gesamthoehe" xml:space="preserve"><value>Altura total</value></data>
+  <data name="B_Gesamtflaeche" xml:space="preserve"><value>Superficie de todas las salas</value></data>
+  <data name="B_FehlendeGeschosse" xml:space="preserve"><value>Plantas sin sala</value></data>
+  <data name="A_OhneGeschoss" xml:space="preserve"><value>sin planta</value></data>
+  <data name="Pruef_RaumOderEinheit" xml:space="preserve"><value>Indique una sala o una unidad de salas, no ambas.</value></data>
+  <data name="U_EinheitSollText" xml:space="preserve"><value>Se aplica a todas las salas asignadas y prevalece sobre el tipo de sala. Los campos vacíos toman el objetivo del tipo de sala; el objetivo propio de la sala tiene prioridad.</value></data>
+  <data name="U_EinheitRauchText" xml:space="preserve"><value>El objetivo y el estado previsto valen para toda la unidad, no para cada sala.</value></data>
+  <data name="U_EinheitRaeume" xml:space="preserve"><value>Salas de abajo arriba</value></data>
+  <data name="U_EinheitLeer" xml:space="preserve"><value>Aún no hay salas asignadas. Cree una sala por planta o asigne salas existentes.</value></data>
+  <data name="U_JeGeschossAnlegen" xml:space="preserve"><value>Crear salas por planta</value></data>
+  <data name="U_JeGeschossText" xml:space="preserve"><value>Se crea una sala de esta unidad por cada planta marcada. Puede cambiar los números. La superficie y los valores técnicos quedan vacíos hasta que se planifiquen. Se crean todas las salas o ninguna.</value></data>
+  <data name="U_RaeumeZuordnen" xml:space="preserve"><value>Asignar salas existentes</value></data>
+  <data name="U_RaeumeZuordnenText" xml:space="preserve"><value>Puede elegir salas de este edificio que aún no pertenezcan a ninguna unidad. Sus datos no cambian.</value></data>
+  <data name="U_ZuordnenAnzahl" xml:space="preserve"><value>Asignar {0} salas</value></data>
+  <data name="U_RaeumeZugeordnet" xml:space="preserve"><value>{0} salas asignadas.</value></data>
+  <data name="U_GeschossBelegt" xml:space="preserve"><value>Sala existente</value></data>
+  <data name="U_GemeinsameAusstattung" xml:space="preserve"><value>Equipamiento común</value></data>
+  <data name="U_GemeinsamVon" xml:space="preserve"><value>Pertenece a {0} y solo se cuenta allí.</value></data>
+  <data name="U_EinheitFehlend" xml:space="preserve"><value>Estas plantas quedan en medio, pero no tienen sala de esta unidad: {0}</value></data>
+  <data name="U_OhneFlaeche" xml:space="preserve"><value>{0} sin superficie</value></data>
+  <data name="U_HoeheOffen" xml:space="preserve"><value>Falta la altura libre en la planta superior o la cota de las plantas.</value></data>
+  <data name="U_EinheitZustand" xml:space="preserve"><value>Objetivo/real de las salas</value></data>
 </root>

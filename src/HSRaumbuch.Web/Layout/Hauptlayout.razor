@@ -53,7 +53,7 @@
         get
         {
             var u = new Uri(Weg.Uri); var t = u.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-            var k = t switch { [] => "projekte", ["projekt", _] => "projekt", ["projekt", _, "bereich" or "geschoss" or "gebaeude", ..] => "gebaeude", ["projekt", _, var x, ..] => x, ["hilfe"] => "", [var x, ..] => x };
+            var k = t switch { [] => "projekte", ["projekt", _] => "projekt", ["projekt", _, "raumeinheit", ..] => "raumeinheiten", ["projekt", _, "bereich" or "geschoss" or "gebaeude", ..] => "gebaeude", ["projekt", _, var x, ..] => x, ["hilfe"] => "", [var x, ..] => x };
             return k == "raum" && System.Web.HttpUtility.ParseQueryString(u.Query)["reiter"] is { Length: > 0 } r ? "raum-" + r : k;
         }
     }

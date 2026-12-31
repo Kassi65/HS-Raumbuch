@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.10.0
+﻿HS-Raumbuch 1.11.0
 ==================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -100,6 +100,11 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.11.0 Neu: Raumeinheiten fassen Räume über mehrere Geschosse zusammen, etwa
+       Treppenhäuser, Schächte und Atrien. Anforderungen, Rauchableitung und
+       gemeinsame Ausstattung stehen einmal an der Einheit, Flächen und
+       Bauteile weiter am Raum. Auch in Listen, Excel, JSON und IFC.
+       Neu: Brandschutz als Anforderung im Soll-Ist-Vergleich.
 1.10.0 Neu: Die Modellansicht zeigt Türen und Fenster, die im Raumbuch
        stehen, aber im IFC-Modell fehlen: hervorgehoben, abschaltbar und als
        Liste mit dem Weg zum Raum.

@@ -24,7 +24,7 @@ using Xbim.IO.Memory;
 namespace HubeSoft.Raumbuch.Ausgabe;
 
 /// <summary>
-/// IFC 4: Projekt, Gebäude, Geschosse, Räume mit Raumtyp (IfcSpaceType) und Ausstattung, Bereiche (IfcZone) sowie Türen und Fenster,
+/// IFC 4: Projekt, Gebäude, Geschosse, Räume mit Raumtyp (IfcSpaceType) und Ausstattung, Bereiche und Raumeinheiten (IfcZone) sowie Türen und Fenster,
 /// mit Mengen (Qto) und Eigenschaften. Texte stehen in der Austauschsprache des Projekts, nicht in der des Nutzers. 3D-Geometrie haben nur Räume, deren Umriss und Lage aus einem Gebäudemodell stammen.
 /// Räume behalten ihre GlobalId aus dem Modell; sonst folgt sie aus Art und Id und bleibt bei jedem Export gleich.
 /// </summary>
@@ -158,6 +158,20 @@ public static class Ifc
                 var zone = Neu<IfcZone>("Bereich", z.Id, z.Kurz, z.Bemerkung); zone.LongName = z.Name; Kennzeichen(zone, z, "Bereich");
                 I.New<IfcRelAssignsToGroup>(r => { r.GlobalId = Kennung("BereichRaeume", z.Id); r.RelatingGroup = zone; r.RelatedObjects.AddRange(mit.Select(x => ifcRaeume[x.Id])); });
             }
+            var gemeinsam = new List<IfcProduct>();
+            foreach (var e in g.Raumeinheiten)
+            {
+                var mit = raeume.Where(r => r.RaumeinheitId == e.Id).ToList();
+                if (mit.Count > 0)
+                {
+                    var zone = Neu<IfcZone>("Raumeinheit", e.Id, e.Kurz, e.Bemerkung); zone.LongName = e.Name; zone.ObjectType = Texte.Wert(e.Art); Klasse(e, zone);
+                    foreach (var s in IfcMerkmale.Raumeinheit(d, e)) Satz(zone, s.Art, e.Id, s.Name, [.. s.Merkmale.Select(V)]);
+                    I.New<IfcRelAssignsToGroup>(r => { r.GlobalId = Kennung("RaumeinheitRaeume", e.Id); r.RelatingGroup = zone; r.RelatedObjects.AddRange(mit.Select(x => ifcRaeume[x.Id])); });
+                }
+                if (d.Einheiten.Any(x => x.Id == e.Id)) gemeinsam.AddRange(Stuecke(e.Ausstattungen, b.ObjectPlacement));
+            }
+            // Gemeinsame Ausstattung gehört zu keinem Geschoss und hängt deshalb am Gebäude
+            if (gemeinsam.Count > 0) I.New<IfcRelContainedInSpatialStructure>(r => { r.GlobalId = Kennung("AusstattungGebaeude", g.Id); r.RelatingStructure = b; r.RelatedElements.AddRange(gemeinsam); });
             // Öffnungselemente liegen im Geschoss des ersten angrenzenden Raums
             var enthalten = new Dictionary<int, List<IfcProduct>>();
             void Dazu(int geschoss, IfcProduct x) { if (!enthalten.TryGetValue(geschoss, out var l)) enthalten[geschoss] = l = []; l.Add(x); }
@@ -206,20 +220,26 @@ public static class Ifc
         }
 
         /// <summary>Jedes Stück einzeln, damit Programme die Anzahl durch Zählen erhalten. Die Angaben teilen sich alle Stücke.</summary>
-        private void Ausstattung(IfcSpace x, Raum r)
+        private List<IfcProduct> Stuecke(IEnumerable<Ausstattung> ausstattung, IfcObjectPlacement ort)
         {
             var alle = new List<IfcProduct>();
-            foreach (var a in r.Ausstattungen)
+            foreach (var a in ausstattung)
             {
                 var stuecke = Enumerable.Range(1, a.Anzahl).Select(i =>
                 {
-                    var s = Neu<IfcFurnishingElement>("Ausstattung|" + i, a.Id, a.Bezeichnung, a.Bemerkung); s.ObjectType = a.Bezeichnung; s.ObjectPlacement = Lage(x.ObjectPlacement);
+                    var s = Neu<IfcFurnishingElement>("Ausstattung|" + i, a.Id, a.Bezeichnung, a.Bemerkung); s.ObjectType = a.Bezeichnung; s.ObjectPlacement = Lage(ort);
                     if (a.Inventarnummer is { } nr) s.Tag = nr;
                     return s;
                 }).ToList();
                 alle.AddRange(stuecke); Klasse(a, stuecke);
                 foreach (var e in IfcMerkmale.Von(d, a, "Ausstattung")) Zuordnen(stuecke, Eigenschaftssatz(e.Art, a.Id, e.Name, e.Merkmale.Select(V)), e.Art + "Zu", a.Id);
             }
+            return alle;
+        }
+
+        private void Ausstattung(IfcSpace x, Raum r)
+        {
+            var alle = Stuecke(r.Ausstattungen, x.ObjectPlacement);
             if (alle.Count > 0) I.New<IfcRelContainedInSpatialStructure>(e => { e.GlobalId = Kennung("AusstattungRaum", r.Id); e.RelatingStructure = x; e.RelatedElements.AddRange(alle); });
         }
 

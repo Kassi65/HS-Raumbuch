@@ -24,6 +24,7 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
     public DbSet<Gebaeude> Gebaeude => Set<Gebaeude>();
     public DbSet<Geschoss> Geschosse => Set<Geschoss>();
     public DbSet<Bereich> Bereiche => Set<Bereich>();
+    public DbSet<Raumeinheit> Raumeinheiten => Set<Raumeinheit>();
     public DbSet<Raumtyp> Raumtypen => Set<Raumtyp>();
     public DbSet<Bedarf> Bedarfe => Set<Bedarf>();
     public DbSet<Merkmaldefinition> Merkmale => Set<Merkmaldefinition>();
@@ -70,13 +71,21 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
         m.Entity<Gebaeude>().HasIndex(x => new { x.ProjektId, x.Kurz }).IsUnique();
         m.Entity<Geschoss>().HasIndex(x => new { x.GebaeudeId, x.Kurz }).IsUnique();
         m.Entity<Bereich>().HasIndex(x => new { x.GebaeudeId, x.Kurz }).IsUnique();
+        m.Entity<Raumeinheit>().HasIndex(x => new { x.GebaeudeId, x.Kurz }).IsUnique();
         m.Entity<Raumtyp>().HasIndex(x => new { x.ProjektId, x.Name }).IsUnique();
         m.Entity<Raum>(e =>
         {
             e.HasIndex(x => new { x.GebaeudeId, x.Nummer }).IsUnique();
             e.HasOne(x => x.Geschoss).WithMany().HasForeignKey(x => x.GeschossId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Bereich).WithMany().HasForeignKey(x => x.BereichId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Raumeinheit).WithMany().HasForeignKey(x => x.RaumeinheitId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Raumtyp).WithMany().HasForeignKey(x => x.RaumtypId).OnDelete(DeleteBehavior.SetNull);
+        });
+        m.Entity<Ausstattung>(e =>
+        {
+            // Beide Verweise sind einzeln optional, genau einer ist gesetzt
+            e.HasOne(x => x.Raum).WithMany(x => x.Ausstattungen).HasForeignKey(x => x.RaumId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Raumeinheit).WithMany(x => x.Ausstattungen).HasForeignKey(x => x.RaumeinheitId).OnDelete(DeleteBehavior.Cascade);
         });
         m.Entity<Merkmaldefinition>(e =>
         {

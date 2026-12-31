@@ -250,7 +250,10 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("Leistung")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("RaumId")
+                    b.Property<int?>("RaumId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("RaumeinheitId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Seriennummer")
@@ -276,6 +279,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.HasIndex("Kennzeichen");
 
                     b.HasIndex("RaumId");
+
+                    b.HasIndex("RaumeinheitId");
 
                     b.ToTable("Ausstattungen");
                 });
@@ -2023,6 +2028,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("Raumdruck")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("RaumeinheitId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("RaumtypId")
                         .HasColumnType("INTEGER");
 
@@ -2048,6 +2056,10 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.Property<string>("SchutzBemerkung")
                         .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SollBrandschutz")
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<long?>("TempSommer")
@@ -2113,12 +2125,132 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.HasIndex("Kennzeichen");
 
+                    b.HasIndex("RaumeinheitId");
+
                     b.HasIndex("RaumtypId");
 
                     b.HasIndex("GebaeudeId", "Nummer")
                         .IsUnique();
 
                     b.ToTable("Raeume");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raumeinheit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Art")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Bemerkung")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("GeaendertUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GeaendertVon")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GebaeudeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kurz")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("MaxFeuchte")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MaxNachhallzeit")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MaxSchallpegel")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MaxTempSommer")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinBeleuchtung")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinDatenanschluesse")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinFeuchte")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinHoeheMm")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MinLuftwechsel")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MinRauchquerschnitt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinSchalldaemmung")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinSteckdosen")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MinTempWinter")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("MussBarrierefrei")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("MussKuehlung")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Rauchableitung")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("Rauchquerschnitt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SollBrandschutz")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SollRauchableitung")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Zusatzwerte")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
+
+                    b.HasIndex("GebaeudeId", "Kurz")
+                        .IsUnique();
+
+                    b.ToTable("Raumeinheiten");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raumstand", b =>
@@ -2264,6 +2396,10 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.Property<int>("ProjektId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("SollBrandschutz")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
@@ -3015,10 +3151,16 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.HasOne("HubeSoft.Raumbuch.Modell.Raum", "Raum")
                         .WithMany("Ausstattungen")
                         .HasForeignKey("RaumId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Raumeinheit", "Raumeinheit")
+                        .WithMany("Ausstattungen")
+                        .HasForeignKey("RaumeinheitId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Raum");
+
+                    b.Navigation("Raumeinheit");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Bedarf", b =>
@@ -3301,6 +3443,11 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Raumeinheit", "Raumeinheit")
+                        .WithMany()
+                        .HasForeignKey("RaumeinheitId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HubeSoft.Raumbuch.Modell.Raumtyp", "Raumtyp")
                         .WithMany()
                         .HasForeignKey("RaumtypId")
@@ -3312,7 +3459,20 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.Navigation("Geschoss");
 
+                    b.Navigation("Raumeinheit");
+
                     b.Navigation("Raumtyp");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raumeinheit", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Gebaeude", "Gebaeude")
+                        .WithMany("Raumeinheiten")
+                        .HasForeignKey("GebaeudeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Gebaeude");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raumstand", b =>
@@ -3499,6 +3659,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.Navigation("Raeume");
 
+                    b.Navigation("Raumeinheiten");
+
                     b.Navigation("Tueren");
                 });
 
@@ -3555,6 +3717,11 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Staende");
 
                     b.Navigation("Waende");
+                });
+
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Raumeinheit", b =>
+                {
+                    b.Navigation("Ausstattungen");
                 });
 
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Tuer", b =>

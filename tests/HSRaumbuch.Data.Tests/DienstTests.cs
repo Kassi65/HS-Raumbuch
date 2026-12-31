@@ -61,10 +61,11 @@ public sealed class DienstTests : IAsyncLifetime
     public async Task Demoprojekt_IstVollstaendigUndOhneUnbekannteAuswahlwerte()
     {
         var raeume = await _dienst.RaeumeAsync(_admin, _projekt);
-        Assert.Equal(15, raeume.Count);
+        Assert.Equal(18, raeume.Count);
         var katalog = (await _dienst.KatalogAsync()).Select(k => (k.Art, k.Schluessel)).ToHashSet();
         var saetze = raeume.Cast<Datensatz>().Concat(raeume.SelectMany(r => r.Waende)).Concat(raeume.SelectMany(r => r.Leuchten)).Concat(raeume.SelectMany(r => r.Elektroanschluesse))
             .Concat(raeume.SelectMany(r => r.Datenanschluesse)).Concat(raeume.SelectMany(r => r.Entnahmestellen)).Concat(raeume.SelectMany(r => r.Waende).SelectMany(w => w.Sanitaerobjekte))
+            .Concat((await _dienst.ProjektAsync(_admin, _projekt)).Gebaeude.SelectMany(g => g.Raumeinheiten))
             .Concat(raeume.SelectMany(r => r.Waende).SelectMany(w => w.Medienanschluesse)).Concat(await _dienst.TuerenAsync(_admin, _projekt));
         foreach (var s in saetze) foreach (var f in Feld.Von(s.GetType()).Where(f => f.Angaben.Katalog is not null))
             if (f.Lesen(s) is string w) Assert.Contains((f.Angaben.Katalog!, w), katalog);
@@ -331,7 +332,7 @@ public sealed class DienstTests : IAsyncLifetime
         Assert.Equal(1, (await _dienst.LoeschvorschauAsync(_admin, typeof(Tuer), tuer.Id))["Wartung"]);
         var t = (await _dienst.TuerenAsync(_admin, _projekt)).Single(x => x.Id == tuer.Id);
         await _dienst.LoeschenAsync(_admin, typeof(Tuer), t.Id, t.Version);
-        await using var db = _fabrik.CreateDbContext(); Assert.Equal(1, await db.Set<Wartung>().CountAsync());
+        await using var db = _fabrik.CreateDbContext(); Assert.Equal(2, await db.Set<Wartung>().CountAsync()); // Laborabzug und Rauchabzugsanlage
     }
 
     [Fact]
@@ -441,6 +442,67 @@ public sealed class DienstTests : IAsyncLifetime
         var q = (Raum)Raumbuchdienst.Klon(await Raum("0.1.2")); (q.Kennzeichen, q.Klasse) = ("R1", "K-10"); await _dienst.SpeichernAsync(_admin, q);
         var kopie = await _dienst.RaumAsync(_admin, await _dienst.RaumDuplizierenAsync(_admin, q.Id, "0.1.78", "Kopie")); Assert.Equal((null, "K-10"), (kopie.Kennzeichen, kopie.Klasse));
         var p = new Projekt { Name = "Zweites" }; await _dienst.SpeichernAsync(_admin, p); await _dienst.SpeichernAsync(_admin, new Gebaeude { ProjektId = p.Id, Kurz = "B", Name = "B", Kennzeichen = "R1" });
+    }
+
+    private async Task<Raumeinheit> Treppenhaus() => (await _dienst.ProjektAsync(_admin, _projekt)).Gebaeude[0].Raumeinheiten.Single(e => e.Kurz == "TH-01");
+    private static async Task<string> Schluessel(Func<Task> tun) => (await Assert.ThrowsAsync<PruefException>(tun)).Meldungen[0] is var m ? $"{m.Feld} {m.Schluessel}" : "";
+
+    [Fact]
+    public async Task Raumeinheit_BezuegeEindeutigkeitUndLoeschen()
+    {
+        var e = await Treppenhaus(); Assert.Equal("Hauptgebäude", e.Gebaeude!.Name);
+        Assert.Equal("Kurz Pruef_Doppelt", await Schluessel(() => _dienst.SpeichernAsync(_admin, new Raumeinheit { GebaeudeId = e.GebaeudeId, Kurz = "TH-01", Name = "x" })));
+        var b = new Gebaeude { ProjektId = _projekt, Kurz = "B", Name = "Nebengebäude" }; await _dienst.SpeichernAsync(_admin, b);
+        var dort = new Raumeinheit { GebaeudeId = b.Id, Kurz = "TH-01", Name = "Treppenhaus im anderen Gebäude" }; await _dienst.SpeichernAsync(_admin, dort);
+        var r = await Raum("TH-01-EG"); Assert.Equal(e.Id, r.RaumeinheitId); Assert.Equal("TH-01", r.Raumeinheit!.Kurz);
+        var k = (Raum)Raumbuchdienst.Klon(r); k.RaumeinheitId = dort.Id; Assert.Equal("RaumeinheitId Pruef_Ungueltig", await Schluessel(() => _dienst.SpeichernAsync(_admin, k)));
+        var um = (Raumeinheit)Raumbuchdienst.Klon(e); um.GebaeudeId = b.Id; um.Kurz = "TH-02"; Assert.Equal("GebaeudeId Pruef_Ungueltig", await Schluessel(() => _dienst.SpeichernAsync(_admin, um)));
+
+        Assert.Equal(" Pruef_NochRaeume", await Schluessel(() => _dienst.LoeschenAsync(_admin, typeof(Raumeinheit), e.Id, e.Version)));
+        var v = await _dienst.LoeschvorschauAsync(_admin, typeof(Raumeinheit), e.Id); Assert.Equal((1, 1), (v["Ausstattung"], v["Wartung"]));
+        var haus = await _dienst.LoeschvorschauAsync(_admin, typeof(Gebaeude), e.GebaeudeId); Assert.Equal((2, 2, 1), (haus["Ausstattung"], haus["Wartung"], haus["Raumeinheit"]));
+        foreach (var nr in new[] { "TH-01-UG", "TH-01-EG", "TH-01-OG1" }) { var x = (Raum)Raumbuchdienst.Klon(await Raum(nr)); x.RaumeinheitId = null; await _dienst.SpeichernAsync(_admin, x); }
+        await _dienst.LoeschenAsync(_admin, typeof(Raumeinheit), e.Id, e.Version);
+        await using (var db = _fabrik.CreateDbContext()) Assert.Equal((1, 1), (await db.Ausstattungen.CountAsync(), await db.Set<Wartung>().CountAsync()));
+        // Mit dem Gebäude verschwinden auch Einheiten, denen Räume zugeordnet sind
+        await _dienst.SpeichernAsync(_admin, new Geschoss { GebaeudeId = b.Id, Kurz = "EG", Name = "EG" }); var eg = (await _dienst.ProjektAsync(_admin, _projekt)).Gebaeude.Single(g => g.Id == b.Id).Geschosse[0];
+        await _dienst.AlleSpeichernAsync(_admin, [.. Raumeinheiten.Erzeugen(dort, [(eg, "TH-01-EG")])]); await _dienst.LoeschenAsync(_admin, typeof(Gebaeude), b.Id, b.Version);
+        await using (var db = _fabrik.CreateDbContext()) Assert.Equal(0, await db.Raumeinheiten.CountAsync());
+    }
+
+    [Fact]
+    public async Task Raumeinheit_RechteKostenUndKonflikt()
+    {
+        var e = await Treppenhaus(); var a = Assert.Single(e.Ausstattungen); Assert.Equal(240, a.Wartungen.Single().Kosten);
+        Assert.Null((await _dienst.ProjektAsync(_hls, _projekt)).Gebaeude[0].Raumeinheiten[0].Ausstattungen[0].Wartungen[0].Kosten);
+        Assert.All((await _dienst.FristbauteileAsync(_hls, _projekt)).OfType<Ausstattung>().Where(x => x.RaumeinheitId == e.Id), x => { Assert.Equal("A", x.Raumeinheit!.Gebaeude!.Kurz); Assert.Null(x.Wartungen.Single().Kosten); });
+        Assert.Contains(await _dienst.FristbauteileAsync(_admin, _projekt), x => x is Ausstattung y && y.Id == a.Id);
+        Task Umbenennen(Nutzer n, Raumeinheit x, string name) { var k = (Raumeinheit)Raumbuchdienst.Klon(x); k.Name = name; return _dienst.SpeichernAsync(n, k); }
+        await Assert.ThrowsAsync<KeinZugriffException>(() => Umbenennen(_hls, e, "HLS")); // Architektur
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_hls, new Ausstattung { RaumeinheitId = e.Id, Bezeichnung = "x" })); // Ausstattung
+        await Assert.ThrowsAsync<KeinZugriffException>(() => _dienst.SpeichernAsync(_fremd, new Wartung { AusstattungId = a.Id, Beschreibung = "x" }));
+        await Umbenennen(_admin, e, "Erster"); Assert.Equal("Erster", ((Raumeinheit)(await Assert.ThrowsAsync<KonfliktException>(() => Umbenennen(_admin, e, "Zweiter"))).Aktuell).Name);
+        await _dienst.SpeichernAsync(_admin, new Wartung { AusstattungId = a.Id, Beschreibung = "neu" }); Assert.Equal(2, (await Treppenhaus()).Ausstattungen[0].Wartungen.Count);
+        var r = await Raum("0.1.2"); var beide = (Ausstattung)Raumbuchdienst.Klon(a); beide.RaumId = r.Id; Assert.Equal("RaumeinheitId Pruef_RaumOderEinheit", await Schluessel(() => _dienst.SpeichernAsync(_admin, beide)));
+    }
+
+    [Fact]
+    public async Task Raumeinheit_EntstehtMitRaeumenInEinemZugUndWirdNichtDupliziert()
+    {
+        var g = (await _dienst.ProjektAsync(_admin, _projekt)).Gebaeude[0]; var e = new Raumeinheit { GebaeudeId = g.Id, Kurz = "AU-1", Name = "Aufzug", Art = Raumeinheitsart.Aufzugsschacht };
+        var raeume = Raumeinheiten.Erzeugen(e, g.Geschosse.Select(x => (x, Raumeinheiten.Nummer(e, x)))); foreach (var r in raeume) r.Raumeinheit = e;
+        await _dienst.AlleSpeichernAsync(_admin, [e, .. raeume, new Ausstattung { Raumeinheit = e, Bezeichnung = "Antrieb" }]);
+        var p = await _dienst.ProjektAsync(_admin, _projekt); e = p.Gebaeude[0].Raumeinheiten.Single(x => x.Kurz == "AU-1"); Assert.Equal(("UG – OG1", "Antrieb"), (Raumeinheiten.Masse(p, e).VonBis, e.Ausstattungen[0].Bezeichnung));
+        var kopie = await _dienst.RaumAsync(_admin, await _dienst.RaumDuplizierenAsync(_admin, (await Raum("AU-1-EG")).Id, "AU-1-EG-2", "Kopie")); Assert.Null(kopie.RaumeinheitId);
+        // Eine schon vergebene Nummer verhindert alle Räume, nicht nur diesen
+        var th = await Treppenhaus(); await Assert.ThrowsAsync<PruefException>(() => _dienst.AlleSpeichernAsync(_admin, [.. Raumeinheiten.Erzeugen(th, [(g.Geschosse[0], "frei"), (g.Geschosse[1], "AU-1-EG")])]));
+        Assert.DoesNotContain((await _dienst.ProjektAsync(_admin, _projekt)).Gebaeude[0].Raeume, r => r.Nummer == "frei");
+        // Das Soll eigener Merkmale zählt an der Einheit wie am Raumtyp
+        var k = (Raumeinheit)Raumbuchdienst.Klon(th); Eigenmerkmale.Schreiben(k, "Nutzlast", 5m); await _dienst.SpeichernAsync(_admin, k);
+        Assert.Contains((await _dienst.ProtokollAsync(_admin, _projekt, null)), x => x is { Art: "Raumeinheit", Feld: "M_Nutzlast", Neu: "5", Titel: "TH-01" });
+        Assert.Contains(SollIst.Vergleichen(await Raum("TH-01-EG"), await _dienst.ProjektAsync(_admin, _projekt)), z => z is { Feld: "M_Nutzlast", Herkunft: Sollherkunft.Raumeinheit, Zustand: Erfuellung.Offen });
+        var stand = await _dienst.StandSpeichernAsync(_admin, _projekt, "mit Einheiten"); var daten = Standdaten.Entpacken((await _dienst.StandAsync(_admin, _projekt, stand)).Inhalt!.Daten);
+        Assert.Equal(6800, daten.Kosten.Single(z => z.RaumeinheitId == th.Id).Betrag);
     }
 
     [Fact]

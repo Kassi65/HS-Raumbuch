@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.10.0
+﻿HS-Raumbuch 1.11.0
 ==================
 HubeSoft – Licence MIT – https://hubesoft.de
 
@@ -103,6 +103,12 @@ Composants inclus : voir THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.11.0 Nouveau : les unités de locaux regroupent des locaux sur plusieurs
+       niveaux, comme les cages d’escalier, gaines et atriums. Exigences,
+       désenfumage et équipement commun sont saisis une fois dans l’unité,
+       surfaces et éléments restent dans le local. Aussi dans les listes,
+       Excel, JSON et IFC.
+       Protection incendie comme exigence dans la comparaison prévu/réel.
 1.10.0 Nouveau : la vue de la maquette montre les portes et fenêtres
        présentes dans le livre des locaux mais absentes du modèle IFC : mises
        en évidence, masquables et énumérées avec un lien vers le local.

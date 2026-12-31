@@ -79,12 +79,13 @@ public static class Kostenrechnung
         (string Schluessel, string Titel)[] Pfad(Kostenzeile z)
         {
             var geb = z.Posten.Gebaeude; var ge = z.Posten.Raum?.Geschoss; var r = z.Posten.Raum;
-            var ohne = Texte.T("A_OhneRaum");
-            var (a, b, c) = (($"g{geb?.Kurz}", $"{geb?.Kurz} {geb?.Name}"), (ge is null ? "~" : $"{ge.HoehenlageMm + 1000000:D8}{ge.Kurz}", ge is null ? ohne : $"{ge.Kurz} {ge.Name}"), (r is null ? "~" : r.Nummer, r is null ? ohne : $"{r.Nummer} {r.Bezeichnung}"));
+            var ohne = Texte.T("A_OhneRaum"); var ohneGeschoss = Texte.T("A_OhneGeschoss");
+            var (a, b, c) = (($"g{geb?.Kurz}", $"{geb?.Kurz} {geb?.Name}"), (ge is null ? "~" : $"{ge.HoehenlageMm + 1000000:D8}{ge.Kurz}", ge is null ? ohneGeschoss : $"{ge.Kurz} {ge.Name}"), (r is null ? "~" : r.Nummer, r is null ? ohne : $"{r.Nummer} {r.Bezeichnung}"));
             return g switch
             {
                 Gliederung.Gebaeude => [a, .. Kg(z.Kostengruppe, 2).Select(k => (k, werte.KatalogText("Kostengruppe", k)))],
                 Gliederung.Geschoss => [a, b, .. Kg(z.Kostengruppe, 2).Skip(1).Select(k => (k, werte.KatalogText("Kostengruppe", k)))],
+                Gliederung.Raum when z.Posten.Raumeinheit is { } e => [a, ("~" + e.Kurz, $"{e.Kurz} {e.Name}")],
                 Gliederung.Raum => [a, b, c],
                 _ => [.. Kg(z.Kostengruppe, 3).Select(k => (k, werte.KatalogText("Kostengruppe", k)))]
             };
@@ -119,13 +120,13 @@ public static class Kostenrechnung
 
     public static Auswertung Einzelmengen(Kostenberechnung b, Werte w) => new(T("A_Einzelmengen"),
         [T("F_Kostengruppe"), T("Typ_Gebaeude"), T("Typ_Geschoss"), T("Typ_Raum"), T("A_Bauteil"), T("F_Bezeichnung"), T("A_Menge"), T("F_Einheit"), T("F_Einheitspreis") + " [€]", T("A_Betrag") + " [€]"],
-        [.. b.Zeilen.OrderBy(z => z.Kostengruppe, StringComparer.Ordinal).Select(z => new object?[] { w.KatalogText("Kostengruppe", z.Kostengruppe), z.Posten.Gebaeude?.Kurz, z.Posten.Raum?.Geschoss?.Kurz, z.Posten.Raum?.Nummer, z.Posten.Bauteil, z.Position.Bezeichnung, z.Menge, Texte.Wert(z.Position.Einheit), z.Position.Einheitspreis, z.Betrag })]);
+        [.. b.Zeilen.OrderBy(z => z.Kostengruppe, StringComparer.Ordinal).Select(z => new object?[] { w.KatalogText("Kostengruppe", z.Kostengruppe), z.Posten.Gebaeude?.Kurz, z.Posten.Raum?.Geschoss?.Kurz, z.Posten.Ort, z.Posten.Bauteil, z.Position.Bezeichnung, z.Menge, Texte.Wert(z.Position.Einheit), z.Position.Einheitspreis, z.Betrag })]);
 
     public static Auswertung OhnePreis(Kostenberechnung b, Werte w) => new(T("A_OhnePreis"), [T("F_Bauteilart"), T("F_Preisposition_Schluessel"), T("A_AnzahlBauteile"), "m²", "m", T("E_Einheit_Stueck")],
         [.. b.OhnePreis.Select(f => new object?[] { Texte.Wert(f.Art), Bezeichnung(f.Art, f.Schluessel, w), f.Bauteile, f.M2, f.M, f.Stueck })]);
 
     public static Auswertung OhneMenge(Kostenberechnung b) => new(T("A_OhneMenge"), [T("Typ_Raum"), T("A_Bauteil"), T("F_Bezeichnung"), T("F_Einheit")],
-        [.. b.OhneMenge.Select(x => new object?[] { x.Posten.Raum?.Nummer, x.Posten.Bauteil, x.Position.Bezeichnung, Texte.Wert(x.Position.Einheit) })]);
+        [.. b.OhneMenge.Select(x => new object?[] { x.Posten.Ort, x.Posten.Bauteil, x.Position.Bezeichnung, Texte.Wert(x.Position.Einheit) })]);
 
     public static Auswertung RahmenJeTyp(Kostenrahmen r) => new(T("A_Kostenrahmen"), [T("Typ_Raumtyp"), T("Typ_Gebaeude"), T("F_Anzahl"), T("A_Soll") + " [m²]", T("F_Kostenkennwert") + " [€/m²]", T("A_Betrag") + " [€]"],
         [.. r.Zeilen.Select(z => new object?[] { z.Bedarf.Typ?.Name, z.Bedarf.Gebaeude?.Kurz, z.Bedarf.SollAnzahl, z.Bedarf.SollFlaeche, z.Kennwert, z.Betrag })]);

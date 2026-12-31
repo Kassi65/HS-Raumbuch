@@ -15,6 +15,8 @@ public static class Merkmale
             foreach (var m in Felder(r, r, Texte.Art(typeof(Raum)), Eigenmerkmale.Felder(d.Projekt, typeof(Raum)))) yield return m;
             foreach (var s in Liste.Von(nameof(Raum)).Spalten.Where(s => s.Berechnet))
                 if (s.Lesen(new(r, r, null), d) is { } w && w is not "") yield return new(r, Texte.T("A_Berechnet"), Texte.Art(typeof(Raum)), s.Titel, w, s.Einheit, null, s.Nachkomma);
+            if (r.Raumeinheit is { } e) yield return new(r, Texte.T("Typ_Raumeinheit"), $"{e.Kurz} {e.Name}", Texte.T("F_Art"), Texte.Wert(e.Art), null, null, 0);
+            foreach (var z in SollIst.Vergleichen(r, d.Projekt)) yield return new(r, Texte.T("U_SollIst"), z.Titel, Texte.T("Typ_" + z.Herkunft), z.Soll, z.Angaben.Einheit, z.Angaben.Katalog, z.Angaben.Nachkomma);
             foreach (var (satz, name) in Teile(r))
                 foreach (var m in Felder(r, satz, name)) yield return m;
         }
@@ -36,6 +38,17 @@ public static class Merkmale
         foreach (var l in new IEnumerable<Datensatz>[] { r.Leuchten, r.Elektroanschluesse, r.Datenanschluesse, r.Brandmelder, r.Entwaesserungen, r.Entnahmestellen })
             foreach (var x in l) yield return (x, Texte.Art(x.GetType()));
         foreach (var a in r.Ausstattungen) yield return (a, a.Bezeichnung);
+    }
+
+    /// <summary>Ort eines Raums für die Kopfzeile von Raumblättern.</summary>
+    public static string Ort(Raum r, bool raumtyp) => string.Join("  ·  ", new[] { r.Gebaeude?.Name, r.Geschoss?.Name, r.Bereich?.Name, r.Raumeinheit is { } e ? $"{e.Kurz} {e.Name}" : null, raumtyp ? r.Raumtyp?.Name : null }.Where(x => !string.IsNullOrEmpty(x)));
+
+    /// <summary>Geltendes Soll mit Herkunft, Istwert und Ergebnis. Ohne Zeilen gibt es keine Anforderung.</summary>
+    public static (string[] Kopf, List<string[]> Zeilen) Solltabelle(Projektdaten d, Raum r)
+    {
+        string Mit(string wert, string? einheit) => wert.Length == 0 || einheit is null ? wert : $"{wert} {einheit}";
+        return ([Texte.T("A_Merkmal"), Texte.T("A_Soll"), Texte.T("U_Herkunft"), Texte.T("A_Ist"), Texte.T("U_Zustand")],
+            [.. SollIst.Vergleichen(r, d.Projekt).Select(z => new[] { z.Titel, Mit(z.SollText(d.Werte), z.Angaben.Einheit), Texte.T("Typ_" + z.Herkunft), z.Ist is null ? "–" : Mit(z.IstText(d.Werte), z.Angaben.Einheit), Texte.Wert(z.Zustand) })]);
     }
 
     /// <summary>Felder für Raumblätter. Ein „Nein“ steht dort nur bei eigenen Merkmalen, die das Projektteam bewusst abfragt.</summary>

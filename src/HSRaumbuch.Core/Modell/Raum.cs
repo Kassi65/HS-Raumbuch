@@ -15,6 +15,9 @@ public class Raum : Datensatz, IGekennzeichnet, IMerkmaltraeger
     public Geschoss? Geschoss { get; set; }
     public int? BereichId { get; set; }
     public Bereich? Bereich { get; set; }
+    /// <summary>Geschossübergreifende Einheit, z. B. ein Treppenhaus.</summary>
+    public int? RaumeinheitId { get; set; }
+    public Raumeinheit? Raumeinheit { get; set; }
     public int? RaumtypId { get; set; }
     public Raumtyp? Raumtyp { get; set; }
 
@@ -91,7 +94,7 @@ public class Raum : Datensatz, IGekennzeichnet, IMerkmaltraeger
     [Feld("Hygiene", Katalog = "Tierhaltung")] public string? Tierhaltung { get; set; }
     [Feld("Hygiene", Mehrzeilig = true, Laenge = 2000)] public string? HygieneBemerkung { get; set; }
 
-    // Eigenes Soll, gleich benannt wie am Raumtyp. Leer = es gilt der Bedarf bzw. der Raumtyp, siehe Fachlogik.SollIst
+    // Eigenes Soll, gleich benannt wie an Raumeinheit und Raumtyp. Leer = es gilt die Raumeinheit, der Bedarf bzw. der Raumtyp, siehe Fachlogik.SollIst
     [Feld("Soll", Einheit = "m²", Min = 0, Max = 100000)] public decimal? MinFlaeche { get; set; }
     [Feld("Soll", Einheit = "mm", Min = 0, Max = 100000)] public int? MinHoeheMm { get; set; }
     [Feld("Soll", Einheit = "°C", Min = -50, Max = 100, Nachkomma = 1)] public decimal? MinTempWinter { get; set; }
@@ -107,6 +110,7 @@ public class Raum : Datensatz, IGekennzeichnet, IMerkmaltraeger
     [Feld("Soll", Min = 0, Max = 1000)] public int? MinSteckdosen { get; set; }
     [Feld("Soll", Min = 0, Max = 1000)] public int? MinDatenanschluesse { get; set; }
     [Feld("Soll")] public bool? MussBarrierefrei { get; set; }
+    [Feld("Soll", Katalog = "Brandschutzklasse")] public string? SollBrandschutz { get; set; }
     [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
     [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 

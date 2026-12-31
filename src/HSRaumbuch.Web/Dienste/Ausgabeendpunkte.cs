@@ -56,10 +56,11 @@ public static class Ausgabeendpunkte
             {
                 var recht = await dienst.RechteAsync(n, projekt);
                 var d = new Projektdaten(await dienst.ProjektAsync(n, projekt), await dienst.RaeumeAsync(n, projekt, nur), await dienst.TuerenAsync(n, projekt), await katalog.WerteAsync(), recht.Kosten);
+                if (nur is not null) d = d with { Einheiten = [] };
                 if (bereich is { Length: > 1 } && int.TryParse(bereich.AsSpan(1), out var bid))
                 {
-                    // „g12“ = Gebäude, „e7“ = Geschoss; Türen gehören dazu, wenn eine Seite im Bereich liegt
-                    d = d with { Raeume = [.. d.Raeume.Where(r => (bereich[0] == 'g' ? r.GebaeudeId : r.GeschossId) == bid)] };
+                    // „g12“ = Gebäude, „e7“ = Geschoss; gemeinsame Ausstattung hat kein Geschoss; Türen gehören dazu, wenn eine Seite im Bereich liegt
+                    d = d with { Raeume = [.. d.Raeume.Where(r => (bereich[0] == 'g' ? r.GebaeudeId : r.GeschossId) == bid)], Einheiten = bereich[0] == 'g' ? [.. d.Einheiten.Where(e => e.GebaeudeId == bid)] : [] };
                     var ids = d.Raeume.Select(r => r.Id).ToHashSet();
                     d = d with { Tueren = [.. d.Tueren.Where(t => bereich[0] == 'g' ? t.GebaeudeId == bid : t.Seiten.Any(s => ids.Contains(s.Wand?.RaumId ?? 0)))] };
                 }

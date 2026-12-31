@@ -465,7 +465,7 @@
   <data name="U_DateiZuGross" xml:space="preserve"><value>Le fichier est trop volumineux ({0} Mo maximum).</value></data>
   <data name="U_Dunkel" xml:space="preserve"><value>Sombre</value></data>
   <data name="U_Duplizieren" xml:space="preserve"><value>Dupliquer</value></data>
-  <data name="U_DuplizierenText" xml:space="preserve"><value>Les données du local, murs, fenêtres et équipements sont copiés. Les portes, pièces jointes, maintenances et valeurs propres comme la surface ou le besoin de chaleur ne le sont pas.</value></data>
+  <data name="U_DuplizierenText" xml:space="preserve"><value>Les données du local, murs, fenêtres et équipements sont copiés. Les portes, pièces jointes, maintenances, l’unité de locaux et les valeurs propres comme la surface ou le besoin de chaleur ne le sont pas.</value></data>
   <data name="U_Einrichtung" xml:space="preserve"><value>Configuration initiale</value></data>
   <data name="U_EinrichtungText" xml:space="preserve"><value>Créez le premier compte administrateur. Les autres comptes s’ajoutent ensuite sous « Utilisateurs ».</value></data>
   <data name="U_Einzelheiten" xml:space="preserve"><value>Détails</value></data>
@@ -1090,7 +1090,7 @@
   <data name="E_Erfuellung_Offen" xml:space="preserve"><value>en attente</value></data>
   <data name="U_Herkunft" xml:space="preserve"><value>Exigence issue de</value></data>
   <data name="U_OffeneAnforderungen" xml:space="preserve"><value>{0} sans valeur réelle</value></data>
-  <data name="U_EigenesSollText" xml:space="preserve"><value>Les champs vides reprennent l’exigence des besoins (surface) et du type de local.</value></data>
+  <data name="U_EigenesSollText" xml:space="preserve"><value>Les champs vides reprennent l’exigence de l’unité de locaux, des besoins (surface) et du type de local.</value></data>
   <data name="U_NochNichtGeplant" xml:space="preserve"><value>dont {0} sans surface</value></data>
   <data name="F_Kennzeichen" xml:space="preserve"><value>Identifiant de référence</value></data>
   <data name="F_Klasse" xml:space="preserve"><value>Code de classification</value></data>
@@ -1128,4 +1128,42 @@
   <data name="Pruef_IfcSatz" xml:space="preserve"><value>Ces préfixes sont réservés : {0}</value></data>
   <data name="Pruef_MerkmalBelegt" xml:space="preserve"><value>Impossible : des valeurs sont déjà enregistrées ({0}). Vous pouvez désactiver la caractéristique à la place.</value></data>
   <data name="Pruef_AuswahlBelegt" xml:space="preserve"><value>Ce choix est encore utilisé et doit rester : {0}</value></data>
+  <data name="Typ_Raumeinheit" xml:space="preserve"><value>Unité de locaux</value></data>
+  <data name="Typen_Raumeinheit" xml:space="preserve"><value>Unités de locaux</value></data>
+  <data name="F_RaumeinheitId" xml:space="preserve"><value>Unité de locaux</value></data>
+  <data name="F_SollBrandschutz" xml:space="preserve"><value>Protection incendie exigée</value></data>
+  <data name="F_SollRauchableitung" xml:space="preserve"><value>Désenfumage exigé</value></data>
+  <data name="F_Rauchableitung" xml:space="preserve"><value>Désenfumage prévu</value></data>
+  <data name="F_MinRauchquerschnitt" xml:space="preserve"><value>Section libre min.</value></data>
+  <data name="F_Rauchquerschnitt" xml:space="preserve"><value>Section libre prévue</value></data>
+  <data name="G_Rauch" xml:space="preserve"><value>Désenfumage de l’unité</value></data>
+  <data name="K_Rauchableitung" xml:space="preserve"><value>Désenfumage</value></data>
+  <data name="E_Raumeinheitsart_Treppenhaus" xml:space="preserve"><value>Cage d’escalier</value></data>
+  <data name="E_Raumeinheitsart_Aufzugsschacht" xml:space="preserve"><value>Gaine d’ascenseur</value></data>
+  <data name="E_Raumeinheitsart_Installationsschacht" xml:space="preserve"><value>Gaine technique</value></data>
+  <data name="E_Raumeinheitsart_Atrium" xml:space="preserve"><value>Atrium</value></data>
+  <data name="E_Raumeinheitsart_Sonstige" xml:space="preserve"><value>Autre</value></data>
+  <data name="B_Geschosse" xml:space="preserve"><value>Étages</value></data>
+  <data name="B_Gesamthoehe" xml:space="preserve"><value>Hauteur totale</value></data>
+  <data name="B_Gesamtflaeche" xml:space="preserve"><value>Surface de tous les locaux</value></data>
+  <data name="B_FehlendeGeschosse" xml:space="preserve"><value>Étages sans local</value></data>
+  <data name="A_OhneGeschoss" xml:space="preserve"><value>sans étage</value></data>
+  <data name="Pruef_RaumOderEinheit" xml:space="preserve"><value>Indiquez soit un local, soit une unité de locaux, pas les deux.</value></data>
+  <data name="U_EinheitSollText" xml:space="preserve"><value>S’applique à tous les locaux affectés et prime sur le type de local. Les champs vides reprennent l’exigence du type ; celle du local lui-même est prioritaire.</value></data>
+  <data name="U_EinheitRauchText" xml:space="preserve"><value>L’exigence et l’état prévu valent pour l’unité entière, pas pour chaque local.</value></data>
+  <data name="U_EinheitRaeume" xml:space="preserve"><value>Locaux de bas en haut</value></data>
+  <data name="U_EinheitLeer" xml:space="preserve"><value>Aucun local affecté. Créez un local par étage ou affectez des locaux existants.</value></data>
+  <data name="U_JeGeschossAnlegen" xml:space="preserve"><value>Créer un local par étage</value></data>
+  <data name="U_JeGeschossText" xml:space="preserve"><value>Un local de cette unité est créé pour chaque étage coché. Vous pouvez modifier les numéros. La surface et les valeurs techniques restent vides jusqu’à leur étude. Tous les locaux sont créés, ou aucun.</value></data>
+  <data name="U_RaeumeZuordnen" xml:space="preserve"><value>Affecter des locaux existants</value></data>
+  <data name="U_RaeumeZuordnenText" xml:space="preserve"><value>Vous pouvez choisir les locaux de ce bâtiment qui n’appartiennent encore à aucune unité. Leurs données restent inchangées.</value></data>
+  <data name="U_ZuordnenAnzahl" xml:space="preserve"><value>Affecter {0} locaux</value></data>
+  <data name="U_RaeumeZugeordnet" xml:space="preserve"><value>{0} locaux affectés.</value></data>
+  <data name="U_GeschossBelegt" xml:space="preserve"><value>Local existant</value></data>
+  <data name="U_GemeinsameAusstattung" xml:space="preserve"><value>Équipement commun</value></data>
+  <data name="U_GemeinsamVon" xml:space="preserve"><value>Appartient à {0} et n’est compté que là.</value></data>
+  <data name="U_EinheitFehlend" xml:space="preserve"><value>Ces étages se trouvent entre les deux mais n’ont pas de local de cette unité : {0}</value></data>
+  <data name="U_OhneFlaeche" xml:space="preserve"><value>{0} sans surface</value></data>
+  <data name="U_HoeheOffen" xml:space="preserve"><value>Il manque la hauteur libre à l’étage supérieur ou l’altitude des étages.</value></data>
+  <data name="U_EinheitZustand" xml:space="preserve"><value>Cible/réel des locaux</value></data>
 </root>

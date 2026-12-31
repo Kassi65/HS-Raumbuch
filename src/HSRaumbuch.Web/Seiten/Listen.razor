@@ -38,7 +38,7 @@ else
                         @if (darf) { <td><input type="checkbox" aria-label="@Bezeichner.Von(z.Satz, _daten.Werte)" checked="@_gewaehlt.Contains(z.Satz.Id)" @onchange="e => { if (e.Value is true) _gewaehlt.Add(z.Satz.Id); else _gewaehlt.Remove(z.Satz.Id); }" /></td> }
                         @foreach (var s in spalten)
                         {
-                            <td class="@(s.IstZahl ? "zahl" : null)">@if (z.Raum is not null && s.Schluessel is "Nummer" or "RaumNummer" && (s.Schluessel == "RaumNummer" || z.Satz is Raum)) { <a href="@($"/projekt/{ProjektId}/raum/{z.Raum!.Id}?reiter={Reiter}")">@s.Text(z, _daten)</a> } else { @s.Text(z, _daten) }</td>
+                            <td class="@(s.IstZahl ? "zahl" : null)">@if (z.Raum is not null && s.Schluessel is "Nummer" or "RaumNummer" && (s.Schluessel == "RaumNummer" || z.Satz is Raum)) { <a href="@($"/projekt/{ProjektId}/raum/{z.Raum!.Id}?reiter={Reiter}")">@s.Text(z, _daten)</a> } else if (EinheitVon(z, s) is { } e) { <a href="@($"/projekt/{ProjektId}/raumeinheit/{e}")">@s.Text(z, _daten)</a> } else { @s.Text(z, _daten) }</td>
                         }
                     </tr>
                 </Virtualize>
@@ -92,11 +92,12 @@ else
     private enum Fenster_ { Spalten, Ansicht, Sammeln }
     [Parameter] public int ProjektId { get; set; }
     [Parameter] public string? Name { get; set; }
-    private Liste _liste = Liste.Alle[0]; private Listenauswahl _auswahl = new(); private Projektdaten? _daten; private Rechte _rechte = new(false, null, Fachbereich.Keiner);
+    private Liste _liste = Liste.Von(nameof(Raum)); private Listenauswahl _auswahl = new(); private Projektdaten? _daten; private Rechte _rechte = new(false, null, Fachbereich.Keiner);
     private List<Zeile> _zeilen = []; private readonly HashSet<int> _gewaehlt = []; private List<Berichtsvorlage> _vorlagen = []; private Virtualize<Zeile>? _virtuell;
     private string? _fehler, _meldung, _vorlage, _feldFehler, _sammelFehler; private string _art = "ok", _name = ""; private Fenster_? _dialog; private Feld? _feld; private Datensatz? _probe; private int _geladen;
     private List<Zeile> _zeilenGewaehlt => [.. _zeilen.Where(z => _gewaehlt.Contains(z.Satz.Id))];
 
+    private static int? EinheitVon(Zeile z, Spalte s) => (z.Satz, s.Schluessel) switch { (Raumeinheit e, "Kurz") => e.Id, (Raum r, "Raumeinheit") => r.RaumeinheitId, (Ausstattung a, "Raumeinheit") => a.RaumeinheitId, (Wartung w, "Raumeinheit") => w.Ausstattung?.RaumeinheitId, _ => null };
     private string Reiter => _liste.Name switch { "Raum" => "architektur", "Wand" => "waende", "Fenster" => "fenster", "Tuer" or "Tuerseite" => "tueren", "Leuchte" or "Elektroanschluss" or "Datenanschluss" or "Brandmelder" => "elt", "Entnahmestelle" => "schutz", "Ausstattung" or "Wartung" => "ausstattung", _ => "hls" };
     private IEnumerable<Feld> Sammelfelder => Eigenmerkmale.Alle(_daten?.Projekt, _liste.Typ).Where(f => f.Angaben.Kopierbar && (!f.Angaben.Kosten || _rechte.KostenAendern) && (_liste.Typ == typeof(Raum) ? _rechte.Aendern(f.Merkmal?.Fach ?? Raum.FachDerGruppe(f.Gruppe)) : _rechte.Aendern(_liste.Typ)));
     private string Adresse(string art) => Ausgabeendpunkte.Adresse(ProjektId, art, _liste.Name, _auswahl);

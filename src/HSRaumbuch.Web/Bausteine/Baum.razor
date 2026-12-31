@@ -35,6 +35,19 @@
                                         }
                                     </li>
                                 }
+                                @if (g.Raumeinheiten.Count > 0)
+                                {
+                                    <li><span class="hs-hinweis">@T("Typen_Raumeinheit")</span><ul>
+                                        @foreach (var e in g.Raumeinheiten)
+                                        {
+                                            var raeume = Raumeinheiten.Masse(Projekt, e).Raeume;
+                                            <li @key="@($"u{e.Id}")">
+                                                <div class="ast"><button type="button" aria-expanded="@(Offen("u", e.Id) ? "true" : "false")" aria-label="@($"{e.Kurz} {e.Name}")" @onclick="() => Schalten('u', e.Id)">@(Offen("u", e.Id) ? "▾" : "▸")</button><a href="/projekt/@Projekt.Id/raumeinheit/@e.Id" aria-current="@Hier("raumeinheit", e.Id)">@e.Kurz @e.Name</a> <span class="zahl">@raeume.Count</span></div>
+                                                @if (Offen("u", e.Id)) { <ul>@foreach (var r in raeume) { <li @key="r.Id">@Raumlink(r)</li> }</ul> }
+                                            </li>
+                                        }
+                                    </ul></li>
+                                }
                             </ul> }
                         </li>
                     }
@@ -58,7 +71,7 @@
         if (Projekt.Gebaeude.Count == 1) _offen.Add("g" + Projekt.Gebaeude[0].Id);
         foreach (var g in Projekt.Gebaeude)
         {
-            if (Art == "gebaeude" && g.Id == Id || Art == "geschoss" && g.Geschosse.Any(e => e.Id == Id)) _offen.Add("g" + g.Id);
+            if (Art == "gebaeude" && g.Id == Id || Art == "geschoss" && g.Geschosse.Any(e => e.Id == Id) || Art == "raumeinheit" && g.Raumeinheiten.Any(e => e.Id == Id)) _offen.Add("g" + g.Id);
             if (Art == "raum" && g.Raeume.FirstOrDefault(r => r.Id == Id) is { } r) { _offen.Add("g" + g.Id); _offen.Add("e" + r.GeschossId); }
         }
     }

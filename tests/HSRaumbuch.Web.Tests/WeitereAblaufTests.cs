@@ -296,6 +296,50 @@ public sealed class WeitereAblaufTests(Server server)
     }
 
     [Fact]
+    public async Task Raumeinheit_TreppenhausUeberFuenfGeschosse()
+    {
+        var s = await server.Anmelden(); var dialog = s.Locator("dialog"); var meldung = s.Locator(".hs-aktionen .meldung"); var haupt = dialog.Locator(".haupt");
+        async Task Neu(string art, params (string Feld, string Wert)[] werte)
+        {
+            await s.GetByRole(AriaRole.Button, new() { Name = "+ " + art, Exact = true }).First.ClickAsync();
+            foreach (var (f, w) in werte) await dialog.GetByLabel(f).First.FillAsync(w);
+            await s.Keyboard.PressAsync("Tab"); await haupt.ClickAsync(); await Expect(dialog).ToHaveCountAsync(0);
+        }
+        await s.GotoAsync(server.Adresse + "/projekt/1"); await s.WaitForSelectorAsync("main h1");
+        await Neu("Gebäude", ("Kurzzeichen", "TW"), ("Name", "Turm West")); await s.Locator(".baum a", new() { HasText = "Turm West" }).ClickAsync(); await Expect(s.Locator("main h1")).ToContainTextAsync("Turm West"); var gebaeude = s.Url;
+        foreach (var (i, k) in new[] { "UG", "EG", "1OG", "2OG", "3OG" }.Index()) await Neu("Geschoss", ("Kurzzeichen", k), ("Name", k), ("Höhenlage", ((i - 1) * 3200).ToString()));
+        await Neu("Raumeinheit", ("Kurzzeichen", "TH-07"), ("Name", "Fluchttreppenhaus"), ("Lichte Höhe mindestens", "2500"));
+        await s.WaitForURLAsync("**/raumeinheit/*"); var seite = s.Url; await Expect(s.Locator("main")).ToContainTextAsync("Noch keine Räume zugeordnet");
+
+        // Je Geschoss ein Raum, die Nummern sind vorgeschlagen und änderbar
+        await Knopf(s, "Räume je Geschoss anlegen").ClickAsync(); await Expect(dialog.Locator("tbody tr")).ToHaveCountAsync(5); await Expect(dialog.GetByLabel("3OG 3OG").Last).ToHaveValueAsync("TH-07-3OG"); await Bild(s, "d-geschossraeume");
+        await haupt.ClickAsync(); await Expect(dialog).ToHaveCountAsync(0); await Expect(s.Locator("main")).ToContainTextAsync("5 Räume angelegt.");
+        var raeume = s.GetByRole(AriaRole.Region, new() { Name = "Räume von unten nach oben" }).Locator("tbody tr"); await Expect(raeume).ToHaveCountAsync(5);
+        Assert.Equal(["TH-07-UG", "TH-07-EG", "TH-07-1OG", "TH-07-2OG", "TH-07-3OG"], await raeume.Locator("a").AllInnerTextsAsync());
+        await Expect(s.Locator("dl.werte")).ToContainTextAsync("UG – 3OG");
+
+        // Der Brandschutz wird einmal für alle Räume vorgegeben
+        await s.GetByLabel("Brandschutz gefordert").SelectOptionAsync("F 90"); await Knopf(s, "Speichern").ClickAsync(); await Expect(meldung).ToContainTextAsync("Gespeichert"); await Expect(raeume.First).ToContainTextAsync("2 noch ohne Istwert");
+        await raeume.Nth(4).Locator("a").ClickAsync(); await s.WaitForURLAsync("**/raum/*"); var raum = s.Url.Split('?')[0];
+        await Oeffnen(s, raum + "?reiter=architektur"); await s.GetByLabel("Lichte Höhe", new() { Exact = false }).First.FillAsync("2900"); await s.Keyboard.PressAsync("Tab"); await Knopf(s, "Speichern").ClickAsync(); await Expect(meldung).ToContainTextAsync("Gespeichert");
+        await Oeffnen(s, raum + "?reiter=schutz"); await s.GetByLabel("Brandschutz", new() { Exact = true }).SelectOptionAsync("F 30"); await Knopf(s, "Speichern").ClickAsync(); await Expect(meldung).ToContainTextAsync("Gespeichert");
+        await Oeffnen(s, raum + "?reiter=uebersicht"); var zeile = s.GetByRole(AriaRole.Region, new() { Name = "Soll-Ist-Vergleich" }).Locator("tr", new() { HasText = "Brandschutz gefordert" });
+        await Expect(zeile).ToContainTextAsync("Raumeinheit"); await Expect(zeile).ToContainTextAsync("Abweichung"); await Bild(s, "raum-einheit");
+
+        // Gemeinsame Ausstattung mit Wartung steht an der Einheit und im Raum nur zum Lesen
+        await s.Locator(".kopfzeile a", new() { HasText = "TH-07" }).ClickAsync(); await Expect(s.Locator("dl.werte")).ToContainTextAsync("15.700 mm"); await Expect(raeume.Nth(4)).ToContainTextAsync("1 Abweichungen vom Soll");
+        await Neu("Ausstattung", ("Bezeichnung", "Rauchabzugsanlage"), ("Wartungsintervall", "365")); await Neu("Wartung", ("Datum", "2026-02-01"), ("Beschreibung", "Jahresprüfung"));
+        await Expect(s.Locator("main")).ToContainTextAsync("Jahresprüfung"); await Bild(s, "raumeinheit-neu");
+        await Oeffnen(s, raum + "?reiter=ausstattung"); await Expect(s.Locator("main")).ToContainTextAsync("Gehört zu TH-07 Fluchttreppenhaus"); await Expect(s.Locator("button[aria-label='Ansehen: Rauchabzugsanlage']")).ToBeVisibleAsync();
+        await s.GotoAsync(server.Adresse + "/projekt/1/wartung"); await Expect(s.Locator("main")).ToContainTextAsync("TH-07 Fluchttreppenhaus");
+
+        // Mit Räumen lässt sich die Einheit nicht löschen; das Gebäude nennt vorher, was mit verschwindet
+        await s.GotoAsync(gebaeude); await s.Locator("button[aria-label^='Löschen: '][aria-label*='TH-07']").First.ClickAsync(); await haupt.ClickAsync(); await Expect(dialog).ToContainTextAsync("Es sind noch Räume zugeordnet"); await Knopf(s, "Abbrechen").ClickAsync();
+        await s.GotoAsync(server.Adresse + "/projekt/1"); await s.Locator("button[aria-label^='Löschen: '][aria-label*='Turm West']").ClickAsync(); await Expect(dialog).ToContainTextAsync("1 × Raumeinheit"); await haupt.ClickAsync(); await Expect(dialog).ToHaveCountAsync(0);
+        await s.GotoAsync(seite); await Expect(s.Locator("main")).Not.ToContainTextAsync("Fluchttreppenhaus"); await s.Context.CloseAsync();
+    }
+
+    [Fact]
     public async Task SollUndIst_BleibenGetrennt()
     {
         var s = await server.Anmelden();
@@ -403,7 +447,7 @@ public sealed class WeitereAblaufTests(Server server)
 public sealed class Dokubilder(Server server)
 {
     private static readonly (string Name, string Seite)[] Handbuchbilder = [("projekt", "/projekt/1"), ("raum-uebersicht", "/projekt/1/raum/2?reiter=uebersicht"), ("raum-3d", "/projekt/1/raum/2?reiter=3d"), ("raum-architektur", "/projekt/1/raum/2?reiter=architektur"), ("raum-hls", "/projekt/1/raum/2?reiter=hls"),
-        ("raum-abnahme", "/projekt/1/raum/3?reiter=abnahme"), ("bedarf", "/projekt/1/bedarf"), ("kosten", "/projekt/1/kosten"), ("entwicklung", "/projekt/1/entwicklung"), ("baustelle", "/projekt/1/baustelle"), ("termine", "/projekt/1/baustelle?reiter=termine"),
+        ("raumeinheit", "/projekt/1/raumeinheit/1"), ("raum-abnahme", "/projekt/1/raum/3?reiter=abnahme"), ("bedarf", "/projekt/1/bedarf"), ("kosten", "/projekt/1/kosten"), ("entwicklung", "/projekt/1/entwicklung"), ("baustelle", "/projekt/1/baustelle"), ("termine", "/projekt/1/baustelle?reiter=termine"),
         ("wartung", "/projekt/1/wartung"), ("listen", "/projekt/1/listen/Raum"), ("ausgabe", "/projekt/1/ausgabe"), ("kataloge", "/kataloge")];
 
     [Fact]

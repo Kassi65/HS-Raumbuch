@@ -465,7 +465,7 @@
   <data name="U_DateiZuGross" xml:space="preserve"><value>Die Datei ist zu groß (höchstens {0} MB).</value></data>
   <data name="U_Dunkel" xml:space="preserve"><value>Dunkel</value></data>
   <data name="U_Duplizieren" xml:space="preserve"><value>Duplizieren</value></data>
-  <data name="U_DuplizierenText" xml:space="preserve"><value>Kopiert werden Raumangaben, Wände, Fenster und Ausstattung. Türen, Anhänge, Wartungen und Einzelwerte wie Fläche oder Wärmebedarf werden nicht kopiert.</value></data>
+  <data name="U_DuplizierenText" xml:space="preserve"><value>Kopiert werden Raumangaben, Wände, Fenster und Ausstattung. Türen, Anhänge, Wartungen, die Raumeinheit und Einzelwerte wie Fläche oder Wärmebedarf werden nicht kopiert.</value></data>
   <data name="U_Einrichtung" xml:space="preserve"><value>Ersteinrichtung</value></data>
   <data name="U_EinrichtungText" xml:space="preserve"><value>Lege das erste Administratorkonto an. Weitere Konten folgen danach unter „Benutzer“.</value></data>
   <data name="U_Einzelheiten" xml:space="preserve"><value>Einzelheiten</value></data>
@@ -1090,7 +1090,7 @@
   <data name="E_Erfuellung_Offen" xml:space="preserve"><value>offen</value></data>
   <data name="U_Herkunft" xml:space="preserve"><value>Soll aus</value></data>
   <data name="U_OffeneAnforderungen" xml:space="preserve"><value>{0} noch ohne Istwert</value></data>
-  <data name="U_EigenesSollText" xml:space="preserve"><value>Leere Felder übernehmen das Soll aus dem Bedarf (Fläche) und dem Raumtyp.</value></data>
+  <data name="U_EigenesSollText" xml:space="preserve"><value>Leere Felder übernehmen das Soll aus der Raumeinheit, dem Bedarf (Fläche) und dem Raumtyp.</value></data>
   <data name="U_NochNichtGeplant" xml:space="preserve"><value>davon {0} ohne Fläche</value></data>
   <data name="F_Kennzeichen" xml:space="preserve"><value>Referenzkennzeichen</value></data>
   <data name="F_Klasse" xml:space="preserve"><value>Klassifizierungscode</value></data>
@@ -1128,4 +1128,42 @@
   <data name="Pruef_IfcSatz" xml:space="preserve"><value>Diese Vorsätze sind vergeben: {0}</value></data>
   <data name="Pruef_MerkmalBelegt" xml:space="preserve"><value>Nicht möglich: Es sind schon Werte gespeichert ({0}). Du kannst das Merkmal stattdessen stilllegen.</value></data>
   <data name="Pruef_AuswahlBelegt" xml:space="preserve"><value>Dieser Auswahlwert wird noch verwendet und muss bleiben: {0}</value></data>
+  <data name="Typ_Raumeinheit" xml:space="preserve"><value>Raumeinheit</value></data>
+  <data name="Typen_Raumeinheit" xml:space="preserve"><value>Raumeinheiten</value></data>
+  <data name="F_RaumeinheitId" xml:space="preserve"><value>Raumeinheit</value></data>
+  <data name="F_SollBrandschutz" xml:space="preserve"><value>Brandschutz gefordert</value></data>
+  <data name="F_SollRauchableitung" xml:space="preserve"><value>Rauchableitung gefordert</value></data>
+  <data name="F_Rauchableitung" xml:space="preserve"><value>Rauchableitung geplant</value></data>
+  <data name="F_MinRauchquerschnitt" xml:space="preserve"><value>Freier Querschnitt mindestens</value></data>
+  <data name="F_Rauchquerschnitt" xml:space="preserve"><value>Freier Querschnitt geplant</value></data>
+  <data name="G_Rauch" xml:space="preserve"><value>Rauchableitung der Einheit</value></data>
+  <data name="K_Rauchableitung" xml:space="preserve"><value>Rauchableitung</value></data>
+  <data name="E_Raumeinheitsart_Treppenhaus" xml:space="preserve"><value>Treppenhaus</value></data>
+  <data name="E_Raumeinheitsart_Aufzugsschacht" xml:space="preserve"><value>Aufzugsschacht</value></data>
+  <data name="E_Raumeinheitsart_Installationsschacht" xml:space="preserve"><value>Installationsschacht</value></data>
+  <data name="E_Raumeinheitsart_Atrium" xml:space="preserve"><value>Atrium</value></data>
+  <data name="E_Raumeinheitsart_Sonstige" xml:space="preserve"><value>Sonstige</value></data>
+  <data name="B_Geschosse" xml:space="preserve"><value>Geschosse</value></data>
+  <data name="B_Gesamthoehe" xml:space="preserve"><value>Gesamthöhe</value></data>
+  <data name="B_Gesamtflaeche" xml:space="preserve"><value>Fläche aller Räume</value></data>
+  <data name="B_FehlendeGeschosse" xml:space="preserve"><value>Geschosse ohne Raum</value></data>
+  <data name="A_OhneGeschoss" xml:space="preserve"><value>ohne Geschoss</value></data>
+  <data name="Pruef_RaumOderEinheit" xml:space="preserve"><value>Bitte entweder einen Raum oder eine Raumeinheit angeben, nicht beides.</value></data>
+  <data name="U_EinheitSollText" xml:space="preserve"><value>Gilt für alle zugeordneten Räume und geht dem Raumtyp vor. Leere Felder übernehmen das Soll des Raumtyps; ein eigenes Soll am Raum hat Vorrang.</value></data>
+  <data name="U_EinheitRauchText" xml:space="preserve"><value>Soll und geplanter Stand gelten für die ganze Einheit, nicht je Raum.</value></data>
+  <data name="U_EinheitRaeume" xml:space="preserve"><value>Räume von unten nach oben</value></data>
+  <data name="U_EinheitLeer" xml:space="preserve"><value>Noch keine Räume zugeordnet. Lege je Geschoss einen Raum an oder ordne vorhandene Räume zu.</value></data>
+  <data name="U_JeGeschossAnlegen" xml:space="preserve"><value>Räume je Geschoss anlegen</value></data>
+  <data name="U_JeGeschossText" xml:space="preserve"><value>Für jedes angekreuzte Geschoss entsteht ein Raum dieser Einheit. Die Nummern kannst du ändern. Fläche und technische Werte bleiben leer, bis sie geplant sind. Es werden alle Räume angelegt oder keiner.</value></data>
+  <data name="U_RaeumeZuordnen" xml:space="preserve"><value>Vorhandene Räume zuordnen</value></data>
+  <data name="U_RaeumeZuordnenText" xml:space="preserve"><value>Zur Wahl stehen Räume dieses Gebäudes, die noch keiner Raumeinheit angehören. Ihre Angaben bleiben unverändert.</value></data>
+  <data name="U_ZuordnenAnzahl" xml:space="preserve"><value>{0} Räume zuordnen</value></data>
+  <data name="U_RaeumeZugeordnet" xml:space="preserve"><value>{0} Räume zugeordnet.</value></data>
+  <data name="U_GeschossBelegt" xml:space="preserve"><value>Raum vorhanden</value></data>
+  <data name="U_GemeinsameAusstattung" xml:space="preserve"><value>Gemeinsame Ausstattung</value></data>
+  <data name="U_GemeinsamVon" xml:space="preserve"><value>Gehört zu {0} und zählt nur dort.</value></data>
+  <data name="U_EinheitFehlend" xml:space="preserve"><value>Diese Geschosse liegen dazwischen, haben aber keinen Raum der Einheit: {0}</value></data>
+  <data name="U_OhneFlaeche" xml:space="preserve"><value>{0} ohne Fläche</value></data>
+  <data name="U_HoeheOffen" xml:space="preserve"><value>Es fehlt die lichte Höhe im obersten Geschoss oder die Höhenlage der Geschosse.</value></data>
+  <data name="U_EinheitZustand" xml:space="preserve"><value>Soll-Ist der Räume</value></data>
 </root>

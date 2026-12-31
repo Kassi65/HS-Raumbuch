@@ -68,7 +68,7 @@ public static class Pdf
             erster = false;
             var s = doc.LastSection;
             s.AddParagraph($"{r.Nummer}  {r.Bezeichnung}", "Heading1");
-            var ort = s.AddParagraph(string.Join("  ·  ", new[] { r.Gebaeude?.Name, r.Geschoss?.Name, r.Bereich?.Name, r.Raumtyp?.Name }.Where(x => !string.IsNullOrEmpty(x))));
+            var ort = s.AddParagraph(Merkmale.Ort(r, true));
             ort.Format.Font.Color = Grau; ort.Format.SpaceAfter = "3mm";
 
             var felder = Merkmale.Angegeben(d, r).ToList();
@@ -77,12 +77,14 @@ public static class Pdf
             var zeile = new Zeile(r, r, null);
             Paare(s, Texte.T("A_Berechnet"), Fachlogik.Liste.Von(nameof(Raum)).Spalten.Where(x => x.Berechnet).Select(x => (x.Titel, x.Text(zeile, d), x.Einheit)).Where(x => x.Item2 is not ("" or "0" or "0,00" or "0.00")).Select(x => (x.Titel, Mit(x.Item2, x.Einheit))));
 
-            var nur = d with { Raeume = [r], Tueren = [.. r.Waende.SelectMany(w => w.Tuerseiten).Select(x => x.Tuer).OfType<Tuer>().DistinctBy(t => t.Id)] };
+            if (Merkmale.Solltabelle(d, r) is { Zeilen.Count: > 0 } soll) { s.AddParagraph(Texte.T("U_SollIst"), "Heading2"); Tabelle(s, soll.Kopf, soll.Zeilen, new bool[5], 180); }
+
+            var nur = d with { Raeume = [r], Einheiten = [], Tueren = [.. r.Waende.SelectMany(w => w.Tuerseiten).Select(x => x.Tuer).OfType<Tuer>().DistinctBy(t => t.Id)] };
             foreach (var l in Fachlogik.Liste.Alle.Where(l => l.Typ != typeof(Raum) && !l.Projektliste))
             {
                 var zeilen = l.Zeilen(nur).ToList();
                 if (zeilen.Count == 0) continue;
-                var sp = l.GewaehlteSpalten(new(), d).Where(x => x.Schluessel is not ("Gebaeude" or "RaumNummer" or "RaumBezeichnung" or "Raeume")).ToList();
+                var sp = l.GewaehlteSpalten(new(), d).Where(x => x.Schluessel is not ("Gebaeude" or "Raumeinheit" or "RaumNummer" or "RaumBezeichnung" or "Raeume")).ToList();
                 s.AddParagraph(l.Titel, "Heading2");
                 Tabelle(s, sp.Select(x => x.TitelMitEinheit).ToList(), zeilen.Select(z => sp.Select(x => x.Text(z, nur)).ToArray()), sp.Select(x => x.IstZahl).ToArray(), 180);
             }
@@ -105,7 +107,7 @@ public static class Pdf
                 if (!erster) s.AddPageBreak();
                 erster = false;
                 s.AddParagraph($"{d.Werte.KatalogText("Gewerk", st.Gewerk)}  ·  {r.Nummer} {r.Bezeichnung}", "Heading1");
-                var ort = s.AddParagraph(string.Join("  ·  ", new[] { r.Gebaeude?.Name, r.Geschoss?.Name, r.Bereich?.Name }.Where(x => !string.IsNullOrEmpty(x)))); ort.Format.Font.Color = Grau;
+                var ort = s.AddParagraph(Merkmale.Ort(r, false)); ort.Format.Font.Color = Grau;
                 if (!leer)
                     Paare(s, Texte.T("F_Stand"), [(Texte.T("F_Stand"), Texte.Wert(st.Stand)), ("", ""), (Texte.T("F_AusgefuehrtAm"), d.Werte.Text(st.AusgefuehrtAm)), (Texte.T("F_AusgefuehrtVon"), st.AusgefuehrtVon ?? ""), (Texte.T("F_AbgenommenAm"), d.Werte.Text(st.AbgenommenAm)), (Texte.T("F_AbgenommenVon"), st.AbgenommenVon ?? "")]);
                 var fach = d.Werte.Fach(st.Gewerk);

@@ -25,6 +25,9 @@ public static class Demodaten
             new Merkmaldefinition { ProjektId = projekt.Id, Name = "Reinigungsrevier", Kennung = "Reinigungsrevier", Art = Merkmalart.Auswahl, Auswahlwerte = "Nord\nSüd\nTechnik", Reihenfolge = 3 }]);
         Eigenmerkmale.Schreiben(buero, "Nutzlast", 2m); Eigenmerkmale.Schreiben(labor, "Nutzlast", 5m); Eigenmerkmale.Schreiben(labor, "Sprachalarmierung", true);
         await dienst.AlleSpeichernAsync(admin, [ug, eg, og, nord, sued, buero, labor]);
+        // Treppenhaus über alle Geschosse: Vorgaben und Rauchabzug stehen einmal an der Einheit, Flächen und Istwerte an den Räumen
+        var treppe = new Raumeinheit { GebaeudeId = geb.Id, Kurz = "TH-01", Name = "Treppenhaus Nord", Art = Raumeinheitsart.Treppenhaus, SollBrandschutz = "F 90", MinBeleuchtung = 100, MinTempWinter = 12, SollRauchableitung = "Oberste Stelle", Rauchableitung = "Oberste Stelle", MinRauchquerschnitt = 1, Rauchquerschnitt = 1.2m };
+        await dienst.SpeichernAsync(admin, treppe);
         await PreiseAsync(dienst, admin, projekt.Id);
         await dienst.AlleSpeichernAsync(admin, [new Bedarf { ProjektId = projekt.Id, RaumtypId = buero.Id, Anzahl = 12, SollFlaeche = 15 }, new Bedarf { ProjektId = projekt.Id, RaumtypId = labor.Id, GebaeudeId = geb.Id, Anzahl = 1, SollFlaeche = 40 }]);
 
@@ -92,6 +95,16 @@ public static class Demodaten
         var technik = R("U.1.1", "Technikraum", "Technik", Flaechenart.TF, ug, nord, 8000, 6000, 2900, "BA B 011", r => { r.Barrierefrei = r.Rollstuhlgerecht = false; r.Brandschutz = "F 90 A"; r.Mindestschutzart = "IP44"; r.Luftvorgabe = Luftvorgabe.Volumenstrom; r.Luftwechsel = null; r.Zuluft = 420; r.Abluft = 420; r.TempWinter = 10; r.TempSommer = 35; });
         Leu(technik.Raum, "LED-Lichtband", 4, 300); Elt(technik.Raum, "NSHV", 1); Mel(technik.Raum);
         tueren.Add(("T U.1", technik.N, null, 1010, "T 30")); // fehlt absichtlich im Modell Musterhaus.ifc, damit die Modellansicht einen Unterschied zeigt
+
+        // Im Erdgeschoss ist alles erfüllt, im Obergeschoss weicht der Brandschutz ab, im Untergeschoss ist er noch offen
+        foreach (var (ge, hoehe, schutz) in new[] { (ug, 2900, null), (eg, 2800, "F 90"), (og, 3000, "F 30") })
+        {
+            var r = Raumeinheiten.Erzeugen(treppe, [(ge, Raumeinheiten.Nummer(treppe, ge))])[0];
+            (r.BereichId, r.Flaeche, r.HoeheMm, r.Bodenaufbau, r.TempWinter, r.Brandschutz) = (nord.Id, 12.5m, hoehe, "BA B 021", 15, schutz);
+            alle.Add(r); Leu(r, "LED-Panel", 1, 150, "Wand-Anbauleuchte");
+        }
+        var rauch = new Ausstattung { RaumeinheitId = treppe.Id, Bezeichnung = "Rauchabzugsanlage", Hersteller = "Muster-Rauchabzug", Typ = "RA 120", Inventarnummer = "INV-2001", InBetriebAb = new DateOnly(2025, 11, 3), WartungsintervallTage = 365 };
+        alle.Add(rauch); alle.Add(new Wartung { Ausstattung = rauch, Datum = new DateOnly(2026, 10, 12), Beschreibung = "Funktionsprüfung mit Auslösung in allen Geschossen", Firma = "Muster-Service", Kosten = 240 });
 
         foreach (var (nr, a, b, breite, schutz) in tueren)
         {
@@ -173,6 +186,7 @@ public static class Demodaten
         P(Preisart.Leuchte, "LED-Panel", "LED-Panel", "445", 185); P(Preisart.Leuchte, "Downlight", "Downlight", "445", 95);
         P(Preisart.Elektroanschluss, null, "Anschlussdose mit Leitung", "444", 68); P(Preisart.Datenanschluss, null, "Datenanschluss", "457", 145); P(Preisart.Brandmelder, null, "Brandmelder", "456", 210);
         P(Preisart.Sanitaerobjekt, null, "Sanitärobjekt mit Armatur", "412", 890); P(Preisart.Ausstattung, "Laborabzug", "Laborabzug", "474", 12500);
+        P(Preisart.Ausstattung, "Rauchabzugsanlage", "Rauchabzugsanlage mit Auslösetastern", "456", 6800);
         await dienst.AlleSpeichernAsync(admin, l);
     }
 }

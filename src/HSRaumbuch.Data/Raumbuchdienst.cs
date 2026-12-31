@@ -73,7 +73,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         return Ordnen(await db.Preise.AsNoTracking().Where(x => x.ProjektId == null).ToListAsync());
     }
 
-    /// <summary>Projekt mit Gebäuden, Geschossen, Bereichen, Raumtypen und Raumköpfen (ohne Raumteile) für Baum und Grunddaten.</summary>
+    /// <summary>Projekt mit Gebäuden, Geschossen, Bereichen, Raumeinheiten samt gemeinsamer Ausstattung, Raumtypen und Raumköpfen (ohne Raumteile) für Baum und Grunddaten.</summary>
     public async Task<Projekt> ProjektAsync(Nutzer n, int projektId)
     {
         await using var db = await fabrik.CreateDbContextAsync();
@@ -81,13 +81,14 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         var p = await db.Projekte.AsNoTracking().AsSplitQuery().Include(x => x.Raumtypen).Include(x => x.Bedarfe).Include(x => x.Merkmale)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Geschosse)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Bereiche)
+            .Include(x => x.Gebaeude).ThenInclude(g => g.Raumeinheiten).ThenInclude(e => e.Ausstattungen).ThenInclude(a => a.Wartungen)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Raeume)
             .FirstOrDefaultAsync(x => x.Id == projektId) ?? throw new NichtGefundenException();
         p.Gebaeude = [.. p.Gebaeude.OrderBy(g => g.Kurz, Nummern.Natuerlich)];
         p.Raumtypen = [.. p.Raumtypen.OrderBy(t => t.Name, Nummern.Natuerlich)];
         p.Merkmale = [.. Eigenmerkmale.Geordnet(p.Merkmale)];
         if (recht.Kosten) p.Preise = Ordnen(await db.Preise.AsNoTracking().Where(x => x.ProjektId == projektId).ToListAsync());
-        Verdecken(recht, [p, .. p.Raumtypen]);
+        Verdecken(recht, [p, .. p.Raumtypen, .. p.Gebaeude.SelectMany(g => g.Raumeinheiten).SelectMany(e => e.Ausstattungen).SelectMany(a => a.Wartungen)]);
         foreach (var b in p.Bedarfe) { b.Raumtyp = p.Raumtypen.First(t => t.Id == b.RaumtypId); b.Gebaeude = p.Gebaeude.FirstOrDefault(g => g.Id == b.GebaeudeId); }
         p.Bedarfe = [.. p.Bedarfe.OrderBy(b => b.Raumtyp!.Name, Nummern.Natuerlich).ThenBy(b => b.Gebaeude?.Kurz, Nummern.Natuerlich)];
         foreach (var g in p.Gebaeude)
@@ -95,13 +96,15 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             g.Geschosse = [.. g.Geschosse.OrderBy(x => x.HoehenlageMm).ThenBy(x => x.Kurz, Nummern.Natuerlich)];
             g.Bereiche = [.. g.Bereiche.OrderBy(x => x.Kurz, Nummern.Natuerlich)];
             g.Raeume = [.. g.Raeume.OrderBy(x => x.Nummer, Nummern.Natuerlich)];
+            g.Raumeinheiten = [.. g.Raumeinheiten.OrderBy(x => x.Kurz, Nummern.Natuerlich)];
+            foreach (var a in g.Raumeinheiten.SelectMany(e => e.Ausstattungen)) a.Wartungen = [.. a.Wartungen.OrderByDescending(w => w.Datum)];
         }
         return p;
     }
 
     private static IQueryable<Raum> Vollstaendig(IQueryable<Raum> q) => q.AsNoTrackingWithIdentityResolution().AsSplitQuery()
         .Include(r => r.Gebaeude!).ThenInclude(g => g.Projekt)
-        .Include(r => r.Geschoss).Include(r => r.Bereich).Include(r => r.Raumtyp)
+        .Include(r => r.Geschoss).Include(r => r.Bereich).Include(r => r.Raumeinheit).Include(r => r.Raumtyp)
         .Include(r => r.Waende).ThenInclude(w => w.Fenster)
         .Include(r => r.Waende).ThenInclude(w => w.Tuerseiten).ThenInclude(s => s.Tuer!).ThenInclude(t => t.Wartungen)
         .Include(r => r.Waende).ThenInclude(w => w.Heizkoerper).ThenInclude(h => h.Wartungen)
@@ -166,7 +169,8 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         await using var db = await fabrik.CreateDbContextAsync();
         var recht = await LesenPruefen(db, n, projektId);
         var l = new List<Datensatz>();
-        l.AddRange(await db.Ausstattungen.AsNoTracking().Include(x => x.Wartungen).Include(x => x.Raum!).ThenInclude(r => r.Gebaeude).Where(x => x.WartungsintervallTage != null && x.Raum!.Gebaeude!.ProjektId == projektId).ToListAsync());
+        l.AddRange(await db.Ausstattungen.AsNoTracking().Include(x => x.Wartungen).Include(x => x.Raum!).ThenInclude(r => r.Gebaeude).Include(x => x.Raumeinheit!).ThenInclude(e => e.Gebaeude)
+            .Where(x => x.WartungsintervallTage != null && (x.Raum!.Gebaeude!.ProjektId == projektId || x.Raumeinheit!.Gebaeude!.ProjektId == projektId)).ToListAsync());
         l.AddRange(await db.Set<Brandmelder>().AsNoTracking().Include(x => x.Wartungen).Include(x => x.Raum!).ThenInclude(r => r.Gebaeude).Where(x => x.WartungsintervallTage != null && x.Raum!.Gebaeude!.ProjektId == projektId).ToListAsync());
         l.AddRange(await db.Set<Heizkoerper>().AsNoTracking().Include(x => x.Wartungen).Include(x => x.Wand!).ThenInclude(w => w.Raum!).ThenInclude(r => r.Gebaeude).Where(x => x.WartungsintervallTage != null && x.Wand!.Raum!.Gebaeude!.ProjektId == projektId).ToListAsync());
         l.AddRange(await db.Tueren.AsNoTracking().AsSplitQuery().Include(x => x.Wartungen).Include(x => x.Gebaeude).Include(x => x.Seiten).ThenInclude(s => s.Wand!).ThenInclude(w => w.Raum).Where(x => x.WartungsintervallTage != null && x.Gebaeude!.ProjektId == projektId).ToListAsync());
@@ -245,7 +249,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
 
     /// <summary>
     /// Speichert mehrere Sätze ganz oder gar nicht. Neue Sätze erhalten ihre Id; ein Satz darf auf einen
-    /// vorher in derselben Liste angelegten verweisen (Navigation Gebaeude, Geschoss, Bereich, Raum, Wand, Tuer, Ausstattung).
+    /// vorher in derselben Liste angelegten verweisen (Navigation Gebaeude, Geschoss, Bereich, Raumeinheit, Raum, Wand, Tuer, Ausstattung).
     /// </summary>
     public async Task AlleSpeichernAsync(Nutzer n, IReadOnlyList<Datensatz> saetze)
     {
@@ -255,14 +259,16 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         var meldungen = new HashSet<(int, int?)>();
         var stand = saetze.Select(s => (s, s.Id, s.Version)).ToList();
         // Nur Verweise auf Sätze derselben Liste übernehmen: Geladene Räume tragen sonst ihr altes Geschoss, obwohl der Nutzer es geändert hat
-        var mit = saetze.Where(s => s is Gebaeude or Geschoss or Bereich).ToHashSet(ReferenceEqualityComparer.Instance);
+        var mit = saetze.Where(s => s is Gebaeude or Geschoss or Bereich or Raumeinheit).ToHashSet(ReferenceEqualityComparer.Instance);
         void Struktur(Datensatz s)
         {
             if (s is Raum { Gebaeude: { } rg } r1 && mit.Contains(rg)) r1.GebaeudeId = rg.Id;
             if (s is Raum { Geschoss: { } re } r2 && mit.Contains(re)) r2.GeschossId = re.Id;
             if (s is Raum { Bereich: { } rb } r3 && mit.Contains(rb)) r3.BereichId = rb.Id;
+            if (s is Raum { Raumeinheit: { } ru } r4 && mit.Contains(ru)) r4.RaumeinheitId = ru.Id;
             if (s is Geschoss { Gebaeude: { } eg } e && mit.Contains(eg)) e.GebaeudeId = eg.Id;
             if (s is Bereich { Gebaeude: { } bg } b && mit.Contains(bg)) b.GebaeudeId = bg.Id;
+            if (s is Raumeinheit { Gebaeude: { } ug } u && mit.Contains(ug)) u.GebaeudeId = ug.Id;
         }
         try
         {
@@ -367,9 +373,10 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
 
     private static Task<List<Merkmaldefinition>> MerkmaleAsync(RaumbuchKontext db, int projekt) => db.Merkmale.AsNoTracking().Where(m => m.ProjektId == projekt).ToListAsync();
 
-    /// <summary>Alle gespeicherten Werte eines eigenen Merkmals, an Räumen und Raumtypen.</summary>
+    /// <summary>Alle gespeicherten Werte eines eigenen Merkmals, an Räumen, Raumeinheiten und Raumtypen.</summary>
     private static async Task<List<object>> Merkmalwerte(RaumbuchKontext db, Merkmaldefinition m) => [.. (await db.Raeume.Where(r => r.Gebaeude!.ProjektId == m.ProjektId && r.Zusatzwerte != null).Select(r => r.Zusatzwerte).ToListAsync())
-        .Concat(await db.Raumtypen.Where(t => t.ProjektId == m.ProjektId && t.Zusatzwerte != null).Select(t => t.Zusatzwerte).ToListAsync()).Select(j => Eigenmerkmale.Werte(j).GetValueOrDefault(m.Kennung)).OfType<object>()];
+        .Concat(await db.Raumtypen.Where(t => t.ProjektId == m.ProjektId && t.Zusatzwerte != null).Select(t => t.Zusatzwerte).ToListAsync())
+        .Concat(await db.Raumeinheiten.Where(e => e.Gebaeude!.ProjektId == m.ProjektId && e.Zusatzwerte != null).Select(e => e.Zusatzwerte).ToListAsync()).Select(j => Eigenmerkmale.Werte(j).GetValueOrDefault(m.Kennung)).OfType<object>()];
 
     private static Task<bool> Abgenommen(RaumbuchKontext db, int raum, string gewerk) => db.Raumstaende.AnyAsync(x => x.RaumId == raum && x.Gewerk == gewerk && x.Stand == Baustand.Abgenommen);
 
@@ -468,6 +475,9 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         if (satz is Projekt or Gebaeude or Raumtyp) await Zaehlen(db.Bedarfe.Where(b => satz is Projekt ? b.ProjektId == id : satz is Gebaeude ? b.GebaeudeId == id : b.RaumtypId == id));
         if (satz is Projekt or Gebaeude)
             await Zaehlen(satz is Projekt ? db.Tueren.Where(t => t.Gebaeude!.ProjektId == satz.Id) : db.Tueren.Where(t => t.GebaeudeId == satz.Id));
+        IQueryable<Raumeinheit>? einheiten = satz switch { Projekt => db.Raumeinheiten.Where(e => e.Gebaeude!.ProjektId == id), Gebaeude => db.Raumeinheiten.Where(e => e.GebaeudeId == id), Raumeinheit => db.Raumeinheiten.Where(e => e.Id == id), _ => null };
+        if (einheiten is not null && satz is not Raumeinheit) await Zaehlen(einheiten);
+        if (satz is Raumeinheit) await Zaehlen(db.Ausstattungen.Where(a => a.RaumeinheitId == id));
         if (raeume is not null)
         {
             if (satz is not Raum) await Zaehlen(raeume);
@@ -479,7 +489,8 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             await Zaehlen(db.Set<Brandmelder>().Where(w => ids.Contains(w.RaumId)));
             await Zaehlen(db.Set<Entwaesserung>().Where(w => ids.Contains(w.RaumId)));
             await Zaehlen(db.Set<Entnahmestelle>().Where(w => ids.Contains(w.RaumId)));
-            await Zaehlen(db.Ausstattungen.Where(w => ids.Contains(w.RaumId)));
+            await Zaehlen(satz is Projekt ? db.Ausstattungen.Where(w => w.Raum!.Gebaeude!.ProjektId == id || w.Raumeinheit!.Gebaeude!.ProjektId == id)
+                : satz is Gebaeude ? db.Ausstattungen.Where(w => w.Raum!.GebaeudeId == id || w.Raumeinheit!.GebaeudeId == id) : db.Ausstattungen.Where(w => ids.Contains(w.RaumId!.Value)));
             await Zaehlen(db.Anhaenge.Where(w => ids.Contains(w.RaumId)));
             await Zaehlen(db.Raumstaende.Where(w => ids.Contains(w.RaumId)));
             await Zaehlen(db.Maengel.Where(w => ids.Contains(w.RaumId)));
@@ -501,10 +512,11 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         if (raeume is not null)
         {
             var ids = raeume.Select(r => r.Id); int? geb = satz is Gebaeude ? id : null, pro = satz is Projekt ? id : null;
-            await Zaehlen(wartungen.Where(w => ids.Contains(w.Ausstattung!.RaumId) || ids.Contains(w.Brandmelder!.RaumId) || ids.Contains(w.Heizkoerper!.Wand!.RaumId)
-                || geb != null && w.Tuer!.GebaeudeId == geb || pro != null && w.Tuer!.Gebaeude!.ProjektId == pro));
+            await Zaehlen(wartungen.Where(w => ids.Contains(w.Ausstattung!.RaumId!.Value) || ids.Contains(w.Brandmelder!.RaumId) || ids.Contains(w.Heizkoerper!.Wand!.RaumId)
+                || geb != null && (w.Tuer!.GebaeudeId == geb || w.Ausstattung!.Raumeinheit!.GebaeudeId == geb) || pro != null && (w.Tuer!.Gebaeude!.ProjektId == pro || w.Ausstattung!.Raumeinheit!.Gebaeude!.ProjektId == pro)));
         }
         else if (satz is Wand) await Zaehlen(wartungen.Where(w => w.Heizkoerper!.WandId == id));
+        else if (satz is Raumeinheit) await Zaehlen(wartungen.Where(w => w.Ausstattung!.RaumeinheitId == id));
         else if (satz is IWartbar)
             await Zaehlen(satz switch { Ausstattung => wartungen.Where(w => w.AusstattungId == id), Heizkoerper => wartungen.Where(w => w.HeizkoerperId == id), Tuer => wartungen.Where(w => w.TuerId == id), _ => wartungen.Where(w => w.BrandmelderId == id) });
         return v;
@@ -522,8 +534,9 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             throw new PruefException([new("", "Pruef_Abgenommen")]);
         if (satz is Mangel && !recht.Abnehmen) throw new KeinZugriffException();
         if (satz is Merkmaldefinition mw && (await Merkmalwerte(db, mw)).Count is > 0 and var werte) throw new PruefException([new("", "Pruef_MerkmalBelegt", werte)]);
-        // Geschosse und Bereiche mit Räumen bleiben: Räume dürfen nicht nebenbei verschwinden
-        if (satz is Geschoss && await db.Raeume.AnyAsync(r => r.GeschossId == id) || satz is Bereich && await db.Raeume.AnyAsync(r => r.BereichId == id))
+        // Geschosse, Bereiche und Raumeinheiten mit Räumen bleiben: Räume dürfen nicht nebenbei verschwinden
+        if (satz is Geschoss && await db.Raeume.AnyAsync(r => r.GeschossId == id) || satz is Bereich && await db.Raeume.AnyAsync(r => r.BereichId == id)
+            || satz is Raumeinheit && await db.Raeume.AnyAsync(r => r.RaumeinheitId == id))
             throw new PruefException([new("", "Pruef_NochRaeume")]);
         var ort = await Ort(db, satz); await FuerTitel(db, satz);
         db.Protokoll.Add(new()
@@ -572,6 +585,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
     {
         var q = await RaumAsync(n, raumId);
         var ziel = (Raum)Klon(q); ziel.Id = 0; ziel.Version = 0; ziel.Nummer = nummer; ziel.Bezeichnung = bezeichnung;
+        ziel.RaumeinheitId = null; // sonst stünde ein Geschoss doppelt in der Einheit
         (ziel.IfcId, ziel.Lage, ziel.Kennzeichen) = (null, null, null); // die Kopie steht nicht im Gebäudemodell, Kennzeichen gibt es nur einmal
         var alle = new List<Datensatz> { ziel };
         T Neu<T>(T x) where T : Datensatz
@@ -713,6 +727,8 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
     {
 
         if (s is IRaumteil rt && s.GetType().GetProperty("Raum")?.GetValue(s) is Raum { Id: > 0 } r) rt.RaumId = r.Id;
+        if (s is Ausstattung { Raum: { Id: > 0 } ar } a1) a1.RaumId = ar.Id;
+        if (s is Ausstattung { Raumeinheit: { Id: > 0 } ae } a2) a2.RaumeinheitId = ae.Id;
         if (s is IWandteil wt && s.GetType().GetProperty("Wand")?.GetValue(s) is Wand { Id: > 0 } w) wt.WandId = w.Id;
         if (s is Tuerseite { Tuer: { Id: > 0 } t } ts) ts.TuerId = t.Id;
         if (s is Wartung { Bauteil: { Id: > 0 } b } wa) _ = b switch { Ausstattung => wa.AusstattungId = b.Id, Heizkoerper => wa.HeizkoerperId = b.Id, Tuer => wa.TuerId = b.Id, _ => wa.BrandmelderId = b.Id };
@@ -723,6 +739,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         async Task<int> Geb(int id) => await db.Gebaeude.Where(g => g.Id == id).Select(g => (int?)g.ProjektId).FirstOrDefaultAsync() ?? throw new NichtGefundenException();
         async Task<(int, int?)> Rau(int id) => (await db.Raeume.Where(r => r.Id == id).Select(r => (int?)r.Gebaeude!.ProjektId).FirstOrDefaultAsync() ?? throw new NichtGefundenException(), id);
         async Task<(int, int?)> Wan(int id) => await Rau(await db.Waende.Where(w => w.Id == id).Select(w => (int?)w.RaumId).FirstOrDefaultAsync() ?? throw new NichtGefundenException());
+        async Task<(int, int?)> Aus(Ausstattung a) => a.RaumId is { } raum ? await Rau(raum) : (await Geb(await db.Raumeinheiten.Where(e => e.Id == a.RaumeinheitId).Select(e => (int?)e.GebaeudeId).FirstOrDefaultAsync() ?? throw new NichtGefundenException()), null);
         return s switch
         {
             Projekt p => (p.Id, null),
@@ -733,6 +750,8 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             Preisposition p => (p.ProjektId ?? 0, null), // 0 = zentrale Liste, dort hat nur der Administrator Rechte
             Geschoss g => (await Geb(g.GebaeudeId), null),
             Bereich b => (await Geb(b.GebaeudeId), null),
+            Raumeinheit e => (await Geb(e.GebaeudeId), null),
+            Ausstattung a => await Aus(a),
             Tuer t => (await Geb(t.GebaeudeId), null),
             Raum r => (await Geb(r.GebaeudeId), r.Id == 0 ? null : r.Id),
             IRaumteil t => await Rau(t.RaumId),
@@ -740,7 +759,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             Wartung { TuerId: { } id } => (await Geb(await db.Tueren.Where(t => t.Id == id).Select(t => (int?)t.GebaeudeId).FirstOrDefaultAsync() ?? throw new NichtGefundenException()), null),
             Wartung { HeizkoerperId: { } id } => await Wan(await db.Set<Heizkoerper>().Where(h => h.Id == id).Select(h => (int?)h.WandId).FirstOrDefaultAsync() ?? throw new NichtGefundenException()),
             Wartung { BrandmelderId: { } id } => await Rau(await db.Set<Brandmelder>().Where(b => b.Id == id).Select(b => (int?)b.RaumId).FirstOrDefaultAsync() ?? throw new NichtGefundenException()),
-            Wartung w => await Rau(await db.Ausstattungen.Where(a => a.Id == w.AusstattungId).Select(a => (int?)a.RaumId).FirstOrDefaultAsync() ?? throw new NichtGefundenException()),
+            Wartung w => await Aus(await db.Ausstattungen.AsNoTracking().FirstOrDefaultAsync(a => a.Id == w.AusstattungId) ?? throw new NichtGefundenException()),
             _ => throw new InvalidOperationException(s.GetType().Name)
         };
     }
@@ -773,6 +792,10 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             case Gebaeude g when await db.Gebaeude.AnyAsync(x => x.ProjektId == g.ProjektId && x.Kurz == g.Kurz && x.Id != g.Id): Doppelt("Kurz"); break;
             case Geschoss g when await db.Geschosse.AnyAsync(x => x.GebaeudeId == g.GebaeudeId && x.Kurz == g.Kurz && x.Id != g.Id): Doppelt("Kurz"); break;
             case Bereich g when await db.Bereiche.AnyAsync(x => x.GebaeudeId == g.GebaeudeId && x.Kurz == g.Kurz && x.Id != g.Id): Doppelt("Kurz"); break;
+            case Raumeinheit e:
+                if (await db.Raumeinheiten.AnyAsync(x => x.GebaeudeId == e.GebaeudeId && x.Kurz == e.Kurz && x.Id != e.Id)) Doppelt("Kurz");
+                if (e.Id > 0 && await db.Raeume.AnyAsync(x => x.RaumeinheitId == e.Id && x.GebaeudeId != e.GebaeudeId)) Ungueltig("GebaeudeId");
+                break;
             case Raumtyp t when await db.Raumtypen.AnyAsync(x => x.ProjektId == t.ProjektId && x.Name == t.Name && x.Id != t.Id): Doppelt("Name"); break;
             case Merkmaldefinition m:
                 var andere = (await MerkmaleAsync(db, m.ProjektId)).ToLookup(x => x.Id == m.Id); static bool Gleich(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
@@ -809,6 +832,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
                 if (await db.Raeume.AnyAsync(x => x.GebaeudeId == r.GebaeudeId && x.Nummer == r.Nummer && x.Id != r.Id)) Doppelt("Nummer");
                 if (!await db.Geschosse.AnyAsync(g => g.Id == r.GeschossId && g.GebaeudeId == r.GebaeudeId)) Ungueltig("GeschossId");
                 if (r.BereichId is { } b && !await db.Bereiche.AnyAsync(x => x.Id == b && x.GebaeudeId == r.GebaeudeId)) Ungueltig("BereichId");
+                if (r.RaumeinheitId is { } re && !await db.Raumeinheiten.AnyAsync(x => x.Id == re && x.GebaeudeId == r.GebaeudeId)) Ungueltig("RaumeinheitId");
                 if (r.RaumtypId is { } rt && !await db.Raumtypen.AnyAsync(x => x.Id == rt && x.Projekt!.Gebaeude.Any(g => g.Id == r.GebaeudeId))) Ungueltig("RaumtypId");
                 break;
             case Tuerseite t:
@@ -830,12 +854,12 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             var selbst = s is T ? s.Id : 0;
             return await db.Set<T>().AsNoTracking().Where(x => EF.Property<string?>(x, nameof(IGekennzeichnet.Kennzeichen)) == kennzeichen && x.Id != selbst).Where(imProjekt).FirstOrDefaultAsync();
         }
-        return await In<Raum>(x => x.Gebaeude!.ProjektId == p) ?? await In<Gebaeude>(x => x.ProjektId == p) ?? await In<Geschoss>(x => x.Gebaeude!.ProjektId == p) ?? await In<Bereich>(x => x.Gebaeude!.ProjektId == p)
+        return await In<Raum>(x => x.Gebaeude!.ProjektId == p) ?? await In<Gebaeude>(x => x.ProjektId == p) ?? await In<Geschoss>(x => x.Gebaeude!.ProjektId == p) ?? await In<Bereich>(x => x.Gebaeude!.ProjektId == p) ?? await In<Raumeinheit>(x => x.Gebaeude!.ProjektId == p)
             ?? await In<Tuer>(x => x.Gebaeude!.ProjektId == p) ?? await In<Wand>(x => x.Raum!.Gebaeude!.ProjektId == p) ?? await In<Fenster>(x => x.Wand!.Raum!.Gebaeude!.ProjektId == p)
             ?? await In<Heizkoerper>(x => x.Wand!.Raum!.Gebaeude!.ProjektId == p) ?? await In<Sanitaerobjekt>(x => x.Wand!.Raum!.Gebaeude!.ProjektId == p) ?? await In<Medienanschluss>(x => x.Wand!.Raum!.Gebaeude!.ProjektId == p)
             ?? await In<Leuchte>(x => x.Raum!.Gebaeude!.ProjektId == p) ?? await In<Elektroanschluss>(x => x.Raum!.Gebaeude!.ProjektId == p) ?? await In<Datenanschluss>(x => x.Raum!.Gebaeude!.ProjektId == p)
             ?? await In<Brandmelder>(x => x.Raum!.Gebaeude!.ProjektId == p) ?? await In<Entwaesserung>(x => x.Raum!.Gebaeude!.ProjektId == p) ?? await In<Entnahmestelle>(x => x.Raum!.Gebaeude!.ProjektId == p)
-            ?? await In<Ausstattung>(x => x.Raum!.Gebaeude!.ProjektId == p);
+            ?? await In<Ausstattung>(x => x.Raum!.Gebaeude!.ProjektId == p || x.Raumeinheit!.Gebaeude!.ProjektId == p);
     }
 
     /// <summary>Lädt den Verweis nach, aus dem der Titel im Verlauf entsteht.</summary>

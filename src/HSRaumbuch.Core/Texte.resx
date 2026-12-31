@@ -465,7 +465,7 @@
   <data name="U_DateiZuGross" xml:space="preserve"><value>The file is too large (maximum {0} MB).</value></data>
   <data name="U_Dunkel" xml:space="preserve"><value>Dark</value></data>
   <data name="U_Duplizieren" xml:space="preserve"><value>Duplicate</value></data>
-  <data name="U_DuplizierenText" xml:space="preserve"><value>Room data, walls, windows and equipment are copied. Doors, attachments, maintenance records and individual values such as area or heat demand are not.</value></data>
+  <data name="U_DuplizierenText" xml:space="preserve"><value>Room data, walls, windows and equipment are copied. Doors, attachments, maintenance records, the room unit and individual values such as area or heat demand are not.</value></data>
   <data name="U_Einrichtung" xml:space="preserve"><value>Initial setup</value></data>
   <data name="U_EinrichtungText" xml:space="preserve"><value>Create the first administrator account. Add further accounts later under “Users”.</value></data>
   <data name="U_Einzelheiten" xml:space="preserve"><value>Details</value></data>
@@ -1090,7 +1090,7 @@
   <data name="E_Erfuellung_Offen" xml:space="preserve"><value>open</value></data>
   <data name="U_Herkunft" xml:space="preserve"><value>Target from</value></data>
   <data name="U_OffeneAnforderungen" xml:space="preserve"><value>{0} without actual value</value></data>
-  <data name="U_EigenesSollText" xml:space="preserve"><value>Empty fields take the target from the requirements (area) and the room type.</value></data>
+  <data name="U_EigenesSollText" xml:space="preserve"><value>Empty fields take the target from the room unit, the requirements (area) and the room type.</value></data>
   <data name="U_NochNichtGeplant" xml:space="preserve"><value>{0} of them without area</value></data>
   <data name="F_Kennzeichen" xml:space="preserve"><value>Reference indicator</value></data>
   <data name="F_Klasse" xml:space="preserve"><value>Classification code</value></data>
@@ -1128,4 +1128,42 @@
   <data name="Pruef_IfcSatz" xml:space="preserve"><value>These prefixes are reserved: {0}</value></data>
   <data name="Pruef_MerkmalBelegt" xml:space="preserve"><value>Not possible: values are already stored ({0}). You can deactivate the property instead.</value></data>
   <data name="Pruef_AuswahlBelegt" xml:space="preserve"><value>This option is still in use and must remain: {0}</value></data>
+  <data name="Typ_Raumeinheit" xml:space="preserve"><value>Room unit</value></data>
+  <data name="Typen_Raumeinheit" xml:space="preserve"><value>Room units</value></data>
+  <data name="F_RaumeinheitId" xml:space="preserve"><value>Room unit</value></data>
+  <data name="F_SollBrandschutz" xml:space="preserve"><value>Fire protection required</value></data>
+  <data name="F_SollRauchableitung" xml:space="preserve"><value>Smoke extraction required</value></data>
+  <data name="F_Rauchableitung" xml:space="preserve"><value>Smoke extraction planned</value></data>
+  <data name="F_MinRauchquerschnitt" xml:space="preserve"><value>Free cross-section, min.</value></data>
+  <data name="F_Rauchquerschnitt" xml:space="preserve"><value>Free cross-section planned</value></data>
+  <data name="G_Rauch" xml:space="preserve"><value>Smoke extraction of the unit</value></data>
+  <data name="K_Rauchableitung" xml:space="preserve"><value>Smoke extraction</value></data>
+  <data name="E_Raumeinheitsart_Treppenhaus" xml:space="preserve"><value>Stairwell</value></data>
+  <data name="E_Raumeinheitsart_Aufzugsschacht" xml:space="preserve"><value>Lift shaft</value></data>
+  <data name="E_Raumeinheitsart_Installationsschacht" xml:space="preserve"><value>Service shaft</value></data>
+  <data name="E_Raumeinheitsart_Atrium" xml:space="preserve"><value>Atrium</value></data>
+  <data name="E_Raumeinheitsart_Sonstige" xml:space="preserve"><value>Other</value></data>
+  <data name="B_Geschosse" xml:space="preserve"><value>Floors</value></data>
+  <data name="B_Gesamthoehe" xml:space="preserve"><value>Total height</value></data>
+  <data name="B_Gesamtflaeche" xml:space="preserve"><value>Area of all rooms</value></data>
+  <data name="B_FehlendeGeschosse" xml:space="preserve"><value>Floors without room</value></data>
+  <data name="A_OhneGeschoss" xml:space="preserve"><value>without floor</value></data>
+  <data name="Pruef_RaumOderEinheit" xml:space="preserve"><value>Please give either a room or a room unit, not both.</value></data>
+  <data name="U_EinheitSollText" xml:space="preserve"><value>Applies to all assigned rooms and takes precedence over the room type. Empty fields use the target of the room type; a room’s own target comes first.</value></data>
+  <data name="U_EinheitRauchText" xml:space="preserve"><value>Target and planned state apply to the whole unit, not to each room.</value></data>
+  <data name="U_EinheitRaeume" xml:space="preserve"><value>Rooms from bottom to top</value></data>
+  <data name="U_EinheitLeer" xml:space="preserve"><value>No rooms assigned yet. Create one room per floor or assign existing rooms.</value></data>
+  <data name="U_JeGeschossAnlegen" xml:space="preserve"><value>Create rooms per floor</value></data>
+  <data name="U_JeGeschossText" xml:space="preserve"><value>One room of this unit is created for each ticked floor. You can change the numbers. Area and technical values stay empty until they are planned. Either all rooms are created or none.</value></data>
+  <data name="U_RaeumeZuordnen" xml:space="preserve"><value>Assign existing rooms</value></data>
+  <data name="U_RaeumeZuordnenText" xml:space="preserve"><value>You can choose rooms of this building that do not belong to a room unit yet. Their data stays unchanged.</value></data>
+  <data name="U_ZuordnenAnzahl" xml:space="preserve"><value>Assign {0} rooms</value></data>
+  <data name="U_RaeumeZugeordnet" xml:space="preserve"><value>{0} rooms assigned.</value></data>
+  <data name="U_GeschossBelegt" xml:space="preserve"><value>Room exists</value></data>
+  <data name="U_GemeinsameAusstattung" xml:space="preserve"><value>Shared equipment</value></data>
+  <data name="U_GemeinsamVon" xml:space="preserve"><value>Belongs to {0} and is counted only there.</value></data>
+  <data name="U_EinheitFehlend" xml:space="preserve"><value>These floors lie in between but have no room of this unit: {0}</value></data>
+  <data name="U_OhneFlaeche" xml:space="preserve"><value>{0} without area</value></data>
+  <data name="U_HoeheOffen" xml:space="preserve"><value>The clear height on the top floor or the floor elevations are missing.</value></data>
+  <data name="U_EinheitZustand" xml:space="preserve"><value>Target/actual of the rooms</value></data>
 </root>

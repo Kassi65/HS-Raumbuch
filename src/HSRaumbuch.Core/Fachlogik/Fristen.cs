@@ -26,7 +26,7 @@ public static class Fristen
         foreach (var s in bauteile)
         {
             var raum = RaumVon(s);
-            var (geb, ort) = s is Tuer t ? (t.Gebaeude, string.Join(" ↔ ", t.Seiten.Select(x => x.Wand?.Raum?.Nummer))) : (raum?.Gebaeude, $"{raum?.Nummer} {raum?.Bezeichnung}");
+            var (geb, ort) = s is Tuer t ? (t.Gebaeude, string.Join(" ↔ ", t.Seiten.Select(x => x.Wand?.Raum?.Nummer))) : s is Ausstattung { Raumeinheit: { } re } ? (re.Gebaeude, $"{re.Kurz} {re.Name}") : (raum?.Gebaeude, $"{raum?.Nummer} {raum?.Bezeichnung}");
             if (s is Entnahmestelle { SpuelintervallTage: { } si } e)
             {
                 // Nie gespült gilt aus Hygienegründen als fällig, wie auf der Raumseite

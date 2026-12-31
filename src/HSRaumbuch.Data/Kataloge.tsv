@@ -34,6 +34,11 @@ Schutzart	IP44
 Schutzart	IP54
 Schutzart	IP65
 Schutzart	IP67
+Rauchableitung	keine	keine	none	ninguna	aucun
+Rauchableitung	Fenster	Öffenbare Fenster je Geschoss	Openable windows on each floor	Ventanas practicables en cada planta	Fenêtres ouvrables à chaque étage
+Rauchableitung	Oberste Stelle	Öffnung an der obersten Stelle	Opening at the highest point	Abertura en el punto más alto	Ouverture au point le plus haut
+Rauchableitung	Maschinell	Maschinelle Entrauchung	Mechanical smoke extraction	Extracción mecánica de humos	Désenfumage mécanique
+Rauchableitung	Druckbelüftung	Druckbelüftung	Pressurisation	Sobrepresión	Mise en surpression
 Brandschutzklasse	keine	keine	none	ninguna	aucune
 Brandschutzklasse	F 30
 Brandschutzklasse	F 30 A

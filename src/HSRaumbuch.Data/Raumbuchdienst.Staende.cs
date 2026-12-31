@@ -76,7 +76,7 @@ public sealed partial class Raumbuchdienst
     /// <summary>Vollständige Daten mit Preisen; das Recht dazu prüft der Aufrufer.</summary>
     private static async Task<Projektdaten> Gesamt(RaumbuchKontext db, int projektId)
     {
-        var p = await db.Projekte.AsNoTracking().Include(x => x.Preise).FirstOrDefaultAsync(x => x.Id == projektId) ?? throw new NichtGefundenException();
+        var p = await db.Projekte.AsNoTracking().Include(x => x.Preise).Include(x => x.Gebaeude).ThenInclude(g => g.Raumeinheiten).ThenInclude(e => e.Ausstattungen).AsSplitQuery().FirstOrDefaultAsync(x => x.Id == projektId) ?? throw new NichtGefundenException();
         var raeume = await Vollstaendig(db.Raeume.Where(r => r.Gebaeude!.ProjektId == projektId)).ToListAsync();
         var tueren = await db.Tueren.AsNoTrackingWithIdentityResolution().AsSplitQuery().Include(t => t.Gebaeude).Include(t => t.Seiten).ThenInclude(s => s.Wand!).ThenInclude(w => w.Raum).Where(t => t.Gebaeude!.ProjektId == projektId).ToListAsync();
         return new(p, raeume, tueren, new(await db.Katalog.AsNoTracking().ToListAsync()), true);

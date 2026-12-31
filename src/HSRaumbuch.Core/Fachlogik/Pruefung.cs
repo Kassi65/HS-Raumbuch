@@ -37,6 +37,8 @@ public static class Pruefung
         if (satz is Katalogeintrag { Art: "Pruefpunkt", Gewerk: null }) m.Add(new(nameof(Katalogeintrag.Gewerk), "Pruef_Pflicht"));
         if (satz is Wartung wa && new object?[] { (object?)wa.Ausstattung ?? wa.AusstattungId, (object?)wa.Heizkoerper ?? wa.HeizkoerperId, (object?)wa.Tuer ?? wa.TuerId, (object?)wa.Brandmelder ?? wa.BrandmelderId }.Count(x => x is not (null or 0)) != 1)
             m.Add(new("Bauteil", "Pruef_Pflicht"));
+        if (satz is Ausstattung au && ((object?)au.Raum ?? au.RaumId) is null or 0 == ((object?)au.Raumeinheit ?? au.RaumeinheitId) is null or 0)
+            m.Add(new(nameof(Ausstattung.RaumeinheitId), "Pruef_RaumOderEinheit"));
         return m;
     }
 }

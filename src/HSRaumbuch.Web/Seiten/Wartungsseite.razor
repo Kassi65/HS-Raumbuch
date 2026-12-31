@@ -23,7 +23,7 @@ else
             var k = Kennung(z);
             <tr @key="k" class="@(_gewaehlt.Contains(k) ? "gewaehlt" : null)"><td>@if (Waehlbar(z)) { <input type="checkbox" aria-label="@($"{z.Ort} {z.Bauteil}")" checked="@_gewaehlt.Contains(k)" @onchange="e => { if (e.Value is true) _gewaehlt.Add(k); else _gewaehlt.Remove(k); }" /> }</td>
                 <td><span class="hs-status @Farbe(z.Stufe)">@Texte.Wert(z.Stufe)</span></td><td>@z.Faellig?.ToString("d")</td><td>@z.Gebaeude?.Kurz</td>
-                <td>@if (z.RaumId is { } r) { <a href="@($"/projekt/{ProjektId}/raum/{r}?reiter={Reiter(z)}")">@z.Ort</a> } else { @z.Ort }</td><td>@T("Typ_" + z.Art)</td><td>@z.Bauteil</td><td>@z.Letzte?.ToString("d")</td><td class="zahl">@z.Intervall</td><td>@z.Firma</td></tr>
+                <td>@if (z.RaumId is { } r) { <a href="@($"/projekt/{ProjektId}/raum/{r}?reiter={Reiter(z)}")">@z.Ort</a> } else if (z.Satz is Ausstattung { RaumeinheitId: { } e }) { <a href="@($"/projekt/{ProjektId}/raumeinheit/{e}")">@z.Ort</a> } else { @z.Ort }</td><td>@T("Typ_" + z.Art)</td><td>@z.Bauteil</td><td>@z.Letzte?.ToString("d")</td><td class="zahl">@z.Intervall</td><td>@z.Firma</td></tr>
         }</tbody>
     </table></div>
     <div class="hs-aktionen">

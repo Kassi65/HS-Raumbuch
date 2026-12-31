@@ -61,6 +61,7 @@ Beide Ansichten laufen im Browser und entstehen aus den Raumdaten und der IFC-Da
 - Modellansicht des ganzen Gebäudes aus einer IFC-Datei: Geschosse einzeln zeigen, Raum anklicken und seine Daten öffnen
 - Unterschiede sehen: Türen und Fenster, die im Raumbuch stehen, aber im IFC-Modell fehlen, erscheinen hervorgehoben und als Liste
 - Raumdaten zurück ins Modell: Kopie der IFC-Datei, deren Räume die Angaben des Raumbuchs als Merkmale tragen; alles andere bleibt unverändert
+- Treppenhäuser, Schächte und Atrien über mehrere Geschosse: Anforderungen, Rauchableitung und gemeinsame Ausstattung einmal für die ganze Einheit, Flächen und Bauteile je Geschoss
 - Referenzkennzeichen und Klassifizierungscode für Gebäude, Räume und Bauteile, auch per Excel und in IFC
 - Eigene Merkmale für Räume, etwa nach Vorgabe des Auftraggebers: Text, Zahl, Ja/Nein oder Auswahl, mit Soll am Raumtyp, in Listen, Excel und IFC
 - Räume duplizieren, Werte aus anderen Räumen übernehmen, Pläne und Fotos anhängen
@@ -112,7 +113,7 @@ Für Raumbücher gibt es eine eigene Richtlinie: [VDI 6070 Blatt 1 „Raumbuch �
 | Vorlagen für gedruckte Raumbuchblätter | eigene Raumblätter, nicht die Vorlagen der Richtlinie | teilweise |
 | Gliederungsstruktur und Strukturattribute | feste Gliederung vom Projekt bis zum Raum; Merkmalliste daran orientiert, nicht im Einzelnen abgeglichen | teilweise |
 | Referenzkennzeichen | Ein Kennzeichen je Gebäude, Geschoss, Bereich, Raum und Bauteil, eindeutig im Projekt. Den Aufbau legt das Projekt fest, die Regeln der Richtlinie sind nicht hinterlegt | teilweise |
-| Klassifizierung (DIN EN ISO 12006) | Code aus einem frei wählbaren System je Gebäude, Geschoss, Bereich, Raum, Raumtyp und Bauteil, in IFC als Klassifikationsverweis. Kein System wird mitgeliefert, Codes werden nicht geprüft | teilweise |
+| Klassifizierung (DIN EN ISO 12006) | Code aus einem frei wählbaren System je Gebäude, Geschoss, Bereich, Raumeinheit, Raum, Raumtyp und Bauteil, in IFC als Klassifikationsverweis. Kein System wird mitgeliefert, Codes werden nicht geprüft | teilweise |
 
 Grundlage ist der [öffentlich zugängliche Teil der Richtlinie](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf) mit Inhaltsverzeichnis, Einleitung und Anwendungsbereich. Der vollständige Text wurde nicht ausgewertet. Der Vergleich ist eine eigene Einschätzung, keine Prüfung und keine Zusage der Konformität.
 

@@ -1,5 +1,5 @@
 @page "/projekt/{ProjektId:int}"
-@page "/projekt/{ProjektId:int}/{Art:regex(^(gebaeude|geschoss|bereich|raum)$)}/{Id:int}"
+@page "/projekt/{ProjektId:int}/{Art:regex(^(gebaeude|geschoss|bereich|raumeinheit|raum)$)}/{Id:int}"
 @implements IDisposable
 @inject Raumbuchdienst Dienst
 @inject Sitzung Sitzung
@@ -24,8 +24,10 @@ else
                     </div>
                 </div>
                 @if (satz is Projekt && _ueberfaellig > 0) { <div class="hinweisband"><a href="/projekt/@ProjektId/wartung">@F("U_WartungFaellig", _ueberfaellig)</a></div> }
+                @if (satz is Raumeinheit einheit) { <Einheitseite @key="@($"u{einheit.Id}")" Einheit="einheit" Daten="_daten" Rechte="_rechte" Geaendert="Neu" /> }
+                else {
                 <Karte><Satzformular @key="@($"{satz.GetType().Name}{satz.Id}")" Satz="satz" Rechte="_rechte" Werte="_daten.Werte" Gespeichert="_ => Neu()">
-                </Satzformular></Karte>
+                </Satzformular></Karte> }
                 @if (satz is Projekt)
                 {
                     <Listenkarte Typ="typeof(Gebaeude)" Zeilen="@Z(_projekt.Gebaeude)" Daten="_daten" Rechte="_rechte" Neu="@(() => new Gebaeude { ProjektId = ProjektId, Kurz = "", Strasse = _projekt.Strasse, Plz = _projekt.Plz, Ort = _projekt.Ort })" Duplizieren="false" Geaendert="_ => Neu()" />
@@ -36,6 +38,7 @@ else
                 {
                     <Listenkarte Typ="typeof(Geschoss)" Zeilen="@Z(g.Geschosse)" Daten="_daten" Rechte="_rechte" Neu="@(() => new Geschoss { GebaeudeId = g.Id })" Duplizieren="false" Geaendert="_ => Neu()" />
                     <Listenkarte Typ="typeof(Bereich)" Zeilen="@Z(g.Bereiche)" Daten="_daten" Rechte="_rechte" Neu="@(() => new Bereich { GebaeudeId = g.Id })" Duplizieren="false" Geaendert="_ => Neu()" />
+                    <Listenkarte Typ="typeof(Raumeinheit)" Zeilen="@Z(g.Raumeinheiten)" Daten="_daten" Rechte="_rechte" Neu="@(() => new Raumeinheit { GebaeudeId = g.Id })" Duplizieren="false" Geaendert="s => s is null ? Neu() : ZurEinheit(s)" />
                     <Listenkarte Typ="typeof(Tuer)" Zeilen="@(_daten.Tueren.Where(t => t.GebaeudeId == g.Id).Select(t => new Zeile(t, null, null)).ToList())" Daten="_daten" Rechte="_rechte" Neu="@(() => Tuervorschlag(g, _daten.Tueren))" Kopierquellen="Tuerquellen" Geaendert="_ => Neu()" />
                 }
                 @if (satz is Geschoss or Bereich or Gebaeude { Geschosse.Count: > 0 })
@@ -63,6 +66,7 @@ else
         "gebaeude" => _projekt!.Gebaeude.FirstOrDefault(g => g.Id == Id),
         "geschoss" => _projekt!.Gebaeude.SelectMany(g => g.Geschosse).FirstOrDefault(g => g.Id == Id),
         "bereich" => _projekt!.Gebaeude.SelectMany(g => g.Bereiche).FirstOrDefault(g => g.Id == Id),
+        "raumeinheit" => _projekt!.Gebaeude.SelectMany(g => g.Raumeinheiten).FirstOrDefault(e => e.Id == Id),
         _ => null
     };
     private List<Raum> RaeumeHier => Art switch
@@ -71,6 +75,7 @@ else
         "gebaeude" => _projekt!.Gebaeude.FirstOrDefault(g => g.Id == Id)?.Raeume ?? [],
         "geschoss" => [.. _projekt!.Gebaeude.SelectMany(g => g.Raeume).Where(r => r.GeschossId == Id)],
         "bereich" => [.. _projekt!.Gebaeude.SelectMany(g => g.Raeume).Where(r => r.BereichId == Id)],
+        "raumeinheit" when Satz is Raumeinheit e => [.. Raumeinheiten.Masse(_projekt!, e).Raeume],
         _ => []
     };
     private static List<Zeile> Z(IEnumerable<Datensatz> s) => [.. s.Select(x => new Zeile(x, null, null))];
@@ -92,7 +97,7 @@ else
             var n = await Sitzung.NutzerAsync();
             _rechte = await Dienst.RechteAsync(n, ProjektId);
             _projekt = await Dienst.ProjektAsync(n, ProjektId);
-            foreach (var g in _projekt.Gebaeude) foreach (var r in g.Raeume) { r.Gebaeude = g; r.Geschoss ??= g.Geschosse.FirstOrDefault(e => e.Id == r.GeschossId); r.Bereich ??= g.Bereiche.FirstOrDefault(b => b.Id == r.BereichId); }
+            foreach (var g in _projekt.Gebaeude) foreach (var r in g.Raeume) { r.Gebaeude = g; r.Geschoss ??= g.Geschosse.FirstOrDefault(e => e.Id == r.GeschossId); r.Bereich ??= g.Bereiche.FirstOrDefault(b => b.Id == r.BereichId); r.Raumeinheit ??= g.Raumeinheiten.FirstOrDefault(e => e.Id == r.RaumeinheitId); }
             _daten = new(_projekt, [], await Dienst.TuerenAsync(n, ProjektId), await Katalog.WerteAsync(), _rechte.Kosten);
             _ueberfaellig = Fristen.Von(await Dienst.FristbauteileAsync(n, ProjektId), DateOnly.FromDateTime(DateTime.Today), _daten.Werte).Count(f => f.Stufe == Friststufe.Ueberfaellig);
             _geladen = ProjektId; _fehler = null;
@@ -123,7 +128,7 @@ else
     public static IReadOnlyList<Verweis> Raumverweise(Projekt p, Raum r)
     {
         var g = p.Gebaeude.First(x => x.Id == r.GebaeudeId);
-        return [new("GeschossId", true, [.. g.Geschosse.Select(e => (e.Id, $"{e.Kurz} {e.Name}"))]), new("BereichId", false, [.. g.Bereiche.Select(b => (b.Id, $"{b.Kurz} {b.Name}"))]), new("RaumtypId", false, [.. p.Raumtypen.Select(t => (t.Id, t.Name))])];
+        return [new("GeschossId", true, [.. g.Geschosse.Select(e => (e.Id, $"{e.Kurz} {e.Name}"))]), new("BereichId", false, [.. g.Bereiche.Select(b => (b.Id, $"{b.Kurz} {b.Name}"))]), new("RaumeinheitId", false, [.. g.Raumeinheiten.Select(e => (e.Id, $"{e.Kurz} {e.Name}"))]), new("RaumtypId", false, [.. p.Raumtypen.Select(t => (t.Id, t.Name))])];
     }
     public static Tuer Tuervorschlag(Gebaeude g, IEnumerable<Tuer> tueren)
     {
@@ -134,10 +139,12 @@ else
     }
     private Task<List<(string, Datensatz)>> Tuerquellen() => Task.FromResult(_daten!.Tueren.Select(t => ($"{t.Gebaeude?.Kurz} · {t.Nummer}", (Datensatz)t)).ToList());
     private async Task ZumRaum(Datensatz s) { await Laden(); if (_projekt!.Gebaeude.SelectMany(g => g.Raeume).Any(r => r.Id == s.Id)) Weg.NavigateTo($"/projekt/{ProjektId}/raum/{s.Id}"); }
+    /// <summary>Nach dem Anlegen folgt der nächste Schritt, die Räume je Geschoss, auf der eigenen Seite.</summary>
+    private async Task ZurEinheit(Datensatz s) { var neu = _projekt!.Gebaeude.SelectMany(g => g.Raumeinheiten).All(e => e.Id != s.Id); await Laden(); if (neu) Weg.NavigateTo($"/projekt/{ProjektId}/raumeinheit/{s.Id}"); }
     private async Task Geloescht()
     {
         var war = _loeschen; _loeschen = null;
-        var ziel = war switch { Projekt => "/", Geschoss g => $"/projekt/{ProjektId}/gebaeude/{g.GebaeudeId}", Bereich b => $"/projekt/{ProjektId}/gebaeude/{b.GebaeudeId}", _ => $"/projekt/{ProjektId}" };
+        var ziel = war switch { Projekt => "/", Geschoss g => $"/projekt/{ProjektId}/gebaeude/{g.GebaeudeId}", Bereich b => $"/projekt/{ProjektId}/gebaeude/{b.GebaeudeId}", Raumeinheit e => $"/projekt/{ProjektId}/gebaeude/{e.GebaeudeId}", _ => $"/projekt/{ProjektId}" };
         Weg.NavigateTo(ziel); if (war is not Projekt) { await Task.Yield(); await Neu(); }
     }
     public void Dispose() { Melder.Geaendert -= Gemeldet; _wartet?.Cancel(); }

@@ -5,7 +5,7 @@ public enum Merkmalart { Text, Zahl, JaNein, Auswahl }
 /// <summary>Wie der Istwert des Raums mit dem Soll des Raumtyps verglichen wird. Keiner = der Raumtyp hat dafür kein Feld.</summary>
 public enum Merkmalvergleich { Keiner, Mindestens, Hoechstens, Gleich }
 
-/// <summary>Trägt Werte eigener Merkmale, siehe <see cref="Fachlogik.Eigenmerkmale"/>.</summary>
+/// <summary>Trägt Werte eigener Merkmale: am Raum das Ist, an Raumeinheit und Raumtyp das Soll, siehe <see cref="Fachlogik.Eigenmerkmale"/>.</summary>
 public interface IMerkmaltraeger { string? Zusatzwerte { get; set; } }
 
 /// <summary>

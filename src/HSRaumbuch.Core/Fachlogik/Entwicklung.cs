@@ -5,8 +5,8 @@ using HubeSoft.Raumbuch.Modell;
 namespace HubeSoft.Raumbuch.Fachlogik;
 
 // Diese Datensätze stehen als JSON in der Datenbank: Eigenschaften nicht umbenennen, neue nur hinten anfügen
-public sealed record Standmenge(int RaumId, string Gebaeude, string Geschoss, string Raum, Preisart Art, string? Schluessel, Einheit Einheit, decimal Menge);
-public sealed record Standkosten(int RaumId, string Gebaeude, string Geschoss, string Raum, string Kostengruppe, string? Gewerk, string Position, Einheit Einheit, decimal Menge, decimal Preis, decimal Betrag);
+public sealed record Standmenge(int RaumId, string Gebaeude, string Geschoss, string Raum, Preisart Art, string? Schluessel, Einheit Einheit, decimal Menge, int RaumeinheitId = 0);
+public sealed record Standkosten(int RaumId, string Gebaeude, string Geschoss, string Raum, string Kostengruppe, string? Gewerk, string Position, Einheit Einheit, decimal Menge, decimal Preis, decimal Betrag, int RaumeinheitId = 0);
 public sealed record Standdaten(List<Standmenge> Mengen, List<Standkosten> Kosten)
 {
     public byte[] Packen() => Packung.Packen(this);
@@ -43,28 +43,28 @@ public static class Entwicklung
 {
     public static Standdaten Erfassen(Projektdaten d, Kostenberechnung b)
     {
-        static (int, string, string, string) Ort(Mengenposten p) => (p.Raum?.Id ?? 0, p.Gebaeude?.Kurz ?? "", p.Raum?.Geschoss?.Kurz ?? "", p.Raum is { } r ? $"{r.Nummer} {r.Bezeichnung}" : "");
+        static (int Raum, string Gebaeude, string Geschoss, string Titel, int Einheit) Ort(Mengenposten p) => (p.Raum?.Id ?? 0, p.Gebaeude?.Kurz ?? "", p.Raum?.Geschoss?.Kurz ?? "", p.Raum is { } r ? $"{r.Nummer} {r.Bezeichnung}" : p.Raumeinheit is { } e ? $"{e.Kurz} {e.Name}" : "", p.Raumeinheit?.Id ?? 0);
         // Je Bauteil eine Menge in seiner üblichen Einheit, unabhängig davon, ob es schon einen Preis gibt
         var mengen = Fachlogik.Mengen.Von(d).Select(p => (p, e: Fachlogik.Mengen.Einheiten(p.Art).Cast<Einheit?>().FirstOrDefault(e => p.Menge(e!.Value) is not null))).Where(x => x.e is not null)
             .GroupBy(x => (Ort: Ort(x.p), x.p.Art, x.p.Schluessel, E: x.e!.Value))
-            .Select(g => new Standmenge(g.Key.Ort.Item1, g.Key.Ort.Item2, g.Key.Ort.Item3, g.Key.Ort.Item4, g.Key.Art, g.Key.Schluessel, g.Key.E, g.Sum(x => x.p.Menge(g.Key.E)!.Value))).ToList();
+            .Select(g => new Standmenge(g.Key.Ort.Raum, g.Key.Ort.Gebaeude, g.Key.Ort.Geschoss, g.Key.Ort.Titel, g.Key.Art, g.Key.Schluessel, g.Key.E, g.Sum(x => x.p.Menge(g.Key.E)!.Value), g.Key.Ort.Einheit)).ToList();
         var kosten = b.Zeilen.GroupBy(z => (Ort: Ort(z.Posten), z.Kostengruppe, z.Gewerk, z.Position.Bezeichnung, z.Position.Einheit, z.Position.Einheitspreis))
-            .Select(g => new Standkosten(g.Key.Ort.Item1, g.Key.Ort.Item2, g.Key.Ort.Item3, g.Key.Ort.Item4, g.Key.Kostengruppe, g.Key.Gewerk, g.Key.Bezeichnung, g.Key.Einheit, g.Sum(z => z.Menge), g.Key.Einheitspreis, g.Sum(z => z.Betrag))).ToList();
+            .Select(g => new Standkosten(g.Key.Ort.Raum, g.Key.Ort.Gebaeude, g.Key.Ort.Geschoss, g.Key.Ort.Titel, g.Key.Kostengruppe, g.Key.Gewerk, g.Key.Bezeichnung, g.Key.Einheit, g.Sum(z => z.Menge), g.Key.Einheitspreis, g.Sum(z => z.Betrag), g.Key.Ort.Einheit)).ToList();
         return new(mengen, kosten);
     }
 
-    /// <summary>Einzelkosten zweier Stände, zusammengefasst nach der gewählten Sicht. Räume werden über ihre Kennung zugeordnet, eine neue Raumnummer zählt nicht als neuer Raum.</summary>
+    /// <summary>Einzelkosten zweier Stände, zusammengefasst nach der gewählten Sicht. Räume und Raumeinheiten werden über ihre Kennung zugeordnet, eine neue Raumnummer zählt nicht als neuer Raum.</summary>
     public static List<Unterschied> Kosten(Standdaten a, Standdaten b, Standsicht s, Werte w)
     {
         string K(Standkosten z) => s switch
         {
             Standsicht.Kostengruppe => z.Kostengruppe, Standsicht.Gewerk => z.Gewerk ?? "", Standsicht.Gebaeude => z.Gebaeude, Standsicht.Geschoss => $"{z.Gebaeude} · {z.Geschoss}",
-            Standsicht.Raum => z.RaumId > 0 ? z.RaumId.ToString(System.Globalization.CultureInfo.InvariantCulture) : "g" + z.Gebaeude, _ => z.Position
+            Standsicht.Raum => z.RaumId > 0 ? z.RaumId.ToString(System.Globalization.CultureInfo.InvariantCulture) : z.RaumeinheitId > 0 ? $"e{z.RaumeinheitId}" : "g" + z.Gebaeude, _ => z.Position
         };
         string Titel(Standkosten z) => s switch
         {
             Standsicht.Kostengruppe => w.KatalogText("Kostengruppe", z.Kostengruppe), Standsicht.Gewerk => z.Gewerk is { } g ? w.KatalogText("Gewerk", g) : Texte.T("A_OhneZuordnung"),
-            Standsicht.Raum => z.RaumId > 0 ? z.Raum : Texte.T("A_OhneRaum"), Standsicht.Geschoss when z.RaumId == 0 => $"{z.Gebaeude} · {Texte.T("A_OhneRaum")}", _ => K(z)
+            Standsicht.Raum => z.RaumId > 0 || z.RaumeinheitId > 0 ? z.Raum : Texte.T("A_OhneRaum"), Standsicht.Geschoss when z.RaumId == 0 => $"{z.Gebaeude} · {Texte.T("A_OhneGeschoss")}", _ => K(z)
         };
         var (va, vb) = (a.Kosten.ToLookup(K), b.Kosten.ToLookup(K));
         return [.. va.Select(g => g.Key).Union(vb.Select(g => g.Key)).Select(k => new Unterschied(Titel((vb[k].FirstOrDefault() ?? va[k].First())), s == Standsicht.Raum ? (vb[k].FirstOrDefault() ?? va[k].First()).Gebaeude : null, null,
@@ -73,7 +73,7 @@ public static class Entwicklung
 
     public static List<Unterschied> Mengen(Standdaten a, Standdaten b, bool jeRaum, Werte w)
     {
-        (Preisart, string, Einheit, int, string) K(Standmenge m) => (m.Art, (m.Schluessel ?? "").ToUpperInvariant(), m.Einheit, jeRaum ? m.RaumId : 0, jeRaum && m.RaumId == 0 ? m.Gebaeude : "");
+        (Preisart, string, Einheit, int, int, string) K(Standmenge m) => (m.Art, (m.Schluessel ?? "").ToUpperInvariant(), m.Einheit, jeRaum ? m.RaumId : 0, jeRaum ? m.RaumeinheitId : 0, jeRaum && m.RaumId == 0 ? m.Gebaeude : "");
         var (va, vb) = (a.Mengen.ToLookup(K), b.Mengen.ToLookup(K));
         return [.. va.Select(g => g.Key).Union(vb.Select(g => g.Key)).Select(k =>
         {

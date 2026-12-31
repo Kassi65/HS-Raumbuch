@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.10.0
+﻿HS-Raumbuch 1.11.0
 ==================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
@@ -100,6 +100,12 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.11.0 Novedades: las unidades de salas agrupan salas de varias plantas, como
+       escaleras, patinillos y atrios. Los requisitos, la evacuación de humos
+       y el equipamiento común se indican una vez en la unidad; superficies y
+       elementos siguen en la sala. También en listados, Excel, JSON e IFC.
+       Protección contra incendios como requisito en la comparación entre
+       previsto y real.
 1.10.0 Novedades: la vista del modelo muestra las puertas y ventanas que están
        en el libro de salas pero faltan en el modelo IFC: resaltadas,
        opcionales y en una lista con enlace a la sala.

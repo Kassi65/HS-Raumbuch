@@ -1,0 +1,13 @@
+@* Soll-Ist-Vergleich mit Herkunft des Solls. *@
+<div class="hs-tabelle-rahmen" tabindex="0" role="region" aria-label="@T("U_SollIst")"><table class="hs-tabelle"><thead><tr><th>@T("A_Merkmal")</th><th class="zahl">@T("A_Soll")</th><th>@T("U_Herkunft")</th><th class="zahl">@T("A_Ist")</th><th>@T("U_Zustand")</th></tr></thead><tbody>
+    @foreach (var z in Zeilen)
+    {
+        <tr><td>@z.Titel</td><td class="zahl">@z.SollText(Werte) @z.Angaben.Einheit</td><td>@T("Typ_" + z.Herkunft)</td>
+            <td class="zahl">@(z.Ist is null ? T("U_OhneAngabe") : $"{z.IstText(Werte)} {z.Angaben.Einheit}")</td>
+            <td><span class="hs-status @(z.Zustand switch { Erfuellung.Erfuellt => "ok", Erfuellung.Abweichung => "warnung", _ => "laeuft" })">@Texte.Wert(z.Zustand)</span></td></tr>
+    }
+</tbody></table></div>
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Sollzeile> Zeilen { get; set; } = [];
+    [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+}

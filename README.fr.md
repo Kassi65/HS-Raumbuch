@@ -61,6 +61,7 @@ Les deux vues fonctionnent dans le navigateur et sont dessinées à partir des d
 - Vue du bâtiment entier à partir d’un fichier IFC : afficher un seul niveau, cliquer sur un local et ouvrir ses données
 - Voir les différences : les portes et fenêtres présentes dans le livre des locaux mais absentes de la maquette IFC sont mises en évidence et énumérées
 - Données des locaux dans la maquette : copie du fichier IFC dont les locaux portent les données du livre des locaux comme propriétés ; le reste est inchangé
+- Cages d’escalier, gaines et atriums sur plusieurs niveaux : exigences, désenfumage et équipement commun saisis une fois pour toute l’unité, surfaces et éléments par niveau
 - Identifiant de référence et code de classification pour bâtiments, locaux et éléments, aussi par Excel et dans IFC
 - Caractéristiques propres des locaux, par exemple selon les exigences du maître d’ouvrage : texte, nombre, oui/non ou choix, avec exigence sur le type de local, dans les listes, Excel et IFC
 - Dupliquer des locaux, reprendre des valeurs d’autres locaux, joindre plans et photos
@@ -112,7 +113,7 @@ Il existe une directive allemande consacrée aux livres des locaux : [VDI 6070 p
 | Modèles de feuilles imprimées | Fiches de local propres, pas les modèles de la directive | en partie |
 | Structure et attributs de structure | Structure fixe du projet au local ; liste de caractéristiques qui s’en inspire, non comparée en détail | en partie |
 | Identifiants de référence | Un identifiant par bâtiment, niveau, zone, local et élément, unique dans le projet. Le projet en définit la structure ; les règles de la directive ne sont pas intégrées | en partie |
-| Classification (DIN EN ISO 12006) | Code d’un système au choix par bâtiment, niveau, zone, local, type de local et élément, dans IFC comme référence de classification. Aucun système n’est fourni, les codes ne sont pas vérifiés | en partie |
+| Classification (DIN EN ISO 12006) | Code d’un système au choix par bâtiment, niveau, zone, unité de locaux, local, type de local et élément, dans IFC comme référence de classification. Aucun système n’est fourni, les codes ne sont pas vérifiés | en partie |
 
 La base est la [partie de la directive accessible au public](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf), avec table des matières, introduction et domaine d’application. Le texte complet n’a pas été évalué. Cette comparaison est notre propre appréciation, ni un contrôle ni une garantie de conformité.
 

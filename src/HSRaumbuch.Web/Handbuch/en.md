@@ -274,7 +274,7 @@ Prices and costs are visible only to people with the tick **{{U_KostenSehen}}** 
 
 The start page shows all projects you have rights for. Administrators create new ones with **{{U_ProjektAnlegen}}**.
 
-Inside a project, the tree is on the left: buildings, storeys, zones and rooms. **{{U_RaumSuchen}}** finds a room by number or name. On the right you edit what is selected in the tree. On the project page itself these are:
+Inside a project, the tree is on the left: buildings, storeys, zones, [room units](#raumeinheiten) and rooms. **{{U_RaumSuchen}}** finds a room by number or name. On the right you edit what is selected in the tree. On the project page itself these are:
 
 - **Address and client.**
 - **{{G_Abzug}}:** Window and door openings are deducted from the wall area only above the set size, interruptions from the skirting only above the set length.
@@ -290,18 +290,39 @@ Inside a project, the tree is on the left: buildings, storeys, zones and rooms. 
 
 Select a building in the tree to edit its storeys, zones and doors. The elevation determines the order of the storeys. Zones are up to you, such as wings or departments. Select a storey to see its rooms and create new ones. The next free room number is suggested.
 
-Buildings and storeys can only be deleted when no rooms are assigned to them any more.
+Storeys, zones and room units can only be deleted when no rooms are assigned to them any more. Deleting a building also deletes its rooms; the dialog lists beforehand everything that will be removed.
+
+### Room units: stairwells, shafts, atria {#raumeinheiten}
+
+![Room unit with its rooms from bottom to top](bild:raumeinheit)
+
+A room belongs to exactly one storey. A stairwell spans several. A **{{Typ_Raumeinheit}}** therefore groups the rooms: “TH-01” stands for the whole stairwell, “TH-01-EG” for its part on the ground floor. Lift shafts, service shafts and atria work the same way. Zones such as “north wing” are independent of this; a room can have both.
+
+1. Select the building in the tree and create a new entry under **{{Typen_Raumeinheit}}**.
+2. **{{U_JeGeschossAnlegen}}** creates one room for each ticked storey. If the rooms already exist, use **{{U_RaeumeZuordnen}}** or select the unit on the room's Architecture tab.
+3. Enter area, height, walls, luminaires and everything else on the individual room as usual.
+
+**What goes where?**
+
+- **{{G_Soll}}** apply to all rooms of the unit, for example “F 90” for **{{F_SollBrandschutz}}**. In the [target/actual comparison](#raum-uebersicht), the room's own target comes first, then the room unit, then the room type. The minimum area exists only on the room, on the room type and in the requirements.
+- **Fire protection** is checked for equality. The program does not know which class can replace another: “F 120” instead of “F 90” appears as a deviation. Check such cases yourself.
+- **{{G_Rauch}}:** target and planned state are entered on the unit because they concern the whole stairwell. The program does not check compliance with building regulations.
+- **{{U_GemeinsameAusstattung}}**, such as a smoke extraction system with its maintenance, belongs to the unit. It counts exactly once in costs, quantities and maintenance. In costs by storey it is listed under “{{A_OhneGeschoss}}”. If you evaluate a single storey only, it is not included.
+
+The program calculates the range of storeys, the area of all rooms and the **{{B_Gesamthoehe}}**: from the floor of the lowest room to the ceiling of the highest. This needs the elevation of the storeys and the clear height of the highest room. If one of them is missing, the value stays empty. If a storey in between has no room of the unit, a note appears.
+
+The [Excel template](#import-vorlage) has a sheet for room units and a column for them with rooms, equipment and maintenance. For equipment, enter either a room or a room unit. In IFC files the unit is a zone (`IfcZone`) with all its rooms.
 
 ### Indicators and classification {#kennzeichen}
 
-Buildings, storeys, zones, rooms, walls and all components have the group **{{G_Kennzeichen}}**; for rooms it is on the Architecture tab. Both entries are optional.
+Buildings, storeys, zones, room units, rooms, walls and all components have the group **{{G_Kennzeichen}}**; for rooms it is on the Architecture tab. Both entries are optional.
 
 - **{{F_Kennzeichen}}:** identifies exactly one object, for example `+A.EG.0.1.2`. It occurs only once in the whole project. If it is taken, the message names the object that already has it. Your project team decides how the indicators are structured.
 - **{{F_Klasse}}:** assigns the object to a class, for example “office room”. Many objects can share the same code, including room types. On the project page, enter under **{{G_Klassifizierung}}** which system the codes come from.
 
 For many rooms and components, the [Excel template](#import-vorlage) is quicker. You can also set the classification code for several rows at once in the [lists](#listen). Duplicating copies the code but not the indicator.
 
-In the [IFC output](#ausgabe), codes are written as classification references and indicators as properties. This applies to everything the file contains as an object of its own: buildings, storeys, zones, rooms, doors, windows and equipment; room types only have the code.
+In the [IFC output](#ausgabe), codes are written as classification references and indicators as properties. This applies to everything the file contains as an object of its own: buildings, storeys, zones, room units, rooms, doors, windows and equipment; room types only have the code.
 
 The program does not include a classification and checks neither codes nor the structure of indicators. The VDI 6070 rules for reference indicators are not built in.
 
@@ -313,7 +334,7 @@ If the client requires room data that has no field, such as the live load, the p
 - **{{F_Kennung}}:** fixed short name for files. If the field is left empty, it is derived from the name. It cannot be changed later.
 - **{{F_Art}}:** {{E_Merkmalart_Text}}, {{E_Merkmalart_Zahl}}, {{E_Merkmalart_JaNein}} or {{E_Merkmalart_Auswahl}} from your own list.
 - **{{F_Fach}}:** whoever may edit this discipline enters the values.
-- **{{F_Vergleich}}:** with “at least”, “at most” or “equal” you set a target on the room type. The [target/actual comparison](#raum-uebersicht) checks it for every room of that type.
+- **{{F_Vergleich}}:** with “at least”, “at most” or “equal” you set a target on the room type or the [room unit](#raumeinheiten). The [target/actual comparison](#raum-uebersicht) checks it for every room concerned.
 - **{{G_IfcZiel}}:** property set and name, if the client prescribes them. Otherwise the property is written under its identifier to the set `HSRaumbuch_Merkmale`.
 
 Enter the values on the room’s **{{G_Merkmale}}** tab; for many rooms, the [list](#listen) or the [Excel template](#import-vorlage) is quicker. They also appear in the room data sheet, property list, JSON and IFC. The import of your own lists and the IFC import do not read them.
@@ -391,7 +412,7 @@ Fire, sound and thermal protection, accessibility, hygiene and drinking water ou
 
 ### Equipment tab {#raum-ausstattung}
 
-Furniture, devices and laboratory equipment with manufacturer and maintenance.
+Furniture, devices and laboratory equipment with manufacturer and maintenance. Equipment of the [room unit](#raumeinheiten) is shown below, read-only.
 
 ### Own properties tab {#raum-merkmale}
 

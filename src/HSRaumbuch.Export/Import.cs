@@ -28,9 +28,11 @@ public static class Import
             var waende = d.Raeume.SelectMany(r => r.Waende.Select(w => (r, w))).ToDictionary(x => (x.r, x.w.Nummer.ToUpperInvariant()), x => x.w);
             var tueren = d.Tueren.ToDictionary(t => (Gebaeude: t.GebaeudeId, t.Nummer.ToUpperInvariant()));
             // Wartungen finden ihr Bauteil über Art und Namen im Raum, Türen über ihre Nummer im Gebäude
-            var geraete = d.Raeume.SelectMany(r => r.Ausstattungen.Concat<Datensatz>(r.Brandmelder).Concat(r.Waende.SelectMany(w => w.Heizkoerper)).Select(a => (r, a)))
-                .ToLookup(x => (x.r, x.a.GetType(), Fristen.Name(x.a, d.Werte).ToUpperInvariant()), x => x.a).ToDictionary(g => g.Key, g => g.First());
+            var geraete = d.Raeume.SelectMany(r => r.Ausstattungen.Concat<Datensatz>(r.Brandmelder).Concat(r.Waende.SelectMany(w => w.Heizkoerper)).Select(a => (Ort: (Datensatz)r, a)))
+                .Concat(d.Einheiten.SelectMany(e => e.Ausstattungen.Select(a => (Ort: (Datensatz)e, a: (Datensatz)a))))
+                .ToLookup(x => (x.Ort, x.a.GetType(), Fristen.Name(x.a, d.Werte).ToUpperInvariant()), x => x.a).ToDictionary(g => g.Key, g => g.First());
 
+            var einheiten = d.Projekt.Gebaeude.SelectMany(g => g.Raumeinheiten).ToDictionary(e => (Gebaeude: e.GebaeudeId, e.Kurz.ToUpperInvariant()));
             var kennzeichen = Kennzeichnung.Alle(d).Select(k => k.Kennzeichen).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
             foreach (var liste in Liste.Fuer(d.Kosten).Where(l => l.Importierbar))
@@ -76,6 +78,11 @@ public static class Import
                     fehler.AddRange(Pruefung.Pruefen(satz).Select(p => $"{Texte.Feld(liste.Typ, p.Feld)}: {Texte.F(p.Schluessel, p.Werte)}"));
 
                     var titel = Titel(satz) is { Length: > 0 } tt ? tt : Text("Raumtyp") ?? "";
+                    if (satz is Raumeinheit e0 && fehler.Count == 0)
+                    {
+                        if (alt is Raumeinheit a) einheiten.Remove((a.GebaeudeId, a.Kurz.ToUpperInvariant()));
+                        if (!einheiten.TryAdd((e0.GebaeudeId, e0.Kurz.ToUpperInvariant()), alt as Raumeinheit ?? e0)) fehler.Add($"{Texte.T("F_Kurz")}: {Texte.T("Pruef_Doppelt")}");
+                    }
                     if (satz is Raum r && fehler.Count == 0)
                     {
                         if (alt is Raum a) raeume.Remove((a.GebaeudeId, a.Nummer.ToUpperInvariant()));
@@ -87,7 +94,7 @@ public static class Import
                         if (!tueren.TryAdd((t0.GebaeudeId, t0.Nummer.ToUpperInvariant()), alt as Tuer ?? t0)) fehler.Add($"{Texte.T("F_Nummer")}: {Texte.T("Pruef_Doppelt")}");
                     }
                     if (satz is Wand w0 && alt is null && fehler.Count == 0 && !waende.TryAdd((w0.Raum!, w0.Nummer.ToUpperInvariant()), w0)) fehler.Add($"{Texte.T("F_Nummer")}: {Texte.T("Pruef_Doppelt")}");
-                    if (satz is Ausstattung g0 && alt is null && fehler.Count == 0) geraete.TryAdd((g0.Raum!, typeof(Ausstattung), g0.Bezeichnung.ToUpperInvariant()), g0);
+                    if (satz is Ausstattung g0 && alt is null && fehler.Count == 0) geraete.TryAdd((g0.Raum ?? (Datensatz)g0.Raumeinheit!, typeof(Ausstattung), g0.Bezeichnung.ToUpperInvariant()), g0);
 
                     if (satz is IGekennzeichnet neu && fehler.Count == 0)
                     {
@@ -102,12 +109,15 @@ public static class Import
                     {
                         if (ra.GeschossId != rn.GeschossId) unterschiede.Add($"{Texte.T("Typ_Geschoss")}: → {Text("Geschoss")}");
                         if (ra.BereichId != rn.BereichId) unterschiede.Add($"{Texte.T("Typ_Bereich")}: → {Anzeige(Text("Bereich"))}");
+                        if (ra.RaumeinheitId != rn.RaumeinheitId || rn.Raumeinheit is not null) unterschiede.Add($"{Texte.T("Typ_Raumeinheit")}: → {Anzeige(Text("Raumeinheit"))}");
                         if (ra.RaumtypId != rn.RaumtypId) unterschiede.Add($"{Texte.T("Typ_Raumtyp")}: → {Anzeige(Text("Raumtyp"))}");
                     }
                     ergebnis.Add(new(liste.Titel, zeile, unterschiede.Count > 0 ? Importart.Geaendert : Importart.Unveraendert, titel, unterschiede, unterschiede.Count > 0 ? satz : null));
                 }
             }
             return gefunden ? ergebnis : throw new InvalidDataException("I_BlattFehlt");
+
+            Raumeinheit? Einheit(Gebaeude g, string t) => einheiten.GetValueOrDefault((g.Id, t.ToUpperInvariant())) ?? einheiten.Where(x => x.Key.Gebaeude == g.Id).Select(x => x.Value).FirstOrDefault(x => Gleich(x.Name, t));
 
             void Zuordnen(Datensatz satz, bool neu, Func<string, string?> text, Func<string, bool> hat, List<string> fehler)
             {
@@ -141,9 +151,18 @@ public static class Import
                     r.GeschossId = Verweis("Geschoss", g.Geschosse, x => x.Kurz, x => x.Name, r.GeschossId == 0 ? null : r.GeschossId) ?? 0;
                     if (r.GeschossId == 0 && fehler.Count == 0) fehler.Add($"{Texte.T("Typ_Geschoss")}: {Texte.T("Pruef_Pflicht")}");
                     r.BereichId = Verweis("Bereich", g.Bereiche, x => x.Kurz, x => x.Name, r.BereichId);
+                    // Die Einheit kann auch weiter oben in derselben Datei neu angelegt sein; dann gibt es noch keine Id
+                    if (hat("Raumeinheit"))
+                    {
+                        if (text("Raumeinheit") is not { } et) r.RaumeinheitId = null;
+                        else if (Einheit(g, et) is not { } ez) fehler.Add(Texte.F("I_VerweisFehlt", et));
+                        else if (ez.Id > 0) r.RaumeinheitId = ez.Id;
+                        else r.Raumeinheit = ez;
+                    }
                     r.RaumtypId = Verweis("Raumtyp", d.Projekt.Raumtypen, x => x.Name, x => x.Name, r.RaumtypId);
                     return;
                 }
+                if (satz is Raumeinheit einheit) { einheit.GebaeudeId = g.Id; return; }
                 if (satz is Tuer tuer) { tuer.GebaeudeId = g.Id; return; }
                 var bauteilart = text("Bauteilart") is { } ba ? new[] { typeof(Ausstattung), typeof(Heizkoerper), typeof(Tuer), typeof(Brandmelder) }.FirstOrDefault(x => Texte.Sprachen.Any(s => Gleich(Texte.In("Typ_" + x.Name, s), ba))) : typeof(Ausstattung);
                 if (satz is Wartung && bauteilart is null) { fehler.Add(Texte.F("I_VerweisFehlt", text("Bauteilart"))); return; }
@@ -152,7 +171,18 @@ public static class Import
                     if (tueren.TryGetValue((g.Id, (text("Bauteil") ?? "").ToUpperInvariant()), out var t)) wt.Tuer = t; else fehler.Add(Texte.F("I_VerweisFehlt", text("Bauteil")));
                     return;
                 }
+                // Gemeinsame Ausstattung einer Raumeinheit steht in keinem Raum
+                if ((satz is Ausstattung || satz is Wartung && bauteilart == typeof(Ausstattung)) && text("Raumeinheit") is { } gemeinsam)
+                {
+                    if (text("RaumNummer") is not null) { fehler.Add(Texte.T("Pruef_RaumOderEinheit")); return; }
+                    if (Einheit(g, gemeinsam) is not { } ge) { fehler.Add(Texte.F("I_VerweisFehlt", gemeinsam)); return; }
+                    if (satz is Ausstattung ga) ga.Raumeinheit = ge;
+                    else if (geraete.TryGetValue((ge, typeof(Ausstattung), (text("Bauteil") ?? "").ToUpperInvariant()), out var a)) ((Wartung)satz).Ausstattung = (Ausstattung)a;
+                    else fehler.Add(Texte.F("I_VerweisFehlt", text("Bauteil")));
+                    return;
+                }
                 if (!raeume.TryGetValue((g.Id, (text("RaumNummer") ?? "").ToUpperInvariant()), out var raum)) { fehler.Add(Texte.F("I_RaumFehlt", text("RaumNummer"))); return; }
+                if (satz is Ausstattung au) { au.Raum = raum; return; }
                 if (satz is IRaumteil) { satz.GetType().GetProperty("Raum")!.SetValue(satz, raum); return; }
                 if (satz is Wartung wa)
                 {
@@ -169,7 +199,7 @@ public static class Import
 
     private static bool Gleich(string a, string? b) => string.Equals(a, b, StringComparison.CurrentCultureIgnoreCase);
     private static string Anzeige(string? t) => string.IsNullOrEmpty(t) ? "–" : t;
-    private static string Titel(Datensatz s) => string.Join(" ", new[] { "Nummer", "Art", "Bezeichnung", "Modell", "Beschreibung" }.Select(n => s.GetType().GetProperty(n)?.GetValue(s) as string).Where(x => !string.IsNullOrEmpty(x)).Take(2));
+    private static string Titel(Datensatz s) => string.Join(" ", new[] { "Nummer", "Kurz", "Art", "Bezeichnung", "Modell", "Beschreibung" }.Select(n => s.GetType().GetProperty(n)?.GetValue(s) as string).Where(x => !string.IsNullOrEmpty(x)).Take(2));
 
     /// <summary>Auswahlwerte gelten als Schlüssel oder als Text in jeder der vier Sprachen.</summary>
     private static bool Wert(Feld f, IXLCell z, Werte werte, out object? wert) { wert = null; return !z.Value.IsError && Wert(f, Inhalt(z), werte, out wert); }
