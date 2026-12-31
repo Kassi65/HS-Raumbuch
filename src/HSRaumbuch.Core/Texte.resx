@@ -1066,6 +1066,11 @@
   <data name="U_Deckend" xml:space="preserve"><value>solid</value></data>
   <data name="U_Ausgeblendet" xml:space="preserve"><value>hidden</value></data>
   <data name="U_RaeumeZeigen" xml:space="preserve"><value>Show rooms</value></data>
+  <data name="U_NurRaumbuch" xml:space="preserve"><value>Only in the room book</value></data>
+  <data name="U_NurRaumbuchListe" xml:space="preserve"><value>Doors and windows missing from the model: {0}</value></data>
+  <data name="U_NurRaumbuchText" xml:space="preserve"><value>They are in the room book but not in the IFC file, and are highlighted in the view. The file stays unchanged; add them in the CAD program.</value></data>
+  <data name="U_NurRaumbuchOhne" xml:space="preserve"><value>Not compared: {0}, because the position of their room in this model is not known.</value></data>
+  <data name="U_LageAngenommen" xml:space="preserve"><value>position in the wall assumed</value></data>
   <data name="U_RaumOeffnen" xml:space="preserve"><value>Open room</value></data>
   <data name="F_MinFeuchte" xml:space="preserve"><value>Humidity, min.</value></data>
   <data name="F_MaxFeuchte" xml:space="preserve"><value>Humidity, max.</value></data>

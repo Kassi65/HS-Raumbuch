@@ -44,6 +44,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - Volumen, Wandflächen, Sockelleisten und Luftmengen werden immer berechnet
 - 3D-Ansicht jedes Raums zum Drehen und Zoomen, nach dem importierten Umriss oder aus den Wänden berechnet
 - Modellansicht des ganzen Gebäudes aus einer IFC-Datei: Geschosse einzeln zeigen, Raum anklicken und seine Daten öffnen
+- Unterschiede sehen: Türen und Fenster, die im Raumbuch stehen, aber im IFC-Modell fehlen, erscheinen hervorgehoben und als Liste
 - Raumdaten zurück ins Modell: Kopie der IFC-Datei, deren Räume die Angaben des Raumbuchs als Merkmale tragen; alles andere bleibt unverändert
 - Referenzkennzeichen und Klassifizierungscode für Gebäude, Räume und Bauteile, auch per Excel und in IFC
 - Eigene Merkmale für Räume, etwa nach Vorgabe des Auftraggebers: Text, Zahl, Ja/Nein oder Auswahl, mit Soll am Raumtyp, in Listen, Excel und IFC

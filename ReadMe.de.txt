@@ -1,5 +1,5 @@
-﻿HS-Raumbuch 1.9.0
-=================
+﻿HS-Raumbuch 1.10.0
+==================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
 Raumdaten für Entwurf, Ausführungsplanung und Baustelle: ein zentrales
@@ -100,6 +100,11 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.10.0 Neu: Die Modellansicht zeigt Türen und Fenster, die im Raumbuch
+       stehen, aber im IFC-Modell fehlen: hervorgehoben, abschaltbar und als
+       Liste mit dem Weg zum Raum.
+       Behoben: Bei Räumen mit importiertem Umriss konnten in der
+       3D-Ansicht gegenüberliegende Wände (N und S, O und W) vertauscht sein.
 1.9.0  Neu: eigene Merkmale für Räume (Text, Zahl, Ja/Nein, Auswahl), je
        Projekt festgelegt. Mit Soll am Raumtyp, Fachbereich und frei
        wählbarem Namen in IFC-Dateien; auch in Listen, Excel und JSON.

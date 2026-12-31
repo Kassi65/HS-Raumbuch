@@ -147,6 +147,50 @@ public sealed class WeitereAblaufTests(Server server)
         await s.Context.CloseAsync();
     }
 
+    /// <summary>Türen und Fenster des Raumbuchs, die im Modell fehlen: Im Beispielprojekt ist es genau die Tür des Technikraums.</summary>
+    [Fact]
+    public async Task Modellansicht_ZeigtNurFehlendeBauteile()
+    {
+        await using var eigener = new Server(); await eigener.InitializeAsync();
+        var s = await eigener.Anmelden(breite: 1280, hoehe: 1100); var fehler = new List<string>(); s.PageError += (_, e) => fehler.Add(e);
+        await s.GotoAsync(eigener.Adresse + "/projekt/1/import?reiter=ifc"); await s.WaitForSelectorAsync("#xl"); var datei = await File.ReadAllBytesAsync(Path.Combine(HandbuchTests.Wurzel, "tests", "HSRaumbuch.Web.Tests", "Daten", "Musterhaus.ifc"));
+        await Server.DateiWaehlen(s, new FilePayload { Name = "Musterhaus.ifc", MimeType = "application/octet-stream", Buffer = datei });
+        await Knopf(s, "Für die Modellansicht speichern").ClickAsync(); await Expect(s.Locator("main")).ToContainTextAsync("Das Modell ist gespeichert.");
+        await Knopf(s, "Vorschau erstellen").ClickAsync(); await Knopf(s, "Übernehmen").ClickAsync(); await Expect(s.Locator(".hs-aktionen .meldung")).ToContainTextAsync("Datensätze übernommen", new() { Timeout = 30000 });
+
+        await s.GotoAsync(eigener.Adresse + "/projekt/1/modell"); var liste = s.Locator(".nichtimmodell"); await Expect(liste.Locator("summary")).ToHaveTextAsync("Türen und Fenster, die im Modell fehlen: 1", new() { Timeout = 60000 });
+        await liste.Locator("summary").ClickAsync(); await Expect(liste.Locator("li")).ToHaveCountAsync(1); await Expect(liste.Locator("li")).ToContainTextAsync("T U.1"); await Expect(liste.Locator("li a")).ToContainTextAsync("U.1.1"); await Expect(liste).Not.ToContainTextAsync("Nicht verglichen");
+        // Die Tür ist orange zu sehen, solange das Häkchen gesetzt ist und das Geschoss passt
+        async Task<int> Orange()
+        {
+            await s.WaitForTimeoutAsync(400); var bild = Convert.ToBase64String(await s.Locator(".raum3d canvas").ScreenshotAsync());
+            return await s.EvaluateAsync<int>("async t => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(t), z => z.charCodeAt(0))])), c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); const d = c.getImageData(0, 0, i.width, i.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 130 && d[k] > 1.5 * d[k + 1] && d[k + 1] > 1.5 * d[k + 2]) n++; return n; }", bild);
+        }
+        await s.WaitForTimeoutAsync(500); await Bild(s, "modell-unterschied"); Assert.True(await Orange() > 40);
+        await s.GetByLabel("Nur im Raumbuch").UncheckAsync(); Assert.True(await Orange() < 10); await s.GetByLabel("Nur im Raumbuch").CheckAsync(); Assert.True(await Orange() > 40);
+        var geschosse = s.Locator("#geschoss option"); await s.SelectOptionAsync("#geschoss", new SelectOptionValue { Index = await geschosse.CountAsync() - 1 }); Assert.True(await Orange() < 10); await s.SelectOptionAsync("#geschoss", new SelectOptionValue { Index = 1 }); Assert.True(await Orange() > 40); await Bild(s, "modell-unterschied-ug");
+        foreach (var (name, farben, erzwungen) in new[] { ("dunkel", ColorScheme.Dark, ForcedColors.None), ("kontrast", ColorScheme.Dark, ForcedColors.Active) }) { await s.EmulateMediaAsync(new() { ColorScheme = farben, ForcedColors = erzwungen }); await s.WaitForTimeoutAsync(400); await Bild(s, "modell-unterschied-" + name); }
+        Assert.Equal(datei, await (await s.APIRequest.GetAsync(eigener.Adresse + "/modell/1")).BodyAsync()); Assert.Empty(fehler);
+
+        // Der Abgleich selbst, mit gedrehtem Haus und den Grenzfällen
+        var erg = await s.EvaluateAsync<string[]>("""
+            async () => {
+              const { vergleichen } = await import('/modell-abgleich.js'), w = 0.4, dreh = (x, y) => [x * Math.cos(w) - y * Math.sin(w), x * Math.sin(w) + y * Math.cos(w)];
+              const bau = (art, x0, x1, y0, y1, unten, oben) => ({ art, unten: unten / 1000 - 5, oben: oben / 1000 - 5, punkte: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].flatMap(p => { const [x, y] = dreh(...p); return [x / 1000 - 100, -y / 1000 - 200]; }) });
+              const p = (x, y) => { const [a, b] = dreh(x, y); return { x: a, y: b }; };
+              const o = (kennung, art, x, mehr) => ({ kennung, art, lagen: [{ raum: 'r', von: p(x, 0), bis: p(x + 1000, 0), unten: 0, hoehe: 2100, boden: 0, wandhoehe: 2800, dicke: 200, wand: [p(0, 0), p(9000, 0)], lageAngenommen: false, hoeheAngenommen: false, ...mehr }] });
+              const lauf = (l, b) => { const e = vergleichen(l, { ursprung: [100, 5, 200], raeume: { r: 1 }, oeffnungen: b }); return e.fehlt.map(f => f.kennung).join(',') + '/' + e.verglichen; };
+              const tuer = bau('tuer', 1050, 1950, 60, 140, 0, 2050);
+              return [
+                lauf([o('gleich', 'tuer', 1000)], [tuer]), lauf([o('art', 'fenster', 1000)], [tuer]), lauf([o('daneben', 'tuer', 3000)], [tuer]), lauf([o('geschoss', 'tuer', 1000, { unten: 3000, boden: 3000 })], [tuer]),
+                lauf([o('a', 'tuer', 1000), o('b', 'tuer', 1100)], [tuer]), lauf([o('frei', 'tuer', 5000, { lageAngenommen: true })], [tuer]), lauf([o('frei', 'tuer', 5000, { lageAngenommen: true }), o('fest', 'tuer', 1000)], [tuer]),
+                lauf([o('ecke', 'tuer', 1000)], [bau('tuer', 1900, 1980, -950, -50, 0, 2050)]), lauf([o('gegenueber', 'tuer', 1000)], [bau('tuer', 1050, 1950, -4100, -4000, 0, 2050)]), lauf([{ ...o('fremd', 'tuer', 1000), lagen: [{ ...o('', '', 0).lagen[0], raum: 'x' }] }], [tuer]),
+                lauf([o('sims', 'fenster', 1000, { unten: 900, hoehe: 600, hoeheAngenommen: true })], [bau('fenster', 1000, 2000, 0, 200, 1900, 2500)]) ];
+            }
+            """);
+        Assert.Equal(["/1", "art/1", "daneben/1", "geschoss/1", "b/2", "/1", "frei/2", "ecke/1", "gegenueber/1", "/0", "/1"], erg);
+    }
+
     [Fact]
     public async Task Ausschreibung_AnlegenHerunterladenUndAngebotUebernehmen()
     {

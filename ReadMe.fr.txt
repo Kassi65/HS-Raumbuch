@@ -1,5 +1,5 @@
-﻿HS-Raumbuch 1.9.0
-=================
+﻿HS-Raumbuch 1.10.0
+==================
 HubeSoft – Licence MIT – https://hubesoft.de
 
 Données des locaux pour la conception et l’exploitation : un livre des locaux
@@ -103,6 +103,11 @@ Composants inclus : voir THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.10.0 Nouveau : la vue de la maquette montre les portes et fenêtres
+       présentes dans le livre des locaux mais absentes du modèle IFC : mises
+       en évidence, masquables et énumérées avec un lien vers le local.
+       Corrigé : pour les locaux au contour importé, les murs opposés (N et S,
+       E et O) pouvaient être inversés dans la vue 3D.
 1.9.0  Nouveau : caractéristiques propres des locaux (texte, nombre, oui/non,
        choix), définies par projet. Avec exigence sur le type de local,
        spécialité et nom libre dans les fichiers IFC ; aussi dans les listes,

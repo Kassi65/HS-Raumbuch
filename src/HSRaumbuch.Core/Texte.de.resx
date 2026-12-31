@@ -1066,6 +1066,11 @@
   <data name="U_Deckend" xml:space="preserve"><value>deckend</value></data>
   <data name="U_Ausgeblendet" xml:space="preserve"><value>ausgeblendet</value></data>
   <data name="U_RaeumeZeigen" xml:space="preserve"><value>Räume zeigen</value></data>
+  <data name="U_NurRaumbuch" xml:space="preserve"><value>Nur im Raumbuch</value></data>
+  <data name="U_NurRaumbuchListe" xml:space="preserve"><value>Türen und Fenster, die im Modell fehlen: {0}</value></data>
+  <data name="U_NurRaumbuchText" xml:space="preserve"><value>Sie stehen im Raumbuch, aber nicht in der IFC-Datei, und sind in der Ansicht hervorgehoben. Die Datei bleibt unverändert; ergänze sie im CAD-Programm.</value></data>
+  <data name="U_NurRaumbuchOhne" xml:space="preserve"><value>Nicht verglichen: {0}, weil die Stelle ihres Raums in diesem Modell nicht bekannt ist.</value></data>
+  <data name="U_LageAngenommen" xml:space="preserve"><value>Lage in der Wand angenommen</value></data>
   <data name="U_RaumOeffnen" xml:space="preserve"><value>Raum öffnen</value></data>
   <data name="F_MinFeuchte" xml:space="preserve"><value>Luftfeuchte mindestens</value></data>
   <data name="F_MaxFeuchte" xml:space="preserve"><value>Luftfeuchte höchstens</value></data>

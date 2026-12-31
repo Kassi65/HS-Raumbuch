@@ -430,12 +430,24 @@ Dans la vue :
 
 - **{{Typ_Geschoss}}** n’affiche qu’un niveau.
 - **{{U_Bauteile}}** rend les murs, les planchers et tout le reste transparents ou opaques, ou les masque.
+- **{{U_NurRaumbuch}}** met en évidence les portes et fenêtres absentes de la maquette, voir [Différences](#modell-unterschiede).
 - **Choisir un local :** cliquez dessus dans le dessin ou sélectionnez-le sous **{{Typ_Raum}}**. **{{U_RaumOeffnen}}** mène à ses données.
 - **Tourner et zoomer :** comme dans l’[onglet 3D](#raum-3d), avec la souris ou les boutons.
 
 Les éléments proviennent du fichier, les locaux du livre des locaux. Si un local ne correspond pas à la maquette, l’un des deux n’est plus à jour. Les locaux sans contour lisible manquent dans la vue ; leur nombre est indiqué au-dessus du dessin.
 
 La maquette est calculée dans le navigateur. Avec de gros fichiers, cela prend de quelques secondes à une minute environ, et une tablette peut atteindre ses limites. La maquette n’est pas modifiable.
+
+### Portes et fenêtres absentes de la maquette {#modell-unterschiede}
+
+Si vous ajoutez une porte ou une fenêtre dans le livre des locaux, elle ne figure pas encore dans le fichier IFC. La vue compare donc les deux et met en évidence ce qui n’existe que dans le livre des locaux. Ce que la maquette contient déjà n’apparaît pas en double.
+
+- Les éléments manquants sont énumérés sous le dessin, chacun avec un lien vers son local.
+- La comparaison porte sur le type, le mur, la position et la hauteur. Si la distance dans le mur n’est pas saisie, un élément du même type dans le même mur suffit. Le dessin montre alors cet élément à une position supposée.
+- Le local doit avoir été repris de cette maquette. La liste indique combien d’éléments n’ont pas pu être comparés.
+- Les éléments présents uniquement dans la maquette ne sont pas signalés.
+
+Le fichier IFC reste inchangé, même téléchargé avec les données des locaux. Ajoutez les éléments dans le logiciel de CAO et importez le nouveau fichier : l’indication disparaît.
 
 ### Données des locaux dans la maquette {#modell-raumdaten}
 

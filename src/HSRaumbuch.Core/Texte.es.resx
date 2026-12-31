@@ -1066,6 +1066,11 @@
   <data name="U_Deckend" xml:space="preserve"><value>opacos</value></data>
   <data name="U_Ausgeblendet" xml:space="preserve"><value>ocultos</value></data>
   <data name="U_RaeumeZeigen" xml:space="preserve"><value>Mostrar salas</value></data>
+  <data name="U_NurRaumbuch" xml:space="preserve"><value>Solo en el libro de salas</value></data>
+  <data name="U_NurRaumbuchListe" xml:space="preserve"><value>Puertas y ventanas que faltan en el modelo: {0}</value></data>
+  <data name="U_NurRaumbuchText" xml:space="preserve"><value>Están en el libro de salas, pero no en el archivo IFC, y se resaltan en la vista. El archivo no cambia; añádalas en el programa CAD.</value></data>
+  <data name="U_NurRaumbuchOhne" xml:space="preserve"><value>Sin comparar: {0}, porque no se conoce la posición de su sala en este modelo.</value></data>
+  <data name="U_LageAngenommen" xml:space="preserve"><value>posición en la pared supuesta</value></data>
   <data name="U_RaumOeffnen" xml:space="preserve"><value>Abrir sala</value></data>
   <data name="F_MinFeuchte" xml:space="preserve"><value>Humedad mín.</value></data>
   <data name="F_MaxFeuchte" xml:space="preserve"><value>Humedad máx.</value></data>

@@ -7,8 +7,8 @@ namespace HubeSoft.Raumbuch.Fachlogik;
 public enum Formquelle { Umriss, Waende, Schematisch }
 
 public sealed record Formpunkt(double X, double Y);
-/// <summary>Fenster, Tür oder Heizkörper in der Abwicklung der Wand: Links ab der linken Ecke (vom Raum aus), Unten ab Fußboden, alles in mm.</summary>
-public sealed record Formteil(string Art, string Name, double Links, double Unten, double Breite, double Hoehe, double Tiefe, string? Farbe);
+/// <summary>Fenster, Tür oder Heizkörper in der Abwicklung der Wand: Links ab der linken Ecke (vom Raum aus), Unten ab Fußboden, alles in mm. Id ist der Datensatz (Fenster oder Tür); angenommen heißt, dass Abstand bzw. Brüstungshöhe nicht erfasst sind.</summary>
+public sealed record Formteil(string Art, string Name, double Links, double Unten, double Breite, double Hoehe, double Tiefe, string? Farbe, int Id = 0, bool LageAngenommen = false, bool HoeheAngenommen = false);
 /// <summary>Wand als Linienzug im Uhrzeigersinn; gebogene Wände haben Zwischenpunkte. Nummer ist leer, wenn zur Kante keine Wand erfasst ist.</summary>
 public sealed record Formwand(string? Nummer, string Mass, IReadOnlyList<Formpunkt> Punkte, double Hoehe, string? Farbe, IReadOnlyList<Formteil> Teile);
 /// <summary>Hinweis mit Textschlüssel, damit er in jeder Sprache angezeigt werden kann.</summary>
@@ -63,21 +63,35 @@ public sealed partial record Raumform(Formquelle Quelle, double Hoehe, string? B
         var n = e.Count; var linien = Enumerable.Range(0, n).Select(i => Bogen(e[i], e[(i + 1) % n])).ToList();
         var flaeche = Umlauf([.. linien.SelectMany(l => l.Take(l.Count - 1))]);
         if (Math.Abs(flaeche) < 1e4) return null; // kleiner als 0,01 m²: kein Raum
-        var zuordnung = Zuordnen(linien.Select(Strecke).ToList(), waende);
+        var zuordnung = Zuordnen(linien, flaeche > 0, waende);
         var kanten = linien.Select((l, i) => new Kante(zuordnung[i], l)).ToList();
         if (flaeche > 0) { kanten.Reverse(); foreach (var k in kanten) k.Punkte.Reverse(); } // gegen den Uhrzeigersinn gezeichnet
         if (kanten.Any(k => k.Wand?.LaengeMm is { } l && Math.Abs(l - k.Laenge) > Math.Max(50, 0.02 * k.Laenge)) || waende.Any(w => !zuordnung.Contains(w))) hinweise.Add(new("U_FormAbweichung"));
         return kanten;
     }
 
-    /// <summary>Wände zu Kanten: nach Kantennummer, sonst nach Reihenfolge und Länge, zuletzt einzeln nach Länge.</summary>
-    private static Wand?[] Zuordnen(List<double> kanten, List<Wand> waende)
+    /// <summary>Wände zu Kanten: nach Kantennummer, sonst nach Himmelsrichtung, nach Reihenfolge und Länge, zuletzt einzeln nach Länge.</summary>
+    private static Wand?[] Zuordnen(List<List<Formpunkt>> linien, bool gegenUhr, List<Wand> waende)
     {
+        var kanten = linien.Select(Strecke).ToList();
         var z = new Wand?[kanten.Count];
         foreach (var w in waende) if (w.KanteNr is { } k && k >= 1 && k <= z.Length && z[k - 1] is null) z[k - 1] = w;
         var offen = waende.Where(w => !z.Contains(w)).ToList(); if (offen.Count == 0) return z;
         bool Passt(Wand w, int i) => w.LaengeMm is { } l && Math.Abs(l - kanten[i]) <= Math.Max(20, 0.01 * kanten[i]);
         var stellen = Enumerable.Range(0, kanten.Count).Where(i => kanten[i] >= Mindestkante).ToList(); var n = stellen.Count;
+        // Heißen die Wände nach Himmelsrichtungen, entscheidet die Seite des Raums: Der Länge nach wären Nord- und Südwand eines Rechtecks gleich
+        var himmel = Richtungen(waende); var seite = linien.Select(l => Seite(l, gegenUhr)).ToList();
+        if (himmel is not null && offen.Count == waende.Count)
+        {
+            var paare = new List<(Wand Wand, int Kante)>();
+            foreach (var g in waende.Select((w, i) => (Wand: w, Richtung: himmel[i])).GroupBy(x => x.Richtung))
+            {
+                var (dx, dy) = Lauf((int)g.Key); // mehrere Wände einer Richtung stehen im Uhrzeigersinn
+                var k = stellen.Where(i => seite[i] == g.Key).OrderBy(i => linien[i].Average(p => p.X * dx + p.Y * dy)).ToList();
+                if (k.Count == g.Count()) paare.AddRange(g.Select((x, i) => (x.Wand, k[i])));
+            }
+            if (paare.Count == waende.Count && paare.All(p => p.Wand.LaengeMm is null || Passt(p.Wand, p.Kante))) { foreach (var (w, k) in paare) z[k] = w; return z; }
+        }
         if (offen.Count == waende.Count && n == offen.Count)
             foreach (var richtung in new[] { 1, -1 })
                 for (var start = 0; start < n; start++)
@@ -87,8 +101,19 @@ public sealed partial record Raumform(Formquelle Quelle, double Hoehe, string? B
                     for (var i = 0; i < n; i++) z[Stelle(i)] = offen[i];
                     return z;
                 }
-        foreach (var w in offen) { var i = stellen.FindIndex(s => z[s] is null && Passt(w, s)); if (i >= 0) z[stellen[i]] = w; }
+        foreach (var w in offen)
+        {
+            var frei = stellen.Where(s => z[s] is null && Passt(w, s)).ToList(); if (frei.Count == 0) continue;
+            var passend = himmel is null ? -1 : frei.FindIndex(s => seite[s] == himmel[waende.IndexOf(w)]); z[frei[Math.Max(0, passend)]] = w;
+        }
         return z;
+    }
+
+    /// <summary>Himmelsrichtung, in die eine Kante vom Raum aus nach außen zeigt.</summary>
+    private static Richtung Seite(List<Formpunkt> l, bool gegenUhr)
+    {
+        var (dx, dy) = (l[^1].X - l[0].X, l[^1].Y - l[0].Y); if (gegenUhr) (dx, dy) = (-dx, -dy); // jetzt im Uhrzeigersinn: außen ist links
+        return Math.Abs(dx) >= Math.Abs(dy) ? dx > 0 ? Richtung.N : Richtung.S : dy > 0 ? Richtung.W : Richtung.O;
     }
 
     /// <summary>Kante als Linienzug, Bögen in Schritten von höchstens 10°.</summary>
@@ -263,12 +288,12 @@ public sealed partial record Raumform(Formquelle Quelle, double Hoehe, string? B
         {
             var (b, h) = (Mass(f.BreiteMm, 1000, f.Nummer), Mass(f.HoeheMm, 1200, f.Nummer)); double unten;
             if (f.BruestungMm is { } br) unten = br; else { unten = Math.Clamp(hoehe - h, 0, 900); angenommen.Add(f.Nummer); }
-            l.Add(new("fenster", f.Nummer, 0, unten, b, h, 0, null)); fest.Add(f.AbstandMm);
+            l.Add(new("fenster", f.Nummer, 0, unten, b, h, 0, null, f.Id, f.AbstandMm is null, f.BruestungMm is null)); fest.Add(f.AbstandMm);
         }
         foreach (var s in w.Tuerseiten)
         {
             var name = s.Tuer?.Nummer ?? Texte.Art(typeof(Tuer));
-            l.Add(new("tuer", name, 0, 0, Mass(s.Tuer?.BreiteMm, 1000, name), Mass(s.Tuer?.HoeheMm, 2000, name), 0, Farbton.Von(s.Tuer?.Farbe))); fest.Add(s.AbstandMm);
+            l.Add(new("tuer", name, 0, 0, Mass(s.Tuer?.BreiteMm, 1000, name), Mass(s.Tuer?.HoeheMm, 2000, name), 0, Farbton.Von(s.Tuer?.Farbe), s.TuerId, s.AbstandMm is null)); fest.Add(s.AbstandMm);
         }
         frei.AddRange(l.Where((_, i) => fest[i] is null).Select(t => t.Name));
         var oeffnungen = Verteilen(l, fest, laenge);

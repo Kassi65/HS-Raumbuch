@@ -35,10 +35,21 @@ else
                     <button type="button" class="hs-knopf klein" @onclick="@(() => Tun("oben"))">@T("U_3dOben")</button>
                     <button type="button" class="hs-knopf klein" @onclick="@(() => Tun("zuruecksetzen"))">@T("U_3dZurueck")</button>
                     <label class="haken"><input type="checkbox" checked="@_mitRaeumen" @onchange="RaeumeZeigen" /> @T("U_RaeumeZeigen")</label>
+                    <label class="haken"><input type="checkbox" checked="@_mitNur" @onchange="NurZeigen" /> <span class="nurraumbuch" aria-hidden="true"></span> @T("U_NurRaumbuch")</label>
                 </div>
                 <div class="raum3d" @ref="_ziel" @key="m.Kennung" role="img" aria-label="@F("U_ModellBild", m.Dateiname)"></div>
                 <p class="hs-hinweis">@T("U_ModellBedienung")</p>
             </div>
+            @if (_inhalt is not null && _anzahl > 0)
+            {
+                <details class="nichtimmodell"><summary>@F("U_NurRaumbuchListe", _vergleich.FehltAnzahl)</summary>
+                    <p class="hs-hinweis">@T("U_NurRaumbuchText") @if (_anzahl > _vergleich.Verglichen) { @F("U_NurRaumbuchOhne", _anzahl - _vergleich.Verglichen) }</p>
+                    <ul>
+                        @foreach (var o in _nur.Take(100)) { <li>@T(o.Art == "tuer" ? "Typ_Tuer" : "Typ_Fenster") @o.Name@(o.Lagen.All(l => l.LageAngenommen) ? $" ({T("U_LageAngenommen")})" : "") – @foreach (var (r, i) in o.Lagen.Select(l => _raeume.FirstOrDefault(r => r.Id == l.RaumId)).OfType<Raum>().DistinctBy(r => r.Id).Select((r, i) => (r, i))) { @(i > 0 ? ", " : "")<a href="/projekt/@ProjektId/raum/@r.Id">@r.Nummer @r.Bezeichnung</a> }</li> }
+                        @if (_vergleich.FehltAnzahl > 100) { <li>@F("U_UndWeitere", _vergleich.FehltAnzahl - 100)</li> }
+                    </ul>
+                </details>
+            }
             <div aria-live="polite">@if (_raum is { } w) { <p class="modellraum"><strong>@w.Nummer @w.Bezeichnung</strong> @(w.Flaeche is { } a ? $"· {a:N2} m²" : "") <a class="hs-knopf klein" href="/projekt/@ProjektId/raum/@w.Id">@T("U_RaumOeffnen")</a></p> }</div>
         </ChildContent>
     </Karte>
@@ -68,12 +79,14 @@ else
 }
 @code {
     public sealed record Modellgeschoss(int Id, string Name);
-    public sealed record Modellinhalt(List<Modellgeschoss> Geschosse, int Raeume, List<int> Verknuepft);
+    public sealed record Modellinhalt(List<Modellgeschoss> Geschosse, int Raeume, Modellvergleich Vergleich);
+    /// <summary>Verknüpfte Räume und die Türen und Fenster, die im Modell fehlen (höchstens 500 Kennungen, dazu die ganze Anzahl).</summary>
+    public sealed record Modellvergleich(List<int> Verknuepft, List<string> Fehlt, int FehltAnzahl, int Verglichen);
     /// <summary>Raum für die Zeichnung: Lage und Höhe in mm, Punkte bezogen auf die Lage.</summary>
     public sealed record Modellraum(int Id, string Kennung, double X, double Y, double Z, double Hoehe, List<Formpunkt> Punkte);
 
-    private List<Gebaeudemodell> _modelle = []; private int _modellId; private List<Raum> _raeume = [], _verknuepft = []; private List<Modellraum> _formen = []; private Raum? _raum;
-    private Modellinhalt? _inhalt; private int? _geschoss; private bool _mitRaeumen = true, _ohneWebGl, _loeschen, _startet, _beendet, _raeumeNeu; private string? _meldung, _loeschfehler, _gezeigt; private string _art = "laeuft";
+    private List<Gebaeudemodell> _modelle = []; private int _modellId; private List<Raum> _raeume = [], _verknuepft = []; private List<Modellraum> _formen = []; private List<Modelloeffnung> _oeffnungen = [], _nur = []; private int _anzahl; private Modellvergleich _vergleich = new([], [], 0, 0); private Raum? _raum;
+    private Modellinhalt? _inhalt; private int? _geschoss; private bool _mitRaeumen = true, _mitNur = true, _ohneWebGl, _loeschen, _startet, _beendet, _raeumeNeu; private string? _meldung, _loeschfehler, _gezeigt; private string _art = "laeuft";
     private ElementReference _ziel; private IJSObjectReference? _modul, _bild; private DotNetObjectReference<Modellseite>? _ich;
     private Gebaeudemodell? Modell => _modelle.FirstOrDefault(m => m.Id == _modellId) ?? _modelle.FirstOrDefault();
     private bool Darf => Recht.Aendern(Fachbereich.Architektur);
@@ -101,8 +114,9 @@ else
         var kennungen = Kennungen.Raeume(_raeume);
         _formen = [.. _raeume.Select(r => Grundriss.LageLesen(r.Lage) is { } l && Raumform.Von(r) is { Quelle: Formquelle.Umriss } f
             ? new Modellraum(r.Id, kennungen[r.Id], l.X, l.Y, l.Z, f.Hoehe, [.. f.Waende.SelectMany(w => w.Punkte.SkipLast(1))]) : null).OfType<Modellraum>()];
+        (_oeffnungen, _anzahl) = (Modelloeffnungen.Von(_raeume, kennungen), Modelloeffnungen.Anzahl(_raeume));
         if (_raum is not null) _raum = _raeume.FirstOrDefault(r => r.Id == _raum.Id);
-        if (_inhalt is not null) Verknuepfen(_inhalt.Verknuepft);
+        if (_inhalt is not null) Verknuepfen(_vergleich);
         _raeumeNeu = true;
     }
 
@@ -114,12 +128,12 @@ else
         {
             while (!_beendet && (Modell?.Kennung != _gezeigt || _raeumeNeu && _bild is not null))
             {
-                if (Modell?.Kennung == _gezeigt) { _raeumeNeu = false; Verknuepfen(await _bild!.InvokeAsync<List<int>>("raeume", _formen)); Melden(); StateHasChanged(); continue; }
-                await Schliessen(); _gezeigt = Modell?.Kennung; (_inhalt, _geschoss, _raum, _verknuepft, _mitRaeumen) = (null, null, null, [], true);
+                if (Modell?.Kennung == _gezeigt) { _raeumeNeu = false; Verknuepfen(await _bild!.InvokeAsync<Modellvergleich>("raeume", _formen, _oeffnungen)); Melden(); StateHasChanged(); continue; }
+                await Schliessen(); _gezeigt = Modell?.Kennung; (_inhalt, _geschoss, _raum, _verknuepft, _mitRaeumen, _mitNur) = (null, null, null, [], true, true);
                 if (Modell is not { } m) break;
                 (_meldung, _art, _raeumeNeu) = (T("U_ModellLaedt"), "laeuft", false); StateHasChanged();
                 _modul ??= await Js.InvokeAsync<IJSObjectReference>("import", "./" + Assets["modell3d.js"]);
-                _bild = await _modul.InvokeAsync<IJSObjectReference>("starten", _ziel, "/" + Assets["ifc-leser.js"], $"/modell/{m.Id}", _formen, _ich ??= DotNetObjectReference.Create(this));
+                _bild = await _modul.InvokeAsync<IJSObjectReference>("starten", _ziel, "/" + Assets["ifc-leser.js"], $"/modell/{m.Id}", _formen, _oeffnungen, _ich ??= DotNetObjectReference.Create(this));
             }
         }
         catch (JSException) { (_ohneWebGl, _meldung) = (true, null); StateHasChanged(); }
@@ -129,14 +143,19 @@ else
         if (_beendet) await Schliessen();
     }
 
-    [JSInvokable] public void Geladen(Modellinhalt i) { _inhalt = i; Verknuepfen(i.Verknuepft); Melden(); StateHasChanged(); }
+    [JSInvokable] public void Geladen(Modellinhalt i) { _inhalt = i; Verknuepfen(i.Vergleich); Melden(); StateHasChanged(); }
     [JSInvokable] public void Gescheitert(bool fehlt) { (_meldung, _art) = (T(fehlt ? "U_ModellFehlt" : "U_ModellFehler"), "fehler"); StateHasChanged(); }
     [JSInvokable] public void Gewaehlt(int? id) { _raum = _raeume.FirstOrDefault(r => r.Id == id); StateHasChanged(); }
 
-    private void Verknuepfen(List<int> ids) => _verknuepft = [.. _raeume.Where(r => ids.Contains(r.Id)).OrderBy(r => r.Nummer, Nummern.Natuerlich)];
+    private void Verknuepfen(Modellvergleich v)
+    {
+        _vergleich = v; _verknuepft = [.. _raeume.Where(r => v.Verknuepft.Contains(r.Id)).OrderBy(r => r.Nummer, Nummern.Natuerlich)];
+        var fehlt = v.Fehlt.ToHashSet(); _nur = [.. _oeffnungen.Where(o => fehlt.Contains(o.Kennung))];
+    }
     private void Melden() { if (_inhalt is { } i) (_meldung, _art) = _verknuepft.Count < i.Raeume ? (F("U_ModellVerknuepft", _verknuepft.Count, i.Raeume), "warnung") : (null, "ok"); }
     private async Task Tun(string was, params object?[] werte) { if (_bild is not null) await _bild.InvokeVoidAsync(was, werte); }
     private Task RaeumeZeigen(ChangeEventArgs e) { _mitRaeumen = e.Value is true; return Tun("raeumeZeigen", _mitRaeumen); }
+    private Task NurZeigen(ChangeEventArgs e) { _mitNur = e.Value is true; return Tun("nurRaumbuchZeigen", _mitNur); }
     private void ModellWaehlen(int id) => _modellId = id;
     private Task GeschossWaehlen(ChangeEventArgs e) { _geschoss = int.TryParse(e.Value as string, out var g) ? g : null; return Tun("geschoss", _geschoss); }
     private async Task RaumWaehlen(ChangeEventArgs e)

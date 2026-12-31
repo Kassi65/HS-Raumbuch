@@ -44,6 +44,7 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - Volúmenes, superficies de pared, rodapiés y caudales de aire siempre calculados
 - Vista 3D de cada sala para girar y ampliar, según el contorno importado o calculada a partir de las paredes
 - Vista del edificio completo a partir de un archivo IFC: mostrar plantas por separado, hacer clic en una sala y abrir sus datos
+- Ver diferencias: las puertas y ventanas que están en el libro de salas pero faltan en el modelo IFC se resaltan y aparecen en una lista
 - Datos de salas de vuelta al modelo: copia del archivo IFC cuyas salas llevan los datos del libro de salas como propiedades; el resto no cambia
 - Identificador de referencia y código de clasificación para edificios, salas y elementos, también con Excel y en IFC
 - Características propias de salas, por ejemplo según exija el cliente: texto, número, sí/no o selección, con objetivo en el tipo de sala, en listados, Excel e IFC

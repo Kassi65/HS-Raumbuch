@@ -1,5 +1,5 @@
-﻿HS-Raumbuch 1.9.0
-=================
+﻿HS-Raumbuch 1.10.0
+==================
 HubeSoft - MIT License - https://hubesoft.de
 
 Room data for planning and operation: one central room book for the whole
@@ -96,6 +96,11 @@ Included components: see THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.10.0 New: the model view shows doors and windows that are in the room book
+       but missing from the IFC model: highlighted, optional and listed with
+       a link to the room.
+       Fixed: for rooms with an imported outline, opposite walls (N and S,
+       E and W) could be swapped in the 3D view.
 1.9.0  New: own properties for rooms (text, number, yes/no, selection),
        defined per project. With targets on the room type, discipline and a
        free choice of name in IFC files; also in lists, Excel and JSON.

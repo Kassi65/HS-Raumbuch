@@ -430,12 +430,24 @@ In the view:
 
 - **{{Typ_Geschoss}}** shows a single storey.
 - **{{U_Bauteile}}** makes walls, slabs and everything else transparent or solid, or hides them.
+- **{{U_NurRaumbuch}}** highlights doors and windows that are missing from the model, see [Differences](#modell-unterschiede).
 - **Selecting a room:** click it in the drawing or choose it under **{{Typ_Raum}}**. **{{U_RaumOeffnen}}** takes you to its data.
 - **Rotating and zooming:** as in the [3D tab](#raum-3d), with the mouse or the buttons.
 
 The components come from the file, the rooms from the room book. If a room does not match the model, one of the two is out of date. Rooms without a readable outline are missing from the view; the number is shown above the drawing.
 
 The browser calculates the model. Large files take from a few seconds to about a minute, and a tablet may reach its limits. The model cannot be edited.
+
+### Doors and windows missing from the model {#modell-unterschiede}
+
+If you add a door or window in the room book, it is not yet in the IFC file. The view therefore compares the two and highlights what is only in the room book. Anything already in the model is not shown twice.
+
+- The missing components are listed below the drawing, each with a link to its room.
+- Type, wall, position and height are compared. If the distance in the wall has not been entered, a component of the same type in the same wall is enough. The drawing then shows such a component at an assumed position.
+- The room must have been imported from this model. The list states how many components could not be compared.
+- Components that are only in the model are not reported.
+
+The IFC file stays unchanged, also when you download it with room data. Add the components in the CAD program and import the new file, and the notice disappears.
 
 ### Room data back into the model {#modell-raumdaten}
 

@@ -430,12 +430,24 @@ In der Ansicht:
 
 - **{{Typ_Geschoss}}** zeigt nur ein Geschoss.
 - **{{U_Bauteile}}** stellt Wände, Decken und alles andere durchsichtig oder deckend dar oder blendet sie aus.
+- **{{U_NurRaumbuch}}** hebt Türen und Fenster farbig hervor, die im Modell fehlen, siehe [Unterschiede](#modell-unterschiede).
 - **Raum wählen:** in der Zeichnung anklicken oder unter **{{Typ_Raum}}** aussuchen. **{{U_RaumOeffnen}}** führt zu seinen Daten.
 - **Drehen und zoomen:** wie im [Reiter 3D](#raum-3d), mit der Maus oder den Knöpfen.
 
 Die Bauteile stammen aus der Datei, die Räume aus dem Raumbuch. Weicht ein Raum vom Modell ab, ist einer der beiden Stände veraltet. Räume ohne lesbaren Umriss fehlen in der Ansicht, die Zahl steht über der Zeichnung.
 
 Das Modell wird im Browser berechnet. Bei großen Dateien dauert das einige Sekunden bis etwa eine Minute, und ein Tablet kann an seine Grenzen kommen. Bearbeiten lässt sich das Modell nicht.
+
+### Türen und Fenster, die im Modell fehlen {#modell-unterschiede}
+
+Trägst du im Raumbuch eine Tür oder ein Fenster nach, steht das Bauteil noch nicht in der IFC-Datei. Die Ansicht vergleicht deshalb beide Stände und hebt hervor, was nur im Raumbuch steht. Was es im Modell schon gibt, erscheint nicht doppelt.
+
+- Unter der Zeichnung stehen die fehlenden Bauteile als Liste, jeweils mit dem Weg zum Raum.
+- Verglichen werden Art, Wand, Lage und Höhe. Ist der Abstand in der Wand nicht erfasst, genügt ein Bauteil derselben Art in derselben Wand. In der Zeichnung steht ein solches Bauteil dann an einer angenommenen Stelle.
+- Voraussetzung ist, dass der Raum aus diesem Modell übernommen wurde. Wie viele Bauteile sich nicht vergleichen ließen, steht bei der Liste.
+- Bauteile, die nur im Modell stehen, werden nicht gemeldet.
+
+Die IFC-Datei bleibt unverändert, auch beim Herunterladen mit Raumdaten. Ergänze die Bauteile im CAD-Programm und lies die neue Datei ein, dann verschwindet der Hinweis.
 
 ### Raumdaten zurück ins Modell {#modell-raumdaten}
 

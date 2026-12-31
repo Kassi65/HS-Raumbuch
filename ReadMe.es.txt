@@ -1,5 +1,5 @@
-﻿HS-Raumbuch 1.9.0
-=================
+﻿HS-Raumbuch 1.10.0
+==================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
 Datos de salas para planificación y operación: un libro de salas central
@@ -100,6 +100,11 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.10.0 Novedades: la vista del modelo muestra las puertas y ventanas que están
+       en el libro de salas pero faltan en el modelo IFC: resaltadas,
+       opcionales y en una lista con enlace a la sala.
+       Corregido: en salas con contorno importado, las paredes opuestas
+       (N y S, E y O) podían aparecer intercambiadas en la vista 3D.
 1.9.0  Novedades: características propias de salas (texto, número, sí/no,
        selección), definidas por proyecto. Con objetivo en el tipo de sala,
        especialidad y nombre libre en archivos IFC; también en listados,

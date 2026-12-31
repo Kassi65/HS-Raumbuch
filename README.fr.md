@@ -44,6 +44,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - Volumes, surfaces de murs, plinthes et débits d’air toujours calculés
 - Vue 3D de chaque local, à tourner et zoomer, selon le contour importé ou calculée à partir des murs
 - Vue du bâtiment entier à partir d’un fichier IFC : afficher un seul niveau, cliquer sur un local et ouvrir ses données
+- Voir les différences : les portes et fenêtres présentes dans le livre des locaux mais absentes de la maquette IFC sont mises en évidence et énumérées
 - Données des locaux dans la maquette : copie du fichier IFC dont les locaux portent les données du livre des locaux comme propriétés ; le reste est inchangé
 - Identifiant de référence et code de classification pour bâtiments, locaux et éléments, aussi par Excel et dans IFC
 - Caractéristiques propres des locaux, par exemple selon les exigences du maître d’ouvrage : texte, nombre, oui/non ou choix, avec exigence sur le type de local, dans les listes, Excel et IFC

@@ -53,6 +53,22 @@ public class RaumformTests
     }
 
     [Fact]
+    public void Modelloeffnungen_InModellkoordinatenUndTuerNurEinmal()
+    {
+        // Zwei Räume nebeneinander, dazwischen 200 mm Wand mit einer Tür; der dritte Raum hat keine Lage im Modell
+        Raum Mit(int id, double x, string? lage = "") { var r = R(20, ("N", 5000), ("O", 4000), ("S", 5000), ("W", 4000)); r.Id = id; r.Umriss = Grundriss.Schreiben([new(0, 0), new(5000, 0), new(5000, 4000), new(0, 4000)]); r.Lage = lage is null ? null : Grundriss.LageSchreiben(x, 2000, -3000); foreach (var (w, i) in r.Waende.Zip([3, 2, 1, 4])) w.KanteNr = i; return r; }
+        var (a, b, c) = (Mit(1, 1000), Mit(2, 6200), Mit(3, 0, null)); var tuer = new Tuer { Id = 7, Nummer = "T 1", BreiteMm = 1000, HoeheMm = 2100 };
+        a.Waende[1].DickeMm = 200; a.Waende[1].Tuerseiten = [new() { Tuer = tuer, TuerId = 7, AbstandMm = 500 }]; b.Waende[3].Tuerseiten = [new() { Tuer = tuer, TuerId = 7 }];
+        a.Waende[0].Fenster = [new() { Id = 7, Nummer = "F 1", BreiteMm = 1200, HoeheMm = 1300, BruestungMm = 900, AbstandMm = 1000 }]; c.Waende[0].Fenster = [new() { Id = 8, Nummer = "F 2" }];
+        var l = Modelloeffnungen.Von([a, b, c], new Dictionary<int, string> { [1] = "a", [2] = "b", [3] = "c" });
+        Assert.Equal(["F7", "T7"], l.Select(o => o.Kennung).Order()); Assert.Equal(3, Modelloeffnungen.Anzahl([a, b, c]));
+        var t = l.Single(o => o.Art == "tuer"); Assert.Equal([("a", false), ("b", true)], t.Lagen.Select(x => (x.Raum, x.LageAngenommen)));
+        // Die Ostwand läuft nach Süden: 500 mm ab der Nordostecke
+        Assert.Equal((new Formpunkt(6000, 5500), new Formpunkt(6000, 4500), -3000d, 2100d, (double?)200), (t.Lagen[0].Von, t.Lagen[0].Bis, t.Lagen[0].Unten, t.Lagen[0].Hoehe, t.Lagen[0].Dicke));
+        var f = l.Single(o => o.Art == "fenster").Lagen.Single(); Assert.Equal((new Formpunkt(2000, 6000), new Formpunkt(3200, 6000), -2100d, false), (f.Von, f.Bis, f.Unten, f.HoeheAngenommen));
+    }
+
+    [Fact]
     public void LForm_UmlaufBeginntMitDerWestwand()
     {
         // Aussparung im Nordwesten: im Uhrzeigersinn W1 (3 m), N1 (2 m), W2 (2 m), N2 (4 m), O, S
@@ -108,6 +124,22 @@ public class RaumformTests
         foreach (var w in r.Waende) w.KanteNr = null;
         Assert.Equal(f.Waende.Select(w => w.Nummer), Raumform.Von(r)!.Waende.Select(w => w.Nummer));
         r.Waende[0].LaengeMm = 9000; Assert.Contains("U_FormAbweichung", Hinweise(Raumform.Von(r)!));
+    }
+
+    [Theory, InlineData("N", "O", "S", "W"), InlineData("N", "E", "S", "W"), InlineData("N", "E", "S", "O")]
+    public void Umriss_WaendeLiegenInIhrerHimmelsrichtung(string nord, string ost, string sued, string west)
+    {
+        // Der Länge nach ließen sich gegenüberliegende Wände verwechseln, im Quadrat sogar alle
+        foreach (var (b, t) in new[] { (5000, 3600), (4000, 4000) }) foreach (var gegenUhr in new[] { true, false }) foreach (var mitLaenge in new[] { true, false })
+        {
+            Ecke[] e = [new(0, 0), new(b, 0), new(b, t), new(0, t)]; if (!gegenUhr) Array.Reverse(e);
+            var r = R(null, (nord, mitLaenge ? b : null), (ost, mitLaenge ? t : null), (sued, mitLaenge ? b : null), (west, mitLaenge ? t : null)); r.Umriss = Grundriss.Schreiben(e);
+            var f = Raumform.Von(r)!; Formwand W(string n) => f.Waende.Single(w => w.Nummer == n);
+            Assert.All(W(nord).Punkte, p => Assert.Equal(t, p.Y)); Assert.All(W(sued).Punkte, p => Assert.Equal(0, p.Y)); Assert.All(W(ost).Punkte, p => Assert.Equal(b, p.X)); Assert.All(W(west).Punkte, p => Assert.Equal(0, p.X));
+        }
+        // Nur eine Wand erfasst
+        var s = R(null, (sued, 5000)); s.Umriss = Grundriss.Schreiben([new(0, 3600), new(0, 0), new(5000, 0), new(5000, 3600)]); Assert.Equal(sued, Raumform.Von(s)!.Waende.Single(w => w.Punkte.All(p => p.Y == 0)).Nummer);
+        s = R(null, (nord, 5000)); s.Umriss = Grundriss.Schreiben([new(0, 0), new(5000, 0), new(5000, 3600), new(0, 3600)]); Assert.Equal(nord, Raumform.Von(s)!.Waende.Single(w => w.Punkte.All(p => p.Y == 3600)).Nummer);
     }
 
     [Fact]

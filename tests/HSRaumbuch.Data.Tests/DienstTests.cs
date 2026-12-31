@@ -317,7 +317,7 @@ public sealed class DienstTests : IAsyncLifetime
     {
         async Task<List<Frist>> F() => Fristen.Von(await _dienst.FristbauteileAsync(_admin, _projekt), DateOnly.FromDateTime(DateTime.Today), new([]));
         var alle = await F();
-        Assert.Equal(2, alle.Count(f => f.Satz is Tuer));                                  // Türen verbinden zwei Räume und stehen einmal da
+        Assert.Equal(3, alle.Count(f => f.Satz is Tuer));                                  // Türen verbinden zwei Räume und stehen einmal da
         Assert.Contains(alle, f => f.Satz is Brandmelder && f.Stufe == Friststufe.Unbekannt);
         var tuer = alle.First(f => f.Satz is Tuer).Satz; var dusche = alle.First(f => f.Satz is Entnahmestelle).Satz;
         var heute = DateOnly.FromDateTime(DateTime.Today);
@@ -397,7 +397,7 @@ public sealed class DienstTests : IAsyncLifetime
         await _dienst.LoeschenAsync(_admin, typeof(Raum), r.Id, r.Version);
         await using var db = _fabrik.CreateDbContext();
         Assert.False(await db.Waende.AnyAsync(w => w.RaumId == r.Id));
-        Assert.Equal(12, await db.Tueren.CountAsync());                                   // Türen bleiben, nur die Seite entfällt
+        Assert.Equal(13, await db.Tueren.CountAsync());                                   // Türen bleiben, nur die Seite entfällt
         Assert.True(await db.Protokoll.AnyAsync(p => p.RaumId == r.Id && p.Aktion == Aktion.Geloescht));
         var g = await db.Geschosse.FirstAsync(x => x.Kurz == "EG");
         Assert.Equal("Pruef_NochRaeume", (await Assert.ThrowsAsync<PruefException>(() => _dienst.LoeschenAsync(_admin, typeof(Geschoss), g.Id, g.Version))).Meldungen[0].Schluessel);
@@ -409,12 +409,12 @@ public sealed class DienstTests : IAsyncLifetime
     [Fact]
     public async Task Duplizieren_KopiertTeileAberKeineTueren()
     {
-        var q = await Raum("1.1.2"); q.Umriss = "[[0,0,0],[1,0,0],[1,1,0]]"; q.Waende[0].KanteNr = 2; q.Waende[0].Fenster[0].AbstandMm = 350;
-        await _dienst.AlleSpeichernAsync(_admin, [q, q.Waende[0], q.Waende[0].Fenster[0]]);
+        var q = await Raum("1.1.2"); var s = q.Waende.FindIndex(w => w.Nummer == "S"); q.Umriss = "[[0,0,0],[1,0,0],[1,1,0]]"; q.Waende[s].KanteNr = 2; q.Waende[s].Fenster[0].AbstandMm = 350;
+        await _dienst.AlleSpeichernAsync(_admin, [q, q.Waende[s], q.Waende[s].Fenster[0]]);
         var id = await _dienst.RaumDuplizierenAsync(_admin, q.Id, "1.1.3", "Labor 2");
         var k = await _dienst.RaumAsync(_admin, id);
-        Assert.Equal((4, "1.1.3.1", 0, 5), (k.Waende.Count, k.Waende[0].Fenster[0].Nummer, k.Waende.Sum(w => w.Tuerseiten.Count), k.Waende.Sum(w => w.Medienanschluesse.Count)));
-        Assert.Equal((q.Umriss, 2, 350), (k.Umriss, k.Waende[0].KanteNr, k.Waende[0].Fenster[0].AbstandMm)); // gleiche Form und Lage
+        Assert.Equal((4, "1.1.3.1", 0, 5), (k.Waende.Count, k.Waende[s].Fenster[0].Nummer, k.Waende.Sum(w => w.Tuerseiten.Count), k.Waende.Sum(w => w.Medienanschluesse.Count)));
+        Assert.Equal((q.Umriss, 2, 350), (k.Umriss, k.Waende[s].KanteNr, k.Waende[s].Fenster[0].AbstandMm)); // gleiche Form und Lage
         Assert.Null(k.Ausstattungen[0].Inventarnummer);
         Assert.Empty(k.Ausstattungen[0].Wartungen);
     }

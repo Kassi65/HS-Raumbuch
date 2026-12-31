@@ -29,7 +29,7 @@ public static class Demodaten
         await dienst.AlleSpeichernAsync(admin, [new Bedarf { ProjektId = projekt.Id, RaumtypId = buero.Id, Anzahl = 12, SollFlaeche = 15 }, new Bedarf { ProjektId = projekt.Id, RaumtypId = labor.Id, GebaeudeId = geb.Id, Anzahl = 1, SollFlaeche = 40 }]);
 
         var alle = new List<Datensatz>();
-        var tueren = new List<(string Nr, Wand A, Wand B, int Breite, string? Schutz)>();
+        var tueren = new List<(string Nr, Wand A, Wand? B, int Breite, string? Schutz)>();
 
         (Raum Raum, Wand N, Wand O, Wand S, Wand W) R(string nr, string name, string nutzung, Flaechenart art, Geschoss ge, Bereich be, int l, int b, int h, string boden, Action<Raum>? mehr = null)
         {
@@ -38,7 +38,7 @@ public static class Demodaten
                 TempWinter = 20, TempSommer = 26, Luftwechsel = 2, Barrierefrei = true, Rollstuhlgerecht = true, BewegungsflaecheMm = 1500, Reinigungsart = "Konventionell" };
             Eigenmerkmale.Schreiben(r, "Reinigungsrevier", art == Flaechenart.TF ? "Technik" : be == nord ? "Nord" : "Süd");
             mehr?.Invoke(r); alle.Add(r);
-            Wand Wa(string n, int laenge, string aufbau) { var w = new Wand { Raum = r, Nummer = n, LaengeMm = laenge, HoeheMm = h, DickeMm = aufbau.Contains('T') ? 125 : 240, Aufbau = aufbau, Farbe = "RAL 9010", Aussenwand = n == "S" && nutzung is "Büro" or "Besprechung" || n == "N" && nutzung == "Labor" }; alle.Add(w); return w; }
+            Wand Wa(string n, int laenge, string aufbau) { var w = new Wand { Raum = r, Nummer = n, LaengeMm = laenge, HoeheMm = h, DickeMm = aufbau.Contains('T') ? 125 : 240, Aufbau = aufbau, Farbe = "RAL 9010", Aussenwand = n == "S" && nutzung == "Labor" }; alle.Add(w); return w; }
             return (r, Wa("N", l, "WA M 53"), Wa("O", b, "WA T 33"), Wa("S", l, "WA M 53"), Wa("W", b, "WA T 33"));
         }
         void Fen(Raum r, Wand w, int nr, int b, int h) => alle.Add(new Fenster { Wand = w, Nummer = $"{r.Nummer}.{nr}", BreiteMm = b, HoeheMm = h, BruestungMm = 900, Fensterart = "Dreh-Kipp", Glastyp = "3-fach", GlasdickeMm = 44, UWert = 0.9m, GWert = 0.5m,
@@ -58,10 +58,13 @@ public static class Demodaten
                     // Büro 1 erfüllt alles, bei den übrigen ist der Schallschutz noch offen; der Besprechungsraum hat ein eigenes Soll statt eines Raumtyps
                     if (i == 0) { r.Nachhallzeit = 0.7m; r.Schallpegel = 35; Eigenmerkmale.Schreiben(r, "Nutzlast", 2.5m); }
                     if (i == 9) { r.MinFlaeche = 35; r.MinSteckdosen = 8; } });
-            Fen(b.Raum, b.S, 1, 1400, 1500); if (i % 3 == 0) Fen(b.Raum, b.S, 2, 1800, 1500);
+            // Wie im Modell Musterhaus.ifc: Büros 1 bis 5 südlich des Flurs, 6 bis 9 nördlich, die Besprechung an seinem Ostende
+            var (aussen, tuer, flur) = i switch { < 5 => (b.S, b.N, flurEg.S), < 9 => (b.N, b.S, flurEg.N), _ => (b.S, b.W, flurEg.O) };
+            aussen.Aussenwand = true; if (i == 9) b.N.Aussenwand = b.O.Aussenwand = true;
+            Fen(b.Raum, aussen, 1, 1400, 1500); if (i % 3 == 0) Fen(b.Raum, i == 9 ? b.O : aussen, 2, 1800, 1500);
             Leu(b.Raum, "LED-Panel", 4, 500); Elt(b.Raum, "Doppel-Steckdose", i == 6 ? 2 : 4); Elt(b.Raum, "Taster", 1); Dat(b.Raum, "1 Anschlussdose mit 2 x RJ 45", 2); Mel(b.Raum);
-            alle.Add(new Heizkoerper { Wand = b.S, Hersteller = "Muster-Heiztechnik", Modell = "Typ 22", LaengeMm = 1200, HoeheMm = 600, TiefeMm = 102, Leistung = 1150, Farbe = "RAL 9016", VoreinstellungThermostat = 4 });
-            tueren.Add(($"T 0.{i + 1}", flurEg.S, b.N, 1010, i == 9 ? "T 30" : null));
+            alle.Add(new Heizkoerper { Wand = aussen, Hersteller = "Muster-Heiztechnik", Modell = "Typ 22", LaengeMm = 1200, HoeheMm = 600, TiefeMm = 102, Leistung = 1150, Farbe = "RAL 9016", VoreinstellungThermostat = 4 });
+            tueren.Add(($"T 0.{i + 1}", flur, tuer, 1010, i == 9 ? "T 30" : null));
         }
         var wc = R("0.2.1", "WC barrierefrei", "Sanitär", Flaechenart.NUF7, eg, sued, 2400, 2200, 2600, "BA B 022", r => { r.Rutschfestigkeit = "R 10"; r.Mindestschutzart = "IP44"; r.Luftwechsel = 6; r.Abluft = 90; r.Reinigungsart = "Desinfektion"; });
         Leu(wc.Raum, "Downlight", 3, 200, "Einbauleuchte");
@@ -78,7 +81,7 @@ public static class Demodaten
             Eigenmerkmale.Schreiben(r, "Nutzlast", 3.5m); Eigenmerkmale.Schreiben(r, "Sprachalarmierung", true);
             r.Zulufttemperatur = 18; r.ZuluftAuslass = "Drallauslass"; r.ZuluftAuslassAnzahl = 4; r.ZuluftAuslassDurchmesserMm = 400; r.Absaugung = "Laborabzug"; r.AbsaugungVolumen = 600;
         });
-        Fen(lab.Raum, lab.N, 1, 2400, 1800); Leu(lab.Raum, "Reinraum-Leuchte", 8, 750, "Einbauleuchte"); Elt(lab.Raum, "Doppel-Steckdose", 10); Elt(lab.Raum, "CEE-Kraftsteckdose 16A", 2); Elt(lab.Raum, "Not-Aus-Taster", 1);
+        Fen(lab.Raum, lab.S, 1, 2400, 1800); Leu(lab.Raum, "Reinraum-Leuchte", 8, 750, "Einbauleuchte"); Elt(lab.Raum, "Doppel-Steckdose", 10); Elt(lab.Raum, "CEE-Kraftsteckdose 16A", 2); Elt(lab.Raum, "Not-Aus-Taster", 1);
         Dat(lab.Raum, "2 x RJ 45", 4); Mel(lab.Raum);
         foreach (var m in new[] { "Druckluft", "VE-Wasser", "Kaltwasser", "Warmwasser", "Notdusche" }) alle.Add(new Medienanschluss { Wand = lab.O, Art = m, Nennweite = "DN 15" });
         alle.Add(new Entwaesserung { Raum = lab.Raum, Art = "Bodeneinlauf", Nennweite = "DN 70", DurchmesserMm = 150, Material = "Edelstahl" });
@@ -88,6 +91,7 @@ public static class Demodaten
         tueren.Add(("T 1.1", flurOg.S, lab.N, 1010, "T 30 RS"));
         var technik = R("U.1.1", "Technikraum", "Technik", Flaechenart.TF, ug, nord, 8000, 6000, 2900, "BA B 011", r => { r.Barrierefrei = r.Rollstuhlgerecht = false; r.Brandschutz = "F 90 A"; r.Mindestschutzart = "IP44"; r.Luftvorgabe = Luftvorgabe.Volumenstrom; r.Luftwechsel = null; r.Zuluft = 420; r.Abluft = 420; r.TempWinter = 10; r.TempSommer = 35; });
         Leu(technik.Raum, "LED-Lichtband", 4, 300); Elt(technik.Raum, "NSHV", 1); Mel(technik.Raum);
+        tueren.Add(("T U.1", technik.N, null, 1010, "T 30")); // fehlt absichtlich im Modell Musterhaus.ifc, damit die Modellansicht einen Unterschied zeigt
 
         foreach (var (nr, a, b, breite, schutz) in tueren)
         {
@@ -95,8 +99,8 @@ public static class Demodaten
                 Zargentyp = "Umfassungszarge", Zargenmaterial = "Stahl", Bandqualitaet = "Objekt", Bandanzahl = 2, Beschlagsart = "Drückergarnitur", Beschlagsmaterial = "Edelstahl", Brandschutz = schutz, Einbruchschutz = "keiner",
                 InBetriebAb = schutz is null ? null : new DateOnly(2025, 11, 3), WartungsintervallTage = schutz is null ? null : 365 };
             alle.Add(t);
-            alle.Add(new Tuerseite { Tuer = t, Wand = a, Nutzungsrelevant = true });
-            alle.Add(new Tuerseite { Tuer = t, Wand = b, Bandseite = true, Zugangskontrolle = nr == "T 1.1" ? "Kartenleser" : "keine" });
+            alle.Add(new Tuerseite { Tuer = t, Wand = a, Nutzungsrelevant = true, AbstandMm = b is null ? 3500 : null });
+            if (b is not null) alle.Add(new Tuerseite { Tuer = t, Wand = b, Bandseite = true, Zugangskontrolle = nr == "T 1.1" ? "Kartenleser" : "keine" });
         }
         // Drei Planungsstände, damit der Vergleich etwas zeigt: erst schmale Fenster, dann breitere, zuletzt mit Sonnenschutz
         var breit = alle.OfType<Fenster>().Where(f => f.BreiteMm == 1800).ToList(); foreach (var f in breit) f.BreiteMm = 1200;

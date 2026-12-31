@@ -430,12 +430,24 @@ En la vista:
 
 - **{{Typ_Geschoss}}** muestra una sola planta.
 - **{{U_Bauteile}}** muestra paredes, forjados y todo lo demás transparentes u opacos, o los oculta.
+- **{{U_NurRaumbuch}}** resalta las puertas y ventanas que faltan en el modelo, véase [Diferencias](#modell-unterschiede).
 - **Elegir una sala:** haga clic en ella en el dibujo o selecciónela en **{{Typ_Raum}}**. **{{U_RaumOeffnen}}** lleva a sus datos.
 - **Girar y ampliar:** como en la [pestaña 3D](#raum-3d), con el ratón o los botones.
 
 Los elementos proceden del archivo; las salas, del libro de salas. Si una sala no coincide con el modelo, uno de los dos no está actualizado. Las salas sin contorno legible no aparecen en la vista; el número se indica encima del dibujo.
 
 El modelo se calcula en el navegador. Con archivos grandes tarda desde unos segundos hasta cerca de un minuto, y una tableta puede llegar a su límite. El modelo no se puede editar.
+
+### Puertas y ventanas que faltan en el modelo {#modell-unterschiede}
+
+Si añade una puerta o una ventana en el libro de salas, todavía no está en el archivo IFC. Por eso la vista compara ambos y resalta lo que solo está en el libro de salas. Lo que ya existe en el modelo no aparece dos veces.
+
+- Los elementos que faltan figuran en una lista debajo del dibujo, cada uno con un enlace a su sala.
+- Se comparan el tipo, la pared, la posición y la altura. Si no se ha indicado la distancia en la pared, basta con un elemento del mismo tipo en la misma pared. El dibujo muestra entonces ese elemento en una posición supuesta.
+- La sala debe haberse importado de este modelo. La lista indica cuántos elementos no se pudieron comparar.
+- No se avisa de los elementos que solo están en el modelo.
+
+El archivo IFC no cambia, tampoco al descargarlo con datos de salas. Añada los elementos en el programa CAD e importe el archivo nuevo; el aviso desaparecerá.
 
 ### Datos de salas de vuelta al modelo {#modell-raumdaten}
 

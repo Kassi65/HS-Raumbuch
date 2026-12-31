@@ -44,6 +44,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - Volumes, wall areas, skirting and air volumes are always calculated
 - 3D view of each room to rotate and zoom, from the imported outline or calculated from the walls
 - Model view of the whole building from an IFC file: show single storeys, click a room and open its data
+- See differences: doors and windows that are in the room book but missing from the IFC model are highlighted and listed
 - Room data back into the model: a copy of the IFC file whose rooms carry the room book data as properties; everything else stays unchanged
 - Reference indicator and classification code for buildings, rooms and components, also via Excel and in IFC
 - Own properties for rooms, for example as required by the client: text, number, yes/no or selection, with targets on the room type, in lists, Excel and IFC

@@ -44,9 +44,11 @@ Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit de
 
 **Handbuch:** `Web/Handbuch/<sprache>.md`, online unter `/handbuch`. `{{Schluessel}}` setzt den Oberflächentext ein, `bild:name` ein Bild aus `wwwroot/handbuch/<sprache>/`. Überschriften brauchen `{#kennung}`, in allen Sprachen dieselbe; der Knopf „?“ verweist darauf (`Kapitel` in `Hauptlayout.razor`).
 
-**3D-Ansicht:** `Raumform.cs` berechnet die Form eines Raums (importierter `Raum.Umriss` vor Wandlängen vor flächengleichem Rechteck), `wwwroot/raum3d.js` zeichnet sie nur. three.js liegt in `wwwroot/lib/three/` (Fassung in `THIRD-PARTY-NOTICES.txt`), geändert ist allein der Importpfad in `OrbitControls.js`: Eine Import-Map würde die CSP sperren.
+**3D-Ansicht:** `Raumform.cs` berechnet die Form eines Raums (importierter `Raum.Umriss` vor Wandlängen vor flächengleichem Rechteck; Wände mit Himmelsrichtung im Namen kommen auf die passende Seite), `wwwroot/raum3d.js` zeichnet sie nur. three.js liegt in `wwwroot/lib/three/` (Fassung in `THIRD-PARTY-NOTICES.txt`), geändert ist allein der Importpfad in `OrbitControls.js`: Eine Import-Map würde die CSP sperren.
 
 **Modellansicht** (`Modellseite.razor`, `modell3d.js`, `ifc-leser.js`): web-ifc liest im Browser in einem Web Worker die Bauteile, die Räume zeichnet `modell3d.js` aus den Raumbuchdaten (`Umriss`, `Lage`), verknüpft über die GlobalId. Dateien liegen gepackt in `modelle\` im Datenordner, nicht in der Datenbank und nicht in der Sicherung; Zugriff nur über `Raumbuchdienst.Modelle.cs`. `wwwroot/lib/web-ifc/` (MPL-2.0, 0.0.81) bleibt unverändert; bei einer neuen Fassung den Quellverweis und die enthaltenen Bibliotheken in `THIRD-PARTY-NOTICES.txt` prüfen. `'wasm-unsafe-eval'` steht nur in der CSP der Antwort für `ifc-leser.js`, nie in der der Seiten.
+
+**Unterschiede zum Modell** (`Modelloeffnungen.cs`, `modell-abgleich.js`): Türen und Fenster aus dem Raumbuch werden im Browser über Art, Wand, Lage und Höhe mit `IfcDoor`/`IfcWindow` verglichen, nie gespeichert und nie in die Datei geschrieben. Ist die Lage in der Wand nicht erfasst, genügt ein freies Bauteil derselben Art in derselben Wand; ein gemeldeter Unterschied muss stimmen. Das Beispielprojekt passt zu `Musterhaus.ifc`, nur die Tür „T U.1“ fehlt dort mit Absicht.
 
 **`Liste.Alle`** (`Core/Fachlogik/Listen.cs`) beschreibt die Fachlisten. Die Reihenfolge ist zugleich die Importreihenfolge (Räume vor Wänden vor Fenstern).
 
