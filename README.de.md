@@ -44,6 +44,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - Volumen, Wandflächen, Sockelleisten und Luftmengen werden immer berechnet
 - 3D-Ansicht jedes Raums zum Drehen und Zoomen, nach dem importierten Umriss oder aus den Wänden berechnet
 - Modellansicht des ganzen Gebäudes aus einer IFC-Datei: Geschosse einzeln zeigen, Raum anklicken und seine Daten öffnen
+- Referenzkennzeichen und Klassifizierungscode für Gebäude, Räume und Bauteile, auch per Excel und in IFC
 - Räume duplizieren, Werte aus anderen Räumen übernehmen, Pläne und Fotos anhängen
 
 **Bedarf und Kosten**
@@ -92,8 +93,8 @@ Für Raumbücher gibt es eine eigene Richtlinie: [VDI 6070 Blatt 1 „Raumbuch �
 | Maschinenlesbare Daten, Bezug zu IFC (DIN EN ISO 16739-1) | IFC 4 mit Räumen, Raumtypen, Soll, Ausstattung, Türen, Fenstern, Merkmalen und Mengen; 3D-Geometrie nur für Räume aus einem IFC-Modell | teilweise |
 | Vorlagen für gedruckte Raumbuchblätter | eigene Raumblätter, nicht die Vorlagen der Richtlinie | teilweise |
 | Gliederungsstruktur und Strukturattribute | feste Gliederung vom Projekt bis zum Raum; Merkmalliste daran orientiert, nicht im Einzelnen abgeglichen | teilweise |
-| Referenzkennzeichen | Nummern für Räume und Türen, aber kein eigenes Kennzeichnungssystem | nein |
-| Klassifizierung (DIN EN ISO 12006) | nicht enthalten | nein |
+| Referenzkennzeichen | Ein Kennzeichen je Gebäude, Geschoss, Bereich, Raum und Bauteil, eindeutig im Projekt. Den Aufbau legt das Projekt fest, die Regeln der Richtlinie sind nicht hinterlegt | teilweise |
+| Klassifizierung (DIN EN ISO 12006) | Code aus einem frei wählbaren System je Gebäude, Geschoss, Bereich, Raum, Raumtyp und Bauteil, in IFC als Klassifikationsverweis. Kein System wird mitgeliefert, Codes werden nicht geprüft | teilweise |
 
 Grundlage ist der [öffentlich zugängliche Teil der Richtlinie](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf) mit Inhaltsverzeichnis, Einleitung und Anwendungsbereich. Der vollständige Text wurde nicht ausgewertet. Der Vergleich ist eine eigene Einschätzung, keine Prüfung und keine Zusage der Konformität.
 

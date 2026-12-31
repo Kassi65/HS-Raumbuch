@@ -280,6 +280,7 @@ Dentro del proyecto, a la izquierda está el árbol: edificios, plantas, zonas y
 - **{{G_Abzug}}:** los huecos de ventanas y puertas solo se descuentan de la superficie de pared a partir del tamaño indicado, y las interrupciones del rodapié a partir de la longitud indicada.
 - **{{G_Kosten}}:** IVA, ajuste de precios e imprevistos en porcentaje. Solo los administradores pueden cambiarlos.
 - **{{G_Austausch}}:** idioma de los textos en los archivos IFC. Vale para todo el proyecto, para que todos reciban el mismo archivo.
+- **{{G_Klassifizierung}}:** nombre y edición del sistema del que proceden los [códigos de clasificación](#kennzeichen).
 - **{{Typen_Raumtyp}}:** plantillas con requisitos, por ejemplo «oficina estándar» con temperatura, iluminancia y número de enchufes. Son la base de la comparación entre previsto y real, de los requisitos y del marco de costes.
 
 **Orden recomendado para un proyecto nuevo:** crear edificios y plantas, definir tipos de sala, indicar los requisitos, generar o importar salas y, después, las especialidades.
@@ -289,6 +290,19 @@ Dentro del proyecto, a la izquierda está el árbol: edificios, plantas, zonas y
 Seleccione un edificio en el árbol para editar sus plantas, zonas y puertas. La cota determina el orden de las plantas. Las zonas son libres, por ejemplo alas del edificio o departamentos. Seleccione una planta para ver sus salas y crear otras. Se propone el siguiente número de sala libre.
 
 Los edificios y las plantas solo se pueden eliminar cuando ya no tienen salas asignadas.
+
+### Identificadores y clasificación {#kennzeichen}
+
+Los edificios, plantas, zonas, salas, paredes y todos los elementos tienen el grupo **{{G_Kennzeichen}}**; en las salas está en la pestaña Arquitectura. Ambos datos son opcionales.
+
+- **{{F_Kennzeichen}}:** designa un único objeto, por ejemplo `+A.EG.0.1.2`. Solo aparece una vez en todo el proyecto. Si ya está ocupado, el mensaje indica qué objeto lo tiene. El equipo del proyecto decide cómo se forman los identificadores.
+- **{{F_Klasse}}:** asigna el objeto a una clase, por ejemplo «despacho». Muchos objetos pueden tener el mismo código, también los tipos de sala. En la página del proyecto, indique en **{{G_Klassifizierung}}** de qué sistema proceden los códigos.
+
+Con muchas salas y elementos es más rápida la [plantilla de Excel](#import-vorlage). El código de clasificación también se puede asignar a varias filas a la vez en los [listados](#listen). Al duplicar se copia el código, pero no el identificador.
+
+En el [archivo IFC](#ausgabe), los códigos figuran como referencias de clasificación y los identificadores como características. Esto vale para todo lo que el archivo contiene como objeto propio: edificios, plantas, zonas, salas, puertas, ventanas y equipamiento; los tipos de sala solo llevan el código.
+
+El programa no incluye ninguna clasificación y no comprueba los códigos ni la estructura de los identificadores. Las reglas de VDI 6070 sobre identificadores de referencia no están incorporadas.
 
 ### La sala {#raum}
 

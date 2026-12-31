@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.6.0
+﻿HS-Raumbuch 1.7.0
 =================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
@@ -100,6 +100,10 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.7.0  Novedades: identificador de referencia y código de clasificación
+       para edificios, plantas, zonas, salas y elementos. El identificador
+       es único en el proyecto. Los códigos figuran en los archivos IFC
+       como referencias de clasificación.
 1.6.0  Novedades: los valores previstos y reales están separados. Los
        requisitos se cumplen, se desvían o están pendientes; las salas pueden
        tener objetivos propios y los tipos de sala incluyen humedad,

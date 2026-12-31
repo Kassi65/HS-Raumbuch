@@ -280,6 +280,7 @@ Dans un projet, l’arborescence se trouve à gauche : bâtiments, niveaux, zone
 - **{{G_Abzug}} :** les ouvertures de fenêtres et de portes ne sont déduites de la surface des murs qu’à partir de la taille indiquée, les interruptions de la plinthe qu’à partir de la longueur indiquée.
 - **{{G_Kosten}} :** TVA, ajustement des prix et imprévus en pour cent. Seuls les administrateurs peuvent les modifier.
 - **{{G_Austausch}} :** langue des textes dans les fichiers IFC. Elle vaut pour tout le projet, afin que chacun reçoive le même fichier.
+- **{{G_Klassifizierung}} :** nom et édition du système d’où proviennent les [codes de classification](#kennzeichen).
 - **{{Typen_Raumtyp}} :** modèles avec des exigences, par exemple « bureau standard » avec température, éclairement et nombre de prises. Ils servent de base à la comparaison entre prévu et réel, aux besoins et au cadre des coûts.
 
 **Ordre conseillé pour un nouveau projet :** créer les bâtiments et les niveaux, définir les types de locaux, saisir les besoins, générer ou importer les locaux, puis les études techniques.
@@ -289,6 +290,19 @@ Dans un projet, l’arborescence se trouve à gauche : bâtiments, niveaux, zone
 Sélectionnez un bâtiment dans l’arborescence pour modifier ses niveaux, zones et portes. L’altitude détermine l’ordre des niveaux. Les zones sont libres, par exemple des ailes ou des services. Sélectionnez un niveau pour voir ses locaux et en créer de nouveaux. Le prochain numéro libre est proposé.
 
 Les bâtiments et les niveaux ne peuvent être supprimés que lorsqu’aucun local ne leur est plus attribué.
+
+### Identifiants et classification {#kennzeichen}
+
+Les bâtiments, niveaux, zones, locaux, murs et tous les éléments ont le groupe **{{G_Kennzeichen}}** ; pour un local, il se trouve dans l’onglet Architecture. Les deux indications sont facultatives.
+
+- **{{F_Kennzeichen}} :** désigne un seul objet, par exemple `+A.EG.0.1.2`. Il n’existe qu’une fois dans tout le projet. S’il est déjà pris, le message indique l’objet qui le porte. L’équipe du projet décide de la structure des identifiants.
+- **{{F_Klasse}} :** rattache l’objet à une classe, par exemple « bureau ». Plusieurs objets peuvent porter le même code, y compris les types de locaux. Sur la page du projet, indiquez sous **{{G_Klassifizierung}}** de quel système proviennent les codes.
+
+Pour de nombreux locaux et éléments, le [modèle Excel](#import-vorlage) est plus rapide. Le code de classification peut aussi être attribué à plusieurs lignes à la fois dans les [listes](#listen). La duplication reprend le code, mais pas l’identifiant.
+
+Dans le [fichier IFC](#ausgabe), les codes figurent comme références de classification et les identifiants comme caractéristiques. Cela vaut pour tout ce que le fichier contient comme objet propre : bâtiments, niveaux, zones, locaux, portes, fenêtres et équipements ; les types de locaux n’ont que le code.
+
+Le programme ne fournit aucune classification et ne vérifie ni les codes ni la structure des identifiants. Les règles de VDI 6070 relatives aux identifiants de référence ne sont pas intégrées.
 
 ### Le local {#raum}
 

@@ -280,6 +280,7 @@ Inside a project, the tree is on the left: buildings, storeys, zones and rooms. 
 - **{{G_Abzug}}:** Window and door openings are deducted from the wall area only above the set size, interruptions from the skirting only above the set length.
 - **{{G_Kosten}}:** VAT, price adjustment and contingency in per cent. Only administrators can change them.
 - **{{G_Austausch}}:** language of the texts in IFC files. It applies to the whole project so that everybody receives the same file.
+- **{{G_Klassifizierung}}:** name and edition of the system the [classification codes](#kennzeichen) come from.
 - **{{Typen_Raumtyp}}:** Templates with requirements, for example “standard office” with temperature, illuminance and number of sockets. They are the basis for the target/actual comparison, the brief and the cost framework.
 
 **Recommended order for a new project:** create building and storeys, define room types, enter the required rooms, generate or import rooms, then the specialist design.
@@ -289,6 +290,19 @@ Inside a project, the tree is on the left: buildings, storeys, zones and rooms. 
 Select a building in the tree to edit its storeys, zones and doors. The elevation determines the order of the storeys. Zones are up to you, such as wings or departments. Select a storey to see its rooms and create new ones. The next free room number is suggested.
 
 Buildings and storeys can only be deleted when no rooms are assigned to them any more.
+
+### Indicators and classification {#kennzeichen}
+
+Buildings, storeys, zones, rooms, walls and all components have the group **{{G_Kennzeichen}}**; for rooms it is on the Architecture tab. Both entries are optional.
+
+- **{{F_Kennzeichen}}:** identifies exactly one object, for example `+A.EG.0.1.2`. It occurs only once in the whole project. If it is taken, the message names the object that already has it. Your project team decides how the indicators are structured.
+- **{{F_Klasse}}:** assigns the object to a class, for example “office room”. Many objects can share the same code, including room types. On the project page, enter under **{{G_Klassifizierung}}** which system the codes come from.
+
+For many rooms and components, the [Excel template](#import-vorlage) is quicker. You can also set the classification code for several rows at once in the [lists](#listen). Duplicating copies the code but not the indicator.
+
+In the [IFC output](#ausgabe), codes are written as classification references and indicators as properties. This applies to everything the file contains as an object of its own: buildings, storeys, zones, rooms, doors, windows and equipment; room types only have the code.
+
+The program does not include a classification and checks neither codes nor the structure of indicators. The VDI 6070 rules for reference indicators are not built in.
 
 ### The room {#raum}
 

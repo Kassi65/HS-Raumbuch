@@ -7,7 +7,7 @@ public enum Flaechenart { NUF1, NUF2, NUF3, NUF4, NUF5, NUF6, NUF7, TF, VF }
 public enum Luftvorgabe { Luftwechsel, Volumenstrom }
 
 [Datensatzart(Fachbereich.Architektur)]
-public class Raum : Datensatz
+public class Raum : Datensatz, IGekennzeichnet
 {
     public int GebaeudeId { get; set; }
     public Gebaeude? Gebaeude { get; set; }
@@ -107,6 +107,8 @@ public class Raum : Datensatz
     [Feld("Soll", Min = 0, Max = 1000)] public int? MinSteckdosen { get; set; }
     [Feld("Soll", Min = 0, Max = 1000)] public int? MinDatenanschluesse { get; set; }
     [Feld("Soll")] public bool? MussBarrierefrei { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 
     /// <summary>Umriss aus DXF oder IFC, siehe <see cref="Fachlogik.Grundriss"/>. Nur vom Import gesetzt; ohne ihn folgt die Raumform aus den Wänden.</summary>
     public string? Umriss { get; set; }

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using System.Globalization;
 using HubeSoft.Raumbuch.Fachlogik;
 using HubeSoft.Raumbuch.Modell;
@@ -543,7 +544,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
     {
         var q = await RaumAsync(n, raumId);
         var ziel = (Raum)Klon(q); ziel.Id = 0; ziel.Version = 0; ziel.Nummer = nummer; ziel.Bezeichnung = bezeichnung;
-        (ziel.IfcId, ziel.Lage) = (null, null); // die Kopie steht nicht im Gebäudemodell
+        (ziel.IfcId, ziel.Lage, ziel.Kennzeichen) = (null, null, null); // die Kopie steht nicht im Gebäudemodell, Kennzeichen gibt es nur einmal
         var alle = new List<Datensatz> { ziel };
         T Neu<T>(T x) where T : Datensatz
         {
@@ -769,7 +770,25 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
                 if (await db.Tuerseiten.CountAsync(x => x.TuerId == t.TuerId && x.Id != t.Id) >= 2) f.Add(new("TuerId", "Pruef_ZweiSeiten"));
                 break;
         }
+        if (s is IGekennzeichnet { Kennzeichen: { } kz } && await MitKennzeichen(db, (await Ort(db, s)).Projekt, kz, s) is { } anderer)
+            f.Add(new(nameof(IGekennzeichnet.Kennzeichen), "Pruef_KennzeichenDoppelt", $"{Texte.Art(anderer.GetType())} {Titel(anderer)}".Trim()));
         if (f.Count > 0) throw new PruefException(f) { Satz = s };
+    }
+
+    /// <summary>Anderer Satz des Projekts mit diesem Referenzkennzeichen, gleich welcher Art.</summary>
+    private static async Task<Datensatz?> MitKennzeichen(RaumbuchKontext db, int p, string kennzeichen, Datensatz s)
+    {
+        async Task<Datensatz?> In<T>(Expression<Func<T, bool>> imProjekt) where T : Datensatz
+        {
+            var selbst = s is T ? s.Id : 0;
+            return await db.Set<T>().AsNoTracking().Where(x => EF.Property<string?>(x, nameof(IGekennzeichnet.Kennzeichen)) == kennzeichen && x.Id != selbst).Where(imProjekt).FirstOrDefaultAsync();
+        }
+        return await In<Raum>(x => x.Gebaeude!.ProjektId == p) ?? await In<Gebaeude>(x => x.ProjektId == p) ?? await In<Geschoss>(x => x.Gebaeude!.ProjektId == p) ?? await In<Bereich>(x => x.Gebaeude!.ProjektId == p)
+            ?? await In<Tuer>(x => x.Gebaeude!.ProjektId == p) ?? await In<Wand>(x => x.Raum!.Gebaeude!.ProjektId == p) ?? await In<Fenster>(x => x.Wand!.Raum!.Gebaeude!.ProjektId == p)
+            ?? await In<Heizkoerper>(x => x.Wand!.Raum!.Gebaeude!.ProjektId == p) ?? await In<Sanitaerobjekt>(x => x.Wand!.Raum!.Gebaeude!.ProjektId == p) ?? await In<Medienanschluss>(x => x.Wand!.Raum!.Gebaeude!.ProjektId == p)
+            ?? await In<Leuchte>(x => x.Raum!.Gebaeude!.ProjektId == p) ?? await In<Elektroanschluss>(x => x.Raum!.Gebaeude!.ProjektId == p) ?? await In<Datenanschluss>(x => x.Raum!.Gebaeude!.ProjektId == p)
+            ?? await In<Brandmelder>(x => x.Raum!.Gebaeude!.ProjektId == p) ?? await In<Entwaesserung>(x => x.Raum!.Gebaeude!.ProjektId == p) ?? await In<Entnahmestelle>(x => x.Raum!.Gebaeude!.ProjektId == p)
+            ?? await In<Ausstattung>(x => x.Raum!.Gebaeude!.ProjektId == p);
     }
 
     /// <summary>Lädt den Verweis nach, aus dem der Titel im Verlauf entsteht.</summary>

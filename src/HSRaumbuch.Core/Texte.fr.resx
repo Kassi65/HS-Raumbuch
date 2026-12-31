@@ -1077,4 +1077,11 @@
   <data name="U_OffeneAnforderungen" xml:space="preserve"><value>{0} sans valeur réelle</value></data>
   <data name="U_EigenesSollText" xml:space="preserve"><value>Les champs vides reprennent l’exigence des besoins (surface) et du type de local.</value></data>
   <data name="U_NochNichtGeplant" xml:space="preserve"><value>dont {0} sans surface</value></data>
+  <data name="F_Kennzeichen" xml:space="preserve"><value>Identifiant de référence</value></data>
+  <data name="F_Klasse" xml:space="preserve"><value>Code de classification</value></data>
+  <data name="G_Kennzeichen" xml:space="preserve"><value>Identifiant et classification</value></data>
+  <data name="G_Klassifizierung" xml:space="preserve"><value>Classification</value></data>
+  <data name="F_Klassifikationssystem" xml:space="preserve"><value>Système de classification</value></data>
+  <data name="F_Klassifikationsausgabe" xml:space="preserve"><value>Édition du système</value></data>
+  <data name="Pruef_KennzeichenDoppelt" xml:space="preserve"><value>Cet identifiant est déjà utilisé par : {0}</value></data>
 </root>

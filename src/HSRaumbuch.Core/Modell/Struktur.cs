@@ -9,6 +9,10 @@ public abstract class Datensatz
     public string GeaendertVon { get; set; } = "";
 }
 
+/// <summary>Trägt einen Code aus dem Klassifikationssystem des Projekts.</summary>
+public interface IKlassifiziert { int Id { get; } string? Klasse { get; } }
+/// <summary>Trägt zusätzlich ein Referenzkennzeichen, das im ganzen Projekt nur einmal vorkommt. Wie es gebildet wird, legt das Projektteam fest.</summary>
+public interface IGekennzeichnet : IKlassifiziert { string? Kennzeichen { get; } }
 public interface IRaumteil { int RaumId { get; set; } }
 public interface IWandteil { int WandId { get; set; } }
 /// <summary>Bauteil mit wiederkehrender Wartung.</summary>
@@ -43,6 +47,9 @@ public class Projekt : Datensatz
     [Feld("Kosten", Einheit = "%", Min = 0, Max = 100, Kosten = true, NurAdmin = true)] public decimal? Unvorhergesehenes { get; set; }
     /// <summary>Sprache von Katalogtexten und Beschreibungen in IFC-Dateien. Sie hängt nicht am Nutzer, damit alle dieselbe Datei erhalten.</summary>
     [Feld("Austausch")] public Austauschsprache Austauschsprache { get; set; }
+    /// <summary>System, aus dem alle Klassifizierungscodes des Projekts stammen.</summary>
+    [Feld("Klassifizierung")] public string? Klassifikationssystem { get; set; }
+    [Feld("Klassifizierung", Laenge = 40)] public string? Klassifikationsausgabe { get; set; }
     [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
     public List<Gebaeude> Gebaeude { get; set; } = [];
     public List<Raumtyp> Raumtypen { get; set; } = [];
@@ -68,7 +75,7 @@ public class Bedarf : Datensatz
 }
 
 [Datensatzart(Fachbereich.Keiner)]
-public class Gebaeude : Datensatz
+public class Gebaeude : Datensatz, IGekennzeichnet
 {
     public int ProjektId { get; set; }
     public Projekt? Projekt { get; set; }
@@ -78,6 +85,8 @@ public class Gebaeude : Datensatz
     [Feld("Anschrift", Laenge = 12)] public string? Plz { get; set; }
     [Feld("Anschrift")] public string? Ort { get; set; }
     [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
     public List<Geschoss> Geschosse { get; set; } = [];
     public List<Bereich> Bereiche { get; set; } = [];
     public List<Raum> Raeume { get; set; } = [];
@@ -85,7 +94,7 @@ public class Gebaeude : Datensatz
 }
 
 [Datensatzart(Fachbereich.Architektur)]
-public class Geschoss : Datensatz
+public class Geschoss : Datensatz, IGekennzeichnet
 {
     public int GebaeudeId { get; set; }
     public Gebaeude? Gebaeude { get; set; }
@@ -94,21 +103,25 @@ public class Geschoss : Datensatz
     /// <summary>Höhenlage der Oberkante Fertigfußboden, zugleich Sortierung von unten nach oben.</summary>
     [Feld("Stamm", Einheit = "mm", Min = -100000, Max = 1000000)] public int HoehenlageMm { get; set; }
     [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 }
 
 [Datensatzart(Fachbereich.Architektur)]
-public class Bereich : Datensatz
+public class Bereich : Datensatz, IGekennzeichnet
 {
     public int GebaeudeId { get; set; }
     public Gebaeude? Gebaeude { get; set; }
     [Feld("Stamm", Pflicht = true, Laenge = 20)] public string Kurz { get; set; } = "";
     [Feld("Stamm", Pflicht = true)] public string Name { get; set; } = "";
     [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 }
 
 /// <summary>Vorlage mit Soll-Anforderungen, gegen die Räume geprüft werden.</summary>
 [Datensatzart(Fachbereich.Architektur)]
-public class Raumtyp : Datensatz
+public class Raumtyp : Datensatz, IKlassifiziert
 {
     public int ProjektId { get; set; }
     public Projekt? Projekt { get; set; }
@@ -133,4 +146,5 @@ public class Raumtyp : Datensatz
     /// <summary>Netto je m² Sollfläche, für den Kostenrahmen.</summary>
     [Feld("Kosten", Einheit = "€/m²", Min = 0, Max = 1000000, Kosten = true)] public decimal? Kostenkennwert { get; set; }
     [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 }

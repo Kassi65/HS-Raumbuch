@@ -81,6 +81,22 @@ public sealed class WeitereAblaufTests(Server server)
     }
 
     [Fact]
+    public async Task Kennzeichen_DoppeltesNenntDenAnderenRaum()
+    {
+        var s = await server.Anmelden(); var meldung = s.Locator(".hs-aktionen .meldung");
+        async Task Eintragen(int raum, string kennzeichen)
+        {
+            await s.GotoAsync(server.Adresse + $"/projekt/1/raum/{raum}?reiter=architektur"); await s.GetByLabel("Referenzkennzeichen").FillAsync(kennzeichen); await s.GetByLabel("Klassifizierungscode").FillAsync("R-20");
+            await Knopf(s, "Speichern").ClickAsync();
+        }
+        await Eintragen(2, "+A.EG.2"); await Expect(meldung).ToContainTextAsync("Gespeichert"); await Bild(s, "kennzeichen");
+        await Eintragen(3, "+A.EG.2"); await Expect(s.Locator("fieldset .fehler")).ToContainTextAsync("trägt schon: Raum 0.1.2"); await Bild(s, "kennzeichen-doppelt");
+        await s.GetByLabel("Referenzkennzeichen").FillAsync("+A.EG.3"); await Knopf(s, "Speichern").ClickAsync(); await Expect(meldung).ToContainTextAsync("Gespeichert");
+        foreach (var raum in new[] { 2, 3 }) { await s.GotoAsync(server.Adresse + $"/projekt/1/raum/{raum}?reiter=architektur"); foreach (var f in new[] { "Referenzkennzeichen", "Klassifizierungscode" }) await s.GetByLabel(f).FillAsync(""); await Knopf(s, "Speichern").ClickAsync(); await Expect(meldung).ToContainTextAsync("Gespeichert"); }
+        await s.GotoAsync(server.Adresse + "/projekt/1"); await Expect(s.GetByLabel("Klassifikationssystem")).ToBeEditableAsync(); await s.Context.CloseAsync();
+    }
+
+    [Fact]
     public async Task Modellansicht_AblegenAnzeigenUndRaumOeffnen()
     {
         var s = await server.Anmelden(); var fehler = new List<string>(); s.PageError += (_, e) => fehler.Add(e); s.Console += (_, m) => { if (m.Type is "error" or "warning" && !m.Text.Contains("GPU stall")) fehler.Add(m.Text); };

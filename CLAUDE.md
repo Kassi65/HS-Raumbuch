@@ -34,6 +34,8 @@ Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit de
 
 **GAEB** (`Gaeb.cs`, `GaebLesen.cs`): Dateien entstehen nur aus einer gespeicherten `Ausschreibung`, einem eingefrorenen Leistungsverzeichnis (gepacktes JSON aus `Leistungsgruppe`/`Leistung`, Eigenschaften nie umbenennen). Ein Angebot enthält nur Ordnungszahlen und Preise und ist ohne diesen Stand nicht zuzuordnen. Eigene Preise stehen ausschließlich in X82.
 
+**Kennzeichen und Klassifizierung:** Arten mit Referenzkennzeichen tragen `IGekennzeichnet`, Raumtypen nur `IKlassifiziert`. Das Kennzeichen ist im Projekt über alle Arten eindeutig; eine neue Art gehört deshalb auch in `Kennzeichnung.Alle` und in `MitKennzeichen` (`Raumbuchdienst.cs`). Klassifikationen werden nicht mitgeliefert, Aufbau und Codes nicht geprüft.
+
 **IFC** (`Ifc.cs`, `IfcMerkmale.cs`, `IfcLesen.cs`, `IfcGeometrie.cs`): Eigene Eigenschaften bestimmt nur `IfcMerkmale.cs`. Texte stehen in der `Austauschsprache` des Projekts, nicht in der des Nutzers. `Raum.IfcId` (GlobalId aus dem Modell) und `Raum.Lage` (Modellkoordinaten in mm) setzt nur der Import; Kopien von Räumen haben beides nicht. Nur Räume mit Umriss, Lage und Höhe werden mit Geometrie ausgegeben, eine Lage wird nie angenommen. Nicht lesbare Geometrie wird in der Vorschau gemeldet und nicht angenähert.
 
 **Handbuch:** `Web/Handbuch/<sprache>.md`, online unter `/handbuch`. `{{Schluessel}}` setzt den Oberflächentext ein, `bild:name` ein Bild aus `wwwroot/handbuch/<sprache>/`. Überschriften brauchen `{#kennung}`, in allen Sprachen dieselbe; der Knopf „?“ verweist darauf (`Kapitel` in `Hauptlayout.razor`).

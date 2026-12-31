@@ -239,6 +239,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("Leistung")
                         .HasColumnType("INTEGER");
 
@@ -264,6 +272,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("RaumId");
 
@@ -337,6 +347,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int>("GebaeudeId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Kurz")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -352,6 +370,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("GebaeudeId", "Kurz")
                         .IsUnique();
@@ -419,6 +439,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<DateOnly?>("InBetriebAb")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("RaumId")
                         .HasColumnType("INTEGER");
 
@@ -430,6 +458,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("RaumId");
 
@@ -461,6 +491,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Montage")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
@@ -477,6 +515,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("RaumId");
 
@@ -508,6 +548,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Montage")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
@@ -531,6 +579,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("RaumId");
 
@@ -562,6 +612,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateOnly?>("LetzteSpuelung")
                         .HasColumnType("TEXT");
 
@@ -579,6 +637,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("RaumId");
 
@@ -620,6 +680,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("LaengeMm")
                         .HasColumnType("INTEGER");
 
@@ -639,6 +707,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("RaumId");
 
@@ -729,6 +799,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("HoeheMm")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("Magnetkontakte")
                         .HasColumnType("INTEGER");
 
@@ -781,6 +859,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Kennzeichen");
+
                     b.HasIndex("WandId", "Nummer")
                         .IsUnique();
 
@@ -802,6 +882,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.Property<string>("GeaendertVon")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Kurz")
@@ -834,6 +922,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("ProjektId", "Kurz")
                         .IsUnique();
@@ -900,6 +990,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int>("HoehenlageMm")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Kurz")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -915,6 +1013,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("GebaeudeId", "Kurz")
                         .IsUnique();
@@ -954,6 +1054,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.Property<DateOnly?>("InBetriebAb")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("LaengeMm")
@@ -998,6 +1106,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("WandId");
 
@@ -1096,6 +1206,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("LeistungJeLeuchtmittel")
                         .HasColumnType("INTEGER");
 
@@ -1122,6 +1240,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("RaumId");
 
@@ -1212,6 +1332,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Nennweite")
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
@@ -1224,6 +1352,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("WandId");
 
@@ -1339,6 +1469,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.Property<string>("GeaendertVon")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klassifikationsausgabe")
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klassifikationssystem")
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<long?>("Mehrwertsteuer")
@@ -1717,6 +1855,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("KlimaBemerkung")
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
@@ -1893,6 +2039,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.HasIndex("GeschossId");
 
+                    b.HasIndex("Kennzeichen");
+
                     b.HasIndex("RaumtypId");
 
                     b.HasIndex("GebaeudeId", "Nummer")
@@ -1979,6 +2127,10 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.Property<string>("GeaendertVon")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
                         .HasColumnType("TEXT");
 
                     b.Property<long?>("Kostenkennwert")
@@ -2086,6 +2238,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Material")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
@@ -2098,6 +2258,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("WandId");
 
@@ -2218,6 +2380,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
 
                     b.Property<string>("Innenleben")
                         .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Knopf")
@@ -2346,6 +2516,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("GebaeudeId", "Nummer")
                         .IsUnique();
@@ -2496,6 +2668,14 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int?>("KanteNr")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Kennzeichen")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Klasse")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("LaengeMm")
                         .HasColumnType("INTEGER");
 
@@ -2512,6 +2692,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Kennzeichen");
 
                     b.HasIndex("RaumId", "Nummer")
                         .IsUnique();

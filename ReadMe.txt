@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.6.0
+﻿HS-Raumbuch 1.7.0
 =================
 HubeSoft - MIT License - https://hubesoft.de
 
@@ -96,6 +96,9 @@ Included components: see THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.7.0  New: reference indicator and classification code for buildings,
+       storeys, zones, rooms and components. Indicators are unique within
+       the project. Codes appear in IFC files as classification references.
 1.6.0  New: target and actual values are separate. Requirements are met, deviate
        or are open; rooms can have their own targets, and room types also cover
        humidity, cooling, sound level and reverberation time. Created rooms no

@@ -1077,4 +1077,11 @@
   <data name="U_OffeneAnforderungen" xml:space="preserve"><value>{0} without actual value</value></data>
   <data name="U_EigenesSollText" xml:space="preserve"><value>Empty fields take the target from the requirements (area) and the room type.</value></data>
   <data name="U_NochNichtGeplant" xml:space="preserve"><value>{0} of them without area</value></data>
+  <data name="F_Kennzeichen" xml:space="preserve"><value>Reference indicator</value></data>
+  <data name="F_Klasse" xml:space="preserve"><value>Classification code</value></data>
+  <data name="G_Kennzeichen" xml:space="preserve"><value>Indicator and classification</value></data>
+  <data name="G_Klassifizierung" xml:space="preserve"><value>Classification</value></data>
+  <data name="F_Klassifikationssystem" xml:space="preserve"><value>Classification system</value></data>
+  <data name="F_Klassifikationsausgabe" xml:space="preserve"><value>Edition of the system</value></data>
+  <data name="Pruef_KennzeichenDoppelt" xml:space="preserve"><value>This indicator is already used by: {0}</value></data>
 </root>

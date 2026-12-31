@@ -6,6 +6,7 @@ using HubeSoft.Raumbuch.Modell;
 using Xbim.Common;
 using Xbim.Ifc4;
 using Xbim.Ifc4.ActorResource;
+using Xbim.Ifc4.ExternalReferenceResource;
 using Xbim.Ifc4.GeometricConstraintResource;
 using Xbim.Ifc4.GeometryResource;
 using Xbim.Ifc4.Interfaces;
@@ -67,6 +68,7 @@ public static class Ifc
         private IfcAxis2Placement3D? _null; private IfcGeometricRepresentationContext? _raum3d;
         private readonly Dictionary<int, string> _kennungen = Raumkennungen(d.Raeume);
         private readonly Dictionary<int, IfcSpace> _raeume = [];
+        private readonly SortedDictionary<string, List<IfcDefinitionSelect>> _klassen = new(StringComparer.Ordinal);
 
         private T Neu<T>(string art, int id, string name, string? lang = null) where T : IfcRoot, IInstantiableEntity =>
             I.New<T>(x => { x.GlobalId = Kennung(art, id); x.Name = name; if (!string.IsNullOrEmpty(lang)) x.Description = lang; });
@@ -99,11 +101,37 @@ public static class Ifc
                 var b = Neu<IfcBuilding>("Gebaeude", g.Id, g.Kurz, g.Bemerkung); b.LongName = g.Name; b.CompositionType = IfcElementCompositionEnum.ELEMENT; b.ObjectPlacement = Lage(ort.ObjectPlacement);
                 if ((g.Strasse ?? g.Plz ?? g.Ort) is not null)
                     b.BuildingAddress = I.New<IfcPostalAddress>(a => { if (g.Strasse is { } s) a.AddressLines.Add(s); if (g.Plz is { } z) a.PostalCode = z; if (g.Ort is { } o) a.Town = o; });
-                gebaeude.Add(b);
+                gebaeude.Add(b); Kennzeichen(b, g, "Gebaeude");
                 Gebaeude(g, b);
             }
             if (gebaeude.Count > 0) Zerlegt(ort, "Standort", p.Id, gebaeude);
             Raumtypen(projekt);
+            Klassifizierung(projekt);
+        }
+
+        private void Klasse(IKlassifiziert satz, params IEnumerable<IfcObjectDefinition> x)
+        {
+            if (satz.Klasse is not { } code) return;
+            if (!_klassen.TryGetValue(code, out var l)) _klassen[code] = l = [];
+            l.AddRange(x);
+        }
+
+        /// <summary>Codes als Verweise auf das Klassifikationssystem des Projekts. Das System hängt am Projekt, wie IFC es vorsieht.</summary>
+        private void Klassifizierung(IfcProject projekt)
+        {
+            if (_klassen.Count == 0) return;
+            var p = d.Projekt;
+            var system = I.New<IfcClassification>(k => { k.Name = p.Klassifikationssystem ?? Texte.T("G_Klassifizierung"); if (p.Klassifikationsausgabe is { } a) k.Edition = a; });
+            void Zu(string art, IfcClassificationSelect was, IEnumerable<IfcDefinitionSelect> x) => I.New<IfcRelAssociatesClassification>(r => { r.GlobalId = Kennung(art, p.Id); r.RelatingClassification = was; r.RelatedObjects.AddRange(x); });
+            Zu("Klassifikation", system, [projekt]);
+            foreach (var (code, x) in _klassen) Zu("Klasse|" + code, I.New<IfcClassificationReference>(k => { k.Identification = code; k.ReferencedSource = system; }), x);
+        }
+
+        /// <summary>Kennzeichen und Klasse als Eigenschaften, für Gebäude, Geschosse und Bereiche ohne weitere eigene Sätze.</summary>
+        private void Kennzeichen(IfcObject x, Datensatz satz, string art)
+        {
+            if (satz is IKlassifiziert k) Klasse(k, x);
+            foreach (var s in IfcMerkmale.Von(d, satz, art).Where(s => s.Name == IfcMerkmale.Vorsatz + "Kennzeichen")) Satz(x, s.Art, satz.Id, s.Name, [.. s.Merkmale.Select(V)]);
         }
 
         private void Raumtypen(IfcProject projekt)
@@ -112,7 +140,7 @@ public static class Ifc
             var typen = new List<IfcSpaceType>();
             foreach (var t in d.Projekt.Raumtypen)
             {
-                var x = Neu<IfcSpaceType>("Raumtyp", t.Id, t.Name, t.Bemerkung); x.PredefinedType = IfcSpaceTypeEnum.INTERNAL; typen.Add(x);
+                var x = Neu<IfcSpaceType>("Raumtyp", t.Id, t.Name, t.Bemerkung); x.PredefinedType = IfcSpaceTypeEnum.INTERNAL; typen.Add(x); Klasse(t, x);
                 if (t.Nutzungsart is { } n) x.ElementType = d.Werte.KatalogText("Nutzungsart", n);
                 if (IfcMerkmale.Raumtyp(t) is { } soll) x.HasPropertySets.Add(Eigenschaftssatz(soll.Art, t.Id, soll.Name, soll.Merkmale.Select(V)));
                 var raeume = d.Raeume.Where(r => r.RaumtypId == t.Id && _raeume.ContainsKey(r.Id)).Select(r => _raeume[r.Id]).ToList();
@@ -128,7 +156,7 @@ public static class Ifc
             foreach (var e in g.Geschosse)
             {
                 var st = Neu<IfcBuildingStorey>("Geschoss", e.Id, e.Kurz, e.Bemerkung); st.LongName = e.Name; st.Elevation = e.HoehenlageMm; st.CompositionType = IfcElementCompositionEnum.ELEMENT; st.ObjectPlacement = Lage(b.ObjectPlacement, e.HoehenlageMm);
-                geschosse.Add(st); jeGeschoss[e.Id] = st;
+                geschosse.Add(st); jeGeschoss[e.Id] = st; Kennzeichen(st, e, "Geschoss");
                 var hier = raeume.Where(r => r.GeschossId == e.Id).ToList();
                 foreach (var r in hier) ifcRaeume[r.Id] = Raum(r, st, e.HoehenlageMm);
                 if (hier.Count > 0) Zerlegt(st, "Geschoss", e.Id, hier.Select(r => ifcRaeume[r.Id]));
@@ -138,7 +166,7 @@ public static class Ifc
             {
                 var mit = raeume.Where(r => r.BereichId == z.Id).ToList();
                 if (mit.Count == 0) continue;
-                var zone = Neu<IfcZone>("Bereich", z.Id, z.Kurz, z.Bemerkung); zone.LongName = z.Name;
+                var zone = Neu<IfcZone>("Bereich", z.Id, z.Kurz, z.Bemerkung); zone.LongName = z.Name; Kennzeichen(zone, z, "Bereich");
                 I.New<IfcRelAssignsToGroup>(r => { r.GlobalId = Kennung("BereichRaeume", z.Id); r.RelatingGroup = zone; r.RelatedObjects.AddRange(mit.Select(x => ifcRaeume[x.Id])); });
             }
             // Öffnungselemente liegen im Geschoss des ersten angrenzenden Raums
@@ -200,7 +228,7 @@ public static class Ifc
                     if (a.Inventarnummer is { } nr) s.Tag = nr;
                     return s;
                 }).ToList();
-                alle.AddRange(stuecke);
+                alle.AddRange(stuecke); Klasse(a, stuecke);
                 foreach (var e in IfcMerkmale.Von(d, a, "Ausstattung")) Zuordnen(stuecke, Eigenschaftssatz(e.Art, a.Id, e.Name, e.Merkmale.Select(V)), e.Art + "Zu", a.Id);
             }
             if (alle.Count > 0) I.New<IfcRelContainedInSpatialStructure>(e => { e.GlobalId = Kennung("AusstattungRaum", r.Id); e.RelatingStructure = x; e.RelatedElements.AddRange(alle); });
@@ -231,6 +259,7 @@ public static class Ifc
         private void Saetze(IfcObject x, Datensatz satz, string art, int id, string norm, IfcPropertySingleValue?[] p)
         {
             Satz(x, art + "Norm", id, norm, p);
+            if (satz is IKlassifiziert k) Klasse(k, x);
             foreach (var s in satz is Raum r ? IfcMerkmale.Raum(d, r) : IfcMerkmale.Von(d, satz, art)) Satz(x, s.Art, id, s.Name, [.. s.Merkmale.Select(V)]);
         }
 

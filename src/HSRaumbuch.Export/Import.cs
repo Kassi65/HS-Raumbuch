@@ -31,6 +31,8 @@ public static class Import
             var geraete = d.Raeume.SelectMany(r => r.Ausstattungen.Concat<Datensatz>(r.Brandmelder).Concat(r.Waende.SelectMany(w => w.Heizkoerper)).Select(a => (r, a)))
                 .ToLookup(x => (x.r, x.a.GetType(), Fristen.Name(x.a, d.Werte).ToUpperInvariant()), x => x.a).ToDictionary(g => g.Key, g => g.First());
 
+            var kennzeichen = Kennzeichnung.Alle(d).Select(k => k.Kennzeichen).OfType<string>().ToHashSet(StringComparer.Ordinal);
+
             foreach (var liste in Liste.Fuer(d.Kosten).Where(l => l.Importierbar))
             {
                 var ws = wb.Worksheets.FirstOrDefault(w => w.Cell(1, 1).GetString() == "#" + liste.Name);
@@ -84,6 +86,12 @@ public static class Import
                     }
                     if (satz is Wand w0 && alt is null && fehler.Count == 0 && !waende.TryAdd((w0.Raum!, w0.Nummer.ToUpperInvariant()), w0)) fehler.Add($"{Texte.T("F_Nummer")}: {Texte.T("Pruef_Doppelt")}");
                     if (satz is Ausstattung g0 && alt is null && fehler.Count == 0) geraete.TryAdd((g0.Raum!, typeof(Ausstattung), g0.Bezeichnung.ToUpperInvariant()), g0);
+
+                    if (satz is IGekennzeichnet neu && fehler.Count == 0)
+                    {
+                        if (alt is IGekennzeichnet { Kennzeichen: { } bisher }) kennzeichen.Remove(bisher);
+                        if (neu.Kennzeichen?.Trim() is { Length: > 0 } kz && !kennzeichen.Add(kz)) fehler.Add($"{Texte.T("F_Kennzeichen")}: {Texte.T("Pruef_Doppelt")}");
+                    }
 
                     if (fehler.Count > 0) { ergebnis.Add(new(liste.Titel, zeile, Importart.Fehler, titel, fehler, null)); continue; }
                     if (alt is null) { ergebnis.Add(new(liste.Titel, zeile, Importart.Neu, titel, [], satz)); continue; }

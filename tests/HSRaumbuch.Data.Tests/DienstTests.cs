@@ -419,6 +419,30 @@ public sealed class DienstTests : IAsyncLifetime
         Assert.Empty(k.Ausstattungen[0].Wartungen);
     }
 
+    /// <summary>Jede Art, die ein Kennzeichen trägt, muss die Prüfung kennen. Sonst bliebe ein doppeltes unbemerkt.</summary>
+    [Fact]
+    public async Task Kennzeichen_NurEinmalJeProjektUeberAlleArten()
+    {
+        async Task<List<IGekennzeichnet>> Alle() => [.. Kennzeichnung.Alle(new(await _dienst.ProjektAsync(_admin, _projekt), await _dienst.RaeumeAsync(_admin, _projekt), await _dienst.TuerenAsync(_admin, _projekt), new(await _dienst.KatalogAsync())))];
+        var arten = typeof(Raum).Assembly.GetTypes().Where(t => t.IsClass && t.IsAssignableTo(typeof(IGekennzeichnet))).ToList();
+        async Task Setzen(IGekennzeichnet x, string? k) { var s = Raumbuchdienst.Klon((Datensatz)x); s.GetType().GetProperty("Kennzeichen")!.SetValue(s, k); await _dienst.SpeichernAsync(_admin, s); }
+
+        var raum = await Raum("0.1.2"); var geprueft = new List<Type>();
+        foreach (var x in (await Alle()).DistinctBy(x => x.GetType()))
+        {
+            await Setzen(x, "=A1+EG-X"); var anderer = x is Raum { Id: var id } && id == raum.Id ? await Raum("0.1.1") : await Raum("0.1.2");
+            var ex = await Assert.ThrowsAsync<PruefException>(() => Setzen(anderer, " =A1+EG-X ")); Assert.Equal(("Kennzeichen", "Pruef_KennzeichenDoppelt"), (ex.Meldungen[0].Feld, ex.Meldungen[0].Schluessel));
+            var neu = (await Alle()).First(y => y.GetType() == x.GetType() && y.Id == x.Id); await Setzen(neu, "=A1+EG-Y"); // der Satz selbst ist kein Doppel
+            await Setzen((await Alle()).First(y => y.GetType() == x.GetType() && y.Id == x.Id), null); geprueft.Add(x.GetType());
+        }
+        Assert.Equal(arten.Select(t => t.Name).Order(), geprueft.Select(t => t.Name).Order());
+
+        // Kopien übernehmen die Klasse, aber nicht das Kennzeichen; ein anderes Projekt ist unabhängig
+        var q = (Raum)Raumbuchdienst.Klon(await Raum("0.1.2")); (q.Kennzeichen, q.Klasse) = ("R1", "K-10"); await _dienst.SpeichernAsync(_admin, q);
+        var kopie = await _dienst.RaumAsync(_admin, await _dienst.RaumDuplizierenAsync(_admin, q.Id, "0.1.78", "Kopie")); Assert.Equal((null, "K-10"), (kopie.Kennzeichen, kopie.Klasse));
+        var p = new Projekt { Name = "Zweites" }; await _dienst.SpeichernAsync(_admin, p); await _dienst.SpeichernAsync(_admin, new Gebaeude { ProjektId = p.Id, Kurz = "B", Name = "B", Kennzeichen = "R1" });
+    }
+
     [Fact]
     public async Task Protokoll_NenntFeldAltNeu()
     {

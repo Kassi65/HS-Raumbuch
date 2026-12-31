@@ -58,9 +58,15 @@ public sealed class Server : IAsyncLifetime
         await k.AddCookiesAsync([new() { Name = ".AspNetCore.Culture", Value = Uri.EscapeDataString($"c={sprache}|uic={sprache}"), Url = Adresse, Secure = true }]);
         k.SetDefaultTimeout(30000); // der erste Excel-Abruf braucht auf ausgelasteten Rechnern über zehn Sekunden
         var s = await k.NewPageAsync();
-        await s.GotoAsync(Adresse + "/anmelden");
-        await s.FillAsync("#name", name); await s.FillAsync("#pw", passwort ?? Passwort);
-        await s.ClickAsync("button.haupt");
+        // Je Rechner sind 30 Anmeldungen in der Minute erlaubt, schnelle Testläufe kommen darüber: dann das nächste Zeitfenster abwarten
+        for (var versuch = 0; ; versuch++)
+        {
+            await s.GotoAsync(Adresse + "/anmelden");
+            await s.FillAsync("#name", name); await s.FillAsync("#pw", passwort ?? Passwort);
+            var antwort = await s.RunAndWaitForResponseAsync(() => s.ClickAsync("button.haupt"), a => a.Request.Method == "POST" && a.Url.Contains("/anmelden"));
+            if (antwort.Status != 429 || versuch == 14) break;
+            await Task.Delay(5000);
+        }
         await s.WaitForSelectorAsync("h1[tabindex]");
         return s;
     }

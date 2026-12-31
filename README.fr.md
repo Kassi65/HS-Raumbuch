@@ -44,6 +44,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - Volumes, surfaces de murs, plinthes et débits d’air toujours calculés
 - Vue 3D de chaque local, à tourner et zoomer, selon le contour importé ou calculée à partir des murs
 - Vue du bâtiment entier à partir d’un fichier IFC : afficher un seul niveau, cliquer sur un local et ouvrir ses données
+- Identifiant de référence et code de classification pour bâtiments, locaux et éléments, aussi par Excel et dans IFC
 - Dupliquer des locaux, reprendre des valeurs d’autres locaux, joindre plans et photos
 
 **Besoins et coûts**
@@ -92,8 +93,8 @@ Il existe une directive allemande consacrée aux livres des locaux : [VDI 6070 p
 | Données lisibles par machine, lien avec IFC (DIN EN ISO 16739-1) | IFC 4 avec locaux, types de locaux, exigences, équipements, portes, fenêtres, caractéristiques et métrés ; géométrie 3D seulement pour les locaux issus d’une maquette IFC | en partie |
 | Modèles de feuilles imprimées | Fiches de local propres, pas les modèles de la directive | en partie |
 | Structure et attributs de structure | Structure fixe du projet au local ; liste de caractéristiques qui s’en inspire, non comparée en détail | en partie |
-| Identifiants de référence | Numéros des locaux et des portes, mais pas de système d’identification propre | non |
-| Classification (DIN EN ISO 12006) | Non incluse | non |
+| Identifiants de référence | Un identifiant par bâtiment, niveau, zone, local et élément, unique dans le projet. Le projet en définit la structure ; les règles de la directive ne sont pas intégrées | en partie |
+| Classification (DIN EN ISO 12006) | Code d’un système au choix par bâtiment, niveau, zone, local, type de local et élément, dans IFC comme référence de classification. Aucun système n’est fourni, les codes ne sont pas vérifiés | en partie |
 
 La base est la [partie de la directive accessible au public](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf), avec table des matières, introduction et domaine d’application. Le texte complet n’a pas été évalué. Cette comparaison est notre propre appréciation, ni un contrôle ni une garantie de conformité.
 

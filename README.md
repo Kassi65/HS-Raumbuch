@@ -44,6 +44,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - Volumes, wall areas, skirting and air volumes are always calculated
 - 3D view of each room to rotate and zoom, from the imported outline or calculated from the walls
 - Model view of the whole building from an IFC file: show single storeys, click a room and open its data
+- Reference indicator and classification code for buildings, rooms and components, also via Excel and in IFC
 - Duplicate rooms, copy values from other rooms, attach plans and photos
 
 **Requirements and costs**
@@ -92,8 +93,8 @@ There is a dedicated German guideline for room books: [VDI 6070 Part 1 “Room b
 | Machine-readable data, reference to IFC (DIN EN ISO 16739-1) | IFC 4 with rooms, room types, targets, equipment, doors, windows, properties and quantities; 3D geometry only for rooms from an IFC model | partly |
 | Templates for printed room book sheets | Own room data sheets, not the templates of the guideline | partly |
 | Organisational structure and structure attributes | Fixed structure from project to room; property list oriented towards it, not checked in detail | partly |
-| Reference indicators | Numbers for rooms and doors, but no separate designation system | no |
-| Classification (DIN EN ISO 12006) | Not included | no |
+| Reference indicators | One indicator per building, storey, zone, room and component, unique within the project. The project defines the structure; the rules of the guideline are not built in | partly |
+| Classification (DIN EN ISO 12006) | Code from a system of your choice per building, storey, zone, room, room type and component, written to IFC as a classification reference. No system is included, codes are not checked | partly |
 
 The basis is the [publicly available part of the guideline](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf) with table of contents, introduction and scope. The full text was not evaluated. The comparison is our own assessment, not a check and not a claim of conformity.
 

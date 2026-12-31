@@ -63,6 +63,7 @@ public class RaumbuchKontext(DbContextOptions<RaumbuchKontext> optionen) : Ident
             e.Property(nameof(Datensatz.Version)).IsConcurrencyToken();
             foreach (var f in Feld.Von(t.ClrType).Where(f => f.Typ == typeof(string)))
                 e.Property(f.Name).HasMaxLength(f.Angaben.Laenge);
+            if (typeof(IGekennzeichnet).IsAssignableFrom(t.ClrType)) e.HasIndex(nameof(IGekennzeichnet.Kennzeichen));
         }
 
         m.Entity<Gebaeude>().HasIndex(x => new { x.ProjektId, x.Kurz }).IsUnique();

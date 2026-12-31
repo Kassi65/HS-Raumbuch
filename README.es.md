@@ -44,6 +44,7 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - Volúmenes, superficies de pared, rodapiés y caudales de aire siempre calculados
 - Vista 3D de cada sala para girar y ampliar, según el contorno importado o calculada a partir de las paredes
 - Vista del edificio completo a partir de un archivo IFC: mostrar plantas por separado, hacer clic en una sala y abrir sus datos
+- Identificador de referencia y código de clasificación para edificios, salas y elementos, también con Excel y en IFC
 - Duplicar salas, tomar valores de otras salas, adjuntar planos y fotos
 
 **Requisitos y costes**
@@ -92,8 +93,8 @@ Existe una directriz alemana propia para los libros de salas: [VDI 6070 parte 1 
 | Datos legibles por máquina, relación con IFC (DIN EN ISO 16739-1) | IFC 4 con salas, tipos de sala, objetivos, equipamiento, puertas, ventanas, características y mediciones; geometría 3D solo en salas procedentes de un modelo IFC | en parte |
 | Plantillas para hojas impresas | Fichas de sala propias, no las plantillas de la directriz | en parte |
 | Estructura y atributos estructurales | Estructura fija del proyecto a la sala; lista de características orientada a ella, no comparada en detalle | en parte |
-| Identificadores de referencia | Números de salas y puertas, pero sin sistema de identificación propio | no |
-| Clasificación (DIN EN ISO 12006) | No incluida | no |
+| Identificadores de referencia | Un identificador por edificio, planta, zona, sala y elemento, único en el proyecto. El proyecto define su estructura; las reglas de la directriz no están incorporadas | en parte |
+| Clasificación (DIN EN ISO 12006) | Código de un sistema a elegir por edificio, planta, zona, sala, tipo de sala y elemento, en IFC como referencia de clasificación. No se incluye ningún sistema y los códigos no se comprueban | en parte |
 
 La base es la [parte de la directriz accesible al público](https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/richtlinien/inhaltsverzeichnisse/3542162.pdf), con índice, introducción y ámbito de aplicación. No se ha evaluado el texto completo. La comparación es una valoración propia, no una comprobación ni una garantía de conformidad.
 

@@ -1,7 +1,7 @@
 namespace HubeSoft.Raumbuch.Modell;
 
 [Datensatzart(Fachbereich.ELT)]
-public class Leuchte : Datensatz, IRaumteil
+public class Leuchte : Datensatz, IRaumteil, IGekennzeichnet
 {
     public int RaumId { get; set; }
     public Raum? Raum { get; set; }
@@ -14,10 +14,12 @@ public class Leuchte : Datensatz, IRaumteil
     [Feld("Stamm", Einheit = "W", Min = 0, Max = 100000)] public int? LeistungJeLeuchtmittel { get; set; }
     [Feld("Stamm", Katalog = "Schutzart")] public string? Schutzart { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 }
 
 [Datensatzart(Fachbereich.ELT)]
-public class Elektroanschluss : Datensatz, IRaumteil
+public class Elektroanschluss : Datensatz, IRaumteil, IGekennzeichnet
 {
     public int RaumId { get; set; }
     public Raum? Raum { get; set; }
@@ -28,11 +30,13 @@ public class Elektroanschluss : Datensatz, IRaumteil
     [Feld("Stamm", Einheit = "V", Min = 0, Max = 100000)] public int? Spannung { get; set; }
     [Feld("Stamm", Katalog = "Stromversorgung")] public string? Stromversorgung { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 }
 
 /// <summary>Daten- und Fernmeldeanschluss (im Altprogramm „FM-Anschluss“).</summary>
 [Datensatzart(Fachbereich.ELT)]
-public class Datenanschluss : Datensatz, IRaumteil
+public class Datenanschluss : Datensatz, IRaumteil, IGekennzeichnet
 {
     public int RaumId { get; set; }
     public Raum? Raum { get; set; }
@@ -41,10 +45,12 @@ public class Datenanschluss : Datensatz, IRaumteil
     [Feld("Stamm", Katalog = "Elektromontage")] public string? Montage { get; set; }
     [Feld("Stamm")] public string? Netz { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 }
 
 [Datensatzart(Fachbereich.ELT)]
-public class Brandmelder : Datensatz, IRaumteil, IWartbar
+public class Brandmelder : Datensatz, IRaumteil, IWartbar, IGekennzeichnet
 {
     public int RaumId { get; set; }
     public Raum? Raum { get; set; }
@@ -53,11 +59,13 @@ public class Brandmelder : Datensatz, IRaumteil, IWartbar
     [Feld("Stamm")] public DateOnly? InBetriebAb { get; set; }
     [Feld("Stamm", Einheit = "d", Min = 1, Max = 3650)] public int? WartungsintervallTage { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
     public List<Wartung> Wartungen { get; set; } = [];
 }
 
 [Datensatzart(Fachbereich.HLS)]
-public class Entwaesserung : Datensatz, IRaumteil
+public class Entwaesserung : Datensatz, IRaumteil, IGekennzeichnet
 {
     public int RaumId { get; set; }
     public Raum? Raum { get; set; }
@@ -70,11 +78,13 @@ public class Entwaesserung : Datensatz, IRaumteil
     [Feld("Stamm")] public string? Hersteller { get; set; }
     [Feld("Stamm")] public string? Material { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 }
 
 /// <summary>Trinkwasser-Entnahmestelle mit Spülplan (Hygiene, angelehnt an VDI 6023).</summary>
 [Datensatzart(Fachbereich.HLS | Fachbereich.Labor)]
-public class Entnahmestelle : Datensatz, IRaumteil
+public class Entnahmestelle : Datensatz, IRaumteil, IGekennzeichnet
 {
     public int RaumId { get; set; }
     public Raum? Raum { get; set; }
@@ -84,10 +94,12 @@ public class Entnahmestelle : Datensatz, IRaumteil
     [Feld("Stamm", Einheit = "d", Min = 1, Max = 365)] public int? SpuelintervallTage { get; set; }
     [Feld("Stamm", Kopierbar = false)] public DateOnly? LetzteSpuelung { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
 }
 
 [Datensatzart(Fachbereich.Labor)]
-public class Ausstattung : Datensatz, IRaumteil, IWartbar
+public class Ausstattung : Datensatz, IRaumteil, IWartbar, IGekennzeichnet
 {
     public int RaumId { get; set; }
     public Raum? Raum { get; set; }
@@ -102,6 +114,8 @@ public class Ausstattung : Datensatz, IRaumteil, IWartbar
     [Feld("Stamm", Einheit = "W", Min = 0, Max = 10000000)] public int? Leistung { get; set; }
     [Feld("Stamm", Einheit = "d", Min = 1, Max = 3650)] public int? WartungsintervallTage { get; set; }
     [Feld("Stamm", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }
+    [Feld("Kennzeichen", Kopierbar = false)] public string? Kennzeichen { get; set; }
+    [Feld("Kennzeichen", Laenge = 60)] public string? Klasse { get; set; }
     public List<Wartung> Wartungen { get; set; } = [];
 }
 

@@ -121,7 +121,7 @@ else
             return k;
         }
     }
-    private IReadOnlyList<string> GruppenHier => Reiter switch { "architektur" => ["Stamm", "Ausbau", "Soll"], "hls" => ["Klima", "Lueftung"], "elt" => ["Elektro"], "schutz" => ["Schutz", "Barriere", "Hygiene"], _ => [] };
+    private IReadOnlyList<string> GruppenHier => Reiter switch { "architektur" => ["Stamm", "Ausbau", "Soll", "Kennzeichen"], "hls" => ["Klima", "Lueftung"], "elt" => ["Elektro"], "schutz" => ["Schutz", "Barriere", "Hygiene"], _ => [] };
     private List<Zeile> R(IEnumerable<Datensatz> s) => [.. s.Select(x => new Zeile(x, _raum, x as Wand))];
     private List<Zeile> W(Func<Wand, IEnumerable<Datensatz>> t) => [.. _raum!.Waende.SelectMany(w => t(w).Select(x => new Zeile(x, _raum, w)))];
     private List<Zeile> Tueren => [.. _raum!.Waende.SelectMany(w => w.Tuerseiten).Select(s => s.TuerId).Distinct().Select(id => _daten!.Tueren.FirstOrDefault(t => t.Id == id)).OfType<Tuer>().Select(t => new Zeile(t, null, null))];

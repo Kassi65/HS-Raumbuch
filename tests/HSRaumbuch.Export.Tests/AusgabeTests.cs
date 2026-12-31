@@ -220,6 +220,40 @@ public sealed class AusgabeTests(Bestand b) : IClassFixture<Bestand>
     }
 
     [Fact]
+    public async Task Ifc_KlassifizierungUndKennzeichen()
+    {
+        var d = await b.Daten();
+        MemoryModel Lesen() { var i = Ifc.Schreiben(d); Ablegen("klassifizierung.ifc", i); var x = new MemoryModel(new EntityFactoryIfc4()); x.LoadStep21(new MemoryStream(i), i.Length); return x; }
+        using (var leer = Lesen()) Assert.Empty(leer.Instances.OfType<IIfcRelAssociatesClassification>());
+
+        (d.Projekt.Klassifikationssystem, d.Projekt.Klassifikationsausgabe) = ("Beispielsystem", "2026");
+        var g = d.Projekt.Gebaeude[0]; (g.Klasse, g.Kennzeichen) = ("G-1", "+A"); (g.Geschosse[0].Kennzeichen, g.Bereiche[0].Kennzeichen) = ("+A.1", "+A.N");
+        var r = d.Raeume.Single(x => x.Nummer == "0.1.2"); (r.Klasse, r.Kennzeichen) = ("R-20", "+A.EG.2"); var r2 = d.Raeume.Single(x => x.Nummer == "0.1.3"); r2.Klasse = "R-20"; d.Projekt.Raumtypen[0].Klasse = "R-20";
+        var a = d.Raeume.SelectMany(x => x.Ausstattungen).First(); a.Klasse = "E-5"; d.Tueren.First(t => t.Seiten.Count > 0).Klasse = "T-1"; d.Raeume.SelectMany(x => x.Waende).SelectMany(w => w.Fenster).First().Klasse = "F-1";
+        using var m = Lesen();
+        var system = Assert.Single(m.Instances.OfType<IIfcClassification>()); Assert.Equal(("Beispielsystem", "2026"), (system.Name.ToString(), system.Edition.ToString()));
+        Assert.Single(m.Instances.OfType<IIfcRelAssociatesClassification>(), x => x.RelatingClassification == system && x.RelatedObjects.Single() is IIfcProject);
+        var codes = m.Instances.OfType<IIfcRelAssociatesClassification>().Where(x => x.RelatingClassification is IIfcClassificationReference).ToDictionary(x => ((IIfcClassificationReference)x.RelatingClassification).Identification.ToString()!, x => x.RelatedObjects.ToList());
+        Assert.Equal(["E-5", "F-1", "G-1", "R-20", "T-1"], codes.Keys.Order());
+        Assert.All(m.Instances.OfType<IIfcClassificationReference>(), x => Assert.Same(system, x.ReferencedSource));
+        Assert.Equal((2, 1, a.Anzahl), (codes["R-20"].OfType<IIfcSpace>().Count(), codes["R-20"].OfType<IIfcSpaceType>().Count(), codes["E-5"].OfType<IIfcFurnishingElement>().Count()));
+        string? Kz(IIfcObject o) => o.IsDefinedBy.Select(x => x.RelatingPropertyDefinition).OfType<IIfcPropertySet>().Where(s => s.Name == "HSRaumbuch_Kennzeichen").SelectMany(s => s.HasProperties).OfType<IIfcPropertySingleValue>().FirstOrDefault(x => x.Name == "Kennzeichen")?.NominalValue?.ToString();
+        Assert.Equal(["+A", "+A.1", "+A.EG.2", "+A.N"], m.Instances.OfType<IIfcObject>().Select(Kz).OfType<string>().Order(StringComparer.Ordinal));
+        var ids = m.Instances.OfType<IIfcRoot>().Select(x => x.GlobalId.ToString()).ToList(); Assert.Equal(ids.Count, ids.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task Kennzeichen_DoppelteFallenInDerVorschauAuf()
+    {
+        Sprache("de"); var d = await b.Daten(); using var wb = new XLWorkbook(new MemoryStream(Excel.Vorlage(d, leer: false)));
+        var ws = wb.Worksheets.Single(w => w.Cell(1, 1).GetString() == "#Raum"); int S(string n) => ws.Row(1).CellsUsed().Single(c => c.GetString() == n).Address.ColumnNumber;
+        for (var i = 1; i <= 3; i++) { ws.Cell(Excel.Kopfzeile + i, S("Kennzeichen")).Value = i == 3 ? "K1" : "K" + i; ws.Cell(Excel.Kopfzeile + i, S("Klasse")).Value = "R-20"; }
+        using var s = new MemoryStream(); wb.SaveAs(s); s.Position = 0;
+        var l = Import.Lesen(s, d, Raumbuchdienst.Klon);
+        Assert.Equal((2, 1), (l.Count(z => z.Art == Importart.Geaendert), l.Count(z => z.Art == Importart.Fehler))); Assert.Contains("Referenzkennzeichen", l.Single(z => z.Art == Importart.Fehler).Einzelheiten[0]);
+    }
+
+    [Fact]
     public async Task FilterUndSortierung_GeltenAuchNumerisch()
     {
         Sprache("de"); var d = await b.Daten(); var l = Liste.Von("Raum");

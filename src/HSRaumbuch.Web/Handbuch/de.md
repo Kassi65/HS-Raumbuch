@@ -280,6 +280,7 @@ Im Projekt steht links der Baum: Gebäude, Geschosse, Bereiche und Räume. Mit *
 - **{{G_Abzug}}:** Fenster- und Türöffnungen werden erst ab der eingestellten Größe von der Wandfläche abgezogen, Unterbrechungen erst ab der eingestellten Länge von der Sockelleiste.
 - **{{G_Kosten}}:** Mehrwertsteuer, Preisanpassung und Unvorhergesehenes in Prozent. Ändern können sie nur Administratoren.
 - **{{G_Austausch}}:** Sprache der Texte in IFC-Dateien. Sie gilt für das ganze Projekt, damit alle dieselbe Datei erhalten.
+- **{{G_Klassifizierung}}:** Name und Ausgabe des Systems, aus dem die [Klassifizierungscodes](#kennzeichen) stammen.
 - **{{Typen_Raumtyp}}:** Vorlagen mit Anforderungen, zum Beispiel „Büro Standard“ mit Temperatur, Beleuchtungsstärke und Zahl der Steckdosen. Sie sind die Grundlage für den Soll-Ist-Vergleich, den Bedarf und den Kostenrahmen.
 
 **Empfohlene Reihenfolge für ein neues Projekt:** Gebäude und Geschosse anlegen, Raumtypen festlegen, Bedarf eintragen, Räume erzeugen oder importieren, dann Fachplanung.
@@ -289,6 +290,19 @@ Im Projekt steht links der Baum: Gebäude, Geschosse, Bereiche und Räume. Mit *
 Wähle im Baum ein Gebäude, um dessen Geschosse, Bereiche und Türen zu bearbeiten. Die Höhenlage bestimmt die Reihenfolge der Geschosse. Bereiche sind frei wählbar, etwa Gebäudeflügel oder Abteilungen. Wähle ein Geschoss, um seine Räume zu sehen und neue anzulegen. Die nächste freie Raumnummer wird vorgeschlagen.
 
 Gebäude und Geschosse lassen sich erst löschen, wenn keine Räume mehr zugeordnet sind.
+
+### Kennzeichen und Klassifizierung {#kennzeichen}
+
+Gebäude, Geschosse, Bereiche, Räume, Wände und alle Bauteile haben die Gruppe **{{G_Kennzeichen}}**, beim Raum im Reiter Architektur. Beide Angaben sind freiwillig.
+
+- **{{F_Kennzeichen}}:** benennt genau ein Objekt, zum Beispiel `+A.EG.0.1.2`. Es kommt im ganzen Projekt nur einmal vor. Ist es vergeben, nennt die Meldung das Objekt, das es schon trägt. Wie die Kennzeichen aufgebaut sind, legt ihr im Projekt fest.
+- **{{F_Klasse}}:** ordnet das Objekt einer Klasse zu, zum Beispiel „Büroraum“. Viele Objekte können denselben Code haben, auch Raumtypen. Trage auf der Projektseite unter **{{G_Klassifizierung}}** ein, aus welchem System die Codes stammen.
+
+Bei vielen Räumen und Bauteilen geht es schneller über die [Excel-Vorlage](#import-vorlage). Den Klassifizierungscode kannst du auch in den [Fachlisten](#listen) für mehrere Zeilen auf einmal setzen. Beim Duplizieren wird der Code übernommen, das Kennzeichen nicht.
+
+In der [IFC-Ausgabe](#ausgabe) stehen die Codes als Klassifikationsverweise und die Kennzeichen als Merkmale. Das gilt für alles, was die Datei als eigenes Objekt enthält: Gebäude, Geschosse, Bereiche, Räume, Türen, Fenster und Ausstattung, bei Raumtypen nur der Code.
+
+Das Programm liefert keine Klassifikation mit und prüft weder Codes noch den Aufbau der Kennzeichen. Die Regeln von VDI 6070 zu Referenzkennzeichen sind nicht hinterlegt.
 
 ### Der Raum {#raum}
 

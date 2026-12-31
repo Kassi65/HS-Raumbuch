@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.6.0
+﻿HS-Raumbuch 1.7.0
 =================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -100,6 +100,10 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.7.0  Neu: Referenzkennzeichen und Klassifizierungscode für Gebäude,
+       Geschosse, Bereiche, Räume und Bauteile. Kennzeichen sind im ganzen
+       Projekt eindeutig. Codes stehen in IFC-Dateien als
+       Klassifikationsverweise.
 1.6.0  Neu: Soll und Ist sind getrennt. Anforderungen sind erfüllt, weichen ab
        oder sind offen; Räume können ein eigenes Soll haben, Raumtypen auch
        Vorgaben zu Feuchte, Kühlung, Schallpegel und Nachhallzeit. Erzeugte
