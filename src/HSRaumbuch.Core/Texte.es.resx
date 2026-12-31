@@ -1094,4 +1094,33 @@
   <data name="F_Klassifikationssystem" xml:space="preserve"><value>Sistema de clasificación</value></data>
   <data name="F_Klassifikationsausgabe" xml:space="preserve"><value>Edición del sistema</value></data>
   <data name="Pruef_KennzeichenDoppelt" xml:space="preserve"><value>Este identificador ya lo tiene: {0}</value></data>
+  <data name="Typ_Merkmaldefinition" xml:space="preserve"><value>Característica propia</value></data>
+  <data name="Typen_Merkmaldefinition" xml:space="preserve"><value>Características propias de salas</value></data>
+  <data name="G_Merkmale" xml:space="preserve"><value>Características propias</value></data>
+  <data name="G_IfcZiel" xml:space="preserve"><value>Ubicación en archivos IFC</value></data>
+  <data name="F_Kennung" xml:space="preserve"><value>Identificador</value></data>
+  <data name="F_Vergleich" xml:space="preserve"><value>Comparación con el objetivo</value></data>
+  <data name="F_Reihenfolge" xml:space="preserve"><value>Orden</value></data>
+  <data name="F_Auswahlwerte" xml:space="preserve"><value>Opciones (una por línea)</value></data>
+  <data name="F_IfcSatz" xml:space="preserve"><value>Conjunto de propiedades (Property Set)</value></data>
+  <data name="F_IfcName" xml:space="preserve"><value>Nombre de la propiedad</value></data>
+  <data name="E_Merkmalart_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="E_Merkmalart_Zahl" xml:space="preserve"><value>Número</value></data>
+  <data name="E_Merkmalart_JaNein" xml:space="preserve"><value>Sí/No</value></data>
+  <data name="E_Merkmalart_Auswahl" xml:space="preserve"><value>Selección</value></data>
+  <data name="E_Merkmalvergleich_Keiner" xml:space="preserve"><value>ninguna</value></data>
+  <data name="E_Merkmalvergleich_Mindestens" xml:space="preserve"><value>como mínimo</value></data>
+  <data name="E_Merkmalvergleich_Hoechstens" xml:space="preserve"><value>como máximo</value></data>
+  <data name="E_Merkmalvergleich_Gleich" xml:space="preserve"><value>igual</value></data>
+  <data name="A_SollMindestens" xml:space="preserve"><value>{0}, como mínimo</value></data>
+  <data name="A_SollHoechstens" xml:space="preserve"><value>{0}, como máximo</value></data>
+  <data name="U_FestlegungText" xml:space="preserve"><value>Si deja vacío el identificador, se forma a partir del nombre. Después ya no se puede cambiar. Sin «Activo», la característica desaparece en todas partes, pero sus valores se conservan.</value></data>
+  <data name="U_IfcZielText" xml:space="preserve"><value>Rellénelo solo si el cliente prescribe los nombres. De lo contrario, la característica figura con su identificador en «HSRaumbuch_Merkmale».</value></data>
+  <data name="U_MerkmalSollText" xml:space="preserve"><value>Requisito para todas las salas de este tipo. Vacío significa: no exigido.</value></data>
+  <data name="U_MerkmaleLeer" xml:space="preserve"><value>Todavía ninguna. Las características propias sirven para datos de salas que no tienen campo en el programa.</value></data>
+  <data name="Pruef_Kennung" xml:space="preserve"><value>Solo letras A–Z, cifras y guion bajo, comenzando por una letra.</value></data>
+  <data name="Pruef_NurZahl" xml:space="preserve"><value>Esta comparación solo es posible con números.</value></data>
+  <data name="Pruef_IfcSatz" xml:space="preserve"><value>Estos prefijos están reservados: {0}</value></data>
+  <data name="Pruef_MerkmalBelegt" xml:space="preserve"><value>No es posible: ya hay valores guardados ({0}). En su lugar puede desactivar la característica.</value></data>
+  <data name="Pruef_AuswahlBelegt" xml:space="preserve"><value>Esta opción todavía se utiliza y debe mantenerse: {0}</value></data>
 </root>

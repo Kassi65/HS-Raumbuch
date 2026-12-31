@@ -78,13 +78,14 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
     {
         await using var db = await fabrik.CreateDbContextAsync();
         var recht = await LesenPruefen(db, n, projektId);
-        var p = await db.Projekte.AsNoTracking().AsSplitQuery().Include(x => x.Raumtypen).Include(x => x.Bedarfe)
+        var p = await db.Projekte.AsNoTracking().AsSplitQuery().Include(x => x.Raumtypen).Include(x => x.Bedarfe).Include(x => x.Merkmale)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Geschosse)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Bereiche)
             .Include(x => x.Gebaeude).ThenInclude(g => g.Raeume)
             .FirstOrDefaultAsync(x => x.Id == projektId) ?? throw new NichtGefundenException();
         p.Gebaeude = [.. p.Gebaeude.OrderBy(g => g.Kurz, Nummern.Natuerlich)];
         p.Raumtypen = [.. p.Raumtypen.OrderBy(t => t.Name, Nummern.Natuerlich)];
+        p.Merkmale = [.. Eigenmerkmale.Geordnet(p.Merkmale)];
         if (recht.Kosten) p.Preise = Ordnen(await db.Preise.AsNoTracking().Where(x => x.ProjektId == projektId).ToListAsync());
         Verdecken(recht, [p, .. p.Raumtypen]);
         foreach (var b in p.Bedarfe) { b.Raumtyp = p.Raumtypen.First(t => t.Id == b.RaumtypId); b.Gebaeude = p.Gebaeude.FirstOrDefault(g => g.Id == b.GebaeudeId); }
@@ -282,6 +283,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         VerweiseUebernehmen(satz);
         foreach (var f in Feld.Von(satz.GetType()).Where(f => f.Typ == typeof(string)))
             if (f.Lesen(satz) is string t) f.Schreiben(satz, t.Trim() is { Length: > 0 } x ? x : f.Angaben.Pflicht ? "" : null);
+        if (satz is Merkmaldefinition { Id: 0 } md && string.IsNullOrEmpty(md.Kennung)) md.Kennung = Eigenmerkmale.Kennung(md.Name);
         var fehler = Pruefung.Pruefen(satz);
         if (fehler.Count > 0) throw new PruefException(fehler) { Satz = satz };
 
@@ -318,12 +320,26 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             var (alt, wert) = (p.GetValue(ziel), p.GetValue(satz));
             if (!neu && !Equals(alt, wert)) aenderungen.Add((p.Name, alt, wert));
         }
+        IReadOnlyList<Merkmaldefinition> merkmale = [];
+        if (satz is IMerkmaltraeger mt && ((IMerkmaltraeger)ziel).Zusatzwerte != mt.Zusatzwerte)
+        {
+            // Eigene Merkmale gelten einzeln: Rechte, Prüfung und Verlauf je Wert statt für die ganze Spalte
+            merkmale = await MerkmaleAsync(db, (await Ort(db, satz)).Projekt); var falsch = new List<Pruefmeldung>();
+            aenderungen.RemoveAll(a => a.Feld == nameof(IMerkmaltraeger.Zusatzwerte));
+            foreach (var (k, alt, wert) in Eigenmerkmale.Unterschiede(((IMerkmaltraeger)ziel).Zusatzwerte, mt.Zusatzwerte))
+            {
+                var m = merkmale.FirstOrDefault(x => x.Kennung == k);
+                if ((m is null ? new(Eigenmerkmale.Vorsatz + k, "Pruef_Ungueltig") : Eigenmerkmale.Pruefen(m, wert)) is { } f) falsch.Add(f);
+                if (!neu) aenderungen.Add((Eigenmerkmale.Vorsatz + k, alt, wert));
+            }
+            if (falsch.Count > 0) throw new PruefException(falsch) { Satz = satz };
+        }
         if (!neu)
         {
             if (aenderungen.Count == 0) return await Ort(db, ziel);
             if (!recht.Admin && Feld.Von(typ).Any(f => f.Angaben.NurAdmin && aenderungen.Any(a => a.Feld == f.Name))) throw new KeinZugriffException();
-            await RechtPruefen(db, n, ziel, aenderungen.Select(a => a.Feld).ToList());
-            await RechtPruefen(db, n, satz, aenderungen.Select(a => a.Feld).ToList());
+            await RechtPruefen(db, n, ziel, aenderungen.Select(a => a.Feld).ToList(), merkmale);
+            await RechtPruefen(db, n, satz, aenderungen.Select(a => a.Feld).ToList(), merkmale);
         }
         await BezuegePruefen(db, satz);
         foreach (var p in spalten) p.SetValue(ziel, p.GetValue(satz));
@@ -348,6 +364,12 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         db.ChangeTracker.Clear();
         return ort;
     }
+
+    private static Task<List<Merkmaldefinition>> MerkmaleAsync(RaumbuchKontext db, int projekt) => db.Merkmale.AsNoTracking().Where(m => m.ProjektId == projekt).ToListAsync();
+
+    /// <summary>Alle gespeicherten Werte eines eigenen Merkmals, an Räumen und Raumtypen.</summary>
+    private static async Task<List<object>> Merkmalwerte(RaumbuchKontext db, Merkmaldefinition m) => [.. (await db.Raeume.Where(r => r.Gebaeude!.ProjektId == m.ProjektId && r.Zusatzwerte != null).Select(r => r.Zusatzwerte).ToListAsync())
+        .Concat(await db.Raumtypen.Where(t => t.ProjektId == m.ProjektId && t.Zusatzwerte != null).Select(t => t.Zusatzwerte).ToListAsync()).Select(j => Eigenmerkmale.Werte(j).GetValueOrDefault(m.Kennung)).OfType<object>()];
 
     private static Task<bool> Abgenommen(RaumbuchKontext db, int raum, string gewerk) => db.Raumstaende.AnyAsync(x => x.RaumId == raum && x.Gewerk == gewerk && x.Stand == Baustand.Abgenommen);
 
@@ -442,7 +464,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             Raum r => db.Raeume.Where(x => x.Id == r.Id),
             _ => null
         };
-        if (satz is Projekt pr) { await Zaehlen(db.Gebaeude.Where(g => g.ProjektId == pr.Id)); await Zaehlen(db.Preise.Where(x => x.ProjektId == pr.Id)); await Zaehlen(db.Gebaeudemodelle.Where(x => x.ProjektId == pr.Id)); }
+        if (satz is Projekt pr) { await Zaehlen(db.Gebaeude.Where(g => g.ProjektId == pr.Id)); await Zaehlen(db.Preise.Where(x => x.ProjektId == pr.Id)); await Zaehlen(db.Merkmale.Where(x => x.ProjektId == pr.Id)); await Zaehlen(db.Gebaeudemodelle.Where(x => x.ProjektId == pr.Id)); }
         if (satz is Projekt or Gebaeude or Raumtyp) await Zaehlen(db.Bedarfe.Where(b => satz is Projekt ? b.ProjektId == id : satz is Gebaeude ? b.GebaeudeId == id : b.RaumtypId == id));
         if (satz is Projekt or Gebaeude)
             await Zaehlen(satz is Projekt ? db.Tueren.Where(t => t.Gebaeude!.ProjektId == satz.Id) : db.Tueren.Where(t => t.GebaeudeId == satz.Id));
@@ -499,6 +521,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         if (satz is Raumstand { Stand: Baustand.Abgenommen } || satz is Pruefergebnis pe && await Abgenommen(db, pe.RaumId, pe.Gewerk) || satz is Raum && await db.Raumstaende.AnyAsync(x => x.RaumId == id && x.Stand == Baustand.Abgenommen))
             throw new PruefException([new("", "Pruef_Abgenommen")]);
         if (satz is Mangel && !recht.Abnehmen) throw new KeinZugriffException();
+        if (satz is Merkmaldefinition mw && (await Merkmalwerte(db, mw)).Count is > 0 and var werte) throw new PruefException([new("", "Pruef_MerkmalBelegt", werte)]);
         // Geschosse und Bereiche mit Räumen bleiben: Räume dürfen nicht nebenbei verschwinden
         if (satz is Geschoss && await db.Raeume.AnyAsync(r => r.GeschossId == id) || satz is Bereich && await db.Raeume.AnyAsync(r => r.BereichId == id))
             throw new PruefException([new("", "Pruef_NochRaeume")]);
@@ -524,8 +547,13 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
     /// <summary>Ändert ein Feld in mehreren Sätzen (Sammeländerung), ganz oder gar nicht.</summary>
     public async Task<int> SammelaendernAsync(Nutzer n, Type typ, IReadOnlyCollection<int> ids, string feld, object? wert)
     {
-        var f = Feld.Von(typ, feld);
-        if (!f.Angaben.Kopierbar) throw new PruefException([new(feld, "Pruef_Ungueltig")]);
+        Feld? f;
+        await using (var db = await fabrik.CreateDbContextAsync())
+        {
+            var erster = ids.Count > 0 && feld.StartsWith(Eigenmerkmale.Vorsatz, StringComparison.Ordinal) ? (Datensatz?)await db.FindAsync(typ, ids.First()) ?? throw new NichtGefundenException() : null;
+            f = Eigenmerkmale.Finden(erster is null ? [] : await MerkmaleAsync(db, (await Ort(db, erster)).Projekt), typ, feld);
+        }
+        if (f is null || !f.Angaben.Kopierbar) throw new PruefException([new(feld, "Pruef_Ungueltig")]);
         var saetze = new List<Datensatz>();
         await using (var db = await fabrik.CreateDbContextAsync())
             foreach (var id in ids)
@@ -667,8 +695,9 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
     public static IEnumerable<System.Reflection.PropertyInfo> Spalten(Type typ) => typ.GetProperties().Where(p => p.CanWrite && p.DeclaringType != typeof(Datensatz)
         && (p.PropertyType.IsValueType || p.PropertyType == typeof(string)));
 
-    /// <summary>Namen der Spalten, in denen sich zwei Fassungen unterscheiden.</summary>
-    public static List<string> Unterschiede(Datensatz a, Datensatz b) => [.. Spalten(a.GetType()).Where(p => !Equals(p.GetValue(a), p.GetValue(b))).Select(p => p.Name)];
+    /// <summary>Namen der Spalten, in denen sich zwei Fassungen unterscheiden, eigene Merkmale einzeln als „M_Kennung“.</summary>
+    public static List<string> Unterschiede(Datensatz a, Datensatz b) => [.. Spalten(a.GetType()).Where(p => !Equals(p.GetValue(a), p.GetValue(b)))
+        .SelectMany(p => p.Name == nameof(IMerkmaltraeger.Zusatzwerte) ? Eigenmerkmale.Unterschiede(((IMerkmaltraeger)a).Zusatzwerte, ((IMerkmaltraeger)b).Zusatzwerte).Select(x => Eigenmerkmale.Vorsatz + x.Kennung) : [p.Name])];
 
     public static Datensatz Klon(Datensatz s)
     {
@@ -700,6 +729,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             Gebaeude g => (g.ProjektId, null),
             Raumtyp t => (t.ProjektId, null),
             Bedarf b => (b.ProjektId, null),
+            Merkmaldefinition m => (m.ProjektId, null),
             Preisposition p => (p.ProjektId ?? 0, null), // 0 = zentrale Liste, dort hat nur der Administrator Rechte
             Geschoss g => (await Geb(g.GebaeudeId), null),
             Bereich b => (await Geb(b.GebaeudeId), null),
@@ -715,12 +745,12 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
         };
     }
 
-    private static async Task<Rechte> RechtPruefen(RaumbuchKontext db, Nutzer n, Datensatz s, List<string>? felder)
+    private static async Task<Rechte> RechtPruefen(RaumbuchKontext db, Nutzer n, Datensatz s, List<string>? felder, IReadOnlyList<Merkmaldefinition>? merkmale = null)
     {
         if (s is Projekt { Id: 0 }) return await IstAdmin(db, n) ? new(true, null, Fachbereich.Alle) : throw new KeinZugriffException();
         var r = await Rechte(db, n, (await Ort(db, s)).Projekt);
         var ok = s is Raum && felder is not null
-            ? felder.All(f => r.Aendern(Feld.Von<Raum>().FirstOrDefault(x => x.Name == f) is { } x ? Raum.FachDerGruppe(x.Gruppe) : Fachbereich.Architektur))
+            ? felder.All(f => r.Aendern(merkmale?.FirstOrDefault(m => Eigenmerkmale.Vorsatz + m.Kennung == f) is { } eigen ? eigen.Fach : Feld.Von<Raum>().FirstOrDefault(x => x.Name == f) is { } x ? Raum.FachDerGruppe(x.Gruppe) : Fachbereich.Architektur))
             : s switch
             {
                 IGewerkteil g => await Gewerk(g.Gewerk),
@@ -744,6 +774,23 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
             case Geschoss g when await db.Geschosse.AnyAsync(x => x.GebaeudeId == g.GebaeudeId && x.Kurz == g.Kurz && x.Id != g.Id): Doppelt("Kurz"); break;
             case Bereich g when await db.Bereiche.AnyAsync(x => x.GebaeudeId == g.GebaeudeId && x.Kurz == g.Kurz && x.Id != g.Id): Doppelt("Kurz"); break;
             case Raumtyp t when await db.Raumtypen.AnyAsync(x => x.ProjektId == t.ProjektId && x.Name == t.Name && x.Id != t.Id): Doppelt("Name"); break;
+            case Merkmaldefinition m:
+                var andere = (await MerkmaleAsync(db, m.ProjektId)).ToLookup(x => x.Id == m.Id); static bool Gleich(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+                if (andere[false].Any(x => Gleich(x.Kennung, m.Kennung))) Doppelt(nameof(m.Kennung));
+                if (andere[false].Any(x => Gleich(x.Name, m.Name))) Doppelt(nameof(m.Name));
+                if (andere[false].Any(x => Gleich(x.IfcSatz, m.IfcSatz) && Gleich(x.IfcName ?? x.Kennung, m.IfcName ?? m.Kennung))) Doppelt(nameof(m.IfcName));
+                if (andere[true].FirstOrDefault() is { } vorher)
+                {
+                    if (vorher.Kennung != m.Kennung) Ungueltig(nameof(m.Kennung));
+                    // Gespeicherte Werte müssen zur Festlegung passen, sonst ließe sich der Raum nicht mehr speichern
+                    if (vorher.Art != m.Art || !vorher.Auswahl.All(m.Auswahl.Contains))
+                    {
+                        var werte = await Merkmalwerte(db, vorher);
+                        if (vorher.Art != m.Art && werte.Count > 0) f.Add(new(nameof(m.Art), "Pruef_MerkmalBelegt", werte.Count));
+                        else if (werte.OfType<string>().FirstOrDefault(w => m.Art == Merkmalart.Auswahl && !m.Auswahl.Contains(w)) is { } fehlt) f.Add(new(nameof(m.Auswahlwerte), "Pruef_AuswahlBelegt", fehlt));
+                    }
+                }
+                break;
             case Bedarf bd:
                 if (!await db.Raumtypen.AnyAsync(x => x.Id == bd.RaumtypId && x.ProjektId == bd.ProjektId)) Ungueltig("RaumtypId");
                 if (bd.GebaeudeId is { } bg && !await db.Gebaeude.AnyAsync(x => x.Id == bg && x.ProjektId == bd.ProjektId)) Ungueltig("GebaeudeId");
@@ -798,6 +845,7 @@ public sealed partial class Raumbuchdienst(IDbContextFactory<RaumbuchKontext> fa
     {
         Raum r => $"{r.Nummer} {r.Bezeichnung}",
         Projekt p => p.Name,
+        Merkmaldefinition m => m.Name,
         Raumtyp t => t.Name,
         Bedarf b => $"{b.Anzahl} × {b.Raumtyp?.Name}".TrimEnd(' ', '×'),
         Ausstattung a => a.Bezeichnung,

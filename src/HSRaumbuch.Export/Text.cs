@@ -16,7 +16,7 @@ public static class Textausgabe
     /// </summary>
     public static byte[] Csv(Projektdaten d, Liste liste, Listenauswahl auswahl)
     {
-        var spalten = liste.GewaehlteSpalten(auswahl, d.Kosten);
+        var spalten = liste.GewaehlteSpalten(auswahl, d);
         var k = CultureInfo.CurrentCulture;
         var trenner = k.NumberFormat.NumberDecimalSeparator == "," ? ";" : ",";
         var b = new StringBuilder();
@@ -57,6 +57,13 @@ public static class Textausgabe
                         case var e: w.WriteString(f.Name, e!.ToString()); break;
                     }
             }
+            // Auch Werte stillgelegter Merkmale: Die Datei soll alles enthalten, was gespeichert ist
+            void Werte(IMerkmaltraeger t)
+            {
+                w.WriteStartObject("Merkmale");
+                foreach (var (k, x) in Eigenmerkmale.Werte(t.Zusatzwerte)) if (x is bool b) w.WriteBoolean(k, b); else if (x is decimal m) w.WriteNumber(k, m); else w.WriteString(k, (string)x);
+                w.WriteEndObject();
+            }
             void Liste<T>(string name, IEnumerable<T> saetze, Action<T>? mehr = null) where T : class
             {
                 w.WriteStartArray(name);
@@ -66,7 +73,8 @@ public static class Textausgabe
             w.WriteStartObject();
             w.WriteString("Format", "HS-Raumbuch"); w.WriteNumber("Formatversion", 1);
             w.WriteStartObject("Projekt"); Satz(d.Projekt); w.WriteEndObject();
-            Liste("Raumtypen", d.Projekt.Raumtypen);
+            Liste("Merkmaldefinitionen", d.Projekt.Merkmale);
+            Liste("Raumtypen", d.Projekt.Raumtypen, Werte);
             if (d.Kosten) Liste("Preise", d.Projekt.Preise);
             Liste("Bedarfe", d.Projekt.Bedarfe, b => { w.WriteNumber("RaumtypId", b.RaumtypId); if (b.GebaeudeId is { } g) w.WriteNumber("GebaeudeId", g); });
             Liste("Gebaeude", d.Projekt.Gebaeude, g =>
@@ -78,6 +86,7 @@ public static class Textausgabe
                     w.WriteString("GlobalId", d.Raumkennungen[r.Id]); w.WriteNumber("GeschossId", r.GeschossId);
                     if (r.BereichId is { } b) w.WriteNumber("BereichId", b);
                     if (r.RaumtypId is { } t) w.WriteNumber("RaumtypId", t);
+                    Werte(r);
                     Liste("Waende", r.Waende, x =>
                     {
                         Liste("Fenster", x.Fenster); Liste("Tuerseiten", x.Tuerseiten, y => w.WriteNumber("TuerId", y.TuerId));

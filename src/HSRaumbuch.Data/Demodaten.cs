@@ -18,6 +18,12 @@ public static class Demodaten
         var buero = new Raumtyp { ProjektId = projekt.Id, Name = "Büro Standard", Nutzungsart = "Büro", Flaechenart = Flaechenart.NUF2, MinFlaeche = 12, MinHoeheMm = 2500, MinTempWinter = 20, MaxTempSommer = 26,
             MinLuftwechsel = 2, MinSchalldaemmung = 42, MinBeleuchtung = 500, MinSteckdosen = 6, MinDatenanschluesse = 2, MaxNachhallzeit = 0.8m, MaxSchallpegel = 40, MussBarrierefrei = true, Kostenkennwert = 3200 };
         var labor = new Raumtyp { ProjektId = projekt.Id, Name = "Labor", Nutzungsart = "Labor", Flaechenart = Flaechenart.NUF3, MinFlaeche = 25, MinHoeheMm = 3000, MinTempWinter = 21, MaxTempSommer = 25, MussKuehlung = true, MinLuftwechsel = 8, MinBeleuchtung = 500, MinSteckdosen = 16, MinDatenanschluesse = 4, Kostenkennwert = 5400 };
+        // Eigene Merkmale, wie sie ein Auftraggeber über die festen Felder hinaus verlangen könnte
+        await dienst.AlleSpeichernAsync(admin, [
+            new Merkmaldefinition { ProjektId = projekt.Id, Name = "Nutzlast", Kennung = "Nutzlast", Art = Merkmalart.Zahl, Einheit = "kN/m²", Vergleich = Merkmalvergleich.Mindestens, Reihenfolge = 1, IfcSatz = "AIA_Raum", IfcName = "Nutzlast" },
+            new Merkmaldefinition { ProjektId = projekt.Id, Name = "Sprachalarmierung", Kennung = "Sprachalarmierung", Art = Merkmalart.JaNein, Fach = Fachbereich.ELT, Vergleich = Merkmalvergleich.Gleich, Reihenfolge = 2 },
+            new Merkmaldefinition { ProjektId = projekt.Id, Name = "Reinigungsrevier", Kennung = "Reinigungsrevier", Art = Merkmalart.Auswahl, Auswahlwerte = "Nord\nSüd\nTechnik", Reihenfolge = 3 }]);
+        Eigenmerkmale.Schreiben(buero, "Nutzlast", 2m); Eigenmerkmale.Schreiben(labor, "Nutzlast", 5m); Eigenmerkmale.Schreiben(labor, "Sprachalarmierung", true);
         await dienst.AlleSpeichernAsync(admin, [ug, eg, og, nord, sued, buero, labor]);
         await PreiseAsync(dienst, admin, projekt.Id);
         await dienst.AlleSpeichernAsync(admin, [new Bedarf { ProjektId = projekt.Id, RaumtypId = buero.Id, Anzahl = 12, SollFlaeche = 15 }, new Bedarf { ProjektId = projekt.Id, RaumtypId = labor.Id, GebaeudeId = geb.Id, Anzahl = 1, SollFlaeche = 40 }]);
@@ -30,6 +36,7 @@ public static class Demodaten
             var r = new Raum { GebaeudeId = geb.Id, GeschossId = ge.Id, BereichId = be.Id, Nummer = nr, Bezeichnung = name, Nutzungsart = nutzung, Flaechenart = art, HoeheMm = h,
                 Flaeche = Math.Round(l / 1000m * b / 1000m, 2), Bodenaufbau = boden, Deckenaufbau = "DA B 51", Bodenfarbe = "RAL 7035", Deckenfarbe = "RAL 9010", Brandschutz = "F 30", Mindestschutzart = "IP20",
                 TempWinter = 20, TempSommer = 26, Luftwechsel = 2, Barrierefrei = true, Rollstuhlgerecht = true, BewegungsflaecheMm = 1500, Reinigungsart = "Konventionell" };
+            Eigenmerkmale.Schreiben(r, "Reinigungsrevier", art == Flaechenart.TF ? "Technik" : be == nord ? "Nord" : "Süd");
             mehr?.Invoke(r); alle.Add(r);
             Wand Wa(string n, int laenge, string aufbau) { var w = new Wand { Raum = r, Nummer = n, LaengeMm = laenge, HoeheMm = h, DickeMm = aufbau.Contains('T') ? 125 : 240, Aufbau = aufbau, Farbe = "RAL 9010", Aussenwand = n == "S" && nutzung is "Büro" or "Besprechung" || n == "N" && nutzung == "Labor" }; alle.Add(w); return w; }
             return (r, Wa("N", l, "WA M 53"), Wa("O", b, "WA T 33"), Wa("S", l, "WA M 53"), Wa("W", b, "WA T 33"));
@@ -49,7 +56,7 @@ public static class Demodaten
             var b = R($"0.1.{i + 2}", i == 9 ? "Besprechung" : $"Büro {i + 1}", i == 9 ? "Besprechung" : "Büro", i == 9 ? Flaechenart.NUF2 : Flaechenart.NUF2, eg, nord, i == 9 ? 6000 : 3600, 5000, 2800, "BA B 024",
                 r => { r.Raumtyp = null; r.RaumtypId = i == 9 ? null : buero.Id; r.Arbeitsplaetze = i == 9 ? 0 : 2; r.Schalldaemmung = i == 4 ? 37 : 42; r.Waermebedarf = 900; r.Kuehllast = 700; r.Abluft = 100;
                     // Büro 1 erfüllt alles, bei den übrigen ist der Schallschutz noch offen; der Besprechungsraum hat ein eigenes Soll statt eines Raumtyps
-                    if (i == 0) { r.Nachhallzeit = 0.7m; r.Schallpegel = 35; }
+                    if (i == 0) { r.Nachhallzeit = 0.7m; r.Schallpegel = 35; Eigenmerkmale.Schreiben(r, "Nutzlast", 2.5m); }
                     if (i == 9) { r.MinFlaeche = 35; r.MinSteckdosen = 8; } });
             Fen(b.Raum, b.S, 1, 1400, 1500); if (i % 3 == 0) Fen(b.Raum, b.S, 2, 1800, 1500);
             Leu(b.Raum, "LED-Panel", 4, 500); Elt(b.Raum, "Doppel-Steckdose", i == 6 ? 2 : 4); Elt(b.Raum, "Taster", 1); Dat(b.Raum, "1 Anschlussdose mit 2 x RJ 45", 2); Mel(b.Raum);
@@ -68,6 +75,7 @@ public static class Demodaten
         var lab = R("1.1.2", "Labor", "Labor", Flaechenart.NUF3, og, nord, 7200, 6000, 3200, "BA B 021", r =>
         {
             r.RaumtypId = labor.Id; r.Luftwechsel = 8; r.Abluft = 1150; r.Raumdruck = -15; r.Mindestschutzart = "IP44"; r.Laborsicherheitsstufe = "S 1"; r.TempWinter = 21; r.TempSommer = 24; r.Kuehlung = true;
+            Eigenmerkmale.Schreiben(r, "Nutzlast", 3.5m); Eigenmerkmale.Schreiben(r, "Sprachalarmierung", true);
             r.Zulufttemperatur = 18; r.ZuluftAuslass = "Drallauslass"; r.ZuluftAuslassAnzahl = 4; r.ZuluftAuslassDurchmesserMm = 400; r.Absaugung = "Laborabzug"; r.AbsaugungVolumen = 600;
         });
         Fen(lab.Raum, lab.N, 1, 2400, 1800); Leu(lab.Raum, "Reinraum-Leuchte", 8, 750, "Einbauleuchte"); Elt(lab.Raum, "Doppel-Steckdose", 10); Elt(lab.Raum, "CEE-Kraftsteckdose 16A", 2); Elt(lab.Raum, "Not-Aus-Taster", 1);

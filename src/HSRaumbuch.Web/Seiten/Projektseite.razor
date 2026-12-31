@@ -30,6 +30,7 @@ else
                 {
                     <Listenkarte Typ="typeof(Gebaeude)" Zeilen="@Z(_projekt.Gebaeude)" Daten="_daten" Rechte="_rechte" Neu="@(() => new Gebaeude { ProjektId = ProjektId, Kurz = "", Strasse = _projekt.Strasse, Plz = _projekt.Plz, Ort = _projekt.Ort })" Duplizieren="false" Geaendert="_ => Neu()" />
                     <Listenkarte Typ="typeof(Raumtyp)" Zeilen="@Z(_projekt.Raumtypen)" Daten="_daten" Rechte="_rechte" Neu="@(() => new Raumtyp { ProjektId = ProjektId })" Geaendert="_ => Neu()" />
+                    @if (_projekt.Merkmale.Count > 0 || _rechte.Aendern(typeof(Merkmaldefinition))) { <Listenkarte Typ="typeof(Merkmaldefinition)" Zeilen="@Z(_projekt.Merkmale)" Daten="_daten" Rechte="_rechte" Leertext="@T("U_MerkmaleLeer")" Neu="@(() => new Merkmaldefinition { ProjektId = ProjektId })" Geaendert="_ => Neu()" /> }
                 }
                 @if (satz is Gebaeude g)
                 {

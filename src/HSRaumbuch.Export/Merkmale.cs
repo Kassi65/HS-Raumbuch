@@ -12,7 +12,7 @@ public static class Merkmale
     {
         foreach (var r in d.Raeume)
         {
-            foreach (var m in Felder(r, r, Texte.Art(typeof(Raum)))) yield return m;
+            foreach (var m in Felder(r, r, Texte.Art(typeof(Raum)), Eigenmerkmale.Felder(d.Projekt, typeof(Raum)))) yield return m;
             foreach (var s in Liste.Von(nameof(Raum)).Spalten.Where(s => s.Berechnet))
                 if (s.Lesen(new(r, r, null), d) is { } w && w is not "") yield return new(r, Texte.T("A_Berechnet"), Texte.Art(typeof(Raum)), s.Titel, w, s.Einheit, null, s.Nachkomma);
             foreach (var (satz, name) in Teile(r))
@@ -38,7 +38,10 @@ public static class Merkmale
         foreach (var a in r.Ausstattungen) yield return (a, a.Bezeichnung);
     }
 
-    private static IEnumerable<Merkmal> Felder(Raum r, Datensatz satz, string element) =>
-        from f in Feld.Von(satz.GetType()) let w = f.Lesen(satz) where w is not null and not ""
-        select new Merkmal(r, satz is Raum ? Texte.Gruppe(f.Gruppe) : Texte.Mehrzahl(satz.GetType()), element, Texte.Feld(satz.GetType(), f.Name), w, f.Angaben.Einheit, f.Angaben.Katalog, f.Angaben.Nachkomma);
+    /// <summary>Felder für Raumblätter. Ein „Nein“ steht dort nur bei eigenen Merkmalen, die das Projektteam bewusst abfragt.</summary>
+    public static IEnumerable<Feld> Angegeben(Projektdaten d, Raum r) => Eigenmerkmale.Alle(d.Projekt, typeof(Raum)).Where(f => f.Lesen(r) is var w && (f.Merkmal is not null ? w is not null : w is not (null or "" or false)));
+
+    private static IEnumerable<Merkmal> Felder(Raum r, Datensatz satz, string element, IEnumerable<Feld>? eigene = null) =>
+        from f in Feld.Von(satz.GetType()).Concat(eigene ?? []) let w = f.Lesen(satz) where w is not null and not ""
+        select new Merkmal(r, satz is Raum ? Texte.Gruppe(f.Gruppe) : Texte.Mehrzahl(satz.GetType()), element, f.Titel(satz.GetType()), w, f.Angaben.Einheit, f.Angaben.Katalog, f.Angaben.Nachkomma);
 }

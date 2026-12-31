@@ -38,6 +38,7 @@ public static class Import
                 var ws = wb.Worksheets.FirstOrDefault(w => w.Cell(1, 1).GetString() == "#" + liste.Name);
                 if (ws is null) continue;
                 gefunden = true;
+                var felder = Eigenmerkmale.Alle(d.Projekt, liste.Typ).Where(f => d.Kosten || !f.Angaben.Kosten).ToList();
                 var spalten = new Dictionary<string, int>();
                 for (var c = 3; c <= (ws.LastColumnUsed()?.ColumnNumber() ?? 2); c++) if (ws.Cell(1, c).GetString() is { Length: > 0 } s) spalten.TryAdd(s, c);
                 var vorhanden = liste.Zeilen(d).DistinctBy(z => z.Satz.Id).ToDictionary(z => z.Satz.Id);
@@ -59,18 +60,19 @@ public static class Import
                     else satz = (Datensatz)Activator.CreateInstance(liste.Typ)!;
 
                     Zuordnen(satz, alt is null, Text, spalten.ContainsKey, fehler);
-                    foreach (var f in Feld.Von(liste.Typ).Where(f => d.Kosten || !f.Angaben.Kosten))
+                    foreach (var f in felder)
                     {
                         if (!spalten.TryGetValue(f.Name, out var c)) continue;
                         var zelle = ws.Cell(zeile, c);
                         if (Wert(f, zelle, d.Werte, out var w))
                         {
                             // Geleerte Zellen: Felder ohne „leer“ behalten beim Anlegen ihre Vorgabe
-                            if (w is null && f.Eigenschaft.PropertyType.IsValueType && Nullable.GetUnderlyingType(f.Eigenschaft.PropertyType) is null) { if (f.Typ == typeof(bool)) f.Schreiben(satz, false); }
+                            if (w is null && !f.Leerbar) { if (f.Typ == typeof(bool)) f.Schreiben(satz, false); }
                             else f.Schreiben(satz, w);
                         }
-                        else fehler.Add($"{Texte.Feld(liste.Typ, f.Name)}: „{zelle.GetString()}“ – {Texte.T(f.IstZahl ? "Pruef_Zahl" : f.Typ == typeof(DateOnly) ? "Pruef_Datum" : "Pruef_Ungueltig")}");
+                        else fehler.Add($"{f.Titel(liste.Typ)}: „{zelle.GetString()}“ – {Texte.T(f.IstZahl ? "Pruef_Zahl" : f.Typ == typeof(DateOnly) ? "Pruef_Datum" : "Pruef_Ungueltig")}");
                     }
+                    fehler.AddRange(felder.Where(f => f.Merkmal is not null).Select(f => (f, m: Eigenmerkmale.Pruefen(f.Merkmal!, f.Lesen(satz)))).Where(x => x.m is not null).Select(x => $"{x.f.Titel(liste.Typ)}: {Texte.F(x.m!.Schluessel, x.m.Werte)}"));
                     fehler.AddRange(Pruefung.Pruefen(satz).Select(p => $"{Texte.Feld(liste.Typ, p.Feld)}: {Texte.F(p.Schluessel, p.Werte)}"));
 
                     var titel = Titel(satz) is { Length: > 0 } tt ? tt : Text("Raumtyp") ?? "";
@@ -95,7 +97,7 @@ public static class Import
 
                     if (fehler.Count > 0) { ergebnis.Add(new(liste.Titel, zeile, Importart.Fehler, titel, fehler, null)); continue; }
                     if (alt is null) { ergebnis.Add(new(liste.Titel, zeile, Importart.Neu, titel, [], satz)); continue; }
-                    var unterschiede = Feld.Von(liste.Typ).Where(f => !Equals(f.Lesen(alt), f.Lesen(satz))).Select(f => $"{Texte.Feld(liste.Typ, f.Name)}: {Anzeige(d.Werte.Text(f, f.Lesen(alt)))} → {Anzeige(d.Werte.Text(f, f.Lesen(satz)))}").ToList();
+                    var unterschiede = felder.Where(f => !Equals(f.Lesen(alt), f.Lesen(satz))).Select(f => $"{f.Titel(liste.Typ)}: {Anzeige(d.Werte.Text(f, f.Lesen(alt)))} → {Anzeige(d.Werte.Text(f, f.Lesen(satz)))}").ToList();
                     if (alt is Raum ra && satz is Raum rn)
                     {
                         if (ra.GeschossId != rn.GeschossId) unterschiede.Add($"{Texte.T("Typ_Geschoss")}: → {Text("Geschoss")}");
@@ -203,6 +205,7 @@ public static class Import
             wert = Enum.GetValues(f.Typ).Cast<Enum>().FirstOrDefault(e => Gleich(e.ToString(), text) || EinText($"E_{f.Typ.Name}_{e}"));
             return wert is not null;
         }
+        if (f.Auswahl is { } eigene) { wert = eigene.FirstOrDefault(e => e == text) ?? eigene.FirstOrDefault(e => Gleich(e, text)); return wert is not null; }
         if (f.Angaben.Katalog is { } k)
         {
             var alle = werte.Auswahl(k, null).ToList();

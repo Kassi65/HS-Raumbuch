@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.8.0
+﻿HS-Raumbuch 1.9.0
 =================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
@@ -100,6 +100,12 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.9.0  Novedades: características propias de salas (texto, número, sí/no,
+       selección), definidas por proyecto. Con objetivo en el tipo de sala,
+       especialidad y nombre libre en archivos IFC; también en listados,
+       Excel y JSON.
+       Corregido: al escribir justo después de abrir una página podía
+       perderse la primera entrada.
 1.8.0  Novedades: descargar el modelo con datos de salas. Escribe los datos
        del libro de salas en las salas de una copia del modelo IFC (IFC 2x3,
        4, 4x3); los elementos y la geometría no cambian. El listado de salas

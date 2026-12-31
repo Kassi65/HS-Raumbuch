@@ -25,6 +25,7 @@ public static class Pruefung
         }
         if (satz is Ausstattung { InBetriebAb: { } von, Stilllegung: { } bis } && bis < von)
             m.Add(new(nameof(Ausstattung.Stilllegung), "Pruef_Zeitraum"));
+        if (satz is Merkmaldefinition md) m.AddRange(Eigenmerkmale.Pruefen(md));
         if (satz is Preisposition pp)
         {
             if (Enum.IsDefined(pp.Einheit) && !Mengen.Einheiten(pp.Bauteilart).Contains(pp.Einheit)) m.Add(new(nameof(pp.Einheit), "Pruef_Einheit", string.Join(", ", Mengen.Einheiten(pp.Bauteilart).Select(e => Texte.Wert(e)))));
@@ -43,14 +44,15 @@ public static class Pruefung
 /// <summary>Kopiert benannte Feldgruppen (im Altprogramm: Kopieren nach Spaltenposition).</summary>
 public static class Kopieren
 {
-    public static IEnumerable<Feld> Felder(Type typ, IEnumerable<string> gruppen) =>
-        Feld.Von(typ).Where(f => f.Angaben.Kopierbar && gruppen.Contains(f.Gruppe));
+    /// <param name="merkmale">Eigene Merkmale, die der Nutzer ändern darf.</param>
+    public static IEnumerable<Feld> Felder(Type typ, IEnumerable<string> gruppen, IEnumerable<Feld>? merkmale = null) =>
+        Feld.Von(typ).Concat(merkmale ?? []).Where(f => f.Angaben.Kopierbar && gruppen.Contains(f.Gruppe));
 
-    public static IEnumerable<(Feld Feld, object? Alt, object? Neu)> Vorschau(object quelle, object ziel, IEnumerable<string> gruppen) =>
-        Felder(ziel.GetType(), gruppen).Select(f => (f, f.Lesen(ziel), f.Lesen(quelle))).Where(x => !Equals(x.Item2, x.Item3));
+    public static IEnumerable<(Feld Feld, object? Alt, object? Neu)> Vorschau(object quelle, object ziel, IEnumerable<string> gruppen, IEnumerable<Feld>? merkmale = null) =>
+        Felder(ziel.GetType(), gruppen, merkmale).Select(f => (f, f.Lesen(ziel), f.Lesen(quelle))).Where(x => !Equals(x.Item2, x.Item3));
 
-    public static void Uebernehmen(object quelle, object ziel, IEnumerable<string> gruppen)
+    public static void Uebernehmen(object quelle, object ziel, IEnumerable<string> gruppen, IEnumerable<Feld>? merkmale = null)
     {
-        foreach (var f in Felder(ziel.GetType(), gruppen)) f.Schreiben(ziel, f.Lesen(quelle));
+        foreach (var f in Felder(ziel.GetType(), gruppen, merkmale)) f.Schreiben(ziel, f.Lesen(quelle));
     }
 }

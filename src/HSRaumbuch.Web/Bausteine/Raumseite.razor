@@ -18,7 +18,7 @@ else
     @if (_andere.Count > 0) { <div class="hinweisband info" role="status">@F("U_AuchGeoeffnet", string.Join(", ", _andere))</div> }
     @if (_hinweis is not null) { <div class="hinweisband" role="status">@_hinweis <button class="hs-knopf klein" @onclick="() => _hinweis = null">@T("U_Schliessen")</button></div> }
     <div class="hs-reiter" role="tablist" aria-label="@T("Typ_Raum")">
-        @foreach (var (k, t) in _reiter) { <button role="tab" id="reiter-@k" aria-selected="@(k == Reiter ? "true" : "false")" aria-controls="reiterinhalt" tabindex="@(k == Reiter ? 0 : -1)" @onclick="() => Wechseln(k)">@T(t)</button> }
+        @foreach (var (k, t) in Reiterliste) { <button role="tab" id="reiter-@k" aria-selected="@(k == Reiter ? "true" : "false")" aria-controls="reiterinhalt" tabindex="@(k == Reiter ? 0 : -1)" @onclick="() => Wechseln(k)">@T(t)</button> }
     </div>
     <div role="tabpanel" id="reiterinhalt" aria-labelledby="reiter-@Reiter">
         @if (Reiter == "uebersicht")
@@ -45,7 +45,7 @@ else
             <Anhaenge Raum="_raum" Rechte="Rechte" Geaendert="Laden" />
         }
         <section class="@(GruppenHier.Count == 0 ? null : "hs-karte")">
-        <Satzformular @ref="_form" Satz="_raum" Gruppen="GruppenHier" Rechte="Rechte" Werte="Werte" Verweise="Seiten.Projektseite.Raumverweise(Projekt, stand)" Kopierquellen="Raumquellen" Gespeichert="_ => Gespeichert()" />
+        <Satzformular @ref="_form" Projekt="Projekt" Satz="_raum" Gruppen="GruppenHier" Rechte="Rechte" Werte="Werte" Verweise="Seiten.Projektseite.Raumverweise(Projekt, stand)" Kopierquellen="Raumquellen" Gespeichert="_ => Gespeichert()" />
         </section>
         @switch (Reiter)
         {
@@ -78,7 +78,7 @@ else
                 <Wartungskarte Bauteile="_raum.Ausstattungen" Bauteilart="typeof(Ausstattung)" Daten="_daten" Rechte="Rechte" Immer Geaendert="Gespeichert" />
                 break;
             case "abnahme": <Abnahmekarte @key="Gewerk" Raum="_raum" Werte="Werte" Rechte="Rechte" Start="@Gewerk" Geaendert="Gespeichert" /> break;
-            case "verlauf": <Verlauf ProjektId="Projekt.Id" RaumId="RaumId" Stand="_stand" Werte="Werte" /> break;
+            case "verlauf": <Verlauf Merkmale="Projekt.Merkmale" ProjektId="Projekt.Id" RaumId="RaumId" Stand="_stand" Werte="Werte" /> break;
         }
     </div>
     @if (_loeschen) { <Loeschdialog Satz="_raum" Titel="@($"{_raum.Nummer} {_raum.Bezeichnung}")" Schliessen="() => _loeschen = false" Geloescht="Geloescht" /> }
@@ -99,7 +99,7 @@ else
     }
 }
 @code {
-    private static readonly (string, string)[] _reiter = [("uebersicht", "U_Uebersicht"), ("3d", "U_Reiter3d"), ("architektur", "E_Fachbereich_Architektur"), ("waende", "Typen_Wand"), ("fenster", "Typen_Fenster"), ("tueren", "Typen_Tuer"), ("hls", "U_ReiterHls"), ("elt", "E_Fachbereich_ELT"), ("schutz", "U_ReiterSchutz"), ("ausstattung", "Typen_Ausstattung"), ("abnahme", "U_Abnahme"), ("verlauf", "U_Verlauf")];
+    private static readonly (string, string)[] _reiter = [("uebersicht", "U_Uebersicht"), ("3d", "U_Reiter3d"), ("architektur", "E_Fachbereich_Architektur"), ("waende", "Typen_Wand"), ("fenster", "Typen_Fenster"), ("tueren", "Typen_Tuer"), ("hls", "U_ReiterHls"), ("elt", "E_Fachbereich_ELT"), ("schutz", "U_ReiterSchutz"), ("ausstattung", "Typen_Ausstattung"), ("merkmale", "G_Merkmale"), ("abnahme", "U_Abnahme"), ("verlauf", "U_Verlauf")];
     [Parameter] public int RaumId { get; set; }
     [Parameter, EditorRequired] public Projekt Projekt { get; set; } = default!;
     [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
@@ -121,7 +121,9 @@ else
             return k;
         }
     }
-    private IReadOnlyList<string> GruppenHier => Reiter switch { "architektur" => ["Stamm", "Ausbau", "Soll", "Kennzeichen"], "hls" => ["Klima", "Lueftung"], "elt" => ["Elektro"], "schutz" => ["Schutz", "Barriere", "Hygiene"], _ => [] };
+    private IReadOnlyList<string> GruppenHier => Reiter switch { "architektur" => ["Stamm", "Ausbau", "Soll", "Kennzeichen"], "hls" => ["Klima", "Lueftung"], "elt" => ["Elektro"], "schutz" => ["Schutz", "Barriere", "Hygiene"], "merkmale" => [Eigenmerkmale.Gruppe], _ => [] };
+    /// <summary>Der Reiter für eigene Merkmale erscheint erst, wenn das Projekt welche festlegt.</summary>
+    private IEnumerable<(string, string)> Reiterliste => _reiter.Where(r => r.Item1 != "merkmale" || Eigenmerkmale.Felder(Projekt, typeof(Raum)).Count > 0);
     private List<Zeile> R(IEnumerable<Datensatz> s) => [.. s.Select(x => new Zeile(x, _raum, x as Wand))];
     private List<Zeile> W(Func<Wand, IEnumerable<Datensatz>> t) => [.. _raum!.Waende.SelectMany(w => t(w).Select(x => new Zeile(x, _raum, w)))];
     private List<Zeile> Tueren => [.. _raum!.Waende.SelectMany(w => w.Tuerseiten).Select(s => s.TuerId).Distinct().Select(id => _daten!.Tueren.FirstOrDefault(t => t.Id == id)).OfType<Tuer>().Select(t => new Zeile(t, null, null))];

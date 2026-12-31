@@ -9,7 +9,7 @@ namespace HubeSoft.Raumbuch.Ausgabe;
 public sealed record Modellabgleich(IReadOnlyList<Raum> Verknuepft, IReadOnlyList<string> NurImModell, IReadOnlyList<Raum> NurImRaumbuch);
 
 /// <summary>
-/// Schreibt die Raumdaten als Eigenschaftssätze „HSRaumbuch_…“ an die Räume eines vorhandenen Gebäudemodells (IFC 2x3, 4 und 4x3), erkannt an der GlobalId.
+/// Schreibt die Raumdaten als Eigenschaftssätze „HSRaumbuch_…“, eigene Merkmale auch unter frei gewähltem Namen, an die Räume eines vorhandenen Gebäudemodells (IFC 2x3, 4 und 4x3), erkannt an der GlobalId.
 /// Die Sätze werden in den Text der Datei eingefügt; alles andere bleibt Byte für Byte, wie es war. Ersetzt werden nur eigene Sätze aus einem früheren Durchgang.
 /// </summary>
 public static class IfcAnreichern
@@ -21,6 +21,8 @@ public static class IfcAnreichern
         public Dictionary<string, Modellraum> Raeume { get; } = new(StringComparer.Ordinal);
         /// <summary>Eigene Eigenschaftssätze mit GlobalId und ihren Merkmalen.</summary>
         public Dictionary<long, (string Kennung, List<long> Merkmale)> Eigene { get; } = [];
+        /// <summary>Fremde Sätze, deren Name auch ein eigenes Merkmal verwendet.</summary>
+        public Dictionary<long, string> Fremde { get; } = [];
     }
 
     /// <summary>Wirft <see cref="InvalidDataException"/> mit Textschlüssel, wenn das Modell nicht geeignet ist.</summary>
@@ -36,10 +38,11 @@ public static class IfcAnreichern
     /// <param name="oeffnen">Öffnet das unveränderte Modell; wird mehrmals gebraucht.</param>
     public static Func<Stream, CancellationToken, Task> Vorbereiten(Func<Stream> oeffnen, Projektdaten d)
     {
-        Bestand m; using (var s = oeffnen()) m = Lesen(s);
+        var namen = Eigenmerkmale.Felder(d.Projekt, typeof(Raum)).Select(f => f.Merkmal!.IfcSatz).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Bestand m; using (var s = oeffnen()) m = Lesen(s, namen);
         var k = Kennungen.Raeume(d.Raeume); var raeume = d.Raeume.Where(r => m.Raeume.ContainsKey(k[r.Id])).Select(r => (Raum: r, Ziel: m.Raeume[k[r.Id]])).ToList();
         var (ersatz, belegt) = Aufraeumen(oeffnen, m, [.. raeume.SelectMany(r => r.Ziel.Nummern)]);
-        var neu = Ifc.InAustauschsprache(d.Projekt, () => Zeilen(d, m, raeume, belegt));
+        var fremd = Fremde(oeffnen, m); var neu = Ifc.InAustauschsprache(d.Projekt, () => Zeilen(d, m, raeume, belegt, fremd));
         return async (ziel, ct) =>
         {
             var aus = new BufferedStream(ziel, 1 << 17); await using var s = oeffnen(); var daten = false;
@@ -54,7 +57,21 @@ public static class IfcAnreichern
         };
     }
 
-    private static Bestand Lesen(Stream s)
+    /// <summary>Raum und Name der fremden Sätze, denen ein eigener nicht in die Quere kommen darf.</summary>
+    private static HashSet<(long Raum, string Name)> Fremde(Func<Stream> oeffnen, Bestand m)
+    {
+        var l = new HashSet<(long, string)>(); if (m.Fremde.Count == 0) return l;
+        using var s = oeffnen();
+        foreach (var x in StepText.Anweisungen(s))
+        {
+            var a = x.Span; var (nr, wort) = StepText.Kopf(a, out var ab);
+            if (nr == 0 || wort != "IFCRELDEFINESBYPROPERTIES" || StepText.Angaben(a, ab) is not { Count: 6 } r) continue;
+            foreach (var satz in StepText.Verweise(r[5])) if (m.Fremde.TryGetValue(satz, out var name)) foreach (var o in StepText.Verweise(r[4])) l.Add((o, name.ToUpperInvariant()));
+        }
+        return l;
+    }
+
+    private static Bestand Lesen(Stream s, HashSet<string>? namen = null)
     {
         var m = new Bestand(); var daten = false;
         try
@@ -75,8 +92,11 @@ public static class IfcAnreichern
                     if (m.Raeume.TryGetValue(kennung, out var schon)) schon.Nummern.Add(nr);
                     else m.Raeume[kennung] = new([nr], r[1], $"{StepText.Lesen(r[2])} {StepText.Lesen(r[7])}".Trim() is { Length: > 0 } t ? t : kennung);
                 }
-                else if (wort == "IFCPROPERTYSET" && StepText.Angaben(a, ab) is { Count: 5 } e && StepText.Lesen(e[2])?.StartsWith(IfcMerkmale.Vorsatz, StringComparison.Ordinal) == true)
-                    m.Eigene[nr] = (StepText.Lesen(e[0]) ?? "", StepText.Verweise(e[4]));
+                else if (wort == "IFCPROPERTYSET" && StepText.Angaben(a, ab) is { Count: 5 } e && StepText.Lesen(e[2]) is { } name)
+                {
+                    if (name.StartsWith(IfcMerkmale.Vorsatz, StringComparison.Ordinal) || StepText.Lesen(e[3]) == IfcMerkmale.Herkunft) m.Eigene[nr] = (StepText.Lesen(e[0]) ?? "", StepText.Verweise(e[4]));
+                    else if (namen?.Contains(name) == true) m.Fremde[nr] = name;
+                }
             }
         }
         catch (Exception ex) when (ex is OverflowException or InvalidDataException) { throw new InvalidDataException("I_IfcUngueltig", ex); }
@@ -110,16 +130,16 @@ public static class IfcAnreichern
         return (ersatz, belegt);
     }
 
-    private static byte[] Zeilen(Projektdaten d, Bestand m, List<(Raum Raum, Modellraum Ziel)> raeume, HashSet<string> belegt)
+    private static byte[] Zeilen(Projektdaten d, Bestand m, List<(Raum Raum, Modellraum Ziel)> raeume, HashSet<string> belegt, HashSet<(long Raum, string Name)> fremd)
     {
         var b = new StringBuilder(); var nr = m.Hoechste; var alt = m.Schema.StartsWith("IFC2X3", StringComparison.Ordinal);
         long Neu(string inhalt) { b.Append(CultureInfo.InvariantCulture, $"\n#{++nr}={inhalt};"); return nr; }
         string Kennung(string art, int id) { var k = Kennungen.Von(art, id); for (var i = 2; !belegt.Add(k); i++) k = Kennungen.Von($"{art}|{i}", id); return StepText.Schreiben(k); }
         foreach (var (r, ziel) in raeume)
-            foreach (var s in IfcMerkmale.Raum(d, r))
+            foreach (var s in IfcMerkmale.Raum(d, r, name => ziel.Nummern.Any(n => fremd.Contains((n, name.ToUpperInvariant())))))
             {
                 var merkmale = s.Merkmale.Select(e => "#" + Neu($"IFCPROPERTYSINGLEVALUE({StepText.Schreiben(e.Name)},{StepText.Schreiben(e.Beschreibung)},{Wert(e.Wert, alt)},$)")).ToList();
-                var satz = Neu($"IFCPROPERTYSET({Kennung(s.Art, r.Id)},{ziel.Besitzer},{StepText.Schreiben(s.Name)},$,({string.Join(',', merkmale)}))");
+                var satz = Neu($"IFCPROPERTYSET({Kennung(s.Art, r.Id)},{ziel.Besitzer},{StepText.Schreiben(s.Name)},{(s.Beschreibung is { } hinweis ? StepText.Schreiben(hinweis) : "$")},({string.Join(',', merkmale)}))");
                 Neu($"IFCRELDEFINESBYPROPERTIES({Kennung(s.Art + "Zu", r.Id)},{ziel.Besitzer},$,$,({string.Join(',', ziel.Nummern.Select(n => "#" + n))}),#{satz})");
             }
         return Encoding.ASCII.GetBytes(b.ToString());

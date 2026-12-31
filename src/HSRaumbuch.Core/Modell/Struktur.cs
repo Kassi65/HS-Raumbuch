@@ -54,6 +54,7 @@ public class Projekt : Datensatz
     public List<Gebaeude> Gebaeude { get; set; } = [];
     public List<Raumtyp> Raumtypen { get; set; } = [];
     public List<Bedarf> Bedarfe { get; set; } = [];
+    public List<Merkmaldefinition> Merkmale { get; set; } = [];
     /// <summary>Nur mit Kostenrecht gefüllt.</summary>
     public List<Preisposition> Preise { get; set; } = [];
 }
@@ -121,7 +122,7 @@ public class Bereich : Datensatz, IGekennzeichnet
 
 /// <summary>Vorlage mit Soll-Anforderungen, gegen die Räume geprüft werden.</summary>
 [Datensatzart(Fachbereich.Architektur)]
-public class Raumtyp : Datensatz, IKlassifiziert
+public class Raumtyp : Datensatz, IKlassifiziert, IMerkmaltraeger
 {
     public int ProjektId { get; set; }
     public Projekt? Projekt { get; set; }
@@ -143,6 +144,8 @@ public class Raumtyp : Datensatz, IKlassifiziert
     [Feld("Soll", Min = 0, Max = 1000)] public int? MinSteckdosen { get; set; }
     [Feld("Soll", Min = 0, Max = 1000)] public int? MinDatenanschluesse { get; set; }
     [Feld("Soll")] public bool MussBarrierefrei { get; set; }
+    /// <summary>Soll eigener Merkmale.</summary>
+    public string? Zusatzwerte { get; set; }
     /// <summary>Netto je m² Sollfläche, für den Kostenrahmen.</summary>
     [Feld("Kosten", Einheit = "€/m²", Min = 0, Max = 1000000, Kosten = true)] public decimal? Kostenkennwert { get; set; }
     [Feld("Bemerkung", Mehrzeilig = true, Laenge = 2000)] public string? Bemerkung { get; set; }

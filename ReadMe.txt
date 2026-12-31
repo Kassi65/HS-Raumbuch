@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.8.0
+﻿HS-Raumbuch 1.9.0
 =================
 HubeSoft - MIT License - https://hubesoft.de
 
@@ -96,6 +96,10 @@ Included components: see THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.9.0  New: own properties for rooms (text, number, yes/no, selection),
+       defined per project. With targets on the room type, discipline and a
+       free choice of name in IFC files; also in lists, Excel and JSON.
+       Fixed: typing right after opening a page could lose the first entry.
 1.8.0  New: download the model with room data. Writes the room book data to
        the rooms in a copy of the IFC model (IFC 2x3, 4, 4x3); components and
        geometry stay unchanged. The room list and JSON contain the GlobalId

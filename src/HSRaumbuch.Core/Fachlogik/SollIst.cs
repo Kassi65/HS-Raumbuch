@@ -2,7 +2,7 @@ using HubeSoft.Raumbuch.Modell;
 
 namespace HubeSoft.Raumbuch.Fachlogik;
 
-public enum Anforderungsart { Mindestens, Hoechstens, Muss }
+public enum Anforderungsart { Mindestens, Hoechstens, Muss, Gleich }
 
 /// <summary>Woher das geltende Soll stammt, zugleich die Rangfolge.</summary>
 public enum Sollherkunft { Raum, Bedarf, Raumtyp }
@@ -14,11 +14,11 @@ public enum Erfuellung { Erfuellt, Abweichung, Offen }
 public sealed record Anforderung(string Feld, Anforderungsart Art, Func<Raum, object?> Ist);
 
 /// <summary>Geltendes Soll eines Raums mit Istwert und Ergebnis.</summary>
-public sealed record Sollzeile(Anforderung Anforderung, object Soll, Sollherkunft Herkunft, object? Ist, Erfuellung Zustand)
+public sealed record Sollzeile(Anforderung Anforderung, Feld Sollfeld, object Soll, Sollherkunft Herkunft, object? Ist, Erfuellung Zustand)
 {
     public string Feld => Anforderung.Feld;
-    public FeldAttribute Angaben => Modell.Feld.Von(typeof(Raumtyp), Feld).Angaben;
-    public string Titel => Texte.Feld(typeof(Raumtyp), Feld);
+    public FeldAttribute Angaben => Sollfeld.Angaben;
+    public string Titel => Sollfeld.Titel(typeof(Raumtyp));
 }
 
 /// <summary>Soll-Ist-Vergleich eines Raums. Ein neues Sollfeld braucht nur Eigenschaften an Raum und Raumtyp und einen Eintrag in <see cref="Anforderungen"/>.</summary>
@@ -43,7 +43,7 @@ public static class SollIst
         new(nameof(Raumtyp.MussBarrierefrei), Anforderungsart.Muss, r => r.Barrierefrei)
     ];
 
-    /// <summary>Alle Anforderungen, die für den Raum gelten: eigenes Soll des Raums vor Bedarf (nur Fläche) vor Raumtyp.</summary>
+    /// <summary>Alle Anforderungen, die für den Raum gelten: eigenes Soll des Raums vor Bedarf (nur Fläche) vor Raumtyp. Eigene Merkmale haben ihr Soll nur am Raumtyp.</summary>
     public static List<Sollzeile> Vergleichen(Raum r, Projekt p)
     {
         var typ = p.Raumtypen.FirstOrDefault(t => t.Id == r.RaumtypId) ?? (r.Raumtyp?.Id == r.RaumtypId ? r.Raumtyp : null);
@@ -56,16 +56,26 @@ public static class SollIst
                 : (typ is null ? null : Feld.Von(typeof(Raumtyp), a.Feld).Lesen(typ), Sollherkunft.Raumtyp);
             if (soll.Wert is null or false) continue; // „nicht gefordert“ ist keine Anforderung
             var ist = a.Ist(r);
-            var zustand = ist is null ? Erfuellung.Offen : (a.Art switch
-            {
-                Anforderungsart.Muss => ist is true,
-                Anforderungsart.Mindestens => Convert.ToDecimal(ist) >= Convert.ToDecimal(soll.Wert),
-                _ => Convert.ToDecimal(ist) <= Convert.ToDecimal(soll.Wert)
-            }) ? Erfuellung.Erfuellt : Erfuellung.Abweichung;
-            l.Add(new(a, soll.Wert, soll.Herkunft, ist, zustand));
+            l.Add(new(a, Feld.Von(typeof(Raumtyp), a.Feld), soll.Wert, soll.Herkunft, ist, Zustand(a.Art, soll.Wert, ist)));
+        }
+        if (typ is null) return l;
+        foreach (var f in Eigenmerkmale.Felder(p, typeof(Raumtyp)))
+        {
+            if (f.Lesen(typ) is not { } soll) continue;
+            var m = f.Merkmal!; var ist = Eigenmerkmale.Lesen(r, m.Kennung);
+            var a = new Anforderung(f.Name, m.Vergleich switch { Merkmalvergleich.Mindestens => Anforderungsart.Mindestens, Merkmalvergleich.Hoechstens => Anforderungsart.Hoechstens, _ => Anforderungsart.Gleich }, x => Eigenmerkmale.Lesen(x, m.Kennung));
+            l.Add(new(a, f, soll, Sollherkunft.Raumtyp, ist, Zustand(a.Art, soll, ist)));
         }
         return l;
     }
+
+    private static Erfuellung Zustand(Anforderungsart art, object soll, object? ist) => ist is null ? Erfuellung.Offen : (art switch
+    {
+        Anforderungsart.Muss => ist is true,
+        Anforderungsart.Gleich => soll is string s ? s.Equals(ist as string, StringComparison.OrdinalIgnoreCase) : Equals(soll, ist),
+        Anforderungsart.Mindestens => Convert.ToDecimal(ist) >= Convert.ToDecimal(soll),
+        _ => Convert.ToDecimal(ist) <= Convert.ToDecimal(soll)
+    }) ? Erfuellung.Erfuellt : Erfuellung.Abweichung;
 
     /// <summary>Titel der Anforderungen in einem Zustand, für Listen.</summary>
     public static string Titel(Raum r, Projekt p, Erfuellung zustand) => string.Join(", ", Vergleichen(r, p).Where(z => z.Zustand == zustand).Select(z => z.Titel));

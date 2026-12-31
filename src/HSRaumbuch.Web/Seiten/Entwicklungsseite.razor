@@ -65,7 +65,7 @@ else
                 @Auswahl("U_Wer", "wer", _wer, _protokoll.Select(p => p.Benutzer).Distinct().Order().Select(x => (x, x)), w => _wer = w)
                 @Auswahl("F_Art", "art", _was, _protokoll.Select(p => p.Art).Distinct().Select(x => (x, T("Typ_" + x))).OrderBy(x => x.Item2), w => _was = w)
             </div>
-            <Verlauf Eintraege="Gefiltert" Werte="_werte!" Raeume="_raeume" ProjektId="ProjektId" />
+            <Verlauf Merkmale="_merkmale" Eintraege="Gefiltert" Werte="_werte!" Raeume="_raeume" ProjektId="ProjektId" />
             @if (_protokoll.Count >= Hoechstens) { <p class="hs-status warnung">@F("U_ProtokollGekuerzt", Hoechstens)</p> }
         }
     </div>
@@ -88,7 +88,7 @@ else
     private const int Hoechstens = 2000;
     [SupplyParameterFromQuery] private string? Reiter { get; set; }
     private string Hier => Reiter == "aenderungen" ? Reiter : "vergleich";
-    private Werte? _werte; private List<Projektstand> _staende = []; private Projektstand? _aktuell, _a, _b, _loeschen; private Standdaten? _da, _db; private Dictionary<int, string> _raeume = [];
+    private List<Merkmaldefinition> _merkmale = []; private Werte? _werte; private List<Projektstand> _staende = []; private Projektstand? _aktuell, _a, _b, _loeschen; private Standdaten? _da, _db; private Dictionary<int, string> _raeume = [];
     private int? _von, _bis = 0; private string _mass = "kosten"; private Standsicht _sicht; private bool _nurGeaendert = true, _jeRaum, _laeuft; private string? _name, _dialogFehler, _meldung; private string _art = "ok";
     private DateOnly? _ab = DateOnly.FromDateTime(DateTime.Today.AddDays(-30)), _zu; private string? _wer, _was; private List<Protokolleintrag> _protokoll = [];
     private List<Protokolleintrag> Gefiltert => [.. _protokoll.Where(p => (string.IsNullOrEmpty(_wer) || p.Benutzer == _wer) && (string.IsNullOrEmpty(_was) || p.Art == _was))];
@@ -99,7 +99,8 @@ else
     protected override async Task LadenAsync()
     {
         _werte = await Katalog.WerteAsync(); _staende = await Dienst.StaendeAsync(Ich, ProjektId); _aktuell = await Dienst.StandAsync(Ich, ProjektId, null);
-        _raeume = (await Dienst.ProjektAsync(Ich, ProjektId)).Gebaeude.SelectMany(g => g.Raeume).ToDictionary(r => r.Id, r => $"{r.Nummer} {r.Bezeichnung}");
+        var projekt = await Dienst.ProjektAsync(Ich, ProjektId); _merkmale = projekt.Merkmale;
+        _raeume = projekt.Gebaeude.SelectMany(g => g.Raeume).ToDictionary(r => r.Id, r => $"{r.Nummer} {r.Bezeichnung}");
         if (!Recht.Kosten && _mass == "kosten") _mass = "flaeche";
         if (_staende.All(s => s.Id != _von)) _von = _staende.LastOrDefault()?.Id;
         if (_bis != 0 && _staende.All(s => s.Id != _bis)) _bis = 0;

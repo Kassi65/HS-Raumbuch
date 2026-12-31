@@ -106,28 +106,29 @@ public sealed class Liste
 
     public IEnumerable<Zeile> Zeilen(Projektdaten d) => _zeilen(d);
 
-    /// <summary>Spalten, die der Nutzer sehen darf.</summary>
-    public IEnumerable<Spalte> SpaltenFuer(bool kosten) => Spalten.Where(s => kosten || s.Feld?.Angaben.Kosten != true);
+    /// <summary>Spalten, die der Nutzer sehen darf, dazu die eigenen Merkmale des Projekts.</summary>
+    public IEnumerable<Spalte> SpaltenFuer(Projektdaten d) => Spalten.Where(s => d.Kosten || s.Feld?.Angaben.Kosten != true)
+        .Concat(Eigenmerkmale.Felder(d.Projekt, Typ).Select(f => new Spalte(f.Name, () => f.Titel(Typ), (z, _) => f.Lesen(z.Satz), f)));
 
-    public IReadOnlyList<Spalte> GewaehlteSpalten(Listenauswahl a, bool kosten)
+    public IReadOnlyList<Spalte> GewaehlteSpalten(Listenauswahl a, Projektdaten d)
     {
-        var da = SpaltenFuer(kosten).ToHashSet();
+        var da = SpaltenFuer(d).ToList();
         var g = a.Spalten.Select(n => da.FirstOrDefault(s => s.Schluessel == n)).OfType<Spalte>().Distinct().ToList();
         return g.Count > 0 ? g : [.. Standard.Where(da.Contains)];
     }
 
     public List<Zeile> Zeilen(Projektdaten d, Listenauswahl a)
     {
-        var q = Zeilen(d);
+        var q = Zeilen(d); var alle = SpaltenFuer(d).ToList();
         foreach (var (name, text) in a.Filter)
-            if (!string.IsNullOrWhiteSpace(text) && Spalten.FirstOrDefault(s => s.Schluessel == name) is { } sp)
+            if (!string.IsNullOrWhiteSpace(text) && alle.FirstOrDefault(s => s.Schluessel == name) is { } sp)
                 q = q.Where(z => sp.Text(z, d).Contains(text.Trim(), StringComparison.CurrentCultureIgnoreCase));
         if (!string.IsNullOrWhiteSpace(a.Suche))
         {
-            var sichtbar = GewaehlteSpalten(a, d.Kosten);
+            var sichtbar = GewaehlteSpalten(a, d);
             q = q.Where(z => sichtbar.Any(s => s.Text(z, d).Contains(a.Suche.Trim(), StringComparison.CurrentCultureIgnoreCase)));
         }
-        if (Spalten.FirstOrDefault(s => s.Schluessel == a.Sortierung) is { } sort)
+        if (alle.FirstOrDefault(s => s.Schluessel == a.Sortierung) is { } sort)
         {
             IComparer<object?> v = Comparer<object?>.Create((x, y) => (x, y) switch
             {

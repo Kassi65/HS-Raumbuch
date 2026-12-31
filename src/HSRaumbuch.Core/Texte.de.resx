@@ -1094,4 +1094,33 @@
   <data name="F_Klassifikationssystem" xml:space="preserve"><value>Klassifikationssystem</value></data>
   <data name="F_Klassifikationsausgabe" xml:space="preserve"><value>Ausgabe des Systems</value></data>
   <data name="Pruef_KennzeichenDoppelt" xml:space="preserve"><value>Dieses Kennzeichen trägt schon: {0}</value></data>
+  <data name="Typ_Merkmaldefinition" xml:space="preserve"><value>Eigenes Merkmal</value></data>
+  <data name="Typen_Merkmaldefinition" xml:space="preserve"><value>Eigene Merkmale für Räume</value></data>
+  <data name="G_Merkmale" xml:space="preserve"><value>Eigene Merkmale</value></data>
+  <data name="G_IfcZiel" xml:space="preserve"><value>Platz in IFC-Dateien</value></data>
+  <data name="F_Kennung" xml:space="preserve"><value>Kennung</value></data>
+  <data name="F_Vergleich" xml:space="preserve"><value>Vergleich mit dem Soll</value></data>
+  <data name="F_Reihenfolge" xml:space="preserve"><value>Reihenfolge</value></data>
+  <data name="F_Auswahlwerte" xml:space="preserve"><value>Auswahlwerte (einer je Zeile)</value></data>
+  <data name="F_IfcSatz" xml:space="preserve"><value>Eigenschaftssatz (Property Set)</value></data>
+  <data name="F_IfcName" xml:space="preserve"><value>Name der Eigenschaft</value></data>
+  <data name="E_Merkmalart_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="E_Merkmalart_Zahl" xml:space="preserve"><value>Zahl</value></data>
+  <data name="E_Merkmalart_JaNein" xml:space="preserve"><value>Ja/Nein</value></data>
+  <data name="E_Merkmalart_Auswahl" xml:space="preserve"><value>Auswahl</value></data>
+  <data name="E_Merkmalvergleich_Keiner" xml:space="preserve"><value>keiner</value></data>
+  <data name="E_Merkmalvergleich_Mindestens" xml:space="preserve"><value>mindestens</value></data>
+  <data name="E_Merkmalvergleich_Hoechstens" xml:space="preserve"><value>höchstens</value></data>
+  <data name="E_Merkmalvergleich_Gleich" xml:space="preserve"><value>gleich</value></data>
+  <data name="A_SollMindestens" xml:space="preserve"><value>{0} mindestens</value></data>
+  <data name="A_SollHoechstens" xml:space="preserve"><value>{0} höchstens</value></data>
+  <data name="U_FestlegungText" xml:space="preserve"><value>Bleibt die Kennung leer, entsteht sie aus dem Namen. Später ist sie nicht mehr änderbar. Ohne „Aktiv“ verschwindet das Merkmal überall, seine Werte bleiben gespeichert.</value></data>
+  <data name="U_IfcZielText" xml:space="preserve"><value>Nur ausfüllen, wenn der Auftraggeber Namen vorgibt. Sonst steht das Merkmal unter seiner Kennung im Satz „HSRaumbuch_Merkmale“.</value></data>
+  <data name="U_MerkmalSollText" xml:space="preserve"><value>Vorgabe für alle Räume dieses Typs. Leer heißt: nicht gefordert.</value></data>
+  <data name="U_MerkmaleLeer" xml:space="preserve"><value>Noch keine. Eigene Merkmale sind für Raumdaten gedacht, für die das Programm kein Feld hat.</value></data>
+  <data name="Pruef_Kennung" xml:space="preserve"><value>Nur Buchstaben A–Z, Ziffern und Unterstrich, am Anfang ein Buchstabe.</value></data>
+  <data name="Pruef_NurZahl" xml:space="preserve"><value>Dieser Vergleich ist nur bei Zahlen möglich.</value></data>
+  <data name="Pruef_IfcSatz" xml:space="preserve"><value>Diese Vorsätze sind vergeben: {0}</value></data>
+  <data name="Pruef_MerkmalBelegt" xml:space="preserve"><value>Nicht möglich: Es sind schon Werte gespeichert ({0}). Du kannst das Merkmal stattdessen stilllegen.</value></data>
+  <data name="Pruef_AuswahlBelegt" xml:space="preserve"><value>Dieser Auswahlwert wird noch verwendet und muss bleiben: {0}</value></data>
 </root>

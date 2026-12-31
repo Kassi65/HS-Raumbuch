@@ -46,6 +46,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - Vue du bâtiment entier à partir d’un fichier IFC : afficher un seul niveau, cliquer sur un local et ouvrir ses données
 - Données des locaux dans la maquette : copie du fichier IFC dont les locaux portent les données du livre des locaux comme propriétés ; le reste est inchangé
 - Identifiant de référence et code de classification pour bâtiments, locaux et éléments, aussi par Excel et dans IFC
+- Caractéristiques propres des locaux, par exemple selon les exigences du maître d’ouvrage : texte, nombre, oui/non ou choix, avec exigence sur le type de local, dans les listes, Excel et IFC
 - Dupliquer des locaux, reprendre des valeurs d’autres locaux, joindre plans et photos
 
 **Besoins et coûts**
@@ -106,6 +107,7 @@ Autres règles dont s’inspire HS-Raumbuch : DIN 276 (structure des coûts), DI
 - Enregistrez d’abord les fichiers DWG en DXF et les anciens `.xls` en `.xlsx`
 - La vue de la maquette sert uniquement à consulter : les éléments ne sont pas modifiables et les maquettes enregistrées ne font pas partie de la sauvegarde
 - Le fichier IFC contient les locaux avec type, exigences et équipements, les portes et fenêtres avec caractéristiques et métrés. Seuls les locaux importés d’une maquette IFC ont une géométrie 3D
+- Les caractéristiques propres n’existent que pour les locaux, pas pour les portes, fenêtres ou équipements
 - GAEB uniquement pour l’appel d’offres : ni commandes, ni avenants, ni facturation, ni tableaux comparatifs, ni anciens formats (GAEB 90, GAEB 2000). Les fichiers sont contrôlés avec les schémas GAEB, mais l’interface n’est pas certifiée
 - Une connexion au serveur est nécessaire pour travailler
 - La structure *s’inspire* de VDI 6070, DIN 276 et DIN 277. La conformité n’a pas été vérifiée et n’est pas garantie.

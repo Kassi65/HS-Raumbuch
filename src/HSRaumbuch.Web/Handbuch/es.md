@@ -282,6 +282,7 @@ Dentro del proyecto, a la izquierda está el árbol: edificios, plantas, zonas y
 - **{{G_Austausch}}:** idioma de los textos en los archivos IFC. Vale para todo el proyecto, para que todos reciban el mismo archivo.
 - **{{G_Klassifizierung}}:** nombre y edición del sistema del que proceden los [códigos de clasificación](#kennzeichen).
 - **{{Typen_Raumtyp}}:** plantillas con requisitos, por ejemplo «oficina estándar» con temperatura, iluminancia y número de enchufes. Son la base de la comparación entre previsto y real, de los requisitos y del marco de costes.
+- **{{Typen_Merkmaldefinition}}:** datos adicionales para los que el programa no tiene campo, véase [Características propias](#eigene-merkmale).
 
 **Orden recomendado para un proyecto nuevo:** crear edificios y plantas, definir tipos de sala, indicar los requisitos, generar o importar salas y, después, las especialidades.
 
@@ -303,6 +304,21 @@ Con muchas salas y elementos es más rápida la [plantilla de Excel](#import-vor
 En el [archivo IFC](#ausgabe), los códigos figuran como referencias de clasificación y los identificadores como características. Esto vale para todo lo que el archivo contiene como objeto propio: edificios, plantas, zonas, salas, puertas, ventanas y equipamiento; los tipos de sala solo llevan el código.
 
 El programa no incluye ninguna clasificación y no comprueba los códigos ni la estructura de los identificadores. Las reglas de VDI 6070 sobre identificadores de referencia no están incorporadas.
+
+### Características propias {#eigene-merkmale}
+
+Si el cliente exige datos de salas que no tienen campo, por ejemplo la sobrecarga de uso, la administración del proyecto los define en la página del proyecto, en **{{Typen_Merkmaldefinition}}**. Las características propias solo existen para salas y solo en el proyecto en que se han creado.
+
+- **{{F_Name}}:** denominación en formularios y listados. El programa no la traduce, todos los usuarios ven el mismo texto.
+- **{{F_Kennung}}:** nombre corto fijo para los archivos. Si el campo queda vacío, se forma a partir del nombre. Después ya no se puede cambiar.
+- **{{F_Art}}:** {{E_Merkmalart_Text}}, {{E_Merkmalart_Zahl}}, {{E_Merkmalart_JaNein}} o {{E_Merkmalart_Auswahl}} de una lista propia.
+- **{{F_Fach}}:** quien puede editar esta especialidad introduce los valores.
+- **{{F_Vergleich}}:** con «como mínimo», «como máximo» o «igual» se fija un objetivo en el tipo de sala. La [comparación entre previsto y real](#raum-uebersicht) lo comprueba en cada sala de ese tipo.
+- **{{G_IfcZiel}}:** conjunto de propiedades y nombre, si el cliente los prescribe. De lo contrario, la característica figura con su identificador en el conjunto `HSRaumbuch_Merkmale`.
+
+Los valores se introducen en la pestaña **{{G_Merkmale}}** de la sala; con muchas salas son más rápidos el [listado](#listen) o la [plantilla de Excel](#import-vorlage). También figuran en la ficha de sala, la lista de características, JSON e IFC. La importación de listas propias y la de IFC no los leen.
+
+Si ya hay valores guardados, la característica no se puede eliminar ni se puede cambiar su tipo. En su lugar, desmarque **{{F_Aktiv}}**: la característica desaparece en todas partes y los valores se conservan.
 
 ### La sala {#raum}
 
@@ -377,6 +393,10 @@ Protección contra incendios, acústica y térmica, accesibilidad, higiene y pun
 
 Muebles, aparatos y equipamiento de laboratorio con fabricante y mantenimiento.
 
+### Pestaña Características propias {#raum-merkmale}
+
+Datos adicionales definidos para este proyecto. La pestaña solo aparece si los hay, véase [Características propias](#eigene-merkmale).
+
 ### Pestaña Recepción {#raum-abnahme}
 
 ![Pestaña Recepción con oficios y lista de control](bild:raum-abnahme)
@@ -422,7 +442,7 @@ El modelo se calcula en el navegador. Con archivos grandes tarda desde unos segu
 **{{U_ModellRaumdaten}}** crea una copia del modelo guardado en la que las salas llevan los datos del libro de salas. Basta con el derecho de lectura.
 
 - **Antes** se muestra qué salas están en ambos y cuáles solo en el modelo o solo en el libro de salas. Se vinculan por el identificador (GlobalId), no por el número de sala.
-- **Se añaden** conjuntos de propiedades con nombres como `HSRaumbuch_Soll`: datos de la sala, objetivos vigentes, equipamiento técnico, identificador de referencia y código de clasificación, en el idioma indicado en **{{G_Austausch}}**. Lo no indicado se omite y los precios no se incluyen nunca.
+- **Se añaden** conjuntos de propiedades con nombres como `HSRaumbuch_Soll`: datos de la sala, objetivos vigentes, equipamiento técnico, identificador de referencia y código de clasificación, en el idioma indicado en **{{G_Austausch}}**. Lo no indicado se omite y los precios no se incluyen nunca. Las [características propias](#eigene-merkmale) figuran en el conjunto definido para ellas. Si una sala del modelo ya tiene un conjunto ajeno con ese nombre, este no cambia y los valores figuran en `HSRaumbuch_Merkmale`.
 - **No cambian** los elementos, la geometría, las mediciones ni las propiedades existentes. Si el modelo ya contiene conjuntos de una vez anterior, solo se sustituyen esos.
 
 Funciona con IFC 2x3, IFC 4 e IFC 4x3.

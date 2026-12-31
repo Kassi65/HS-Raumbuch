@@ -37,7 +37,7 @@
 @if (_satz is not null)
 {
     <Dialog Titel="@($"{Texte.Art(Typ)}{(_satz.Id == 0 ? $" – {T("U_NeuAnlegen")}" : " " + Name(_satz))}")" Schliessen="() => _satz = null">
-        <Satzformular @ref="_form" Satz="_satz" Rechte="Rechte" Werte="Daten.Werte" Verweise="Verweise?.Invoke(_satz) ?? []" Kopierquellen="Kopierquellen" ImDialog Gespeichert="Fertig" Abbrechen="() => _satz = null">
+        <Satzformular @ref="_form" Projekt="Daten.Projekt" Satz="_satz" Rechte="Rechte" Werte="Daten.Werte" Verweise="Verweise?.Invoke(_satz) ?? []" Kopierquellen="Kopierquellen" ImDialog Gespeichert="Fertig" Abbrechen="() => _satz = null">
             <Werkzeuge>@if (Formularwerkzeuge is not null && _form is not null) { @Formularwerkzeuge(_form) }</Werkzeuge>
         </Satzformular>
     </Dialog>

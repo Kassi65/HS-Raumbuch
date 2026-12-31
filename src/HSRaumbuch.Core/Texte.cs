@@ -15,7 +15,8 @@ public static class Texte
     public static string In(string schluessel, string sprache) => Quelle.GetString(schluessel, new CultureInfo(sprache)) ?? schluessel;
     public static string Sprache => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
-    public static string Feld(Type typ, string name) => Quelle.GetString($"F_{typ.Name}_{name}") ?? T("F_" + name);
+    /// <summary>Eigene Merkmale haben keinen Text im Programm; ohne ihre Festlegung bleibt nur die Kennung.</summary>
+    public static string Feld(Type typ, string name) => name.StartsWith(Fachlogik.Eigenmerkmale.Vorsatz, StringComparison.Ordinal) ? name[Fachlogik.Eigenmerkmale.Vorsatz.Length..] : Quelle.GetString($"F_{typ.Name}_{name}") ?? T("F_" + name);
     public static string Gruppe(string name) => T("G_" + name);
     public static string Art(Type typ) => T("Typ_" + typ.Name);
     public static string Mehrzahl(Type typ) => T("Typen_" + typ.Name);
@@ -25,6 +26,8 @@ public static class Texte
 /// <summary>Wandelt Feldwerte in Text und zurück, in der Sprache des Vorgangs. Auswahlwerte über den Katalog.</summary>
 public sealed class Werte(IEnumerable<Katalogeintrag> katalog)
 {
+    /// <summary>Nur so viele Nachkommastellen, wie der Wert hat, höchstens drei.</summary>
+    public const int NachBedarf = -1;
     private readonly Dictionary<(string, string), Katalogeintrag> _katalog = katalog.ToDictionary(k => (k.Art, k.Schluessel));
     private readonly ILookup<string, Katalogeintrag> _jeArt = katalog.OrderBy(k => k.Sortierung).ThenBy(k => k.TextDe).ToLookup(k => k.Art);
 
@@ -45,7 +48,7 @@ public sealed class Werte(IEnumerable<Katalogeintrag> katalog)
         bool b => Texte.T(b ? "A_Ja" : "A_Nein"),
         Enum e => Texte.Wert(e),
         int i => i.ToString("N0", CultureInfo.CurrentCulture),
-        decimal d => d.ToString("N" + nachkomma, CultureInfo.CurrentCulture),
+        decimal d => d.ToString(nachkomma == NachBedarf ? "#,##0.###" : "N" + nachkomma, CultureInfo.CurrentCulture),
         DateOnly t => t.ToString("d", CultureInfo.CurrentCulture),
         _ => Convert.ToString(wert, CultureInfo.CurrentCulture) ?? ""
     };

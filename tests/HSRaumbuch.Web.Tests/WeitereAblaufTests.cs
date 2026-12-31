@@ -221,6 +221,37 @@ public sealed class WeitereAblaufTests(Server server)
     }
 
     [Fact]
+    public async Task EigenesMerkmal_FestlegenAusfuellenVergleichenUndEntfernen()
+    {
+        var s = await server.Anmelden(); var dialog = s.Locator("dialog"); var meldung = s.Locator(".hs-aktionen .meldung");
+        async Task Projekt() { await s.GotoAsync(server.Adresse + "/projekt/1"); await s.WaitForSelectorAsync("main h1"); }
+        async Task Gespeichert() { await Knopf(s, "Speichern").ClickAsync(); await Expect(meldung).ToContainTextAsync("Gespeichert"); }
+        await Projekt();
+        await s.GetByRole(AriaRole.Button, new() { Name = "+ Eigenes Merkmal" }).ClickAsync();
+        await dialog.GetByLabel("Name *").FillAsync("Größte Punktlast"); await dialog.GetByLabel("Art", new() { Exact = true }).SelectOptionAsync("Text"); await dialog.GetByLabel("Vergleich mit dem Soll").SelectOptionAsync("Mindestens");
+        await dialog.Locator(".haupt").ClickAsync(); await Expect(dialog).ToContainTextAsync("nur bei Zahlen möglich");
+        await dialog.GetByLabel("Art", new() { Exact = true }).SelectOptionAsync("Zahl"); await dialog.GetByLabel("Einheit").FillAsync("kN"); await s.Keyboard.PressAsync("Tab"); await Bild(s, "d-merkmal");
+        await dialog.Locator(".haupt").ClickAsync(); await Expect(dialog).ToHaveCountAsync(0); await Expect(s.Locator("td", new() { HasText = "GroesstePunktlast" })).ToBeVisibleAsync();
+        // Soll am Raumtyp
+        await s.Locator("button[aria-label='Bearbeiten: Büro Standard']").ClickAsync(); await dialog.GetByLabel("Größte Punktlast mindestens").FillAsync("3"); await s.Keyboard.PressAsync("Tab"); await Bild(s, "d-raumtyp-merkmale");
+        await dialog.Locator(".haupt").ClickAsync(); await Expect(dialog).ToHaveCountAsync(0);
+        // Ist am Raum, eine ungültige Zahl wird benannt
+        await Oeffnen(s, server.Adresse + "/projekt/1/raum/3?reiter=merkmale"); var feld = s.GetByLabel("Größte Punktlast");
+        await feld.FillAsync("viel"); await s.Keyboard.PressAsync("Tab"); await Knopf(s, "Speichern").ClickAsync(); await Expect(meldung).ToContainTextAsync("Größte Punktlast");
+        await feld.FillAsync("2,75"); await s.GetByLabel("Sprachalarmierung").SelectOptionAsync("False"); await Gespeichert(); await Expect(feld).ToHaveValueAsync("2,75"); await Bild(s, "raum-merkmale");
+        await Oeffnen(s, server.Adresse + "/projekt/1/raum/3?reiter=uebersicht");
+        var zeile = s.GetByRole(AriaRole.Region, new() { Name = "Soll-Ist-Vergleich" }).Locator("tr", new() { HasText = "Größte Punktlast mindestens" }); await Expect(zeile).ToContainTextAsync("2,75 kN"); await Expect(zeile).ToContainTextAsync("Abweichung");
+        await Oeffnen(s, server.Adresse + "/projekt/1/raum/3?reiter=verlauf"); await Expect(s.Locator("tr", new() { HasText = "Größte Punktlast" }).First).ToContainTextAsync("2,75"); await Expect(s.Locator("tr", new() { HasText = "Sprachalarmierung" }).First).ToContainTextAsync("nein");
+        // Belegte Merkmale lassen sich nicht löschen
+        async Task Loeschen() { await Projekt(); await s.Locator("button[aria-label='Löschen: Größte Punktlast']").ClickAsync(); await dialog.Locator(".haupt").ClickAsync(); }
+        await Loeschen(); await Expect(dialog).ToContainTextAsync("schon Werte gespeichert (2)"); await Knopf(s, "Abbrechen").ClickAsync();
+        await Oeffnen(s, server.Adresse + "/projekt/1/raum/3?reiter=merkmale"); await feld.FillAsync(""); await s.GetByLabel("Sprachalarmierung").SelectOptionAsync(""); await Gespeichert();
+        await Projekt(); await s.Locator("button[aria-label='Bearbeiten: Büro Standard']").ClickAsync(); await dialog.GetByLabel("Größte Punktlast mindestens").FillAsync(""); await s.Keyboard.PressAsync("Tab"); await dialog.Locator(".haupt").ClickAsync(); await Expect(dialog).ToHaveCountAsync(0);
+        await Loeschen(); await Expect(dialog).ToHaveCountAsync(0); await Expect(s.Locator("td", new() { HasText = "GroesstePunktlast" })).ToHaveCountAsync(0);
+        await s.Context.CloseAsync();
+    }
+
+    [Fact]
     public async Task SollUndIst_BleibenGetrennt()
     {
         var s = await server.Anmelden();

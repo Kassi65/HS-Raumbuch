@@ -131,7 +131,7 @@ public static class Ifc
             {
                 var x = Neu<IfcSpaceType>("Raumtyp", t.Id, t.Name, t.Bemerkung); x.PredefinedType = IfcSpaceTypeEnum.INTERNAL; typen.Add(x); Klasse(t, x);
                 if (t.Nutzungsart is { } n) x.ElementType = d.Werte.KatalogText("Nutzungsart", n);
-                if (IfcMerkmale.Raumtyp(t) is { } soll) x.HasPropertySets.Add(Eigenschaftssatz(soll.Art, t.Id, soll.Name, soll.Merkmale.Select(V)));
+                if (IfcMerkmale.Raumtyp(d, t) is { } soll) x.HasPropertySets.Add(Eigenschaftssatz(soll.Art, t.Id, soll.Name, soll.Merkmale.Select(V)));
                 var raeume = d.Raeume.Where(r => r.RaumtypId == t.Id && _raeume.ContainsKey(r.Id)).Select(r => _raeume[r.Id]).ToList();
                 if (raeume.Count > 0) I.New<IfcRelDefinesByType>(r => { r.GlobalId = Kennung("RaumtypRaeume", t.Id); r.RelatingType = x; r.RelatedObjects.AddRange(raeume); });
             }
@@ -249,14 +249,15 @@ public static class Ifc
         {
             Satz(x, art + "Norm", id, norm, p);
             if (satz is IKlassifiziert k) Klasse(k, x);
-            foreach (var s in satz is Raum r ? IfcMerkmale.Raum(d, r) : IfcMerkmale.Von(d, satz, art)) Satz(x, s.Art, id, s.Name, [.. s.Merkmale.Select(V)]);
+            foreach (var s in satz is Raum r ? IfcMerkmale.Raum(d, r) : IfcMerkmale.Von(d, satz, art)) Satz(x, s.Art, id, s.Name, [.. s.Merkmale.Select(V)], s.Beschreibung);
         }
 
-        private void Satz(IfcObject x, string art, int id, string name, IfcPropertySingleValue?[] p)
+        private void Satz(IfcObject x, string art, int id, string name, IfcPropertySingleValue?[] p, string? beschreibung = null)
         {
             var da = p.OfType<IfcPropertySingleValue>().ToList();
             if (da.Count == 0) return;
-            Zuordnen([x], Eigenschaftssatz(art, id, name, da), art + "Zu", id);
+            var satz = Eigenschaftssatz(art, id, name, da); if (beschreibung is not null) satz.Description = beschreibung;
+            Zuordnen([x], satz, art + "Zu", id);
         }
         private IfcPropertySet Eigenschaftssatz(string art, int id, string name, IEnumerable<IfcPropertySingleValue> p) =>
             I.New<IfcPropertySet>(e => { e.GlobalId = Kennung(art, id); e.Name = name; e.HasProperties.AddRange([.. p]); });

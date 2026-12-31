@@ -12,7 +12,7 @@ public static class Excel
     public static byte[] Liste(Projektdaten d, Liste liste, Listenauswahl auswahl)
     {
         using var wb = Neu(d);
-        var spalten = liste.GewaehlteSpalten(auswahl, d.Kosten);
+        var spalten = liste.GewaehlteSpalten(auswahl, d);
         var ws = wb.AddWorksheet(Blattname(liste.Titel));
         Tabelle(ws, 1, spalten, liste.Zeilen(d, auswahl), d);
         ws.SheetView.FreezeRows(1);
@@ -31,7 +31,7 @@ public static class Excel
         var bereiche = new Dictionary<string, IXLRange>();
         IXLRange? Werteliste(Feld f)
         {
-            var (name, eintraege) = f.Angaben.Katalog is { } k ? (k, d.Werte.Auswahl(k).Select(x => x.Text(Texte.Sprache)))
+            var (name, eintraege) = f.Auswahl is { } eigene ? (f.Name, eigene) : f.Angaben.Katalog is { } k ? (k, d.Werte.Auswahl(k).Select(x => x.Text(Texte.Sprache)))
                 : f.Typ == typeof(bool) ? ("Bool", [Texte.T("A_Ja"), Texte.T("A_Nein")])
                 : f.Typ.IsEnum ? (f.Typ.Name, Enum.GetValues(f.Typ).Cast<Enum>().Select(Texte.Wert)) : ("", (IEnumerable<string>)[]);
             if (name.Length == 0) return null;
@@ -44,7 +44,7 @@ public static class Excel
         foreach (var liste in Fachlogik.Liste.Fuer(d.Kosten).Where(l => l.Importierbar))
         {
             var ws = wb.AddWorksheet(Blattname(liste.Titel));
-            var spalten = Importspalten(liste, d.Kosten).ToList();
+            var spalten = Importspalten(liste, d).ToList();
             ws.Cell(1, 1).SetValue("#" + liste.Name); ws.Cell(1, 2).SetValue("Version");
             ws.Cell(Kopfzeile, 1).SetValue("Id"); ws.Cell(Kopfzeile, 2).SetValue("Version");
             for (var i = 0; i < spalten.Count; i++) ws.Cell(1, i + 3).SetValue(spalten[i].Schluessel);
@@ -65,7 +65,7 @@ public static class Excel
     }
 
     /// <summary>Spalten der Vorlage: Zuordnung (Gebäude, Raum …) und Fachfelder, keine berechneten Werte.</summary>
-    internal static IEnumerable<Spalte> Importspalten(Liste l, bool kosten) => l.SpaltenFuer(kosten).Where(s => !s.Berechnet && s.Schluessel is not ("RaumBezeichnung" or Fachlogik.Liste.GlobalId));
+    internal static IEnumerable<Spalte> Importspalten(Liste l, Projektdaten d) => l.SpaltenFuer(d).Where(s => !s.Berechnet && s.Schluessel is not ("RaumBezeichnung" or Fachlogik.Liste.GlobalId));
 
     /// <summary>
     /// Raumbuch als Merkmalliste: je Raum gegliedert nach Identifikation, Anforderungen, Bauteilen, Technik und Ausstattung.
@@ -167,7 +167,7 @@ public static class Excel
         {
             case null: break;
             case int i: c.SetValue(i); c.Style.NumberFormat.Format = "#,##0"; break;
-            case decimal m: c.SetValue(m); c.Style.NumberFormat.Format = nachkomma == 0 ? "#,##0" : "#,##0." + new string('0', nachkomma); break;
+            case decimal m: c.SetValue(m); c.Style.NumberFormat.Format = nachkomma < 0 ? "General" : nachkomma == 0 ? "#,##0" : "#,##0." + new string('0', nachkomma); break;
             case DateOnly t: c.SetValue(t.ToDateTime(TimeOnly.MinValue)); c.Style.NumberFormat.NumberFormatId = 14; break;
             default: c.SetValue(w.Text(wert, katalog)); c.Style.NumberFormat.Format = "@"; break;
         }

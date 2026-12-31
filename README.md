@@ -46,6 +46,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - Model view of the whole building from an IFC file: show single storeys, click a room and open its data
 - Room data back into the model: a copy of the IFC file whose rooms carry the room book data as properties; everything else stays unchanged
 - Reference indicator and classification code for buildings, rooms and components, also via Excel and in IFC
+- Own properties for rooms, for example as required by the client: text, number, yes/no or selection, with targets on the room type, in lists, Excel and IFC
 - Duplicate rooms, copy values from other rooms, attach plans and photos
 
 **Requirements and costs**
@@ -106,6 +107,7 @@ Other rules HS-Raumbuch is oriented towards: DIN 276 (cost structure), DIN 277 (
 - Save DWG files as DXF first, and old `.xls` files as `.xlsx`
 - The model view is for viewing only: components cannot be edited, and saved models are not part of the backup
 - The IFC output contains rooms with room type, targets and equipment, doors and windows with properties and quantities. Only rooms imported from an IFC model have 3D geometry
+- Own properties exist only for rooms, not for doors, windows or equipment
 - GAEB for tendering only: no orders, variations, billing, bid comparison tables or older formats (GAEB 90, GAEB 2000). The files are checked against the GAEB schemas, but the interface is not certified
 - Working requires a connection to the server
 - The structure is *oriented* towards VDI 6070, DIN 276 and DIN 277. Conformity has not been checked and is not claimed.

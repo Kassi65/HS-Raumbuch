@@ -1,6 +1,6 @@
 @* Ein Eingabefeld, vollständig aus den Feldangaben erzeugt. *@
-@{ var id = $"f-{Praefix}-{Feld.Name}"; var a = Feld.Angaben; var titel = Texte.Feld(Satz.GetType(), Feld.Name); var ungueltig = Fehler is null ? null : "true"; var fehlerId = Fehler is null ? null : id + "-f"; }
-@if (Feld.Eigenschaft.PropertyType == typeof(bool))
+@{ var id = $"f-{Praefix}-{Feld.Name}"; var a = Feld.Angaben; var titel = Feld.Titel(Satz.GetType()); var ungueltig = Fehler is null ? null : "true"; var fehlerId = Fehler is null ? null : id + "-f"; }
+@if (Feld.Typ == typeof(bool) && !Feld.Leerbar)
 {
     <div class="hs-feld haken">
         <input type="checkbox" id="@id" checked="@(Feld.Lesen(Satz) is true)" disabled="@Gesperrt" @onchange="e => Melden(e.Value is true, null)" />
@@ -15,6 +15,14 @@ else
         {
             <textarea id="@id" rows="3" maxlength="@a.Laenge" readonly="@Gesperrt" value="@_text" @onchange="Text" aria-invalid="@ungueltig" aria-describedby="@fehlerId"></textarea>
         }
+        else if (Feld.Auswahl is { } eigene)
+        {
+            var wert = Feld.Lesen(Satz) as string;
+            <select id="@id" disabled="@Gesperrt" value="@wert" @onchange="Gewaehlt" aria-invalid="@ungueltig" aria-describedby="@fehlerId">
+                <option value=""></option>
+                @foreach (var e in eigene) { <option value="@e" selected="@(e == wert)">@e</option> }
+            </select>
+        }
         else if (a.Katalog is { } k)
         {
             var wert = Feld.Lesen(Satz) as string;
@@ -28,7 +36,7 @@ else
         {
             var wert = Feld.Lesen(Satz)?.ToString();
             <select id="@id" disabled="@Gesperrt" value="@wert" @onchange="Gewaehlt">
-                @if (Nullable.GetUnderlyingType(Feld.Eigenschaft.PropertyType) is not null) { <option value=""></option> }
+                @if (Feld.Leerbar) { <option value=""></option> }
                 @foreach (Enum e in Enum.GetValues(Feld.Typ)) { <option value="@e" selected="@(e.ToString() == wert)">@Texte.Wert(e)</option> }
             </select>
         }
@@ -88,7 +96,7 @@ else
         if (Werte.Lesen(Feld.Typ, t, out var w))
         {
             if (w is null && Feld.Typ == typeof(string) && Feld.Angaben.Pflicht) w = "";
-            if (w is null && Feld.Eigenschaft.PropertyType.IsValueType && Nullable.GetUnderlyingType(Feld.Eigenschaft.PropertyType) is null) { _roh = true; _text = t ?? ""; return Geaendert.InvokeAsync((Feld.Name, T("Pruef_Pflicht"))); }
+            if (w is null && !Feld.Leerbar) { _roh = true; _text = t ?? ""; return Geaendert.InvokeAsync((Feld.Name, T("Pruef_Pflicht"))); }
             return Melden(w, null);
         }
         _roh = true; _text = t ?? "";

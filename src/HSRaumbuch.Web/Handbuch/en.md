@@ -282,6 +282,7 @@ Inside a project, the tree is on the left: buildings, storeys, zones and rooms. 
 - **{{G_Austausch}}:** language of the texts in IFC files. It applies to the whole project so that everybody receives the same file.
 - **{{G_Klassifizierung}}:** name and edition of the system the [classification codes](#kennzeichen) come from.
 - **{{Typen_Raumtyp}}:** Templates with requirements, for example “standard office” with temperature, illuminance and number of sockets. They are the basis for the target/actual comparison, the brief and the cost framework.
+- **{{Typen_Merkmaldefinition}}:** additional data the program has no field for, see [own properties](#eigene-merkmale).
 
 **Recommended order for a new project:** create building and storeys, define room types, enter the required rooms, generate or import rooms, then the specialist design.
 
@@ -303,6 +304,21 @@ For many rooms and components, the [Excel template](#import-vorlage) is quicker.
 In the [IFC output](#ausgabe), codes are written as classification references and indicators as properties. This applies to everything the file contains as an object of its own: buildings, storeys, zones, rooms, doors, windows and equipment; room types only have the code.
 
 The program does not include a classification and checks neither codes nor the structure of indicators. The VDI 6070 rules for reference indicators are not built in.
+
+### Own properties {#eigene-merkmale}
+
+If the client requires room data that has no field, such as the live load, the project administration defines it on the project page under **{{Typen_Merkmaldefinition}}**. Own properties exist only for rooms and only in the project they were created in.
+
+- **{{F_Name}}:** label in forms and lists. The program does not translate it, all users see the same text.
+- **{{F_Kennung}}:** fixed short name for files. If the field is left empty, it is derived from the name. It cannot be changed later.
+- **{{F_Art}}:** {{E_Merkmalart_Text}}, {{E_Merkmalart_Zahl}}, {{E_Merkmalart_JaNein}} or {{E_Merkmalart_Auswahl}} from your own list.
+- **{{F_Fach}}:** whoever may edit this discipline enters the values.
+- **{{F_Vergleich}}:** with “at least”, “at most” or “equal” you set a target on the room type. The [target/actual comparison](#raum-uebersicht) checks it for every room of that type.
+- **{{G_IfcZiel}}:** property set and name, if the client prescribes them. Otherwise the property is written under its identifier to the set `HSRaumbuch_Merkmale`.
+
+Enter the values on the room’s **{{G_Merkmale}}** tab; for many rooms, the [list](#listen) or the [Excel template](#import-vorlage) is quicker. They also appear in the room data sheet, property list, JSON and IFC. The import of your own lists and the IFC import do not read them.
+
+Once values are stored, a property can no longer be deleted and its type cannot be changed. Clear **{{F_Aktiv}}** instead: the property disappears everywhere, the values are kept.
 
 ### The room {#raum}
 
@@ -377,6 +393,10 @@ Fire, sound and thermal protection, accessibility, hygiene and drinking water ou
 
 Furniture, devices and laboratory equipment with manufacturer and maintenance.
 
+### Own properties tab {#raum-merkmale}
+
+Additional data defined for this project. The tab only appears if there is any, see [own properties](#eigene-merkmale).
+
 ### Acceptance tab {#raum-abnahme}
 
 ![Acceptance tab with trades and checklist](bild:raum-abnahme)
@@ -422,7 +442,7 @@ The browser calculates the model. Large files take from a few seconds to about a
 **{{U_ModellRaumdaten}}** creates a copy of the saved model in which the rooms carry the data of the room book. Read access is enough.
 
 - **Beforehand** you see which rooms exist in both and which only in the model or only in the room book. Rooms are linked by their identifier (GlobalId), not by room number.
-- **Added** are property sets with names such as `HSRaumbuch_Soll`: room data, applicable targets, technical equipment, reference indicator and classification code, in the language set under **{{G_Austausch}}**. Anything not specified is left out, prices are never included.
+- **Added** are property sets with names such as `HSRaumbuch_Soll`: room data, applicable targets, technical equipment, reference indicator and classification code, in the language set under **{{G_Austausch}}**. Anything not specified is left out, prices are never included. [Own properties](#eigene-merkmale) are written to the set defined for them. If a room in the model already has a set of that name from another source, that set stays unchanged and the values go to `HSRaumbuch_Merkmale`.
 - **Unchanged** are components, geometry, quantities and existing properties. If the model already contains sets from an earlier run, only those are replaced.
 
 This works with IFC 2x3, IFC 4 and IFC 4x3.

@@ -282,6 +282,7 @@ Im Projekt steht links der Baum: Gebäude, Geschosse, Bereiche und Räume. Mit *
 - **{{G_Austausch}}:** Sprache der Texte in IFC-Dateien. Sie gilt für das ganze Projekt, damit alle dieselbe Datei erhalten.
 - **{{G_Klassifizierung}}:** Name und Ausgabe des Systems, aus dem die [Klassifizierungscodes](#kennzeichen) stammen.
 - **{{Typen_Raumtyp}}:** Vorlagen mit Anforderungen, zum Beispiel „Büro Standard“ mit Temperatur, Beleuchtungsstärke und Zahl der Steckdosen. Sie sind die Grundlage für den Soll-Ist-Vergleich, den Bedarf und den Kostenrahmen.
+- **{{Typen_Merkmaldefinition}}:** zusätzliche Angaben, für die das Programm kein Feld hat, siehe [Eigene Merkmale](#eigene-merkmale).
 
 **Empfohlene Reihenfolge für ein neues Projekt:** Gebäude und Geschosse anlegen, Raumtypen festlegen, Bedarf eintragen, Räume erzeugen oder importieren, dann Fachplanung.
 
@@ -303,6 +304,21 @@ Bei vielen Räumen und Bauteilen geht es schneller über die [Excel-Vorlage](#im
 In der [IFC-Ausgabe](#ausgabe) stehen die Codes als Klassifikationsverweise und die Kennzeichen als Merkmale. Das gilt für alles, was die Datei als eigenes Objekt enthält: Gebäude, Geschosse, Bereiche, Räume, Türen, Fenster und Ausstattung, bei Raumtypen nur der Code.
 
 Das Programm liefert keine Klassifikation mit und prüft weder Codes noch den Aufbau der Kennzeichen. Die Regeln von VDI 6070 zu Referenzkennzeichen sind nicht hinterlegt.
+
+### Eigene Merkmale {#eigene-merkmale}
+
+Verlangt der Auftraggeber Raumdaten, für die es kein Feld gibt, etwa die Nutzlast, legt die Projektverwaltung sie auf der Projektseite unter **{{Typen_Merkmaldefinition}}** fest. Eigene Merkmale gibt es nur für Räume und nur in dem Projekt, in dem sie angelegt sind.
+
+- **{{F_Name}}:** Bezeichnung in Formularen und Listen. Das Programm übersetzt sie nicht, alle Nutzer sehen denselben Text.
+- **{{F_Kennung}}:** fester Kurzname für Dateien. Bleibt das Feld leer, entsteht er aus dem Namen. Später lässt er sich nicht mehr ändern.
+- **{{F_Art}}:** {{E_Merkmalart_Text}}, {{E_Merkmalart_Zahl}}, {{E_Merkmalart_JaNein}} oder {{E_Merkmalart_Auswahl}} aus einer eigenen Liste.
+- **{{F_Fach}}:** Wer diesen Fachbereich bearbeiten darf, trägt die Werte ein.
+- **{{F_Vergleich}}:** Mit „mindestens“, „höchstens“ oder „gleich“ gibst du am Raumtyp ein Soll vor. Der [Soll-Ist-Vergleich](#raum-uebersicht) prüft es an jedem Raum dieses Typs.
+- **{{G_IfcZiel}}:** Eigenschaftssatz und Name, wenn der Auftraggeber sie vorgibt. Sonst steht das Merkmal unter seiner Kennung im Satz `HSRaumbuch_Merkmale`.
+
+Die Werte trägst du im Reiter **{{G_Merkmale}}** des Raums ein, für viele Räume schneller über die [Fachliste](#listen) oder die [Excel-Vorlage](#import-vorlage). Sie stehen auch in Raumblatt, Merkmalliste, JSON und IFC. Der Import eigener Listen und der IFC-Import lesen sie nicht ein.
+
+Sind schon Werte gespeichert, lässt sich ein Merkmal nicht löschen und seine Art nicht ändern. Nimm stattdessen das Häkchen **{{F_Aktiv}}** weg: Das Merkmal verschwindet überall, die Werte bleiben erhalten.
 
 ### Der Raum {#raum}
 
@@ -377,6 +393,10 @@ Brand-, Schall- und Wärmeschutz, Barrierefreiheit, Hygiene und Trinkwasser-Entn
 
 Möbel, Geräte und Laborausstattung mit Hersteller und Wartung.
 
+### Reiter Eigene Merkmale {#raum-merkmale}
+
+Zusätzliche Angaben, die für dieses Projekt festgelegt sind. Der Reiter erscheint nur, wenn es welche gibt, siehe [Eigene Merkmale](#eigene-merkmale).
+
 ### Reiter Abnahme {#raum-abnahme}
 
 ![Reiter Abnahme mit Gewerken und Checkliste](bild:raum-abnahme)
@@ -422,7 +442,7 @@ Das Modell wird im Browser berechnet. Bei großen Dateien dauert das einige Seku
 **{{U_ModellRaumdaten}}** erzeugt eine Kopie des abgelegten Modells, in der die Räume die Angaben des Raumbuchs tragen. Leserechte genügen.
 
 - **Vorher** siehst du, welche Räume in beiden vorkommen und welche nur im Modell oder nur im Raumbuch stehen. Verknüpft wird über die Kennung (GlobalId), nicht über die Raumnummer.
-- **Dazu kommen** Eigenschaftssätze mit Namen wie `HSRaumbuch_Soll`: Raumdaten, geltendes Soll, technische Ausstattung, Kennzeichen und Klassifizierungscode, in der Sprache aus **{{G_Austausch}}**. Nicht Angegebenes fehlt, Preise sind nie enthalten.
+- **Dazu kommen** Eigenschaftssätze mit Namen wie `HSRaumbuch_Soll`: Raumdaten, geltendes Soll, technische Ausstattung, Kennzeichen und Klassifizierungscode, in der Sprache aus **{{G_Austausch}}**. Nicht Angegebenes fehlt, Preise sind nie enthalten. [Eigene Merkmale](#eigene-merkmale) stehen in dem Satz, der für sie festgelegt ist. Hat ein Raum im Modell schon einen fremden Satz mit diesem Namen, bleibt der unverändert, und die Werte stehen in `HSRaumbuch_Merkmale`.
 - **Unverändert** bleiben Bauteile, Geometrie, Mengen und vorhandene Merkmale. Enthält das Modell schon Sätze aus einem früheren Durchgang, werden nur diese ersetzt.
 
 Möglich ist das mit IFC 2x3, IFC 4 und IFC 4x3.

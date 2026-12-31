@@ -282,6 +282,7 @@ Dans un projet, l’arborescence se trouve à gauche : bâtiments, niveaux, zone
 - **{{G_Austausch}} :** langue des textes dans les fichiers IFC. Elle vaut pour tout le projet, afin que chacun reçoive le même fichier.
 - **{{G_Klassifizierung}} :** nom et édition du système d’où proviennent les [codes de classification](#kennzeichen).
 - **{{Typen_Raumtyp}} :** modèles avec des exigences, par exemple « bureau standard » avec température, éclairement et nombre de prises. Ils servent de base à la comparaison entre prévu et réel, aux besoins et au cadre des coûts.
+- **{{Typen_Merkmaldefinition}} :** données supplémentaires pour lesquelles le programme n’a pas de champ, voir [Caractéristiques propres](#eigene-merkmale).
 
 **Ordre conseillé pour un nouveau projet :** créer les bâtiments et les niveaux, définir les types de locaux, saisir les besoins, générer ou importer les locaux, puis les études techniques.
 
@@ -303,6 +304,21 @@ Pour de nombreux locaux et éléments, le [modèle Excel](#import-vorlage) est p
 Dans le [fichier IFC](#ausgabe), les codes figurent comme références de classification et les identifiants comme caractéristiques. Cela vaut pour tout ce que le fichier contient comme objet propre : bâtiments, niveaux, zones, locaux, portes, fenêtres et équipements ; les types de locaux n’ont que le code.
 
 Le programme ne fournit aucune classification et ne vérifie ni les codes ni la structure des identifiants. Les règles de VDI 6070 relatives aux identifiants de référence ne sont pas intégrées.
+
+### Caractéristiques propres {#eigene-merkmale}
+
+Si le maître d’ouvrage exige des données pour lesquelles il n’y a pas de champ, par exemple la charge d’exploitation, l’administration du projet les définit sur la page du projet sous **{{Typen_Merkmaldefinition}}**. Les caractéristiques propres n’existent que pour les locaux et que dans le projet où elles ont été créées.
+
+- **{{F_Name}} :** libellé dans les formulaires et les listes. Le programme ne le traduit pas, tous les utilisateurs voient le même texte.
+- **{{F_Kennung}} :** nom court fixe pour les fichiers. Si le champ reste vide, il est formé à partir du nom. Il n’est plus modifiable ensuite.
+- **{{F_Art}} :** {{E_Merkmalart_Text}}, {{E_Merkmalart_Zahl}}, {{E_Merkmalart_JaNein}} ou {{E_Merkmalart_Auswahl}} dans une liste propre.
+- **{{F_Fach}} :** les personnes autorisées à modifier cette spécialité saisissent les valeurs.
+- **{{F_Vergleich}} :** avec « au moins », « au plus » ou « égal », vous fixez une exigence sur le type de local. La [comparaison entre prévu et réel](#raum-uebersicht) la vérifie pour chaque local de ce type.
+- **{{G_IfcZiel}} :** jeu de propriétés et nom, si le maître d’ouvrage les impose. Sinon, la caractéristique figure sous son identifiant dans le jeu `HSRaumbuch_Merkmale`.
+
+Les valeurs se saisissent dans l’onglet **{{G_Merkmale}}** du local ; pour de nombreux locaux, la [liste](#listen) ou le [modèle Excel](#import-vorlage) est plus rapide. Elles figurent aussi dans la fiche de local, la liste des caractéristiques, JSON et IFC. L’import de listes libres et l’import IFC ne les lisent pas.
+
+Si des valeurs sont déjà enregistrées, la caractéristique ne peut plus être supprimée et son type ne peut plus changer. Décochez plutôt **{{F_Aktiv}}** : la caractéristique disparaît partout, les valeurs sont conservées.
 
 ### Le local {#raum}
 
@@ -377,6 +393,10 @@ Protection incendie, acoustique et thermique, accessibilité, hygiène et points
 
 Mobilier, appareils et équipements de laboratoire avec fabricant et maintenance.
 
+### Onglet Caractéristiques propres {#raum-merkmale}
+
+Données supplémentaires définies pour ce projet. L’onglet n’apparaît que s’il y en a, voir [Caractéristiques propres](#eigene-merkmale).
+
 ### Onglet Réception {#raum-abnahme}
 
 ![Onglet Réception avec corps d’état et liste de contrôle](bild:raum-abnahme)
@@ -422,7 +442,7 @@ La maquette est calculée dans le navigateur. Avec de gros fichiers, cela prend 
 **{{U_ModellRaumdaten}}** crée une copie de la maquette enregistrée dans laquelle les locaux portent les données du livre des locaux. Le droit de lecture suffit.
 
 - **Avant**, vous voyez quels locaux figurent des deux côtés et lesquels se trouvent seulement dans la maquette ou seulement dans le livre des locaux. Le lien se fait par l’identifiant (GlobalId), pas par le numéro du local.
-- **S’ajoutent** des jeux de propriétés aux noms comme `HSRaumbuch_Soll` : données du local, exigences applicables, équipement technique, identifiant de référence et code de classification, dans la langue indiquée sous **{{G_Austausch}}**. Ce qui n’est pas renseigné est omis, les prix ne sont jamais inclus.
+- **S’ajoutent** des jeux de propriétés aux noms comme `HSRaumbuch_Soll` : données du local, exigences applicables, équipement technique, identifiant de référence et code de classification, dans la langue indiquée sous **{{G_Austausch}}**. Ce qui n’est pas renseigné est omis, les prix ne sont jamais inclus. Les [caractéristiques propres](#eigene-merkmale) figurent dans le jeu défini pour elles. Si un local de la maquette possède déjà un jeu étranger de ce nom, celui-ci reste inchangé et les valeurs figurent dans `HSRaumbuch_Merkmale`.
 - **Restent inchangés** les éléments, la géométrie, les métrés et les propriétés existantes. Si la maquette contient déjà des jeux d’un passage précédent, seuls ceux-ci sont remplacés.
 
 Cela fonctionne avec IFC 2x3, IFC 4 et IFC 4x3.

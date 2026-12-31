@@ -20,7 +20,7 @@ public static class Pdf
     public static byte[] Liste(Projektdaten d, Liste liste, Listenauswahl auswahl)
     {
         var doc = Neu(d, liste.Titel, quer: true);
-        var spalten = liste.GewaehlteSpalten(auswahl, d.Kosten);
+        var spalten = liste.GewaehlteSpalten(auswahl, d);
         var zeilen = liste.Zeilen(d, auswahl);
         Tabelle(doc.LastSection, spalten.Select(s => s.TitelMitEinheit).ToList(), zeilen.Select(z => spalten.Select(s => s.Text(z, d)).ToArray()), spalten.Select(s => s.IstZahl).ToArray(), 267);
         return Bytes(doc);
@@ -71,9 +71,9 @@ public static class Pdf
             var ort = s.AddParagraph(string.Join("  ·  ", new[] { r.Gebaeude?.Name, r.Geschoss?.Name, r.Bereich?.Name, r.Raumtyp?.Name }.Where(x => !string.IsNullOrEmpty(x))));
             ort.Format.Font.Color = Grau; ort.Format.SpaceAfter = "3mm";
 
-            var felder = Feld.Von<Raum>().Where(f => f.Lesen(r) is not (null or "" or false)).ToList();
+            var felder = Merkmale.Angegeben(d, r).ToList();
             foreach (var g in felder.GroupBy(f => f.Gruppe))
-                Paare(s, Texte.Gruppe(g.Key), g.Where(f => f.Name is not ("Nummer" or "Bezeichnung")).Select(f => (Texte.Feld(typeof(Raum), f.Name), Mit(d.Werte.Text(f, f.Lesen(r)), f.Angaben.Einheit))));
+                Paare(s, Texte.Gruppe(g.Key), g.Where(f => f.Name is not ("Nummer" or "Bezeichnung")).Select(f => (f.Titel(typeof(Raum)), Mit(d.Werte.Text(f, f.Lesen(r)), f.Angaben.Einheit))));
             var zeile = new Zeile(r, r, null);
             Paare(s, Texte.T("A_Berechnet"), Fachlogik.Liste.Von(nameof(Raum)).Spalten.Where(x => x.Berechnet).Select(x => (x.Titel, x.Text(zeile, d), x.Einheit)).Where(x => x.Item2 is not ("" or "0" or "0,00" or "0.00")).Select(x => (x.Titel, Mit(x.Item2, x.Einheit))));
 
@@ -82,7 +82,7 @@ public static class Pdf
             {
                 var zeilen = l.Zeilen(nur).ToList();
                 if (zeilen.Count == 0) continue;
-                var sp = l.GewaehlteSpalten(new(), d.Kosten).Where(x => x.Schluessel is not ("Gebaeude" or "RaumNummer" or "RaumBezeichnung" or "Raeume")).ToList();
+                var sp = l.GewaehlteSpalten(new(), d).Where(x => x.Schluessel is not ("Gebaeude" or "RaumNummer" or "RaumBezeichnung" or "Raeume")).ToList();
                 s.AddParagraph(l.Titel, "Heading2");
                 Tabelle(s, sp.Select(x => x.TitelMitEinheit).ToList(), zeilen.Select(z => sp.Select(x => x.Text(z, nur)).ToArray()), sp.Select(x => x.IstZahl).ToArray(), 180);
             }
@@ -109,8 +109,8 @@ public static class Pdf
                 if (!leer)
                     Paare(s, Texte.T("F_Stand"), [(Texte.T("F_Stand"), Texte.Wert(st.Stand)), ("", ""), (Texte.T("F_AusgefuehrtAm"), d.Werte.Text(st.AusgefuehrtAm)), (Texte.T("F_AusgefuehrtVon"), st.AusgefuehrtVon ?? ""), (Texte.T("F_AbgenommenAm"), d.Werte.Text(st.AbgenommenAm)), (Texte.T("F_AbgenommenVon"), st.AbgenommenVon ?? "")]);
                 var fach = d.Werte.Fach(st.Gewerk);
-                Paare(s, Texte.T("A_Vorgaben"), Feld.Von<Raum>().Where(f => f.Gruppe != "Stamm" && !f.Angaben.Mehrzeilig && (Raum.FachDerGruppe(f.Gruppe) & fach) != 0 && f.Lesen(r) is not (null or "" or false)).Take(16)
-                    .Select(f => (Texte.Feld(typeof(Raum), f.Name), Mit(d.Werte.Text(f, f.Lesen(r)), f.Angaben.Einheit))));
+                Paare(s, Texte.T("A_Vorgaben"), Merkmale.Angegeben(d, r).Where(f => f.Gruppe != "Stamm" && !f.Angaben.Mehrzeilig && ((f.Merkmal?.Fach ?? Raum.FachDerGruppe(f.Gruppe)) & fach) != 0).Take(16)
+                    .Select(f => (f.Titel(typeof(Raum)), Mit(d.Werte.Text(f, f.Lesen(r)), f.Angaben.Einheit))));
 
                 s.AddParagraph(Texte.T("A_Checkliste"), "Heading2");
                 var liste = Baustelle.Checkliste(r, st.Gewerk, d.Werte);

@@ -14,7 +14,7 @@
             else
             {
                 <div class="hs-tabelle-rahmen" style="max-height:40vh"><table class="hs-tabelle"><thead><tr><th>@T("A_Merkmal")</th><th>@T("U_Bisher")</th><th>@T("U_Neu")</th></tr></thead><tbody>
-                    @foreach (var (f, alt, neu) in v) { <tr><td>@Texte.Feld(Ziel.GetType(), f.Name)</td><td class="umbruch">@Werte.Text(f, alt)</td><td class="umbruch">@Werte.Text(f, neu)</td></tr> }
+                    @foreach (var (f, alt, neu) in v) { <tr><td>@f.Titel(Ziel.GetType())</td><td class="umbruch">@Werte.Text(f, alt)</td><td class="umbruch">@Werte.Text(f, neu)</td></tr> }
                 </tbody></table></div>
             }
         }
@@ -28,11 +28,13 @@
     [Parameter, EditorRequired] public Datensatz Ziel { get; set; } = default!;
     [Parameter, EditorRequired] public List<(string Titel, Datensatz Satz)> Quellen { get; set; } = [];
     [Parameter, EditorRequired] public List<string> Gruppen { get; set; } = [];
+    /// <summary>Eigene Merkmale, die der Nutzer hier ändern darf.</summary>
+    [Parameter] public IReadOnlyList<Feld> Merkmale { get; set; } = [];
     [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
     [Parameter] public EventCallback<Datensatz> Uebernommen { get; set; }
     [Parameter] public EventCallback Schliessen { get; set; }
     private Datensatz? _quelle; private readonly HashSet<string> _gruppen = [];
     protected override void OnInitialized() => _gruppen.UnionWith(Gruppen);
-    private List<(Feld Feld, object? Alt, object? Neu)> Vorschau() => [.. Kopieren.Vorschau(_quelle!, Ziel, _gruppen)];
-    private Task Uebernehmen() { var k = Raumbuchdienst.Klon(Ziel); Kopieren.Uebernehmen(_quelle!, k, _gruppen); return Uebernommen.InvokeAsync(k); }
+    private List<(Feld Feld, object? Alt, object? Neu)> Vorschau() => [.. Kopieren.Vorschau(_quelle!, Ziel, _gruppen, Merkmale)];
+    private Task Uebernehmen() { var k = Raumbuchdienst.Klon(Ziel); Kopieren.Uebernehmen(_quelle!, k, _gruppen, Merkmale); return Uebernommen.InvokeAsync(k); }
 }

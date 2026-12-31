@@ -1360,6 +1360,75 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.ToTable("Medienanschluss");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Merkmaldefinition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Aktiv")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Art")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Auswahlwerte")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Einheit")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Fach")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("GeaendertUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GeaendertVon")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IfcName")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IfcSatz")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kennung")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProjektId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Reihenfolge")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Vergleich")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjektId", "Kennung")
+                        .IsUnique();
+
+                    b.ToTable("Merkmale");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Nummernkreis", b =>
                 {
                     b.Property<int>("ProjektId")
@@ -2033,6 +2102,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<long?>("Zulufttemperatur")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Zusatzwerte")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BereichId");
@@ -2196,6 +2268,9 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Zusatzwerte")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -3133,6 +3208,17 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Wand");
                 });
 
+            modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Merkmaldefinition", b =>
+                {
+                    b.HasOne("HubeSoft.Raumbuch.Modell.Projekt", "Projekt")
+                        .WithMany("Merkmale")
+                        .HasForeignKey("ProjektId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Projekt");
+                });
+
             modelBuilder.Entity("HubeSoft.Raumbuch.Modell.Nummernkreis", b =>
                 {
                     b.HasOne("HubeSoft.Raumbuch.Modell.Projekt", null)
@@ -3431,6 +3517,8 @@ namespace HubeSoft.Raumbuch.Daten.Migrationen
                     b.Navigation("Bedarfe");
 
                     b.Navigation("Gebaeude");
+
+                    b.Navigation("Merkmale");
 
                     b.Navigation("Preise");
 

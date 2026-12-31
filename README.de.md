@@ -46,6 +46,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - Modellansicht des ganzen Gebäudes aus einer IFC-Datei: Geschosse einzeln zeigen, Raum anklicken und seine Daten öffnen
 - Raumdaten zurück ins Modell: Kopie der IFC-Datei, deren Räume die Angaben des Raumbuchs als Merkmale tragen; alles andere bleibt unverändert
 - Referenzkennzeichen und Klassifizierungscode für Gebäude, Räume und Bauteile, auch per Excel und in IFC
+- Eigene Merkmale für Räume, etwa nach Vorgabe des Auftraggebers: Text, Zahl, Ja/Nein oder Auswahl, mit Soll am Raumtyp, in Listen, Excel und IFC
 - Räume duplizieren, Werte aus anderen Räumen übernehmen, Pläne und Fotos anhängen
 
 **Bedarf und Kosten**
@@ -106,6 +107,7 @@ Weitere Regeln, an denen sich HS-Raumbuch orientiert: DIN 276 (Gliederung der Ko
 - DWG-Dateien vorher als DXF speichern, alte `.xls`-Dateien als `.xlsx`
 - Die Modellansicht dient nur zum Ansehen: Bauteile lassen sich nicht bearbeiten, und abgelegte Modelle sind nicht in der Sicherung enthalten
 - Die IFC-Ausgabe enthält Räume mit Raumtyp, Soll und Ausstattung sowie Türen und Fenster mit Merkmalen und Mengen. 3D-Geometrie haben nur Räume, die aus einem IFC-Modell eingelesen wurden
+- Eigene Merkmale gibt es nur für Räume, nicht für Türen, Fenster oder Ausstattung
 - GAEB nur für die Ausschreibung: keine Aufträge, Nachträge, Abrechnung, Preisspiegel und älteren Formate (GAEB 90, GAEB 2000). Die Dateien sind gegen die Schemas des GAEB geprüft, die Schnittstelle ist aber nicht zertifiziert
 - Die Arbeit braucht eine Verbindung zum Server
 - Die Gliederung ist an VDI 6070, DIN 276 und DIN 277 *orientiert*. Eine Übereinstimmung ist nicht geprüft und wird nicht zugesagt.

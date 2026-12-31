@@ -10,8 +10,8 @@
             <thead><tr><th>@T("U_Zeit")</th><th>@T("U_Wer")</th>@if (Raeume is not null) { <th>@T("Typ_Raum")</th> }<th>@T("A_Element")</th><th>@T("U_Aktion")</th><th>@T("A_Merkmal")</th><th>@T("U_Vorher")</th><th>@T("U_Nachher")</th></tr></thead>
             <tbody>@foreach (var e in _liste)
             {
-                var typ = typeof(Raum).Assembly.GetType("HubeSoft.Raumbuch.Modell." + e.Art); var f = typ is null || e.Feld is null ? null : Feld.Von(typ).FirstOrDefault(x => x.Name == e.Feld);
-                <tr @key="e.Id"><td class="fest">@e.ZeitUtc.ToLocalTime().ToString("g")</td><td>@e.Benutzer</td>@if (Raeume is not null) { <td>@if (e.RaumId is { } r) { @if (Raeume.TryGetValue(r, out var name)) { <a href="/projekt/@ProjektId/raum/@r">@name</a> } else { @T("U_GeloeschterRaum") } }</td> }<td>@T("Typ_" + e.Art) @e.Titel</td><td>@Texte.Wert(e.Aktion)</td><td>@(e.Feld is null ? "" : Texte.Feld(typ ?? typeof(Raum), e.Feld))</td><td class="umbruch">@Wert(Werte, f, e.Alt)</td><td class="umbruch">@Wert(Werte, f, e.Neu)</td></tr>
+                var typ = typeof(Raum).Assembly.GetType("HubeSoft.Raumbuch.Modell." + e.Art); var f = Eigenmerkmale.Finden(Merkmale, typ, e.Feld);
+                <tr @key="e.Id"><td class="fest">@e.ZeitUtc.ToLocalTime().ToString("g")</td><td>@e.Benutzer</td>@if (Raeume is not null) { <td>@if (e.RaumId is { } r) { @if (Raeume.TryGetValue(r, out var name)) { <a href="/projekt/@ProjektId/raum/@r">@name</a> } else { @T("U_GeloeschterRaum") } }</td> }<td>@T("Typ_" + e.Art) @e.Titel</td><td>@Texte.Wert(e.Aktion)</td><td>@(e.Feld is null ? "" : Eigenmerkmale.Titel(Merkmale, typ ?? typeof(Raum), e.Feld))</td><td class="umbruch">@Wert(Werte, f, e.Alt)</td><td class="umbruch">@Wert(Werte, f, e.Neu)</td></tr>
             }</tbody>
         </table></div>
     }
@@ -21,6 +21,8 @@
     [Parameter] public int? RaumId { get; set; }
     [Parameter] public int Stand { get; set; }
     [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    /// <summary>Festlegungen des Projekts, damit eigene Merkmale mit Namen erscheinen.</summary>
+    [Parameter] public IReadOnlyList<Merkmaldefinition> Merkmale { get; set; } = [];
     /// <summary>Fertige Liste statt eigener Abfrage (Änderungen des ganzen Projekts), dazu die Raumnamen für eine eigene Spalte.</summary>
     [Parameter] public List<Protokolleintrag>? Eintraege { get; set; }
     [Parameter] public IReadOnlyDictionary<int, string>? Raeume { get; set; }

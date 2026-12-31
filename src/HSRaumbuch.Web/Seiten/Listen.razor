@@ -9,7 +9,7 @@
 else if (_daten is null) { <p>@T("U_Laedt")</p> }
 else
 {
-    var spalten = _liste.GewaehlteSpalten(_auswahl, _rechte.Kosten); var darf = Sammelfelder.Any();
+    var spalten = _liste.GewaehlteSpalten(_auswahl, _daten); var darf = Sammelfelder.Any();
     <div class="leiste">
         <div class="hs-feld"><label for="liste">@T("U_Liste")</label><select id="liste" value="@_liste.Name" @onchange="@(e => Weg.NavigateTo($"/projekt/{ProjektId}/listen/{e.Value}"))">@foreach (var l in Liste.Fuer(_rechte.Kosten)) { <option value="@l.Name" selected="@(l == _liste)">@l.Titel</option> }</select></div>
         <div class="hs-feld"><label for="suche">@T("U_Suche")</label><input id="suche" type="search" value="@_auswahl.Suche" @onchange="e => { _auswahl.Suche = e.Value as string; Filtern(); }" /></div>
@@ -54,7 +54,7 @@ else
         <Dialog Titel="@T("U_Spalten")" Schliessen="() => _dialog = null">
             <ChildContent>
                 @{ var aktiv = spalten.Select(s => s.Schluessel).ToHashSet(); }
-                @foreach (var g in _liste.SpaltenFuer(_rechte.Kosten).GroupBy(s => s.Feld is null ? s.Berechnet ? T("A_Berechnet") : T("U_Zuordnung") : Texte.Gruppe(s.Feld.Gruppe)))
+                @foreach (var g in _liste.SpaltenFuer(_daten).GroupBy(s => s.Feld is null ? s.Berechnet ? T("A_Berechnet") : T("U_Zuordnung") : Texte.Gruppe(s.Feld.Gruppe)))
                 {
                     <fieldset class="gruppe"><legend>@g.Key</legend><div class="haken-liste">@foreach (var s in g) { <label><input type="checkbox" checked="@aktiv.Contains(s.Schluessel)" @onchange="e => SpalteSchalten(s, e.Value is true)" /> @s.Titel</label> }</div></fieldset>
                 }
@@ -78,7 +78,7 @@ else
             <ChildContent>
                 <p>@F("U_SammelText", _gewaehlt.Count, _liste.Titel)</p>
                 <div class="hs-felder">
-                    <div class="hs-feld"><label for="sf">@T("A_Merkmal")</label><select id="sf" @onchange="e => { _feld = Sammelfelder.FirstOrDefault(f => f.Name == (string?)e.Value); _probe = (Datensatz)Activator.CreateInstance(_liste.Typ)!; _feldFehler = null; }"><option value=""></option>@foreach (var f in Sammelfelder) { <option value="@f.Name">@Texte.Gruppe(f.Gruppe) – @Texte.Feld(_liste.Typ, f.Name)</option> }</select></div>
+                    <div class="hs-feld"><label for="sf">@T("A_Merkmal")</label><select id="sf" @onchange="e => { _feld = Sammelfelder.FirstOrDefault(f => f.Name == (string?)e.Value); _probe = (Datensatz)Activator.CreateInstance(_liste.Typ)!; _feldFehler = null; }"><option value=""></option>@foreach (var f in Sammelfelder) { <option value="@f.Name">@Texte.Gruppe(f.Gruppe) – @f.Titel(_liste.Typ)</option> }</select></div>
                     @if (_feld is not null) { <FeldEditor @key="_feld.Name" Feld="_feld" Satz="_probe!" Werte="_daten.Werte" Praefix="sammel" Fehler="@_feldFehler" Geaendert="e => { _feldFehler = e.Fehler; StateHasChanged(); }" /> }
                 </div>
                 @if (_feld is not null) { <p class="hs-hinweis">@F("U_SammelVorschau", _zeilenGewaehlt.Count(z => !Equals(_feld.Lesen(z.Satz), _feld.Lesen(_probe!))))</p> }
@@ -98,7 +98,7 @@ else
     private List<Zeile> _zeilenGewaehlt => [.. _zeilen.Where(z => _gewaehlt.Contains(z.Satz.Id))];
 
     private string Reiter => _liste.Name switch { "Raum" => "architektur", "Wand" => "waende", "Fenster" => "fenster", "Tuer" or "Tuerseite" => "tueren", "Leuchte" or "Elektroanschluss" or "Datenanschluss" or "Brandmelder" => "elt", "Entnahmestelle" => "schutz", "Ausstattung" or "Wartung" => "ausstattung", _ => "hls" };
-    private IEnumerable<Feld> Sammelfelder => Feld.Von(_liste.Typ).Where(f => f.Angaben.Kopierbar && (!f.Angaben.Kosten || _rechte.KostenAendern) && (_liste.Typ == typeof(Raum) ? _rechte.Aendern(Raum.FachDerGruppe(f.Gruppe)) : _rechte.Aendern(_liste.Typ)));
+    private IEnumerable<Feld> Sammelfelder => Eigenmerkmale.Alle(_daten?.Projekt, _liste.Typ).Where(f => f.Angaben.Kopierbar && (!f.Angaben.Kosten || _rechte.KostenAendern) && (_liste.Typ == typeof(Raum) ? _rechte.Aendern(f.Merkmal?.Fach ?? Raum.FachDerGruppe(f.Gruppe)) : _rechte.Aendern(_liste.Typ)));
     private string Adresse(string art) => Ausgabeendpunkte.Adresse(ProjektId, art, _liste.Name, _auswahl);
 
     protected override async Task OnParametersSetAsync()
@@ -127,9 +127,9 @@ else
     private void Sortieren(Spalte s) { if (_auswahl.Sortierung == s.Schluessel) _auswahl.Absteigend = !_auswahl.Absteigend; else (_auswahl.Sortierung, _auswahl.Absteigend) = (s.Schluessel, false); Filtern(); }
     private void SpalteSchalten(Spalte s, bool an)
     {
-        var da = _liste.GewaehlteSpalten(_auswahl, _rechte.Kosten).Select(x => x.Schluessel).ToHashSet();
+        var da = _liste.GewaehlteSpalten(_auswahl, _daten!).Select(x => x.Schluessel).ToHashSet();
         if (an) da.Add(s.Schluessel); else { da.Remove(s.Schluessel); _auswahl.Filter.Remove(s.Schluessel); }
-        _auswahl.Spalten = [.. _liste.Spalten.Select(x => x.Schluessel).Where(da.Contains)]; Filtern();
+        _auswahl.Spalten = [.. _liste.SpaltenFuer(_daten!).Select(x => x.Schluessel).Where(da.Contains)]; Filtern();
     }
     private void VorlageLaden(string? name)
     {
@@ -143,7 +143,7 @@ else
         try
         {
             var n = await Sitzung.NutzerAsync();
-            await Dienst.VorlageSpeichernAsync(n, new() { ProjektId = ProjektId, Name = loeschen ? _vorlage! : _name.Trim(), Liste = _liste.Name, Spalten = string.Join(',', _liste.GewaehlteSpalten(_auswahl, _rechte.Kosten).Select(s => s.Schluessel)), Filter = System.Text.Json.JsonSerializer.Serialize(_auswahl.Filter.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToDictionary()) }, loeschen);
+            await Dienst.VorlageSpeichernAsync(n, new() { ProjektId = ProjektId, Name = loeschen ? _vorlage! : _name.Trim(), Liste = _liste.Name, Spalten = string.Join(',', _liste.GewaehlteSpalten(_auswahl, _daten!).Select(s => s.Schluessel)), Filter = System.Text.Json.JsonSerializer.Serialize(_auswahl.Filter.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToDictionary()) }, loeschen);
             _vorlagen = await Dienst.VorlagenAsync(n, ProjektId); _vorlage = loeschen ? null : _name.Trim(); (_meldung, _art) = (T("U_Gespeichert"), "ok");
         }
         catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex), "fehler"); }

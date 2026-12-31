@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.8.0
+﻿HS-Raumbuch 1.9.0
 =================
 HubeSoft – Licence MIT – https://hubesoft.de
 
@@ -103,6 +103,12 @@ Composants inclus : voir THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.9.0  Nouveau : caractéristiques propres des locaux (texte, nombre, oui/non,
+       choix), définies par projet. Avec exigence sur le type de local,
+       spécialité et nom libre dans les fichiers IFC ; aussi dans les listes,
+       Excel et JSON.
+       Corrigé : une saisie faite juste après l’ouverture d’une page pouvait
+       être perdue.
 1.8.0  Nouveau : télécharger la maquette avec les données des locaux. Écrit
        les données du livre des locaux dans les locaux d’une copie de la
        maquette IFC (IFC 2x3, 4, 4x3) ; éléments et géométrie inchangés. La

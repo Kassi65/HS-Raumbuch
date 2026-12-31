@@ -9,7 +9,7 @@
                     @foreach (var z in _zeilen)
                     {
                         <tr>
-                            <td>@Texte.Feld(Basis.GetType(), z.Feld)</td>
+                            <td>@Eigenmerkmale.Titel(Merkmale, Basis.GetType(), z.Feld)</td>
                             <td class="umbruch">@Anzeige(z.Feld, Basis)</td>
                             <td class="umbruch"><label class="hs-feld haken"><input type="radio" name="k-@z.Feld" checked="@(z.Wahl == true)" @onchange="() => z.Wahl = true" /> <span>@Anzeige(z.Feld, Meins)</span></label></td>
                             <td class="umbruch"><label class="hs-feld haken"><input type="radio" name="k-@z.Feld" checked="@(z.Wahl == false)" @onchange="() => z.Wahl = false" /> <span>@Anzeige(z.Feld, Aktuell)</span></label></td>
@@ -31,6 +31,7 @@
     [Parameter, EditorRequired] public Datensatz Meins { get; set; } = default!;
     [Parameter, EditorRequired] public Datensatz Aktuell { get; set; } = default!;
     [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    [Parameter] public IReadOnlyList<Merkmaldefinition> Merkmale { get; set; } = [];
     [Parameter] public IReadOnlyList<Verweis> Verweise { get; set; } = [];
     [Parameter] public EventCallback<Datensatz> Loesung { get; set; }
     [Parameter] public EventCallback Abbrechen { get; set; }
@@ -47,14 +48,16 @@
     {
         if (s is Raum r && feld is nameof(Raum.Umriss) or nameof(Raum.Lage)) return (feld == nameof(Raum.Umriss) ? r.Umriss : r.Lage) is null ? "–" : "✓"; // Koordinaten helfen beim Entscheiden nicht
         var t = Verweise.FirstOrDefault(v => v.Eigenschaft == feld) is { } v ? v.Text(s.GetType().GetProperty(feld)!.GetValue(s))
-            : Feld.Von(s.GetType()).FirstOrDefault(f => f.Name == feld) is { } f ? Werte.Text(f, f.Lesen(s)) : s.GetType().GetProperty(feld)!.GetValue(s)?.ToString();
+            : Eigenmerkmale.Finden(Merkmale, s.GetType(), feld) is { } f ? Werte.Text(f, f.Lesen(s)) : Kennung(feld) is { } k ? Werte.Text(Eigenmerkmale.Lesen(s, k), null, Werte.NachBedarf) : s.GetType().GetProperty(feld)!.GetValue(s)?.ToString();
         return string.IsNullOrEmpty(t) ? "–" : t;
     }
+
+    private static string? Kennung(string feld) => feld.StartsWith(Eigenmerkmale.Vorsatz, StringComparison.Ordinal) ? feld[Eigenmerkmale.Vorsatz.Length..] : null;
 
     private Task Uebernehmen()
     {
         var s = Raumbuchdienst.Klon(Aktuell);
-        foreach (var z in _zeilen.Where(z => z.Wahl == true)) { var p = s.GetType().GetProperty(z.Feld)!; p.SetValue(s, p.GetValue(Meins)); }
+        foreach (var z in _zeilen.Where(z => z.Wahl == true)) { if (Kennung(z.Feld) is { } k) Eigenmerkmale.Schreiben(s, k, Eigenmerkmale.Lesen(Meins, k)); else { var p = s.GetType().GetProperty(z.Feld)!; p.SetValue(s, p.GetValue(Meins)); } }
         return Loesung.InvokeAsync(s);
     }
 }

@@ -24,8 +24,8 @@ public static class Word
             {
                 var kopf = Absatz($"{r.Nummer}  {r.Bezeichnung}", "Heading1"); if (!erster) kopf.ParagraphProperties!.PageBreakBefore = new(); erster = false;
                 b.Append(kopf, Absatz(string.Join("  ·  ", new[] { r.Gebaeude?.Name, r.Geschoss?.Name, r.Bereich?.Name, r.Raumtyp?.Name }.Where(x => !string.IsNullOrEmpty(x))), "Ort"));
-                foreach (var g in Feld.Von<Raum>().Where(f => f.Name is not ("Nummer" or "Bezeichnung") && f.Lesen(r) is not (null or "" or false)).GroupBy(f => f.Gruppe))
-                    Paare(b, Texte.Gruppe(g.Key), g.Select(f => (Texte.Feld(typeof(Raum), f.Name), Mit(d.Werte.Text(f, f.Lesen(r)), f.Angaben.Einheit))));
+                foreach (var g in Merkmale.Angegeben(d, r).Where(f => f.Name is not ("Nummer" or "Bezeichnung")).GroupBy(f => f.Gruppe))
+                    Paare(b, Texte.Gruppe(g.Key), g.Select(f => (f.Titel(typeof(Raum)), Mit(d.Werte.Text(f, f.Lesen(r)), f.Angaben.Einheit))));
                 var zeile = new Zeile(r, r, null);
                 Paare(b, Texte.T("A_Berechnet"), Liste.Von(nameof(Raum)).Spalten.Where(x => x.Berechnet).Select(x => (x, w: x.Lesen(zeile, d))).Where(x => x.w is not (null or "" or 0m or 0)).Select(x => (x.x.Titel, Mit(x.x.Text(zeile, d), x.x.Einheit))));
 
@@ -33,7 +33,7 @@ public static class Word
                 foreach (var l in Liste.Alle.Where(l => l.Typ != typeof(Raum) && !l.Projektliste))
                 {
                     var zeilen = l.Zeilen(nur).ToList(); if (zeilen.Count == 0) continue;
-                    var sp = l.GewaehlteSpalten(new(), d.Kosten).Where(x => x.Schluessel is not ("Gebaeude" or "RaumNummer" or "RaumBezeichnung" or "Raeume")).ToList();
+                    var sp = l.GewaehlteSpalten(new(), d).Where(x => x.Schluessel is not ("Gebaeude" or "RaumNummer" or "RaumBezeichnung" or "Raeume")).ToList();
                     b.Append(Absatz(l.Titel, "Heading2"), Tabelle(sp.Select(x => x.TitelMitEinheit), zeilen.Select(z => sp.Select(x => x.Text(z, nur))), [.. sp.Select(x => x.IstZahl)]));
                 }
             }

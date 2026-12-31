@@ -7,7 +7,8 @@ namespace HubeSoft.Raumbuch.Ausgabe;
 public sealed record IfcMerkmal(string Name, string Beschreibung, object Wert);
 
 /// <summary>Eigenschaftssatz „HSRaumbuch_…“. <paramref name="Art"/> ist der Teil, aus dem mit der Id die GlobalId folgt.</summary>
-public sealed record IfcSatz(string Art, string Name, IReadOnlyList<IfcMerkmal> Merkmale);
+/// <param name="Beschreibung">Kennzeichnet Sätze mit frei gewähltem Namen als eigene.</param>
+public sealed record IfcSatz(string Art, string Name, IReadOnlyList<IfcMerkmal> Merkmale, string? Beschreibung = null);
 
 /// <summary>
 /// Bestimmt, welche eigenen Eigenschaften in IFC-Dateien stehen. Nicht Angegebenes fehlt, Kostenangaben kommen nie vor.
@@ -15,7 +16,7 @@ public sealed record IfcSatz(string Art, string Name, IReadOnlyList<IfcMerkmal> 
 /// </summary>
 public static class IfcMerkmale
 {
-    public const string Vorsatz = "HSRaumbuch_";
+    public const string Vorsatz = "HSRaumbuch_", Herkunft = "HS-Raumbuch";
 
     /// <summary>Je Feldgruppe ein Satz. Das eigene Soll eines Raums steht nicht hier, sondern im geltenden Soll.</summary>
     public static IEnumerable<IfcSatz> Von(Projektdaten d, Datensatz satz, string art) =>
@@ -25,18 +26,24 @@ public static class IfcMerkmale
         group new IfcMerkmal(f.Name, Beschreibung(Texte.Feld(satz.GetType(), f.Name), f.Angaben.Einheit), w is bool or int or decimal or DateOnly ? w : d.Werte.Text(f, w)) by f.Gruppe into g
         select new IfcSatz(art + g.Key, Vorsatz + g.Key, [.. g]);
 
-    public static IEnumerable<IfcSatz> Raum(Projektdaten d, Raum r)
+    /// <param name="vergeben">Satznamen, die am Raum schon ein fremder Satz trägt. Diese Merkmale stehen dann im Satz „HSRaumbuch_Merkmale“, denn IFC erlaubt je Name nur einen.</param>
+    public static IEnumerable<IfcSatz> Raum(Projektdaten d, Raum r, Func<string, bool>? vergeben = null)
     {
         foreach (var s in Von(d, r, "Raum")) yield return s;
         if (SollIst.Vergleichen(r, d.Projekt) is { Count: > 0 } soll) yield return new("RaumSoll", Vorsatz + "Soll", [.. soll.Select(z => new IfcMerkmal(z.Feld, Beschreibung(z.Titel, z.Angaben.Einheit), z.Soll))]);
+        var eigene = from f in Eigenmerkmale.Felder(d.Projekt, typeof(Raum)) let w = f.Lesen(r) where w is not null
+            let m = f.Merkmal! let frei = m.IfcSatz is { } s && vergeben?.Invoke(s) != true let name = m.IfcName ?? m.Kennung
+            group new IfcMerkmal(frei || m.IfcSatz is null ? name : $"{m.IfcSatz}.{name}", Beschreibung(f.Titel(typeof(Raum)), f.Angaben.Einheit), w) by (Name: frei ? m.IfcSatz! : Vorsatz + Eigenmerkmale.Gruppe, Frei: frei) into g
+            select new IfcSatz(g.Key.Frei ? "RaumMerkmale|" + g.Key.Name : "RaumMerkmale", g.Key.Name, [.. g], g.Key.Frei ? Herkunft : null);
+        foreach (var s in eigene) yield return s;
         var technik = Technik(r).ToList();
         if (technik.Count > 0) yield return new("RaumTechnik", Vorsatz + "Technik", technik);
     }
 
     /// <summary>Soll-Anforderungen eines Raumtyps. „Nicht gefordert“ ist keine Angabe.</summary>
-    public static IfcSatz? Raumtyp(Raumtyp t)
+    public static IfcSatz? Raumtyp(Projektdaten d, Raumtyp t)
     {
-        var l = Feld.Von<Raumtyp>().Where(f => f.Gruppe == "Soll" && f.Lesen(t) is not (null or false)).Select(f => new IfcMerkmal(f.Name, Beschreibung(Texte.Feld(typeof(Raumtyp), f.Name), f.Angaben.Einheit), f.Lesen(t)!)).ToList();
+        var l = Eigenmerkmale.Alle(d.Projekt, typeof(Raumtyp)).Where(f => f.Merkmal is not null ? f.Lesen(t) is not null : f.Gruppe == "Soll" && f.Lesen(t) is not (null or false)).Select(f => new IfcMerkmal(f.Name, Beschreibung(f.Titel(typeof(Raumtyp)), f.Angaben.Einheit), f.Lesen(t)!)).ToList();
         return l.Count > 0 ? new("RaumtypSoll", Vorsatz + "Soll", l) : null;
     }
 

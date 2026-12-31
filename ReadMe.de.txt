@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.8.0
+﻿HS-Raumbuch 1.9.0
 =================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -100,6 +100,11 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.9.0  Neu: eigene Merkmale für Räume (Text, Zahl, Ja/Nein, Auswahl), je
+       Projekt festgelegt. Mit Soll am Raumtyp, Fachbereich und frei
+       wählbarem Namen in IFC-Dateien; auch in Listen, Excel und JSON.
+       Behoben: Wer direkt nach dem Öffnen einer Seite tippte, konnte die
+       erste Eingabe verlieren.
 1.8.0  Neu: Modell mit Raumdaten herunterladen. Schreibt die Angaben des
        Raumbuchs an die Räume einer Kopie des IFC-Modells (IFC 2x3, 4, 4x3);
        Bauteile und Geometrie bleiben unverändert. Die Raumliste und JSON

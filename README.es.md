@@ -46,6 +46,7 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - Vista del edificio completo a partir de un archivo IFC: mostrar plantas por separado, hacer clic en una sala y abrir sus datos
 - Datos de salas de vuelta al modelo: copia del archivo IFC cuyas salas llevan los datos del libro de salas como propiedades; el resto no cambia
 - Identificador de referencia y código de clasificación para edificios, salas y elementos, también con Excel y en IFC
+- Características propias de salas, por ejemplo según exija el cliente: texto, número, sí/no o selección, con objetivo en el tipo de sala, en listados, Excel e IFC
 - Duplicar salas, tomar valores de otras salas, adjuntar planos y fotos
 
 **Requisitos y costes**
@@ -106,6 +107,7 @@ Otras reglas en las que se orienta HS-Raumbuch: DIN 276 (estructura de costes), 
 - Guarde antes los archivos DWG como DXF y los `.xls` antiguos como `.xlsx`
 - La vista del modelo es solo de consulta: los elementos no se pueden editar y los modelos guardados no se incluyen en la copia de seguridad
 - El archivo IFC contiene salas con tipo, objetivos y equipamiento, puertas y ventanas con características y mediciones. Solo las salas importadas de un modelo IFC tienen geometría 3D
+- Las características propias solo existen para salas, no para puertas, ventanas ni equipamiento
 - GAEB solo para la licitación: sin pedidos, modificaciones, facturación, cuadros comparativos ni formatos antiguos (GAEB 90, GAEB 2000). Los archivos se comprueban con los esquemas de GAEB, pero la interfaz no está certificada
 - Se necesita conexión con el servidor para trabajar
 - La estructura se *orienta* a VDI 6070, DIN 276 y DIN 277. No se ha comprobado ni se garantiza la conformidad.

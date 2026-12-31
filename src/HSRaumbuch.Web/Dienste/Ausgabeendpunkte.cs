@@ -94,8 +94,8 @@ public static class Ausgabeendpunkte
                     return [new(Texte.T("U_Aenderungen"), [Texte.T("U_Zeit"), Texte.T("U_Wer"), Texte.T("Typ_Raum"), Texte.T("A_Element"), Texte.T("F_Bezeichnung"), Texte.T("U_Aktion"), Texte.T("A_Merkmal"), Texte.T("U_Vorher"), Texte.T("U_Nachher")],
                         [.. l.Where(p => (string.IsNullOrEmpty(wer) || p.Benutzer == wer) && (string.IsNullOrEmpty(was) || p.Art == was)).Select(p =>
                         {
-                            var typ = typeof(Raum).Assembly.GetType("HubeSoft.Raumbuch.Modell." + p.Art); var f = typ is null || p.Feld is null ? null : Feld.Von(typ).FirstOrDefault(x => x.Name == p.Feld);
-                            return new object?[] { p.ZeitUtc.ToLocalTime().ToString("g"), p.Benutzer, p.RaumId is { } r ? namen.GetValueOrDefault(r) ?? Texte.T("U_GeloeschterRaum") : null, Texte.T("Typ_" + p.Art), p.Titel, Texte.Wert(p.Aktion), p.Feld is null ? null : Texte.Feld(typ ?? typeof(Raum), p.Feld), Bausteine.Verlauf.Wert(d.Werte, f, p.Alt), Bausteine.Verlauf.Wert(d.Werte, f, p.Neu) };
+                            var typ = typeof(Raum).Assembly.GetType("HubeSoft.Raumbuch.Modell." + p.Art); var f = Eigenmerkmale.Finden(d.Projekt.Merkmale, typ, p.Feld);
+                            return new object?[] { p.ZeitUtc.ToLocalTime().ToString("g"), p.Benutzer, p.RaumId is { } r ? namen.GetValueOrDefault(r) ?? Texte.T("U_GeloeschterRaum") : null, Texte.T("Typ_" + p.Art), p.Titel, Texte.Wert(p.Aktion), p.Feld is null ? null : Eigenmerkmale.Titel(d.Projekt.Merkmale, typ ?? typeof(Raum), p.Feld), Bausteine.Verlauf.Wert(d.Werte, f, p.Alt), Bausteine.Verlauf.Wert(d.Werte, f, p.Neu) };
                         })])];
                 }
                 (byte[] Inhalt, string Typ, string Name)? e = art.ToLowerInvariant() switch

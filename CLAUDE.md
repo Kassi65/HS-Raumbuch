@@ -40,6 +40,8 @@ Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit de
 
 **Rückweg ins Modell** (`IfcAnreichern.cs`, `StepText.cs`): Die Raumdaten werden in den Text der IFC-Datei eingefügt, nie über xbim gespeichert, denn xbim rundet Zahlen und lässt Unbekanntes weg. Alles Fremde bleibt bytegleich, ersetzt werden nur eigene Sätze `HSRaumbuch_…`, die abgelegte Datei bleibt unverändert. GlobalIds bildet nur `Kennungen.cs`; die Berechnung nie ändern.
 
+**Eigene Merkmale** (`Merkmaldefinition.cs`, `Eigenmerkmale.cs`): Ein Merkmal ist ein `Feld` mit dem Namen `M_<Kennung>`, Werte stehen als sortiertes JSON in `Zusatzwerte` an `Raum` (Ist) und `Raumtyp` (Soll). Wer Felder von Räumen oder Raumtypen durchläuft, nimmt neben `Feld.Von` auch `Eigenmerkmale.Felder(projekt, typ)`. Rechte, Prüfung, Verlauf und Konflikte gelten je Merkmal, nie für die ganze Spalte. Die Kennung ist unveränderlich; belegte Merkmale werden stillgelegt, nicht gelöscht.
+
 **Handbuch:** `Web/Handbuch/<sprache>.md`, online unter `/handbuch`. `{{Schluessel}}` setzt den Oberflächentext ein, `bild:name` ein Bild aus `wwwroot/handbuch/<sprache>/`. Überschriften brauchen `{#kennung}`, in allen Sprachen dieselbe; der Knopf „?“ verweist darauf (`Kapitel` in `Hauptlayout.razor`).
 
 **3D-Ansicht:** `Raumform.cs` berechnet die Form eines Raums (importierter `Raum.Umriss` vor Wandlängen vor flächengleichem Rechteck), `wwwroot/raum3d.js` zeichnet sie nur. three.js liegt in `wwwroot/lib/three/` (Fassung in `THIRD-PARTY-NOTICES.txt`), geändert ist allein der Importpfad in `OrbitControls.js`: Eine Import-Map würde die CSP sperren.

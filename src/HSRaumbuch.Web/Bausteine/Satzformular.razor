@@ -5,12 +5,14 @@
 <form id="@_id" @onsubmit="Speichern" novalidate>
     @if (_arbeit is not null)
     {
-        @if (Kopierquellen is not null && (ErsteGruppen.Any(g => !GesperrtGruppe(g)))) { <div class="knoepfe" style="margin-bottom:10px"><button type="button" class="hs-knopf klein" @onclick="KopierenOeffnen">@T("U_WerteUebernehmen")</button>@Werkzeuge</div> }
-        @foreach (var g in Feld.Von(_arbeit.GetType()).Where(f => Rechte.Kosten || !f.Angaben.Kosten).GroupBy(f => f.Gruppe).Where(g => Gruppen is null || Gruppen.Contains(g.Key)))
+        @if (Kopierquellen is not null && KopierbareGruppen.Count > 0) { <div class="knoepfe" style="margin-bottom:10px"><button type="button" class="hs-knopf klein" @onclick="KopierenOeffnen">@T("U_WerteUebernehmen")</button>@Werkzeuge</div> }
+        @foreach (var g in Felder.Where(f => Rechte.Kosten || !f.Angaben.Kosten).GroupBy(f => f.Gruppe).Where(g => Gruppen is null || Gruppen.Contains(g.Key)))
         {
             <fieldset class="gruppe">
                 <legend>@Texte.Gruppe(g.Key)</legend>
                 @if (_arbeit is Raum && g.Key == "Soll") { <p class="hs-hinweis">@T("U_EigenesSollText")</p> }
+                @if (_arbeit is Merkmaldefinition && g.Key is "Stamm" or "IfcZiel") { <p class="hs-hinweis">@T(g.Key == "Stamm" ? "U_FestlegungText" : "U_IfcZielText")</p> }
+                @if (_arbeit is Raumtyp && g.Key == Eigenmerkmale.Gruppe) { <p class="hs-hinweis">@T("U_MerkmalSollText")</p> }
                 <div class="hs-felder">
                     @if (g.Key == ErsteGruppe)
                     {
@@ -35,7 +37,7 @@
                         }
                         else
                         {
-                            <FeldEditor @key="f.Name" Feld="f" Satz="_arbeit" Werte="Werte" Praefix="@_id" Gesperrt="GesperrtGruppe(g.Key) || f.Angaben.NurAdmin && !Rechte.Admin || FesteFelder.Contains(f.Name)" Fehler="@_fehler.GetValueOrDefault(f.Name)" Geaendert="Eingabe" Vorschlaege="Vorschlaege(f)" />
+                            <FeldEditor @key="f.Name" Feld="f" Satz="_arbeit" Werte="Werte" Praefix="@_id" Gesperrt="Gesperrt(f) || f.Angaben.NurAdmin && !Rechte.Admin || FesteFelder.Contains(f.Name)" Fehler="@_fehler.GetValueOrDefault(f.Name)" Geaendert="Eingabe" Vorschlaege="Vorschlaege(f)" />
                         }
                     }
                 </div>
@@ -54,11 +56,11 @@
 }
 @if (_konflikt is not null && _basis is not null && _arbeit is not null)
 {
-    <Konfliktdialog Basis="_basis" Meins="_arbeit" Aktuell="_konflikt" Werte="Werte" Verweise="Verweise" Loesung="KonfliktGeloest" Abbrechen="() => _konflikt = null" />
+    <Konfliktdialog Merkmale="@(Projekt?.Merkmale ?? [])" Basis="_basis" Meins="_arbeit" Aktuell="_konflikt" Werte="Werte" Verweise="Verweise" Loesung="KonfliktGeloest" Abbrechen="() => _konflikt = null" />
 }
 @if (_kopieren && _arbeit is not null)
 {
-    <Kopierdialog Ziel="_arbeit" Quellen="_quellen" Gruppen="KopierbareGruppen" Werte="Werte" Uebernommen="KopieUebernommen" Schliessen="() => _kopieren = false" />
+    <Kopierdialog Ziel="_arbeit" Quellen="_quellen" Gruppen="KopierbareGruppen" Merkmale="[.. Eigene.Where(f => !Gesperrt(f))]" Werte="Werte" Uebernommen="KopieUebernommen" Schliessen="() => _kopieren = false" />
 }
 <NavigationLock ConfirmExternalNavigation="Geaendert && !ImDialog" OnBeforeInternalNavigation="Verlassen" />
 @if (_ziel is not null)
@@ -77,6 +79,8 @@
     [Parameter, EditorRequired] public Datensatz Satz { get; set; } = default!;
     [Parameter, EditorRequired] public Rechte Rechte { get; set; } = default!;
     [Parameter, EditorRequired] public Werte Werte { get; set; } = default!;
+    /// <summary>Für die eigenen Merkmale von Räumen und Raumtypen.</summary>
+    [Parameter] public Projekt? Projekt { get; set; }
     /// <summary>Angezeigte Feldgruppen, null = alle.</summary>
     [Parameter] public IReadOnlyList<string>? Gruppen { get; set; }
     [Parameter] public IReadOnlyList<Verweis> Verweise { get; set; } = [];
@@ -92,16 +96,22 @@
 
     private Datensatz? _arbeit, _basis, _konflikt;
     private readonly Dictionary<string, string> _fehler = [];
+    /// <summary>Meldungen der letzten Prüfung. Sie können von einem anderen Feld abhängen und gelten deshalb nur bis zum nächsten Speichern, anders als nicht lesbare Eingaben.</summary>
+    private readonly HashSet<string> _geprueft = [];
     private string? _meldung, _ziel; private string _art = "ok"; private bool _laeuft, _kopieren, _frei;
     private List<(string Titel, Datensatz Satz)> _quellen = [];
 
     public bool Geaendert => _arbeit is not null && _basis is not null && (_fehler.Count > 0 || Raumbuchdienst.Unterschiede(_arbeit, _basis).Count > 0);
     public Datensatz? Arbeit => _arbeit;
-    private IEnumerable<string> ErsteGruppen => _arbeit is null ? [] : Feld.Von(_arbeit.GetType()).Select(f => f.Gruppe).Distinct().Where(g => Gruppen is null || Gruppen.Contains(g));
+    private IReadOnlyList<Feld> Eigene => _arbeit is null ? [] : Eigenmerkmale.Felder(Projekt, _arbeit.GetType());
+    private IEnumerable<Feld> Felder => _arbeit is null ? [] : Feld.Von(_arbeit.GetType()).Concat(Eigene);
+    private IEnumerable<string> ErsteGruppen => Felder.Select(f => f.Gruppe).Distinct().Where(g => Gruppen is null || Gruppen.Contains(g));
     private string? ErsteGruppe => _arbeit is null ? null : Feld.Von(_arbeit.GetType())[0].Gruppe;
-    private bool Schreibbar => _arbeit is Raum { Id: not 0 } ? Feld.Von<Raum>().Any(f => !GesperrtGruppe(f.Gruppe)) : _arbeit is not null && Rechte.Aendern(_arbeit.GetType());
+    private bool Schreibbar => _arbeit is Raum { Id: not 0 } ? Felder.Any(f => !Gesperrt(f)) : _arbeit is not null && Rechte.Aendern(_arbeit.GetType());
     private bool GesperrtGruppe(string g) => _laeuft || (_arbeit is Raum { Id: not 0 } ? !Rechte.Aendern(Raum.FachDerGruppe(g)) : _arbeit is null || !Rechte.Aendern(_arbeit.GetType()));
-    private List<string> KopierbareGruppen => [.. ErsteGruppen.Where(g => !GesperrtGruppe(g))];
+    /// <summary>Bei eigenen Merkmalen eines Raums entscheidet ihr Fachbereich, nicht die Gruppe. Die Kennung steht nach dem Anlegen fest.</summary>
+    private bool Gesperrt(Feld f) => f.Merkmal is { } m && _arbeit is Raum { Id: not 0 } ? _laeuft || !Rechte.Aendern(m.Fach) : GesperrtGruppe(f.Gruppe) || _arbeit is Merkmaldefinition { Id: not 0 } && f.Name == nameof(Merkmaldefinition.Kennung);
+    private List<string> KopierbareGruppen => [.. Felder.Where(f => !Gesperrt(f)).Select(f => f.Gruppe).Distinct().Where(g => Gruppen is null || Gruppen.Contains(g))];
 
     protected override void OnParametersSet()
     {
@@ -109,7 +119,7 @@
         else if (Satz.Version > _arbeit.Version && !Geaendert) Laden(Satz); // Änderung eines anderen Nutzers, hier ist nichts offen
     }
 
-    private void Laden(Datensatz s) { _basis = Raumbuchdienst.Klon(s); _arbeit = Raumbuchdienst.Klon(s); _fehler.Clear(); _konflikt = null; }
+    private void Laden(Datensatz s) { _basis = Raumbuchdienst.Klon(s); _arbeit = Raumbuchdienst.Klon(s); _fehler.Clear(); _geprueft.Clear(); _konflikt = null; }
 
     /// <summary>Der Schlüssel eines Preises richtet sich nach der gewählten Bauteilart.</summary>
     private IEnumerable<(string, string)>? Vorschlaege(Feld f) => _arbeit is Preisposition p && f.Name == nameof(Preisposition.Schluessel) && Mengen.Katalog(p.Bauteilart) is { } k ? Werte.Auswahl(k).Select(e => (e.Schluessel, e.Text(Texte.Sprache))) : null;
@@ -125,7 +135,7 @@
     private void Eingabe((string Feld, string? Fehler) e)
     {
         _meldung = null;
-        if (e.Fehler is null) _fehler.Remove(e.Feld); else _fehler[e.Feld] = e.Fehler;
+        _geprueft.Remove(e.Feld); if (e.Fehler is null) _fehler.Remove(e.Feld); else _fehler[e.Feld] = e.Fehler;
         if (_arbeit is Raum r && e.Feld == nameof(Raum.Luftvorgabe))
         {
             // Beim Wechsel den berechneten Wert übernehmen, damit nichts neu eingetippt werden muss
@@ -145,8 +155,12 @@
     public async Task Speichern()
     {
         if (_arbeit is null || _laeuft) return;
-        foreach (var v in Verweise.Where(v => v.Pflicht)) if (_arbeit.GetType().GetProperty(v.Eigenschaft)!.GetValue(_arbeit) is null or 0) _fehler[v.Eigenschaft] = T("Pruef_Pflicht");
-        foreach (var m in Pruefung.Pruefen(_arbeit)) _fehler.TryAdd(m.Feld, F(m.Schluessel, m.Werte));
+        foreach (var f in _geprueft) _fehler.Remove(f);
+        _geprueft.Clear();
+        void Melden(string feld, string text) { if (_fehler.TryAdd(feld, text)) _geprueft.Add(feld); }
+        foreach (var v in Verweise.Where(v => v.Pflicht)) if (_arbeit.GetType().GetProperty(v.Eigenschaft)!.GetValue(_arbeit) is null or 0) Melden(v.Eigenschaft, T("Pruef_Pflicht"));
+        // Eine leere Kennung bildet der Dienst beim Anlegen aus dem Namen
+        foreach (var m in Pruefung.Pruefen(_arbeit).Where(m => !(_arbeit is Merkmaldefinition { Id: 0, Kennung: "" or null } && m.Feld == nameof(Merkmaldefinition.Kennung)))) Melden(m.Feld, F(m.Schluessel, m.Werte));
         if (_fehler.Count > 0) { FehlerMelden(); return; }
         _laeuft = true; (_meldung, _art) = (T("U_Speichert"), "laeuft");
         try
@@ -157,14 +171,14 @@
             _laeuft = false;
             await Gespeichert.InvokeAsync(_arbeit);
         }
-        catch (PruefException ex) { foreach (var m in ex.Meldungen) _fehler[m.Feld] = F(m.Schluessel, m.Werte); FehlerMelden(); }
+        catch (PruefException ex) { foreach (var m in ex.Meldungen) Melden(m.Feld, F(m.Schluessel, m.Werte)); FehlerMelden(); }
         catch (KonfliktException ex) { _konflikt = ex.Aktuell; (_meldung, _art) = (F("U_KonfliktKurz", ex.Aktuell.GeaendertVon), "warnung"); }
         catch (Exception ex) { (_meldung, _art) = (Sitzung.Meldung(ex), "fehler"); }
         finally { _laeuft = false; }
     }
 
     /// <summary>Nennt auch Felder, die gerade auf einem anderen Reiter liegen.</summary>
-    private void FehlerMelden() => (_meldung, _art) = (T("U_BittePruefen") + " " + string.Join(", ", _fehler.Keys.Where(k => k.Length > 0).Select(k => Texte.Feld(_arbeit!.GetType(), k))), "fehler");
+    private void FehlerMelden() => (_meldung, _art) = (T("U_BittePruefen") + " " + string.Join(", ", _fehler.Keys.Where(k => k.Length > 0).Select(k => Eigenmerkmale.Titel(Projekt?.Merkmale ?? [], _arbeit!.GetType(), k))), "fehler");
 
     private async Task KonfliktGeloest(Datensatz s)
     {
