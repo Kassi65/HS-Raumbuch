@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using HubeSoft.Raumbuch.Fachlogik;
 using HubeSoft.Raumbuch.Modell;
 using Xbim.Common;
@@ -51,22 +49,13 @@ public static class Ifc
         using var s = new MemoryStream(); m.SaveAsStep21(s); return s.ToArray();
     }
 
-    internal static string Kennung(string art, int id) => IfcGloballyUniqueId.ConvertToBase64(new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"HS-Raumbuch|{art}|{id}")).AsSpan(0, 16)));
-
-    /// <summary>GlobalId je Raum-Id. Kennungen aus dem Modell gehen vor; jede kommt nur einmal vor, auch wenn zwei Räume dieselbe tragen.</summary>
-    public static Dictionary<int, string> Raumkennungen(IEnumerable<Raum> raeume)
-    {
-        var l = new Dictionary<int, string>(); var vergeben = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var r in raeume.OrderBy(r => r.IfcId is null).ThenBy(r => r.Id))
-            l[r.Id] = new[] { r.IfcId, Kennung("Raum", r.Id), Kennung("Raum|eigen", r.Id) }.First(k => k is not null && vergeben.Add(k))!;
-        return l;
-    }
+    internal static string Kennung(string art, int id) => Kennungen.Von(art, id);
 
     private sealed class Schreiber(MemoryModel m, Projektdaten d)
     {
         private IEntityCollection I => m.Instances;
         private IfcAxis2Placement3D? _null; private IfcGeometricRepresentationContext? _raum3d;
-        private readonly Dictionary<int, string> _kennungen = Raumkennungen(d.Raeume);
+        private readonly Dictionary<int, string> _kennungen = Kennungen.Raeume(d.Raeume);
         private readonly Dictionary<int, IfcSpace> _raeume = [];
         private readonly SortedDictionary<string, List<IfcDefinitionSelect>> _klassen = new(StringComparer.Ordinal);
 

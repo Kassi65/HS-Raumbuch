@@ -135,8 +135,13 @@ public sealed class WeitereAblaufTests(Server server)
         await raum.GetByRole(AriaRole.Link).ClickAsync(); await Expect(p.Locator("h1")).ToContainTextAsync("M-101"); await Expect(p.Locator(".raum3d")).ToHaveCountAsync(0);
 
         await p.GotoAsync(server.Adresse + "/projekt/1/modell"); await Expect(p.Locator("#raum option")).ToHaveCountAsync(3, new() { Timeout = 30000 }); Assert.Empty(fehler);
+        // Modell mit Raumdaten: vorher steht da, welche Räume es betrifft; die abgelegte Datei bleibt gleich
+        await Knopf(p, "Modell mit Raumdaten herunterladen").ClickAsync(); var dialog = p.Locator("dialog"); await Expect(dialog).ToContainTextAsync("In beiden, erhalten Raumdaten2"); await Expect(dialog).ToContainTextAsync("Nur im Modell, bleiben unverändert0"); await Bild(p, "d-modell-raumdaten");
+        var geladen = await p.RunAndWaitForDownloadAsync(() => dialog.GetByRole(AriaRole.Link, new() { Name = "Modell mit Raumdaten herunterladen" }).ClickAsync()); Assert.StartsWith("haus ", geladen.SuggestedFilename); Assert.EndsWith(".ifc", geladen.SuggestedFilename);
+        var angereichert = await File.ReadAllTextAsync((await geladen.PathAsync())!); Assert.StartsWith(Modell()[..Modell().LastIndexOf("\nENDSEC", StringComparison.Ordinal)], angereichert); Assert.Contains("'HSRaumbuch_", angereichert); Assert.Contains("'M-101'", angereichert);
+        await Expect(dialog).ToHaveCountAsync(0); Assert.Equal(Modell(), await p.EvaluateAsync<string>("async () => await (await fetch(document.querySelector('.raum3d') && '/modell/1')).text()")); Assert.Empty(fehler);
         // Ohne Anmeldung gibt es die Datei nicht, und nur der Leser darf WebAssembly
-        using var http = server.Http(); Assert.Equal(System.Net.HttpStatusCode.Redirect, (await http.GetAsync("/modell/1")).StatusCode);
+        using var http = server.Http(); Assert.Equal(System.Net.HttpStatusCode.Redirect, (await http.GetAsync("/modell/1")).StatusCode); Assert.Equal(System.Net.HttpStatusCode.Redirect, (await http.GetAsync("/modell/1/raumdaten")).StatusCode);
         Assert.DoesNotContain("wasm", string.Join(";", (await http.GetAsync("/anmelden")).Headers.GetValues("Content-Security-Policy")));
         await Knopf(p, "Löschen").ClickAsync(); await Knopf(p, "Endgültig löschen").ClickAsync(); await Expect(p.Locator("main")).ToContainTextAsync("noch kein Gebäudemodell");
         await s.Context.CloseAsync();

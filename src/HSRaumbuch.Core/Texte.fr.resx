@@ -1051,6 +1051,16 @@
   <data name="U_ModellAblegen" xml:space="preserve"><value>Enregistrer pour la vue de la maquette</value></data>
   <data name="U_ModellAblegenText" xml:space="preserve"><value>La vue de la maquette montre tout le bâtiment dans le navigateur. Une version antérieure portant le même nom de fichier est remplacée.</value></data>
   <data name="U_ModellAbgelegt" xml:space="preserve"><value>La maquette est enregistrée.</value></data>
+  <data name="A_GlobalId" xml:space="preserve"><value>GlobalId (IFC)</value></data>
+  <data name="I_IfcSchema" xml:space="preserve"><value>Cette version d’IFC n’est pas prise en charge. Sont possibles IFC 2x3, IFC 4 et IFC 4x3.</value></data>
+  <data name="U_ModellRaumdaten" xml:space="preserve"><value>Télécharger la maquette avec les données des locaux</value></data>
+  <data name="U_ModellRaumdatenText" xml:space="preserve"><value>Écrit les données du livre des locaux sous forme de propriétés « HSRaumbuch_… » dans les locaux d’une copie de la maquette. Les éléments, la géométrie et les propriétés existantes restent inchangés. Les prix ne sont pas inclus.</value></data>
+  <data name="U_ModellPruefen" xml:space="preserve"><value>Comparaison de la maquette avec le livre des locaux …</value></data>
+  <data name="U_AbgleichVerknuepft" xml:space="preserve"><value>Dans les deux, reçoivent les données</value></data>
+  <data name="U_AbgleichNurModell" xml:space="preserve"><value>Seulement dans la maquette, inchangés</value></data>
+  <data name="U_AbgleichNurRaumbuch" xml:space="preserve"><value>Seulement dans le livre, absents du fichier</value></data>
+  <data name="U_AbgleichLeer" xml:space="preserve"><value>Aucun local de la maquette n’est lié au livre des locaux. Lisez d’abord la maquette sous « Import » et reprenez les locaux.</value></data>
+  <data name="U_UndWeitere" xml:space="preserve"><value>… et {0} autres</value></data>
   <data name="U_Bauteile" xml:space="preserve"><value>Éléments de construction</value></data>
   <data name="U_Durchsichtig" xml:space="preserve"><value>transparents</value></data>
   <data name="U_Deckend" xml:space="preserve"><value>opaques</value></data>

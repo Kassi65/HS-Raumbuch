@@ -417,6 +417,18 @@ The components come from the file, the rooms from the room book. If a room does 
 
 The browser calculates the model. Large files take from a few seconds to about a minute, and a tablet may reach its limits. The model cannot be edited.
 
+### Room data back into the model {#modell-raumdaten}
+
+**{{U_ModellRaumdaten}}** creates a copy of the saved model in which the rooms carry the data of the room book. Read access is enough.
+
+- **Beforehand** you see which rooms exist in both and which only in the model or only in the room book. Rooms are linked by their identifier (GlobalId), not by room number.
+- **Added** are property sets with names such as `HSRaumbuch_Soll`: room data, applicable targets, technical equipment, reference indicator and classification code, in the language set under **{{G_Austausch}}**. Anything not specified is left out, prices are never included.
+- **Unchanged** are components, geometry, quantities and existing properties. If the model already contains sets from an earlier run, only those are replaced.
+
+This works with IFC 2x3, IFC 4 and IFC 4x3.
+
+Your CAD model does not change, and the saved file stays as it is. Whether and how a CAD program takes over the properties from the new file depends on the program. IFC viewers show them among the properties of the room.
+
 ## Requirements {#bedarf}
 
 ![Room requirements with target/actual comparison](bild:bedarf)
@@ -530,6 +542,7 @@ Lists show one subject across all rooms, such as all doors or luminaires.
 - **{{U_AnsichtSpeichern}}** stores columns and filters for everyone in the project.
 - **{{U_Sammelaendern}}** gives all ticked entries the same value. You see beforehand how many will change.
 - **Excel, PDF and CSV** contain exactly what the list shows.
+- **{{A_GlobalId}}** is an additional column of the room list: the identifier of the room in IFC files, read-only.
 
 ## Reports and export {#ausgabe}
 
@@ -585,7 +598,7 @@ Buildings, storeys and rooms with area and height are imported, and furnishings 
 
 - **Recognition:** Rooms are recognised by their identifier in the model (GlobalId), even if the room number changes. Rooms without a stored identifier are found by building and number. If the new number is already in use, the preview reports an error and changes nothing.
 - **Outline:** Vertically extruded bodies and bodies made of flat faces are read. The preview lists anything that was not imported, such as openings in the floor plan.
-- **Back to your CAD program:** In the IFC output, rooms that came from a model have a 3D body, their position in the model and their identifier. If they were imported before version 1.4.0, import the model once more. All other rooms contain only properties and quantities.
+- **Back to your CAD program:** In the IFC output, rooms that came from a model have a 3D body, their position in the model and their identifier. If they were imported before version 1.4.0, import the model once more. All other rooms contain only properties and quantities. If the file should contain the whole building, use [model with room data](#modell-raumdaten).
 
 ## Administration {#verwaltung}
 

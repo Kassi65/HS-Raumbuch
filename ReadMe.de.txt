@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.7.0
+﻿HS-Raumbuch 1.8.0
 =================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -100,6 +100,10 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.8.0  Neu: Modell mit Raumdaten herunterladen. Schreibt die Angaben des
+       Raumbuchs an die Räume einer Kopie des IFC-Modells (IFC 2x3, 4, 4x3);
+       Bauteile und Geometrie bleiben unverändert. Die Raumliste und JSON
+       enthalten die GlobalId der Räume.
 1.7.0  Neu: Referenzkennzeichen und Klassifizierungscode für Gebäude,
        Geschosse, Bereiche, Räume und Bauteile. Kennzeichen sind im ganzen
        Projekt eindeutig. Codes stehen in IFC-Dateien als

@@ -44,6 +44,7 @@ También incluye fechas de mantenimiento. HS-Raumbuch no es un sistema completo 
 - Volúmenes, superficies de pared, rodapiés y caudales de aire siempre calculados
 - Vista 3D de cada sala para girar y ampliar, según el contorno importado o calculada a partir de las paredes
 - Vista del edificio completo a partir de un archivo IFC: mostrar plantas por separado, hacer clic en una sala y abrir sus datos
+- Datos de salas de vuelta al modelo: copia del archivo IFC cuyas salas llevan los datos del libro de salas como propiedades; el resto no cambia
 - Identificador de referencia y código de clasificación para edificios, salas y elementos, también con Excel y en IFC
 - Duplicar salas, tomar valores de otras salas, adjuntar planos y fotos
 
@@ -84,7 +85,7 @@ Existe una directriz alemana propia para los libros de salas: [VDI 6070 parte 1 
 
 | Tema de la directriz | HS-Raumbuch | Estado |
 |---|---|---|
-| Forma: hoja impresa, tabla, base de datos con interfaces abiertas o parte de un modelo BIM | Base de datos con interfaz web; intercambio por IFC, Excel, CSV y JSON; fichas de sala en PDF y Word. No integrado en un modelo BIM | sí |
+| Forma: hoja impresa, tabla, base de datos con interfaces abiertas o parte de un modelo BIM | Base de datos con interfaz web; intercambio por IFC, Excel, CSV y JSON; fichas de sala en PDF y Word. Los datos se pueden escribir en una copia del modelo IFC, pero no directamente en un programa CAD | sí |
 | Datos de las salas de todos los oficios | Arquitectura, climatización, electricidad/TI, protección, higiene y equipamiento de cada sala | sí |
 | Concepción | Requisitos, tipos de sala, comparación entre previsto y real, marco de costes | sí |
 | Planificación | Elementos e instalaciones de cada sala, mediciones, costes, comparación de estados del proyecto | sí |

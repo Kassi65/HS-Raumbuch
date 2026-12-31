@@ -44,6 +44,7 @@ Les dates de maintenance sont également incluses. HS-Raumbuch n’est pas un sy
 - Volumes, surfaces de murs, plinthes et débits d’air toujours calculés
 - Vue 3D de chaque local, à tourner et zoomer, selon le contour importé ou calculée à partir des murs
 - Vue du bâtiment entier à partir d’un fichier IFC : afficher un seul niveau, cliquer sur un local et ouvrir ses données
+- Données des locaux dans la maquette : copie du fichier IFC dont les locaux portent les données du livre des locaux comme propriétés ; le reste est inchangé
 - Identifiant de référence et code de classification pour bâtiments, locaux et éléments, aussi par Excel et dans IFC
 - Dupliquer des locaux, reprendre des valeurs d’autres locaux, joindre plans et photos
 
@@ -84,7 +85,7 @@ Il existe une directive allemande consacrée aux livres des locaux : [VDI 6070 p
 
 | Thème de la directive | HS-Raumbuch | État |
 |---|---|---|
-| Forme : feuille imprimée, tableau, base de données à interfaces ouvertes ou partie d’une maquette BIM | Base de données avec interface web ; échange par IFC, Excel, CSV et JSON ; fiches de local en PDF et Word. Non intégré à une maquette BIM | oui |
+| Forme : feuille imprimée, tableau, base de données à interfaces ouvertes ou partie d’une maquette BIM | Base de données avec interface web ; échange par IFC, Excel, CSV et JSON ; fiches de local en PDF et Word. Les données peuvent être écrites dans une copie de la maquette IFC, mais pas directement dans un logiciel de CAO | oui |
 | Données des locaux pour tous les corps d’état | Architecture, CVC, électricité/IT, protection, hygiène et équipements de chaque local | oui |
 | Conception | Besoins, types de locaux, comparaison prévu/réel, cadre des coûts | oui |
 | Planification | Éléments et équipements techniques de chaque local, métrés, coûts, comparaison d’états du projet | oui |

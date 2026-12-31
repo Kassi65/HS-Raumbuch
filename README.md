@@ -44,6 +44,7 @@ Maintenance dates are included as well. HS-Raumbuch is not a complete facility m
 - Volumes, wall areas, skirting and air volumes are always calculated
 - 3D view of each room to rotate and zoom, from the imported outline or calculated from the walls
 - Model view of the whole building from an IFC file: show single storeys, click a room and open its data
+- Room data back into the model: a copy of the IFC file whose rooms carry the room book data as properties; everything else stays unchanged
 - Reference indicator and classification code for buildings, rooms and components, also via Excel and in IFC
 - Duplicate rooms, copy values from other rooms, attach plans and photos
 
@@ -84,7 +85,7 @@ There is a dedicated German guideline for room books: [VDI 6070 Part 1 “Room b
 
 | Topic of the guideline | HS-Raumbuch | Status |
 |---|---|---|
-| Form: printed sheet, table, database with open interfaces or part of a BIM model | Database with a web interface; exchange via IFC, Excel, CSV and JSON; room data sheets as PDF and Word. Not integrated into a BIM model | yes |
+| Form: printed sheet, table, database with open interfaces or part of a BIM model | Database with a web interface; exchange via IFC, Excel, CSV and JSON; room data sheets as PDF and Word. Room data can be written to a copy of the IFC model, but not directly into a CAD program | yes |
 | Room data across all trades | Architecture, HVAC, electrical/IT, protection, hygiene and equipment for each room | yes |
 | Conception | Requirements, room types, target/actual comparison, cost framework | yes |
 | Planning | Components and services for each room, quantities, costs, comparison of planning states | yes |

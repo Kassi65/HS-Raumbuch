@@ -75,7 +75,7 @@ public static class Textausgabe
                 Liste("Tueren", d.Tueren.Where(t => t.GebaeudeId == g.Id), t => Liste("Wartungen", t.Wartungen));
                 Liste("Raeume", d.Raeume.Where(r => r.GebaeudeId == g.Id), r =>
                 {
-                    w.WriteNumber("GeschossId", r.GeschossId);
+                    w.WriteString("GlobalId", d.Raumkennungen[r.Id]); w.WriteNumber("GeschossId", r.GeschossId);
                     if (r.BereichId is { } b) w.WriteNumber("BereichId", b);
                     if (r.RaumtypId is { } t) w.WriteNumber("RaumtypId", t);
                     Liste("Waende", r.Waende, x =>

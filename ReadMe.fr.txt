@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.7.0
+﻿HS-Raumbuch 1.8.0
 =================
 HubeSoft – Licence MIT – https://hubesoft.de
 
@@ -103,6 +103,10 @@ Composants inclus : voir THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.8.0  Nouveau : télécharger la maquette avec les données des locaux. Écrit
+       les données du livre des locaux dans les locaux d’une copie de la
+       maquette IFC (IFC 2x3, 4, 4x3) ; éléments et géométrie inchangés. La
+       liste des locaux et JSON contiennent le GlobalId des locaux.
 1.7.0  Nouveau : identifiant de référence et code de classification pour
        bâtiments, niveaux, zones, locaux et éléments. L’identifiant est
        unique dans le projet. Les codes figurent dans les fichiers IFC

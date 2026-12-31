@@ -44,6 +44,7 @@ Wartungstermine sind ebenfalls enthalten. Ein vollständiges System für die Geb
 - Volumen, Wandflächen, Sockelleisten und Luftmengen werden immer berechnet
 - 3D-Ansicht jedes Raums zum Drehen und Zoomen, nach dem importierten Umriss oder aus den Wänden berechnet
 - Modellansicht des ganzen Gebäudes aus einer IFC-Datei: Geschosse einzeln zeigen, Raum anklicken und seine Daten öffnen
+- Raumdaten zurück ins Modell: Kopie der IFC-Datei, deren Räume die Angaben des Raumbuchs als Merkmale tragen; alles andere bleibt unverändert
 - Referenzkennzeichen und Klassifizierungscode für Gebäude, Räume und Bauteile, auch per Excel und in IFC
 - Räume duplizieren, Werte aus anderen Räumen übernehmen, Pläne und Fotos anhängen
 
@@ -84,7 +85,7 @@ Für Raumbücher gibt es eine eigene Richtlinie: [VDI 6070 Blatt 1 „Raumbuch �
 
 | Thema der Richtlinie | HS-Raumbuch | Stand |
 |---|---|---|
-| Form: gedrucktes Blatt, Tabelle, Datenbank mit offenen Schnittstellen oder Teil eines BIM-Modells | Datenbank mit Weboberfläche; Austausch über IFC, Excel, CSV und JSON; Raumblätter als PDF und Word. Nicht in ein BIM-Modell integriert | ja |
+| Form: gedrucktes Blatt, Tabelle, Datenbank mit offenen Schnittstellen oder Teil eines BIM-Modells | Datenbank mit Weboberfläche; Austausch über IFC, Excel, CSV und JSON; Raumblätter als PDF und Word. Raumdaten lassen sich in eine Kopie des IFC-Modells schreiben, aber nicht direkt in ein CAD-Programm | ja |
 | Gewerkeübergreifende Raumdaten | Architektur, HLS, ELT/IT, Schutz, Hygiene und Ausstattung je Raum | ja |
 | Konzeption | Bedarf, Raumtypen mit Anforderungen, Soll-Ist-Vergleich, Kostenrahmen | ja |
 | Planung | Bauteile und Technik je Raum, Mengen, Kosten, Vergleich von Planungsständen | ja |

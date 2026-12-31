@@ -65,7 +65,7 @@ public static class Excel
     }
 
     /// <summary>Spalten der Vorlage: Zuordnung (Gebäude, Raum …) und Fachfelder, keine berechneten Werte.</summary>
-    internal static IEnumerable<Spalte> Importspalten(Liste l, bool kosten) => l.SpaltenFuer(kosten).Where(s => !s.Berechnet && s.Schluessel is not "RaumBezeichnung");
+    internal static IEnumerable<Spalte> Importspalten(Liste l, bool kosten) => l.SpaltenFuer(kosten).Where(s => !s.Berechnet && s.Schluessel is not ("RaumBezeichnung" or Fachlogik.Liste.GlobalId));
 
     /// <summary>
     /// Raumbuch als Merkmalliste: je Raum gegliedert nach Identifikation, Anforderungen, Bauteilen, Technik und Ausstattung.

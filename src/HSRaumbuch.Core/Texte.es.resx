@@ -1051,6 +1051,16 @@
   <data name="U_ModellAblegen" xml:space="preserve"><value>Guardar para la vista del modelo</value></data>
   <data name="U_ModellAblegenText" xml:space="preserve"><value>La vista del modelo muestra todo el edificio en el navegador. Se sustituye una versión anterior con el mismo nombre de archivo.</value></data>
   <data name="U_ModellAbgelegt" xml:space="preserve"><value>El modelo se ha guardado.</value></data>
+  <data name="A_GlobalId" xml:space="preserve"><value>GlobalId (IFC)</value></data>
+  <data name="I_IfcSchema" xml:space="preserve"><value>Esta versión de IFC no es compatible. Son posibles IFC 2x3, IFC 4 e IFC 4x3.</value></data>
+  <data name="U_ModellRaumdaten" xml:space="preserve"><value>Descargar modelo con datos de salas</value></data>
+  <data name="U_ModellRaumdatenText" xml:space="preserve"><value>Escribe los datos del libro de salas como propiedades «HSRaumbuch_…» en las salas de una copia del modelo. Los elementos, la geometría y las propiedades existentes no cambian. No se incluyen precios.</value></data>
+  <data name="U_ModellPruefen" xml:space="preserve"><value>Comparando el modelo con el libro de salas …</value></data>
+  <data name="U_AbgleichVerknuepft" xml:space="preserve"><value>En ambos, reciben datos</value></data>
+  <data name="U_AbgleichNurModell" xml:space="preserve"><value>Solo en el modelo, no cambian</value></data>
+  <data name="U_AbgleichNurRaumbuch" xml:space="preserve"><value>Solo en el libro de salas, faltan en el archivo</value></data>
+  <data name="U_AbgleichLeer" xml:space="preserve"><value>Ninguna sala del modelo está vinculada al libro de salas. Lea primero el modelo en «Importar» e importe las salas.</value></data>
+  <data name="U_UndWeitere" xml:space="preserve"><value>… y {0} más</value></data>
   <data name="U_Bauteile" xml:space="preserve"><value>Elementos constructivos</value></data>
   <data name="U_Durchsichtig" xml:space="preserve"><value>transparentes</value></data>
   <data name="U_Deckend" xml:space="preserve"><value>opacos</value></data>

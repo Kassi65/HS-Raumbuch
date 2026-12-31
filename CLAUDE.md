@@ -38,6 +38,8 @@ Umgebungsvariablen für die Tests: `HSRB_GAEB_XSD` zeigt auf einen Ordner mit de
 
 **IFC** (`Ifc.cs`, `IfcMerkmale.cs`, `IfcLesen.cs`, `IfcGeometrie.cs`): Eigene Eigenschaften bestimmt nur `IfcMerkmale.cs`. Texte stehen in der `Austauschsprache` des Projekts, nicht in der des Nutzers. `Raum.IfcId` (GlobalId aus dem Modell) und `Raum.Lage` (Modellkoordinaten in mm) setzt nur der Import; Kopien von Räumen haben beides nicht. Nur Räume mit Umriss, Lage und Höhe werden mit Geometrie ausgegeben, eine Lage wird nie angenommen. Nicht lesbare Geometrie wird in der Vorschau gemeldet und nicht angenähert.
 
+**Rückweg ins Modell** (`IfcAnreichern.cs`, `StepText.cs`): Die Raumdaten werden in den Text der IFC-Datei eingefügt, nie über xbim gespeichert, denn xbim rundet Zahlen und lässt Unbekanntes weg. Alles Fremde bleibt bytegleich, ersetzt werden nur eigene Sätze `HSRaumbuch_…`, die abgelegte Datei bleibt unverändert. GlobalIds bildet nur `Kennungen.cs`; die Berechnung nie ändern.
+
 **Handbuch:** `Web/Handbuch/<sprache>.md`, online unter `/handbuch`. `{{Schluessel}}` setzt den Oberflächentext ein, `bild:name` ein Bild aus `wwwroot/handbuch/<sprache>/`. Überschriften brauchen `{#kennung}`, in allen Sprachen dieselbe; der Knopf „?“ verweist darauf (`Kapitel` in `Hauptlayout.razor`).
 
 **3D-Ansicht:** `Raumform.cs` berechnet die Form eines Raums (importierter `Raum.Umriss` vor Wandlängen vor flächengleichem Rechteck), `wwwroot/raum3d.js` zeichnet sie nur. three.js liegt in `wwwroot/lib/three/` (Fassung in `THIRD-PARTY-NOTICES.txt`), geändert ist allein der Importpfad in `OrbitControls.js`: Eine Import-Map würde die CSP sperren.

@@ -6,6 +6,14 @@ namespace HubeSoft.Raumbuch.Fachlogik;
 public sealed record Projektdaten(Projekt Projekt, IReadOnlyList<Raum> Raeume, IReadOnlyList<Tuer> Tueren, Werte Werte, bool Kosten = false)
 {
     public Abzugsregel Abzug => Abzugsregel.Von(Projekt);
+
+    private (IReadOnlyList<Raum> Fuer, Dictionary<int, string> Werte)? _kennungen;
+    /// <summary>GlobalId je Raum-Id, wie sie auch in IFC-Dateien steht.</summary>
+    public IReadOnlyDictionary<int, string> Raumkennungen
+    {
+        // „with“ übernimmt das Feld auch bei anderer Raumauswahl
+        get { if (_kennungen is not { } k || !ReferenceEquals(k.Fuer, Raeume)) _kennungen = k = (Raeume, Kennungen.Raeume(Raeume)); return k.Werte; }
+    }
 }
 
 public sealed record Zeile(Datensatz Satz, Raum? Raum, Wand? Wand);
@@ -37,6 +45,8 @@ public sealed class Listenauswahl
 /// <summary>Eine Fachliste über alle Räume. Die Spalten folgen aus den Feldangaben des Datentyps.</summary>
 public sealed class Liste
 {
+    /// <summary>Spalte der Raumliste, nur zum Lesen: Die Kennung setzt allein der IFC-Import.</summary>
+    public const string GlobalId = "GlobalId";
     private readonly Func<Projektdaten, IEnumerable<Zeile>> _zeilen;
     private readonly string[] _standard;
     public Type Typ { get; }
@@ -74,7 +84,7 @@ public sealed class Liste
         {
             s.Add(new("Geschoss", () => Texte.T("Typ_Geschoss"), (z, _) => z.Raum?.Geschoss?.Kurz));
             s.Add(new("Bereich", () => Texte.T("Typ_Bereich"), (z, _) => z.Raum?.Bereich?.Name));
-            if (typ == typeof(Raum)) { s.Add(new("Raumtyp", () => Texte.T("Typ_Raumtyp"), (z, _) => z.Raum?.Raumtyp?.Name)); ort = ["Gebaeude", "Geschoss"]; }
+            if (typ == typeof(Raum)) { s.Add(new("Raumtyp", () => Texte.T("Typ_Raumtyp"), (z, _) => z.Raum?.Raumtyp?.Name)); s.Add(new(GlobalId, () => Texte.T("A_GlobalId"), (z, d) => d.Raumkennungen.GetValueOrDefault(z.Satz.Id))); ort = ["Gebaeude", "Geschoss"]; }
             else
             {
                 s.Add(new("RaumNummer", () => Texte.T("F_Raum_Nummer"), (z, _) => z.Raum?.Nummer));

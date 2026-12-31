@@ -16,7 +16,7 @@ else if (Modell is not { } m)
 else
 {
     <Karte Titel="@m.Dateiname" Hinweis="@F("U_ModellStand", m.ZeitUtc.ToLocalTime().ToString("g"), m.Benutzer, (m.Groesse / 1048576.0).ToString("N1"))">
-        <Werkzeuge>@if (Darf) { <button type="button" class="hs-knopf klein" @onclick="() => _loeschen = true">@T("U_Loeschen")</button> }</Werkzeuge>
+        <Werkzeuge><button type="button" class="hs-knopf klein" @onclick="AbgleichZeigen">@T("U_ModellRaumdaten")</button> @if (Darf) { <button type="button" class="hs-knopf klein" @onclick="() => _loeschen = true">@T("U_Loeschen")</button> }</Werkzeuge>
         <ChildContent>
             @if (_ohneWebGl) { <div class="hinweisband" role="status">@T("U_3dGeht")</div> }
             <Status Text="@_meldung" Art="@_art" />
@@ -42,6 +42,22 @@ else
             <div aria-live="polite">@if (_raum is { } w) { <p class="modellraum"><strong>@w.Nummer @w.Bezeichnung</strong> @(w.Flaeche is { } a ? $"· {a:N2} m²" : "") <a class="hs-knopf klein" href="/projekt/@ProjektId/raum/@w.Id">@T("U_RaumOeffnen")</a></p> }</div>
         </ChildContent>
     </Karte>
+    @if (_abgleichOffen)
+    {
+        <Dialog Titel="@T("U_ModellRaumdaten")" Schliessen="() => _abgleichOffen = false">
+            <ChildContent>
+                <p>@T("U_ModellRaumdatenText")</p>
+                <Status Text="@_abgleichMeldung" Art="@_abgleichArt" />
+                @if (_abgleich is { } a)
+                {
+                    <dl class="werte"><div><dt>@T("U_AbgleichVerknuepft")</dt><dd>@a.Verknuepft.Count</dd></div><div><dt>@T("U_AbgleichNurModell")</dt><dd>@a.NurImModell.Count</dd></div><div><dt>@T("U_AbgleichNurRaumbuch")</dt><dd>@a.NurImRaumbuch.Count</dd></div></dl>
+                    @Namen("U_AbgleichNurModell", a.NurImModell)
+                    @Namen("U_AbgleichNurRaumbuch", [.. a.NurImRaumbuch.Select(r => $"{r.Nummer} {r.Bezeichnung}")])
+                }
+            </ChildContent>
+            <Fuss><button type="button" class="hs-knopf" data-fokus @onclick="() => _abgleichOffen = false">@T("U_Schliessen")</button>@if (_abgleich is { Verknuepft.Count: > 0 }) { <a class="hs-knopf haupt" href="/modell/@m.Id/raumdaten" download @onclick="() => _abgleichOffen = false">@T("U_ModellRaumdaten")</a> }</Fuss>
+        </Dialog>
+    }
     @if (_loeschen)
     {
         <Dialog Titel="@T("U_Loeschen")" Schliessen="() => _loeschen = false">
@@ -62,10 +78,27 @@ else
     private Gebaeudemodell? Modell => _modelle.FirstOrDefault(m => m.Id == _modellId) ?? _modelle.FirstOrDefault();
     private bool Darf => Recht.Aendern(Fachbereich.Architektur);
 
+    private Modellabgleich? _abgleich; private bool _abgleichOffen; private string? _abgleichMeldung; private string _abgleichArt = "laeuft";
+    private RenderFragment Namen(string titel, IReadOnlyList<string> l) => @<text>@if (l.Count > 0) { <details><summary>@T(titel)</summary><ul>@foreach (var x in l.Take(100)) { <li>@x</li> }@if (l.Count > 100) { <li>@F("U_UndWeitere", l.Count - 100)</li> }</ul></details> }</text>;
+
+    /// <summary>Der Server liest das ganze Modell; das kann bei großen Dateien einige Sekunden dauern.</summary>
+    private async Task AbgleichZeigen()
+    {
+        (_abgleichOffen, _abgleich, _abgleichMeldung, _abgleichArt) = (true, null, T("U_ModellPruefen"), "laeuft"); StateHasChanged();
+        try
+        {
+            var id = Modell!.Id; var (_, pfad) = await Dienst.ModellAsync(Ich, id); var raeume = await Dienst.RaeumeAsync(Ich, ProjektId);
+            var a = await Task.Run(() => { using var s = Ausgabeendpunkte.Modelldatei(pfad); return IfcAnreichern.Abgleichen(s, raeume); });
+            if (Modell?.Id != id) { _abgleichOffen = false; return; }
+            _abgleich = a; (_abgleichMeldung, _abgleichArt) = a.Verknuepft.Count == 0 ? (T("U_AbgleichLeer"), "warnung") : (null, "ok");
+        }
+        catch (Exception ex) { (_abgleichMeldung, _abgleichArt) = (Sitzung.Meldung(ex), "fehler"); }
+    }
+
     protected override async Task LadenAsync()
     {
         _modelle = await Dienst.ModelleAsync(Ich, ProjektId); _raeume = _modelle.Count == 0 ? [] : await Dienst.RaeumeAsync(Ich, ProjektId);
-        var kennungen = Ifc.Raumkennungen(_raeume);
+        var kennungen = Kennungen.Raeume(_raeume);
         _formen = [.. _raeume.Select(r => Grundriss.LageLesen(r.Lage) is { } l && Raumform.Von(r) is { Quelle: Formquelle.Umriss } f
             ? new Modellraum(r.Id, kennungen[r.Id], l.X, l.Y, l.Z, f.Hoehe, [.. f.Waende.SelectMany(w => w.Punkte.SkipLast(1))]) : null).OfType<Modellraum>()];
         if (_raum is not null) _raum = _raeume.FirstOrDefault(r => r.Id == _raum.Id);

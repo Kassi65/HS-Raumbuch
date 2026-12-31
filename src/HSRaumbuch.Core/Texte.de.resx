@@ -1051,6 +1051,16 @@
   <data name="U_ModellAblegen" xml:space="preserve"><value>Für die Modellansicht speichern</value></data>
   <data name="U_ModellAblegenText" xml:space="preserve"><value>Die Modellansicht zeigt das ganze Gebäude im Browser. Eine frühere Fassung mit demselben Dateinamen wird ersetzt.</value></data>
   <data name="U_ModellAbgelegt" xml:space="preserve"><value>Das Modell ist gespeichert.</value></data>
+  <data name="A_GlobalId" xml:space="preserve"><value>GlobalId (IFC)</value></data>
+  <data name="I_IfcSchema" xml:space="preserve"><value>Diese IFC-Fassung wird nicht unterstützt. Möglich sind IFC 2x3, IFC 4 und IFC 4x3.</value></data>
+  <data name="U_ModellRaumdaten" xml:space="preserve"><value>Modell mit Raumdaten herunterladen</value></data>
+  <data name="U_ModellRaumdatenText" xml:space="preserve"><value>Schreibt die Angaben des Raumbuchs als Merkmale „HSRaumbuch_…“ an die Räume einer Kopie des Modells. Bauteile, Geometrie und vorhandene Merkmale bleiben unverändert. Preise sind nicht enthalten.</value></data>
+  <data name="U_ModellPruefen" xml:space="preserve"><value>Das Modell wird mit dem Raumbuch verglichen …</value></data>
+  <data name="U_AbgleichVerknuepft" xml:space="preserve"><value>In beiden, erhalten Raumdaten</value></data>
+  <data name="U_AbgleichNurModell" xml:space="preserve"><value>Nur im Modell, bleiben unverändert</value></data>
+  <data name="U_AbgleichNurRaumbuch" xml:space="preserve"><value>Nur im Raumbuch, fehlen in der Datei</value></data>
+  <data name="U_AbgleichLeer" xml:space="preserve"><value>Kein Raum des Modells ist mit dem Raumbuch verknüpft. Lies das Modell zuerst unter „Import“ ein und übernimm die Räume.</value></data>
+  <data name="U_UndWeitere" xml:space="preserve"><value>… und {0} weitere</value></data>
   <data name="U_Bauteile" xml:space="preserve"><value>Bauteile</value></data>
   <data name="U_Durchsichtig" xml:space="preserve"><value>durchsichtig</value></data>
   <data name="U_Deckend" xml:space="preserve"><value>deckend</value></data>

@@ -417,6 +417,18 @@ Die Bauteile stammen aus der Datei, die Räume aus dem Raumbuch. Weicht ein Raum
 
 Das Modell wird im Browser berechnet. Bei großen Dateien dauert das einige Sekunden bis etwa eine Minute, und ein Tablet kann an seine Grenzen kommen. Bearbeiten lässt sich das Modell nicht.
 
+### Raumdaten zurück ins Modell {#modell-raumdaten}
+
+**{{U_ModellRaumdaten}}** erzeugt eine Kopie des abgelegten Modells, in der die Räume die Angaben des Raumbuchs tragen. Leserechte genügen.
+
+- **Vorher** siehst du, welche Räume in beiden vorkommen und welche nur im Modell oder nur im Raumbuch stehen. Verknüpft wird über die Kennung (GlobalId), nicht über die Raumnummer.
+- **Dazu kommen** Eigenschaftssätze mit Namen wie `HSRaumbuch_Soll`: Raumdaten, geltendes Soll, technische Ausstattung, Kennzeichen und Klassifizierungscode, in der Sprache aus **{{G_Austausch}}**. Nicht Angegebenes fehlt, Preise sind nie enthalten.
+- **Unverändert** bleiben Bauteile, Geometrie, Mengen und vorhandene Merkmale. Enthält das Modell schon Sätze aus einem früheren Durchgang, werden nur diese ersetzt.
+
+Möglich ist das mit IFC 2x3, IFC 4 und IFC 4x3.
+
+Dein CAD-Modell ändert sich dadurch nicht, auch die abgelegte Datei bleibt, wie sie ist. Ob und wie ein CAD-Programm die Merkmale aus der neuen Datei übernimmt, hängt vom Programm ab. In IFC-Betrachtern stehen sie bei den Eigenschaften des Raums.
+
 ## Bedarf {#bedarf}
 
 ![Bedarf mit Soll-Ist-Vergleich](bild:bedarf)
@@ -530,6 +542,7 @@ Fachlisten zeigen ein Thema über alle Räume, etwa alle Türen oder Leuchten.
 - **{{U_AnsichtSpeichern}}** merkt sich Spalten und Filter für alle im Projekt.
 - **{{U_Sammelaendern}}** gibt allen angehakten Einträgen denselben Wert. Vorher siehst du, wie viele sich ändern.
 - **Excel, PDF und CSV** enthalten genau das, was die Liste zeigt.
+- **{{A_GlobalId}}** ist eine zusätzliche Spalte der Raumliste: die Kennung des Raums in IFC-Dateien, nur zum Lesen.
 
 ## Berichte und Export {#ausgabe}
 
@@ -585,7 +598,7 @@ Die Fläche kommt aus dem Umriss, auch bei runden Wänden. Den Umriss zeigt dana
 
 - **Wiedererkennung:** Räume werden an ihrer Kennung im Modell (GlobalId) erkannt, auch wenn sich die Raumnummer ändert. Räume ohne gespeicherte Kennung findet das Programm über Gebäude und Nummer. Ist die neue Nummer schon vergeben, meldet die Vorschau einen Fehler und ändert nichts.
 - **Umriss:** Gelesen werden senkrecht hochgezogene Körper und Körper aus ebenen Flächen. Was nicht übernommen wurde, etwa Aussparungen, steht in der Vorschau.
-- **Zurück ins CAD-Programm:** Räume aus einem Modell stehen in der IFC-Ausgabe mit 3D-Körper, an ihrer Stelle im Modell und mit ihrer Kennung. Wurden sie vor Version 1.4.0 eingelesen, lies das Modell dafür noch einmal ein. Alle anderen Räume enthalten nur Merkmale und Mengen.
+- **Zurück ins CAD-Programm:** Räume aus einem Modell stehen in der IFC-Ausgabe mit 3D-Körper, an ihrer Stelle im Modell und mit ihrer Kennung. Wurden sie vor Version 1.4.0 eingelesen, lies das Modell dafür noch einmal ein. Alle anderen Räume enthalten nur Merkmale und Mengen. Soll das ganze Gebäude enthalten sein, nimm [Modell mit Raumdaten](#modell-raumdaten).
 
 ## Verwaltung {#verwaltung}
 

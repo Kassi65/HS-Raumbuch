@@ -417,6 +417,18 @@ Les éléments proviennent du fichier, les locaux du livre des locaux. Si un loc
 
 La maquette est calculée dans le navigateur. Avec de gros fichiers, cela prend de quelques secondes à une minute environ, et une tablette peut atteindre ses limites. La maquette n’est pas modifiable.
 
+### Données des locaux dans la maquette {#modell-raumdaten}
+
+**{{U_ModellRaumdaten}}** crée une copie de la maquette enregistrée dans laquelle les locaux portent les données du livre des locaux. Le droit de lecture suffit.
+
+- **Avant**, vous voyez quels locaux figurent des deux côtés et lesquels se trouvent seulement dans la maquette ou seulement dans le livre des locaux. Le lien se fait par l’identifiant (GlobalId), pas par le numéro du local.
+- **S’ajoutent** des jeux de propriétés aux noms comme `HSRaumbuch_Soll` : données du local, exigences applicables, équipement technique, identifiant de référence et code de classification, dans la langue indiquée sous **{{G_Austausch}}**. Ce qui n’est pas renseigné est omis, les prix ne sont jamais inclus.
+- **Restent inchangés** les éléments, la géométrie, les métrés et les propriétés existantes. Si la maquette contient déjà des jeux d’un passage précédent, seuls ceux-ci sont remplacés.
+
+Cela fonctionne avec IFC 2x3, IFC 4 et IFC 4x3.
+
+Votre maquette CAO ne change pas, et le fichier enregistré reste tel quel. La reprise des propriétés du nouveau fichier dépend du logiciel de CAO. Les visionneuses IFC les affichent parmi les propriétés du local.
+
 ## Besoins {#bedarf}
 
 ![Besoins avec comparaison entre prévu et réel](bild:bedarf)
@@ -530,6 +542,7 @@ Les listes présentent un sujet pour tous les locaux, par exemple toutes les por
 - **{{U_AnsichtSpeichern}}** conserve les colonnes et les filtres pour toutes les personnes du projet.
 - **{{U_Sammelaendern}}** donne la même valeur à toutes les entrées cochées. Vous voyez à l’avance combien changent.
 - **Excel, PDF et CSV** contiennent exactement ce que montre la liste.
+- **{{A_GlobalId}}** est une colonne supplémentaire de la liste des locaux : l’identifiant du local dans les fichiers IFC, en lecture seule.
 
 ## Rapports et export {#ausgabe}
 
@@ -585,7 +598,7 @@ Les bâtiments, niveaux et locaux sont repris avec leur surface et leur hauteur,
 
 - **Reconnaissance :** les locaux sont reconnus par leur identifiant dans la maquette (GlobalId), même si leur numéro change. Les locaux sans identifiant enregistré sont retrouvés par bâtiment et numéro. Si le nouveau numéro est déjà utilisé, l’aperçu signale une erreur et ne modifie rien.
 - **Contour :** les corps extrudés verticalement et les corps à faces planes sont lus. L’aperçu indique ce qui n’a pas été repris, par exemple des évidements dans le plan.
-- **Retour vers la CAO :** dans le fichier IFC exporté, les locaux issus d’une maquette ont un corps 3D, leur position dans la maquette et leur identifiant. S’ils ont été importés avant la version 1.4.0, réimportez la maquette. Les autres locaux ne contiennent que des caractéristiques et des métrés.
+- **Retour vers la CAO :** dans le fichier IFC exporté, les locaux issus d’une maquette ont un corps 3D, leur position dans la maquette et leur identifiant. S’ils ont été importés avant la version 1.4.0, réimportez la maquette. Les autres locaux ne contiennent que des caractéristiques et des métrés. Pour obtenir le bâtiment entier, utilisez la [maquette avec les données des locaux](#modell-raumdaten).
 
 ## Administration {#verwaltung}
 

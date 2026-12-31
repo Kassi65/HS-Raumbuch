@@ -417,6 +417,18 @@ Los elementos proceden del archivo; las salas, del libro de salas. Si una sala n
 
 El modelo se calcula en el navegador. Con archivos grandes tarda desde unos segundos hasta cerca de un minuto, y una tableta puede llegar a su límite. El modelo no se puede editar.
 
+### Datos de salas de vuelta al modelo {#modell-raumdaten}
+
+**{{U_ModellRaumdaten}}** crea una copia del modelo guardado en la que las salas llevan los datos del libro de salas. Basta con el derecho de lectura.
+
+- **Antes** se muestra qué salas están en ambos y cuáles solo en el modelo o solo en el libro de salas. Se vinculan por el identificador (GlobalId), no por el número de sala.
+- **Se añaden** conjuntos de propiedades con nombres como `HSRaumbuch_Soll`: datos de la sala, objetivos vigentes, equipamiento técnico, identificador de referencia y código de clasificación, en el idioma indicado en **{{G_Austausch}}**. Lo no indicado se omite y los precios no se incluyen nunca.
+- **No cambian** los elementos, la geometría, las mediciones ni las propiedades existentes. Si el modelo ya contiene conjuntos de una vez anterior, solo se sustituyen esos.
+
+Funciona con IFC 2x3, IFC 4 e IFC 4x3.
+
+Su modelo CAD no cambia, y el archivo guardado queda como está. Si un programa CAD incorpora las propiedades del archivo nuevo, y cómo, depende del programa. Los visores IFC las muestran entre las propiedades de la sala.
+
 ## Requisitos {#bedarf}
 
 ![Requisitos con comparación entre previsto y real](bild:bedarf)
@@ -530,6 +542,7 @@ Los listados muestran un tema en todas las salas, por ejemplo todas las puertas 
 - **{{U_AnsichtSpeichern}}** guarda columnas y filtros para todos los del proyecto.
 - **{{U_Sammelaendern}}** da el mismo valor a todas las entradas marcadas. Antes ve cuántas cambian.
 - **Excel, PDF y CSV** contienen exactamente lo que muestra el listado.
+- **{{A_GlobalId}}** es una columna adicional del listado de salas: el identificador de la sala en archivos IFC, solo de lectura.
 
 ## Informes y exportación {#ausgabe}
 
@@ -585,7 +598,7 @@ Se importan edificios, plantas y salas con superficie y altura y, si lo desea, t
 
 - **Reconocimiento:** las salas se reconocen por su identificador en el modelo (GlobalId), aunque cambie el número. Las salas sin identificador guardado se buscan por edificio y número. Si el número nuevo ya está en uso, la vista previa muestra un error y no cambia nada.
 - **Contorno:** se leen cuerpos extruidos en vertical y cuerpos formados por caras planas. La vista previa indica lo que no se ha importado, por ejemplo huecos en la planta.
-- **De vuelta al programa CAD:** en el archivo IFC exportado, las salas procedentes de un modelo tienen cuerpo 3D, su posición en el modelo y su identificador. Si se importaron antes de la versión 1.4.0, vuelva a importar el modelo. Las demás salas solo contienen características y mediciones.
+- **De vuelta al programa CAD:** en el archivo IFC exportado, las salas procedentes de un modelo tienen cuerpo 3D, su posición en el modelo y su identificador. Si se importaron antes de la versión 1.4.0, vuelva a importar el modelo. Las demás salas solo contienen características y mediciones. Si el archivo debe contener el edificio completo, utilice el [modelo con datos de salas](#modell-raumdaten).
 
 ## Administración {#verwaltung}
 

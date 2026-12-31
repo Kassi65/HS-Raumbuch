@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.7.0
+﻿HS-Raumbuch 1.8.0
 =================
 HubeSoft - MIT License - https://hubesoft.de
 
@@ -96,6 +96,10 @@ Included components: see THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.8.0  New: download the model with room data. Writes the room book data to
+       the rooms in a copy of the IFC model (IFC 2x3, 4, 4x3); components and
+       geometry stay unchanged. The room list and JSON contain the GlobalId
+       of the rooms.
 1.7.0  New: reference indicator and classification code for buildings,
        storeys, zones, rooms and components. Indicators are unique within
        the project. Codes appear in IFC files as classification references.

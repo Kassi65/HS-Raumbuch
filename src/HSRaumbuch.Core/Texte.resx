@@ -1051,6 +1051,16 @@
   <data name="U_ModellAblegen" xml:space="preserve"><value>Save for the model view</value></data>
   <data name="U_ModellAblegenText" xml:space="preserve"><value>The model view shows the whole building in the browser. An earlier version with the same file name is replaced.</value></data>
   <data name="U_ModellAbgelegt" xml:space="preserve"><value>The model has been saved.</value></data>
+  <data name="A_GlobalId" xml:space="preserve"><value>GlobalId (IFC)</value></data>
+  <data name="I_IfcSchema" xml:space="preserve"><value>This IFC version is not supported. IFC 2x3, IFC 4 and IFC 4x3 are possible.</value></data>
+  <data name="U_ModellRaumdaten" xml:space="preserve"><value>Download model with room data</value></data>
+  <data name="U_ModellRaumdatenText" xml:space="preserve"><value>Writes the room book data as “HSRaumbuch_…” properties to the rooms in a copy of the model. Components, geometry and existing properties stay unchanged. Prices are not included.</value></data>
+  <data name="U_ModellPruefen" xml:space="preserve"><value>Comparing the model with the room book …</value></data>
+  <data name="U_AbgleichVerknuepft" xml:space="preserve"><value>In both, receive room data</value></data>
+  <data name="U_AbgleichNurModell" xml:space="preserve"><value>Only in the model, stay unchanged</value></data>
+  <data name="U_AbgleichNurRaumbuch" xml:space="preserve"><value>Only in the room book, missing from the file</value></data>
+  <data name="U_AbgleichLeer" xml:space="preserve"><value>No room in the model is linked to the room book. First open the model under “Import” and import its rooms.</value></data>
+  <data name="U_UndWeitere" xml:space="preserve"><value>… and {0} more</value></data>
   <data name="U_Bauteile" xml:space="preserve"><value>Building elements</value></data>
   <data name="U_Durchsichtig" xml:space="preserve"><value>transparent</value></data>
   <data name="U_Deckend" xml:space="preserve"><value>solid</value></data>

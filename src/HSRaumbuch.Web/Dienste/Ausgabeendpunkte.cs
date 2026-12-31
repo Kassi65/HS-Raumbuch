@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Security.Claims;
 using System.Text.Json;
 using HubeSoft.Raumbuch.Ausgabe;
@@ -27,6 +28,9 @@ public static class Ausgabeendpunkte
 
     /// <summary>phase = 81, 82 oder 83.</summary>
     public static string Gaebadresse(int projekt, int ausschreibung, int phase, string fassung) => $"/ausschreibung/{projekt}/{ausschreibung}/{phase}?fassung={fassung}";
+
+    /// <summary>Entpackter Inhalt eines abgelegten Modells.</summary>
+    public static Stream Modelldatei(string pfad) => new GZipStream(File.OpenRead(pfad), CompressionMode.Decompress);
 
     private static string Dateiname(string name) => string.Concat(name.Select(z => Path.GetInvalidFileNameChars().Contains(z) ? '-' : z));
 
@@ -158,6 +162,21 @@ public static class Ausgabeendpunkte
             }
             catch (KeinZugriffException) { return Results.Forbid(); }
             catch (NichtGefundenException) { return Results.NotFound(); }
+        }).RequireAuthorization();
+
+        // Kopie des Modells mit den Raumdaten; die abgelegte Datei bleibt, wie sie ist
+        app.MapGet("/modell/{id:int}/raumdaten", async (int id, HttpContext c, ClaimsPrincipal p, Raumbuchdienst dienst, Katalogspeicher katalog) =>
+        {
+            try
+            {
+                var n = Sitzung.Nutzer(p); var (m, pfad) = await dienst.ModellAsync(n, id);
+                var d = new Projektdaten(await dienst.ProjektAsync(n, m.ProjektId), await dienst.RaeumeAsync(n, m.ProjektId), [], await katalog.WerteAsync());
+                var schreiben = IfcAnreichern.Vorbereiten(() => Modelldatei(pfad), d); c.Response.Headers.CacheControl = "private, no-store";
+                return Results.Stream(ziel => schreiben(ziel, c.RequestAborted), "application/x-step", Dateiname($"{Path.GetFileNameWithoutExtension(m.Dateiname)} {Texte.T("Typen_Raum")} {DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.ifc"));
+            }
+            catch (KeinZugriffException) { return Results.Forbid(); }
+            catch (NichtGefundenException) { return Results.NotFound(); }
+            catch (InvalidDataException ex) { return Results.Text(Texte.T(ex.Message), statusCode: StatusCodes.Status422UnprocessableEntity); }
         }).RequireAuthorization();
 
         app.MapGet("/anhang/{id:int}", async (int id, bool? bild, ClaimsPrincipal p, Raumbuchdienst dienst) =>

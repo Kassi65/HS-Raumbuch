@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.7.0
+﻿HS-Raumbuch 1.8.0
 =================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
@@ -100,6 +100,10 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.8.0  Novedades: descargar el modelo con datos de salas. Escribe los datos
+       del libro de salas en las salas de una copia del modelo IFC (IFC 2x3,
+       4, 4x3); los elementos y la geometría no cambian. El listado de salas
+       y JSON contienen el GlobalId de las salas.
 1.7.0  Novedades: identificador de referencia y código de clasificación
        para edificios, plantas, zonas, salas y elementos. El identificador
        es único en el proyecto. Los códigos figuran en los archivos IFC
