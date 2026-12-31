@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.11.0
+﻿HS-Raumbuch 1.11.1
 ==================
 HubeSoft - MIT License - https://hubesoft.de
 
@@ -96,6 +96,9 @@ Included components: see THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.11.1 Improved: image attachments are recognised by their content instead of
+       the type reported by the browser. Files that only pretend to be images
+       are no longer displayed, only offered for download.
 1.11.0 New: room units group rooms across several storeys, such as
        stairwells, shafts and atria. Requirements, smoke extraction and
        shared equipment are entered once on the unit, areas and components

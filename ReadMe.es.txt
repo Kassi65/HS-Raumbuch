@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.11.0
+﻿HS-Raumbuch 1.11.1
 ==================
 HubeSoft – Licencia MIT – https://hubesoft.de
 
@@ -100,6 +100,9 @@ Componentes incluidos: véase THIRD-PARTY-NOTICES.txt.
 
 Versiones
 ---------
+1.11.1 Mejorado: las imágenes adjuntas se reconocen por su contenido y no por
+       el tipo que indica el navegador. Los archivos que solo aparentan ser
+       imágenes ya no se muestran, solo se ofrecen para descargar.
 1.11.0 Novedades: las unidades de salas agrupan salas de varias plantas, como
        escaleras, patinillos y atrios. Los requisitos, la evacuación de humos
        y el equipamiento común se indican una vez en la unidad; superficies y

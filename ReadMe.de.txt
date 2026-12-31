@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.11.0
+﻿HS-Raumbuch 1.11.1
 ==================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -100,6 +100,9 @@ Enthaltene Bausteine: siehe THIRD-PARTY-NOTICES.txt.
 
 Versionen
 ---------
+1.11.1 Verbessert: Bilder in Anhängen werden am Inhalt erkannt statt an der
+       Typangabe des Browsers. Dateien, die sich nur als Bild ausgeben, werden
+       nicht mehr angezeigt, sondern nur zum Herunterladen angeboten.
 1.11.0 Neu: Raumeinheiten fassen Räume über mehrere Geschosse zusammen, etwa
        Treppenhäuser, Schächte und Atrien. Anforderungen, Rauchableitung und
        gemeinsame Ausstattung stehen einmal an der Einheit, Flächen und

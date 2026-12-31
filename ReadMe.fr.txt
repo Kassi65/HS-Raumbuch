@@ -1,4 +1,4 @@
-﻿HS-Raumbuch 1.11.0
+﻿HS-Raumbuch 1.11.1
 ==================
 HubeSoft – Licence MIT – https://hubesoft.de
 
@@ -103,6 +103,9 @@ Composants inclus : voir THIRD-PARTY-NOTICES.txt.
 
 Versions
 --------
+1.11.1 Amélioré : les images jointes sont reconnues à leur contenu et non au
+       type indiqué par le navigateur. Les fichiers qui se font passer pour
+       des images ne sont plus affichés, seulement proposés au téléchargement.
 1.11.0 Nouveau : les unités de locaux regroupent des locaux sur plusieurs
        niveaux, comme les cages d’escalier, gaines et atriums. Exigences,
        désenfumage et équipement commun sont saisis une fois dans l’unité,
